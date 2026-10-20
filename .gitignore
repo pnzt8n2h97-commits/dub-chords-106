@@ -1,0 +1,10 @@
+node_modules/
+desktop/dist/
+desktop/app/
+desktop/bridge/.venv/
+desktop/bridge/build/
+desktop/bridge/dist/
+desktop/bridge/*.spec
+__pycache__/
+.DS_Store
+.vercel

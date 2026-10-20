@@ -1,0 +1,21 @@
+{
+  "name": "dub-chords-106",
+  "productName": "Dub Chords 106",
+  "version": "4.2.0",
+  "description": "Juno-106 style dub-techno synth with arpeggiator and groove maker",
+  "main": "main.js",
+  "scripts": {
+    "sync": "cp ../index.html app/index.html",
+    "start": "npm run sync && electron .",
+    "dist": "npm run sync && electron-builder --mac --dir"
+  },
+  "build": {
+    "appId": "com.dubchords.dub-chords-106",
+    "mac": { "category": "public.app-category.music-recording", "target": ["dmg"] },
+    "files": ["main.js", "app/**/*"]
+  },
+  "devDependencies": {
+    "electron": "44.9.2",
+    "electron-builder": "26.15.3"
+  }
+}

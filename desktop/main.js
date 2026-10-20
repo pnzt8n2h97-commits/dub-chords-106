@@ -1,0 +1,44 @@
+const { app, BrowserWindow, session, dialog, shell } = require('electron');
+const path = require('path');
+
+// Only MIDI is needed from the page; everything else (camera, mic, notifications...) is refused.
+const ALLOWED_PERMISSIONS = new Set(['midi', 'midiSysex']);
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1280,
+    height: 860,
+    minWidth: 900,
+    minHeight: 600,
+    title: 'Dub Chords 106',
+    backgroundColor: '#1b1b1b',
+    webPreferences: { contextIsolation: true, sandbox: true },
+  });
+  win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  return win;
+}
+
+app.whenReady().then(() => {
+  const ses = session.defaultSession;
+
+  ses.setPermissionRequestHandler((_wc, permission, callback) => {
+    callback(ALLOWED_PERMISSIONS.has(permission));
+  });
+  ses.setPermissionCheckHandler((_wc, permission) => ALLOWED_PERMISSIONS.has(permission));
+
+  // The patch-bank download is a blob: link. Without a handler Electron drops it, so ask where to save.
+  ses.on('will-download', (_event, item) => {
+    const win = BrowserWindow.getFocusedWindow();
+    const target = dialog.showSaveDialogSync(win, { defaultPath: item.getFilename() });
+    if (!target) return item.cancel();
+    item.setSavePath(target);
+    item.once('done', (_e, state) => {
+      if (state === 'completed') shell.showItemInFolder(target);
+    });
+  });
+
+  createWindow();
+  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+});
+
+app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
