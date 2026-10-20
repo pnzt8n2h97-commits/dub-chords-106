@@ -24,6 +24,7 @@
   .phone .body{padding:max(8px,env(safe-area-inset-top)) 8px 0}
   .phone header{gap:8px;margin-bottom:8px;justify-content:space-between;flex-wrap:wrap}
   .phone .logo{font-size:16px;letter-spacing:.08em}
+  .phone .fsTop{padding:6px 10px;font-size:10px}
   .phone .tools{display:flex;flex-wrap:wrap;gap:8px}
   .phone .tg{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
   .phone .sections{gap:6px;margin-bottom:10px}
@@ -201,6 +202,7 @@
   <header>
     <div class="logo">DUB CHORDS 106<small>DUAL-CHORUS POLY SYNTHESIZER</small></div>
     <div class="stripe"></div>
+    <button id="viewBtn" class="fsTop" style="display:none"></button>
     <button id="fsBtn" class="fsTop" title="Hide the browser bars (Esc to leave)" style="display:none">Full screen</button>
     <div class="bpm" title="Tempo: drag the number, click to type, or use − / +  (Shift = 5)">
       <div><div class="lab0">Tempo (BPM)</div>
@@ -251,9 +253,12 @@
 </div></div>
 
 <script>
-// Phone layout: touch device with a short side under 600 px (any iPhone, not iPads). ?phone=1 / ?phone=0 forces it on / off.
+// Phone layout: touch device with a short side under 600 px (any iPhone, not iPads). The header button switches to the full panel and
+// back, and remembers it. ?phone=1 / ?phone=0 in the link overrides everything.
+const VIEW_KEY='dubChords106.view', CARRY_KEY='dubChords106.carry';
+const DEVICE_PHONE=matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<600;
 const PHONE=(()=>{ const q=new URLSearchParams(location.search).get('phone'); if(q==='1')return true; if(q==='0')return false;
-  return matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<600; })();
+  let v=null; try{ v=localStorage.getItem(VIEW_KEY); }catch(e){} return DEVICE_PHONE&&v!=='full'; })();
 document.documentElement.classList.toggle('phone',PHONE);
 "use strict";
 const P = {};
@@ -1833,6 +1838,11 @@ document.getElementById('start').onclick=function(){ensureAudio();this.remove()}
       fsBtn.onclick=()=>{ if(document.getElementById('fsTip'))return; const t=document.createElement('div'); t.id='fsTip';
         t.innerHTML='For full screen: tap <b>Share</b>, then <b>Add to Home Screen</b>, and open it from the icon.'; document.body.appendChild(t);
         setTimeout(()=>t.remove(),6000); t.onclick=()=>t.remove(); fsBtn.blur(); }; } }
+  const viewBtn=document.getElementById('viewBtn');   // phone <-> full panel; the sound you have now carries over the reload
+  if(DEVICE_PHONE||PHONE){ viewBtn.style.display=''; viewBtn.textContent=PHONE?'Full view':'Phone view';
+    viewBtn.onclick=()=>{ try{ sessionStorage.setItem(CARRY_KEY,JSON.stringify(snapshot())); localStorage.setItem(VIEW_KEY,PHONE?'full':'phone'); }catch(e){}
+      location.href=location.pathname; }; }
+  try{ const c=sessionStorage.getItem(CARRY_KEY); if(c){ sessionStorage.removeItem(CARRY_KEY); const o=cleanPatch(JSON.parse(c)); if(o)loadSnapshot(o); } }catch(e){}
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 document.getElementById('rotateHint').onclick=function(){this.remove()};
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&ctx&&ctx.state!=='running'&&ctx.state!=='closed'){ try{ctx.resume()}catch(e){} } });
