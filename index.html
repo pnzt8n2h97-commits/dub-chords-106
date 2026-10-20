@@ -98,7 +98,14 @@
   .wheel{position:relative;width:38px;height:150px;border-radius:6px;border:1px solid #000;background:repeating-linear-gradient(#34373d 0 5px,#16171a 5px 7px);touch-action:none;cursor:ns-resize;box-shadow:inset 0 0 10px #000a}
   .wheel i{position:absolute;left:-2px;right:-2px;height:12px;border-radius:3px;background:linear-gradient(#ff9a5a,#e8672a);border:1px solid #000;box-shadow:0 2px 4px #0009;pointer-events:none}
   .midi{display:flex;flex-direction:column;gap:6px;min-width:130px}
-  #midiStatus{font-size:10px;color:var(--dim);max-width:190px}
+  #midiStatus,#learnNote{font-size:10px;color:var(--dim);max-width:190px}
+  #learnNote{min-height:12px}
+  #knobMode{font-size:10.5px;padding:5px 4px}
+  body.learn .sl{position:relative}
+  body.learn .sl::after{content:"";position:absolute;inset:-3px;border-radius:4px;cursor:crosshair;background:#e8672a1a;outline:1px dashed #e8672a99}
+  body.learn .sl[data-cc]::after{background:#3fa96a26;outline-color:#3fa96aaa}
+  body.learn .sl[data-cc]::before{content:"CC" attr(data-cc);position:absolute;top:-1px;left:50%;transform:translateX(-50%);z-index:2;font:700 9px/1 ui-monospace,Menlo,monospace;color:#9be3b3;background:#15161a;padding:1px 3px;border-radius:2px;pointer-events:none}
+  body.learn .sl.target::after{background:#ffd27a40;outline:2px solid #ffd27a}
   /* arpeggiator / groove maker */
   .sec.a{--cap:#ffd27a}
   .arpcol{display:flex;flex-direction:column;gap:12px;align-self:flex-end}
@@ -190,7 +197,7 @@
     <kbd>Q</kbd> chords · <kbd>R</kbd> randomize · <kbd>B</kbd> arp on/off · <kbd>M</kbd> arp ↔ chord · <kbd>N</kbd> new groove · <kbd>Z</kbd>/<kbd>X</kbd> octave · hold <kbd>Space</kbd> for delay throw. On a touchscreen just tap and hold the keys.
     Dots mark notes in the chosen scale; out-of-scale notes snap down to the nearest scale note when chords are on.<br>
     Arp / Groove: <b>Classic</b> runs up/down/random through the chord; <b>Smart</b> plays a generated house/techno groove (click steps to edit: off → on → accent). <b>Play</b> switches the same rhythm between single notes (Arp) and chord stabs (Chord). Tempo is shared with the delay.<br>
-    Wheels (left of the keys): Bend springs back, Mod stays put. MIDI: press “Enable MIDI”, then play from a keyboard (notes, pitch bend, mod wheel CC1, sustain pedal CC64).
+    Wheels (left of the keys): Bend springs back, Mod stays put. MIDI: press “Enable MIDI”, then play from a keyboard (notes, pitch bend, mod wheel CC1, sustain pedal CC64). Knobs: CC74 cutoff, CC71 resonance, CC73/75/72 attack/decay/release work out of the box; for anything else press “MIDI Learn”, click a slider, move a knob.
   </div>
  </div>
  <div class="cheek"></div>
@@ -199,7 +206,7 @@
 <script>
 "use strict";
 const P = {};
-const setters = {};
+const setters = {}, ctl = {};   // ctl: slider registry, used by MIDI CC control
 let ctx, nodes = {}, throwing = false, octShift = 0;
 let bendVal=0, modVal=0, sustainOn=false;
 
@@ -604,6 +611,7 @@ function addControl(target,d){
     r.oninput=()=>{setters[d.k](fromS(r.value));d.on&&d.on()};
     r.onchange=()=>r.blur();
     show(); box.appendChild(r); w.append(val,box,lab); target.row.appendChild(w);
+    w.dataset.k=d.k; ctl[d.k]={d,r,w,label:d.label};
   }
 }
 const scaleGrp=document.getElementById('scaleGrp');
@@ -646,8 +654,12 @@ SECTIONS.forEach(([title,cls,defs])=>{
   drawSteps();
 }
 { const m=document.createElement('div'); m.className='sec';
-  m.innerHTML='<h2>MIDI</h2><div class="midi"><button id="midiBtn">Enable MIDI</button><div id="midiStatus">Not enabled</div></div>';
+  m.innerHTML='<h2>MIDI</h2><div class="midi"><button id="midiBtn">Enable MIDI</button><div id="midiStatus">Not enabled</div>'
+    +'<button id="learnBtn" class="led" title="Click, then click a slider, then move a knob on your controller">MIDI Learn</button>'
+    +'<select id="knobMode" title="How your knobs send values"><option value="abs">Knobs: absolute</option><option value="pickup">Absolute, pickup</option><option value="rel2">Endless: 2\'s complement</option><option value="rel64">Endless: offset 64</option></select>'
+    +'<button id="mapReset" title="Back to the standard CC map">Reset CC map</button><div id="learnNote"></div></div>';
   rowC.appendChild(m); }
+const learnBtn=document.getElementById('learnBtn'), knobModeSel=document.getElementById('knobMode'), mapReset=document.getElementById('mapReset'), learnNote=document.getElementById('learnNote');
 const DEFAULTS=JSON.parse(JSON.stringify(P));
 // valid options / ranges per control (used to sanitise saved and imported patches)
 const OPTMAP={}, RANGE={}, ALIAS={};
@@ -1429,11 +1441,74 @@ function onMidi(e){
   else if(cmd===0x80||(cmd===0x90&&d2===0)) release('m'+d1);
   else if(cmd===0xE0){ const v=clamp(((d2<<7)|d1)-8192,-8192,8191)/8192; bendW.set(v); setBend(v); }
   else if(cmd===0xB0){
-    if(d1===1){ modW.set(d2/127); setMod(d2/127); }
+    if(learnOn&&learnTarget&&d1!==64&&d1<120)midiCC(d1,d2,e.timeStamp);   // MIDI Learn takes any CC, the mod wheel's included
+    else if(d1===1&&!midiMap[1]){ modW.set(d2/127); setMod(d2/127); }
     else if(d1===64) setSustain(d2>=64);
     else if(d1===120||d1===123) releaseAll();
+    else midiCC(d1,d2,e.timeStamp);
   }
 }
+// ---------- MIDI CC -> sliders: standard map, MIDI Learn, endless encoders, 14-bit ----------
+// Standard map = the MIDI "sound controller" CCs most controllers use out of the box. Anything else: MIDI Learn.
+const CC_DEFAULT={74:'fc',71:'fq',73:'aA',75:'aD',72:'aR',7:'vol',5:'porta',76:'lfoR',91:'rMix',93:'chMix',94:'dMix'};
+const MAP_KEY='dubChords106.midiMap.v1';
+let midiMap={}, knobMode='abs', learnOn=false, learnTarget=null;
+const caught={}, lastSet={}, msb={};
+function saveMap(){ try{ localStorage.setItem(MAP_KEY,JSON.stringify({map:midiMap,mode:knobMode})); }catch(e){} }
+function loadMap(){
+  let saved=null; try{ saved=JSON.parse(localStorage.getItem(MAP_KEY)); }catch(e){}
+  midiMap={}; const src=saved&&saved.map?saved.map:CC_DEFAULT;
+  Object.entries(src).forEach(([cc,k])=>{ if(ctl[k]&&cc>=0&&cc<120&&cc!=64)midiMap[cc]=k; });
+  knobMode=saved&&['abs','pickup','rel2','rel64'].includes(saved.mode)?saved.mode:'abs';
+}
+function markMapped(){
+  Object.values(ctl).forEach(c=>{ c.w.removeAttribute('data-cc'); });
+  Object.entries(midiMap).forEach(([cc,k])=>{ if(ctl[k])ctl[k].w.dataset.cc=cc; });
+}
+const norm=k=>{ const r=ctl[k].r; return (parseFloat(r.value)-parseFloat(r.min))/(parseFloat(r.max)-parseFloat(r.min)); };
+function setNorm(k,n){
+  const c=ctl[k], r=c.r, mn=parseFloat(r.min), mx=parseFloat(r.max);
+  r.value=mn+clamp(n,0,1)*(mx-mn); r.oninput(); lastSet[k]=r.value;
+}
+function midiCC(cc,v,ms){
+  if(learnOn&&learnTarget){ bindCC(cc,learnTarget); return; }
+  let k=midiMap[cc], n=v/127;
+  if(!k){                                                  // 14-bit pair: MSB on CC 0-31, LSB on CC+32 (only if the LSB itself is unmapped)
+    const m=cc-32; if(cc>=32&&cc<64&&midiMap[m]&&msb[m]&&ms-msb[m].t<150){ k=midiMap[m]; n=((msb[m].v<<7)|v)/16383; setNorm(k,n); status(k,n); }
+    return;
+  }
+  if(cc<32)msb[cc]={v,t:ms};
+  if(knobMode==='rel2'||knobMode==='rel64'){               // endless encoders: a tick is +-1, scaled to 1/100 of the slider
+    const d=knobMode==='rel2'?(v<64?v:v-128):(v-64);
+    n=norm(k)+d/100;
+  } else if(knobMode==='pickup'){
+    const cur=norm(k); if(String(lastSet[k])!==ctl[k].r.value)caught[k]=false;   // something else moved it: wait for the knob to meet it
+    if(!caught[k]){ const prev=caught['p'+k]; caught['p'+k]=n;
+      if(Math.abs(n-cur)<.03||(prev!=null&&(prev-cur)*(n-cur)<=0))caught[k]=true; else return; }
+  }
+  setNorm(k,n); status(k,n);
+}
+function status(k,n){ learnNote.textContent=ctl[k].label+' '+Math.round(n*100)+'%'; }
+function bindCC(cc,k){
+  if(cc===64||cc>=120)return;
+  Object.keys(midiMap).forEach(c=>{ if(midiMap[c]===k||c==cc)delete midiMap[c]; });   // one knob per control, one control per knob
+  midiMap[cc]=k; saveMap(); markMapped(); learnNote.textContent='CC'+cc+' = '+ctl[k].label;
+  learnTarget=null; Object.values(ctl).forEach(c=>c.w.classList.remove('target'));
+}
+function setLearn(on){
+  learnOn=on; learnTarget=null; document.body.classList.toggle('learn',on); learnBtn.classList.toggle('on',on);
+  Object.values(ctl).forEach(c=>c.w.classList.remove('target'));
+  learnNote.textContent=on?'Click a slider, then move a knob':'';
+}
+document.addEventListener('click',e=>{
+  if(!learnOn)return; const w=e.target.closest&&e.target.closest('.sl[data-k]'); if(!w)return;
+  e.preventDefault(); e.stopPropagation(); learnTarget=w.dataset.k;
+  Object.values(ctl).forEach(c=>c.w.classList.toggle('target',c.w===w)); learnNote.textContent='Move a knob for '+ctl[learnTarget].label;
+},true);
+learnBtn.onclick=()=>{ setLearn(!learnOn); learnBtn.blur(); };
+knobModeSel.onchange=()=>{ knobMode=knobModeSel.value; saveMap(); knobModeSel.blur(); };
+mapReset.onclick=()=>{ try{localStorage.removeItem(MAP_KEY)}catch(e){} loadMap(); knobModeSel.value=knobMode; markMapped(); learnNote.textContent='CC map reset'; mapReset.blur(); };
+loadMap(); knobModeSel.value=knobMode; markMapped();
 async function enableMidi(){
   try{
     if(!navigator.requestMIDIAccess){ midiStatus.textContent='MIDI not supported in this browser'; return; }
