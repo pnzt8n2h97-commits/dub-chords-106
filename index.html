@@ -380,16 +380,53 @@ const freeAt=(st,i)=>{ if(st[i].on)return false; for(let j=0;j<i;j++) if(st[j].o
 function fixTies(st){ for(let i=0;i<16;i++){ const x=st[i]; if(!x.on){x.len=1;continue;} let L=1; while(L<x.len&&i+L<16&&!st[i+L].on)L++; x.len=L; } }
 function wpick(items,w){ const tot=w.reduce((a,b)=>a+b,0); let r=Math.random()*tot; for(let i=0;i<items.length;i++){ r-=w[i]; if(r<=0)return items[i]; } return items[items.length-1]; }
 const OFF=()=>({on:false,vel:.75,len:1,oct:0});
+// Delay-aware spacing. An echo of a hit lands E steps later (delay time / step length); a new hit sitting on that spot would
+// bury it, so grooves drop those hits and thin out crowded runs, leaving the gaps for the echoes.
+function echoSteps(){   // echo spacing in 16th-grid steps for the left and right delay times (none if the delay is effectively off)
+  if(P.dMix<.04)return [];
+  const sb=ARP_RATES[P.arpRate], l=DIVS[P.div]/sb, r=P.divR==='= L'?l:DIVS[P.divR]/sb;
+  return l===r?[l]:[l,r];
+}
+function echoClashes(st,kmax=2){   // [i,j]: hit j sits on the 1st (or 2nd) echo of hit i (the pattern loops, so this wraps around)
+  const E=echoSteps(), out=[]; if(!E.length)return out;
+  for(let i=0;i<16;i++) if(st[i].on) for(let j=0;j<16;j++) if(j!==i&&st[j].on){
+    const d=((j-i)%16+16)%16;
+    for(const e of E) for(let k=1;k<=kmax;k++){ let g=Math.abs(d-(k*e)%16); g=Math.min(g,16-g); if(g<=.3)out.push([i,j]); }
+  }
+  return out;
+}
+function spaceOut(st,minHits){
+  const R=Math.random, cnt=()=>st.filter(x=>x.on).length, loud=x=>x.vel>=1;
+  const drop=i=>{ if(cnt()>minHits)st[i]=OFF(); };
+  for(let g=0;g<60;g++){                                          // 1) hits on top of an echo: the later, softer one goes
+    const c=echoClashes(st); if(!c.length)break;
+    const [i,j]=c[Math.floor(R()*c.length)];
+    drop(loud(st[j])&&!loud(st[i])?i:j);
+  }
+  for(let i=0;i<16;i++){                                          // 2) no three in a row, and pairs mostly thinned
+    const a=st[i],b=st[(i+1)%16],c=st[(i+2)%16];
+    if(a.on&&b.on&&c.on)drop((i+1)%16);
+    else if(a.on&&b.on&&!loud(b)&&b.vel>=.6&&R()<.65)drop((i+1)%16);
+  }
+  fixTies(st);
+}
+function fitsEcho(st,i,lvl=0){   // would a hit at step i keep clear of echoes and neighbours? lvl 0: strict, 1: first echo only, 2: also lets neighbours touch
+  const c=st.map(x=>({on:x.on})); c[i].on=true;
+  if(lvl<2&&(c[(i+1)%16].on||c[(i+15)%16].on))return false;
+  return !echoClashes(c,lvl?1:2).some(([a,b])=>a===i||b===i);
+}
 function makeGroove(){
   const R=Math.random, chord=P.arpPlay==='Chord', d=P.arpDens;
   const tpl=(chord!==(R()<.25))?GROOVE_STABS:GROOVE_RIFFS;      // usually suits the play mode, sometimes borrows
   let st=parseGroove(tpl[Math.floor(R()*tpl.length)]);
   if(R()<.2){ const k=[1,2,3,14,15][Math.floor(R()*5)]; st=st.map((_,i)=>({...st[(i+k)%16]})); }   // rotate = new syncopation
   for(let i=4;i<16;i+=4) if(st[i].on&&!st[i-1].on&&R()<.2){ st[i-1]={...st[i]}; st[i]=OFF(); }      // push a beat a 16th early
-  fixTies(st);
-  const cnt=()=>st.filter(x=>x.on).length, target=clamp(Math.round((chord?3+d*7:4+d*10)+(R()-.5)*3.2),2,15); let guard=0;   // density +/- a little
+  fixTies(st); spaceOut(st,chord?2:3);                                                              // room for the delay echoes
+  const cnt=()=>st.filter(x=>x.on).length, target=clamp(Math.round((chord?2+d*6:3+d*8)+(R()-.5)*2.4),2,13); let guard=0;   // density +/- a little
   while(cnt()<target&&guard++<64){
-    const idx=[...Array(16).keys()].filter(i=>freeAt(st,i)); if(!idx.length)break;
+    const free=[...Array(16).keys()].filter(i=>freeAt(st,i)); let idx=[];   // strictest spacing first; higher density may relax it
+    for(let lvl=0;lvl<=2&&!idx.length;lvl++) if(d>=[0,.35,.75][lvl]) idx=free.filter(i=>fitsEcho(st,i,lvl));
+    if(!idx.length)break;
     const i=wpick(idx,idx.map(i=>STEP_W[i%4])); st[i]={on:true,vel:i%2?.5+R()*.25:.75,len:1,oct:0}; fixTies(st);
   }
   while(cnt()>Math.max(2,target)&&guard++<128){
@@ -508,11 +545,11 @@ function mutateGroove(){
   for(let n=0,ops=2+Math.floor(Math.random()*2);n<ops;n++){
     const r=Math.random();
     if(r<.35){ const o=on(); if(o.length){ const i=pick(o), j=clamp(i+pick([-1,1]),0,15); if(!st[j].on){ st[j]={...st[i],len:1}; st[i]=OFF(); } } }
-    else if(r<.6){ const i=Math.floor(Math.random()*16); if(st[i].on){ if(on().length>2)st[i]=OFF(); } else if(freeAt(st,i)) st[i]={on:true,vel:i%2?.5:.8,len:1,oct:0}; }
+    else if(r<.6){ const i=Math.floor(Math.random()*16); if(st[i].on){ if(on().length>3)st[i]=OFF(); } else if(freeAt(st,i)&&fitsEcho(st,i)) st[i]={on:true,vel:i%2?.5:.8,len:1,oct:0}; }
     else if(r<.8){ const o=on(); if(o.length){ const x=st[pick(o)]; x.vel=x.vel>=1?.75:1; } }
     else { const m=arp.pat.motif.slice(); m[Math.floor(Math.random()*m.length)]=Math.floor(Math.random()*6)-(Math.random()<.1?1:0); arp.pat.motif=m; }
   }
-  fixTies(st); arp.pat.steps=st; setArp('arpStyle','Smart'); drawSteps();
+  spaceOut(st,3); arp.pat.steps=st; setArp('arpStyle','Smart'); drawSteps();
 }
 // Manual pattern: you place the steps (off / on / accent / ghost, octave, tie). Each step's note is either auto, which follows
 // Direction and Range like a plain arpeggio, or pinned to a chord note (n: 0 = lowest held note, past the chord's size it
@@ -557,7 +594,8 @@ function drawSteps(){
   arpNoteEls.forEach((c,i)=>{ const x=st[i]; c.textContent=x.on?(x.n===undefined?'A':x.n+1):'·'; c.classList.toggle('off',!x.on); });
   const gb=document.getElementById('grooveBtn'), mb=document.getElementById('mutateBtn');   // Manual steps are never regenerated: the buttons become step tools
   if(gb){ gb.textContent=manual?'ALL STEPS ON':'NEW GROOVE (N)'; mb.textContent=manual?'AUTO NOTES':'MUTATE';
-    gb.title=manual?'Every step on, notes follow Direction and Range (a plain arpeggio)':''; mb.title=manual?'Keep your rhythm, let Direction and Range choose the notes':''; }
+    gb.title=manual?'Every step on, notes follow Direction and Range (a plain arpeggio)':'New groove that leaves gaps for your delay echoes (reads Time L/R and the arp rate)';
+    mb.title=manual?'Keep your rhythm, let Direction and Range choose the notes':'Small change to the groove, still clear of the echoes'; }
 }
 function setPlayhead(i){ if(i===arpHead)return; arpHead=i; arpCells.forEach((c,j)=>c.classList.toggle('now',j===i)); }
 (function arpAnim(){
