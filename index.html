@@ -16,6 +16,46 @@
   :root{--panel:#2c2f35;--panel2:#23262b;--line:#4a4f58;--fg:#e9e9e4;--dim:#9aa0a8;--orange:#e8672a;--red:#d6372f;--blue:#2f7fc1;--cap:#e6e6e0}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;background:#15161a;color:var(--fg);font:13px/1.35 "Helvetica Neue",Arial,sans-serif;padding:max(16px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:flex;justify-content:center;overflow-x:hidden;touch-action:manipulation;-webkit-text-size-adjust:100%}
+  /* phone: folded panels, 2-octave keyboard pinned to the bottom */
+  html.phone body{display:block;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  .phone #fitbox{width:100%!important;height:auto!important}
+  .phone .synth{width:100%;display:block;border-radius:0;box-shadow:none;transform:none!important;overflow:visible}   /* visible: lets the keyboard stick */
+  .phone .cheek,.phone .stripe,.phone .logo small,.phone .hint,.phone #scope,.phone #rotateHint{display:none!important}
+  .phone .body{padding:max(8px,env(safe-area-inset-top)) 8px 0}
+  .phone header{gap:8px;margin-bottom:8px;justify-content:space-between;flex-wrap:wrap}
+  .phone .logo{font-size:16px;letter-spacing:.08em}
+  .phone .tools{display:flex;flex-wrap:wrap;gap:8px}
+  .phone .tg{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
+  .phone .sections{gap:6px;margin-bottom:10px}
+  .phone .grp{border:1px solid var(--line);border-radius:8px;background:#23262b}
+  .phone .gh{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:none;border:0;color:var(--fg);font:700 12px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;border-radius:8px}
+  .phone .gh span{opacity:.7;transition:transform .15s}
+  .phone .grp.open .gh span{transform:rotate(180deg)}
+  .phone .gb{display:none;flex-wrap:wrap;gap:14px 4px;padding:4px 4px 12px}
+  .phone .grp.open .gb{display:flex}
+  .phone .sec{padding:0 4px;border-left:0;max-width:100%}
+  .phone .bpm{padding:6px 8px;gap:6px;min-width:0}
+  .phone #bpmNum{width:70px;height:38px;font-size:28px}
+  .phone .bpm .step{width:32px;height:38px;font-size:18px}
+  .phone #tapBtn{height:38px;min-width:48px;font-size:11px}
+  .phone .bpm .lab0{font-size:8.5px}
+  .phone .sec .row{flex-wrap:wrap}
+  .phone .kbrow{position:sticky;bottom:0;z-index:6;background:#1c1e22;margin:0 -8px;padding:6px 8px max(6px,env(safe-area-inset-bottom));border-top:1px solid var(--line);align-items:stretch}
+  .phone .keys{height:clamp(110px,26vh,170px);margin:0}
+  .phone .wheels{gap:6px;margin-right:6px}
+  .phone .wheel{width:26px;height:auto;min-height:100px}
+  .phone .wlab span{font-size:8px}
+  .phone .phoneOct{display:flex;flex-direction:column;gap:6px;margin-right:6px;justify-content:center}
+  .phone .phoneOct button{padding:10px 6px;font-size:10px;letter-spacing:.08em;white-space:nowrap}
+  @media (orientation:portrait){   /* portrait: octave buttons above the keys, so the keys get the full width; wheels hide */
+    .phone .kbrow{flex-wrap:wrap}
+    .phone .wheels{display:none}
+    .phone .phoneOct{order:0;flex:1 0 100%;flex-direction:row;margin:0 0 6px}
+    .phone .phoneOct button{flex:1;padding:8px 6px}
+    .phone .keys{order:1;flex:1 0 100%}
+  }
+  .phoneOct{display:none}
+  .phone .phoneOct{display:flex}
   #rotateHint{display:none;position:fixed;left:8px;right:8px;bottom:max(10px,env(safe-area-inset-bottom));z-index:7;background:#2c2f35ee;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:12px;color:var(--fg);text-align:center}
   @media (orientation:portrait) and (max-width:700px){#rotateHint{display:block}}
   #start{position:fixed;inset:0;background:#15161aee;display:flex;align-items:center;justify-content:center;z-index:9;cursor:pointer;font-size:20px;letter-spacing:.3em;color:var(--fg)}
@@ -211,6 +251,10 @@
 </div></div>
 
 <script>
+// Phone layout: touch device with a short side under 600 px (any iPhone, not iPads). ?phone=1 / ?phone=0 forces it on / off.
+const PHONE=(()=>{ const q=new URLSearchParams(location.search).get('phone'); if(q==='1')return true; if(q==='0')return false;
+  return matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<600; })();
+document.documentElement.classList.toggle('phone',PHONE);
 "use strict";
 const P = {};
 const setters = {}, ctl = {};   // ctl: slider registry, used by MIDI CC control
@@ -707,6 +751,26 @@ SECTIONS.forEach(([title,cls,defs])=>{
     +'<button id="mapReset" title="Back to the standard CC map">Reset CC map</button><div id="learnNote"></div></div>';
   rowC.appendChild(m); }
 const ccTemplateSel=document.getElementById('ccTemplate'), learnBtn=document.getElementById('learnBtn'), knobModeSel=document.getElementById('knobMode'), mapReset=document.getElementById('mapReset'), learnNote=document.getElementById('learnNote');
+// Phone: fold the panels into five cards (one open at a time) and put octave buttons next to the pinned keyboard.
+if(PHONE){
+  const GROUPS=[['Oscillators',['lfo','pwm','dco 1','dco 2','dco 3','sub']],['Filter & envelopes',['hpf','vcf','filter env','vca env']],
+    ['Effects',['chorus','dub delay','reverb']],['Arp / groove',['arp']],['Performance',['voice','tune','bender','mod wheel','out','midi']]];
+  const secs=[...document.querySelectorAll('#grid .sec')], grid=document.getElementById('grid'), cards=[];
+  GROUPS.forEach(([title,keys])=>{
+    const card=document.createElement('div'); card.className='grp';
+    card.innerHTML='<button class="gh" type="button">'+title+'<span>▾</span></button><div class="gb"></div>';
+    const body=card.querySelector('.gb');
+    secs.filter(sc=>{ const h=(sc.querySelector('h2')||{}).textContent||''; return keys.some(k=>h.trim().toLowerCase().startsWith(k)); }).forEach(sc=>body.appendChild(sc));
+    if(body.children.length===1)body.querySelector('h2').style.display='none';   // a one-panel card already has its title
+    card.querySelector('.gh').onclick=()=>{ const open=!card.classList.contains('open'); cards.forEach(c=>c.classList.remove('open')); card.classList.toggle('open',open); setTimeout(fit,0); };
+    cards.push(card); grid.appendChild(card);
+  });
+  grid.querySelectorAll('.srow').forEach(r=>r.remove());
+  const oct=document.createElement('div'); oct.className='phoneOct';
+  oct.innerHTML='<button type="button" id="pOctUp">OCT +</button><button type="button" id="pOctDn">OCT −</button>';
+  document.querySelector('.kbrow').insertBefore(oct,document.querySelector('.kbrow .wheels'));
+  oct.querySelector('#pOctUp').onclick=()=>document.getElementById('octUp').click(); oct.querySelector('#pOctDn').onclick=()=>document.getElementById('octDn').click();
+}
 const DEFAULTS=JSON.parse(JSON.stringify(P));
 // valid options / ranges per control (used to sanitise saved and imported patches)
 const OPTMAP={}, RANGE={}, ALIAS={};
@@ -988,7 +1052,7 @@ function chordName(notes){
 // ---------- on-screen piano: 3 octaves + top C, follows the octave setting ----------
 const KEYMAP={KeyA:0,KeyW:1,KeyS:2,KeyE:3,KeyD:4,KeyF:5,KeyT:6,KeyG:7,KeyY:8,KeyH:9,KeyU:10,KeyJ:11,KeyK:12,KeyO:13,KeyL:14,KeyP:15};
 const LETTER={};Object.keys(KEYMAP).forEach(c=>LETTER[KEYMAP[c]]=c.replace('Key',''));
-const BASE=48, NKEYS=37;     // key i plays midi BASE + 12*octShift + i  (C3..C6 at octave 0)
+const BASE=48, NKEYS=PHONE?25:37;     // key i plays midi BASE + 12*octShift + i  (C3..C6 at octave 0)
 const startMidi=()=>BASE+12*octShift;
 const isBlackIdx=i=>[1,3,6,8,10].includes(i%12);
 const kbd=document.getElementById('kbd'), keyEls=[];
@@ -1779,6 +1843,7 @@ const synthEl=document.getElementById('synth');
 const fitbox=document.getElementById('fitbox');
 function fit(){
   synthEl.style.transform='none';
+  if(PHONE){ fitbox.style.width='100%'; fitbox.style.height='auto'; return; }   // phone: real size, panels fold instead
   const w=synthEl.offsetWidth, h=synthEl.offsetHeight, sc=Math.min(1,(innerWidth-16)/w);
   synthEl.style.transform='scale('+sc+')';
   fitbox.style.width=(w*sc)+'px'; fitbox.style.height=(h*sc)+'px';
