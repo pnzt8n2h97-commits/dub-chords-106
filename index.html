@@ -100,7 +100,7 @@
   .midi{display:flex;flex-direction:column;gap:6px;min-width:130px}
   #midiStatus,#learnNote{font-size:10px;color:var(--dim);max-width:190px}
   #learnNote{min-height:12px}
-  #knobMode{font-size:10.5px;padding:5px 4px}
+  #knobMode,#ccTemplate{font-size:10.5px;padding:5px 4px}
   body.learn .sl{position:relative}
   body.learn .sl::after{content:"";position:absolute;inset:-3px;border-radius:4px;cursor:crosshair;background:#e8672a1a;outline:1px dashed #e8672a99}
   body.learn .sl[data-cc]::after{background:#3fa96a26;outline-color:#3fa96aaa}
@@ -197,7 +197,7 @@
     <kbd>Q</kbd> chords · <kbd>R</kbd> randomize · <kbd>B</kbd> arp on/off · <kbd>M</kbd> arp ↔ chord · <kbd>N</kbd> new groove · <kbd>Z</kbd>/<kbd>X</kbd> octave · hold <kbd>Space</kbd> for delay throw. On a touchscreen just tap and hold the keys.
     Dots mark notes in the chosen scale; out-of-scale notes snap down to the nearest scale note when chords are on.<br>
     Arp / Groove: <b>Classic</b> runs up/down/random through the chord; <b>Smart</b> plays a generated house/techno groove (click steps to edit: off → on → accent). <b>Play</b> switches the same rhythm between single notes (Arp) and chord stabs (Chord). Tempo is shared with the delay.<br>
-    Wheels (left of the keys): Bend springs back, Mod stays put. MIDI: press “Enable MIDI”, then play from a keyboard (notes, pitch bend, mod wheel CC1, sustain pedal CC64). Knobs: CC74 cutoff, CC71 resonance, CC73/75/72 attack/decay/release work out of the box; for anything else press “MIDI Learn”, click a slider, move a knob.
+    Wheels (left of the keys): Bend springs back, Mod stays put. MIDI: press “Enable MIDI”, then play from a keyboard (notes, pitch bend, mod wheel CC1, sustain pedal CC64). Knobs: CC74 cutoff, CC71 resonance, CC73/75/72 attack/decay/release work out of the box; pick your controller in the MIDI box (Akai MPK Mini, Arturia MiniLab 3, Novation Launchkey, Korg nanoKONTROL2) for a ready-made layout; for anything else press “MIDI Learn”, click a slider, move a knob.
   </div>
  </div>
  <div class="cheek"></div>
@@ -655,11 +655,12 @@ SECTIONS.forEach(([title,cls,defs])=>{
 }
 { const m=document.createElement('div'); m.className='sec';
   m.innerHTML='<h2>MIDI</h2><div class="midi"><button id="midiBtn">Enable MIDI</button><div id="midiStatus">Not enabled</div>'
+    +'<select id="ccTemplate" title="CC layout for your controller"></select>'
     +'<button id="learnBtn" class="led" title="Click, then click a slider, then move a knob on your controller">MIDI Learn</button>'
     +'<select id="knobMode" title="How your knobs send values"><option value="abs">Knobs: absolute</option><option value="pickup">Absolute, pickup</option><option value="rel2">Endless: 2\'s complement</option><option value="rel64">Endless: offset 64</option></select>'
     +'<button id="mapReset" title="Back to the standard CC map">Reset CC map</button><div id="learnNote"></div></div>';
   rowC.appendChild(m); }
-const learnBtn=document.getElementById('learnBtn'), knobModeSel=document.getElementById('knobMode'), mapReset=document.getElementById('mapReset'), learnNote=document.getElementById('learnNote');
+const ccTemplateSel=document.getElementById('ccTemplate'), learnBtn=document.getElementById('learnBtn'), knobModeSel=document.getElementById('knobMode'), mapReset=document.getElementById('mapReset'), learnNote=document.getElementById('learnNote');
 const DEFAULTS=JSON.parse(JSON.stringify(P));
 // valid options / ranges per control (used to sanitise saved and imported patches)
 const OPTMAP={}, RANGE={}, ALIAS={};
@@ -1451,14 +1452,28 @@ function onMidi(e){
 // ---------- MIDI CC -> sliders: standard map, MIDI Learn, endless encoders, 14-bit ----------
 // Standard map = the MIDI "sound controller" CCs most controllers use out of the box. Anything else: MIDI Learn.
 const CC_DEFAULT={74:'fc',71:'fq',73:'aA',75:'aD',72:'aR',7:'vol',5:'porta',76:'lfoR',91:'rMix',93:'chMix',94:'dMix'};
+// Factory CC numbers per controller (as documented for each model's default mode) mapped onto this panel: filter and both
+// envelopes first. The CC numbers are the controllers'; the choice of what each knob does here is ours. Edit any with MIDI Learn.
+const CC_TEMPLATES={
+  standard:{name:'Standard CCs (any controller)',map:CC_DEFAULT},
+  mpkmini3:{name:'Akai MPK Mini MK3 (Program 1)',map:{70:'fc',71:'fq',72:'famt',73:'aA',74:'aD',75:'aS',76:'aR',77:'dMix'}},
+  minilab3:{name:'Arturia MiniLab 3 (factory template)',map:{74:'fc',71:'fq',76:'famt',77:'lfoR',93:'chMix',18:'dMix',19:'rMix',16:'porta',82:'aA',83:'aD',85:'aS',17:'aR'}},
+  lkmk3:{name:'Novation Launchkey MK3 (Custom mode 1)',map:{21:'fc',22:'fq',23:'famt',24:'lfoR',25:'dMix',26:'dFb',27:'rMix',28:'porta',
+    71:'aA',72:'aD',73:'aS',74:'aR',75:'fA',76:'fD',77:'fS',78:'fR',79:'vol'}},
+  nano2:{name:'Korg nanoKONTROL2 (CC mode)',map:{16:'fc',17:'fq',18:'famt',19:'lfoR',20:'dMix',21:'dFb',22:'rMix',23:'chMix',
+    0:'aA',1:'aD',2:'aS',3:'aR',4:'fA',5:'fD',6:'fS',7:'fR'}},
+  custom:{name:'Custom (learned)',map:null}
+};
+let ccTpl='standard';
 const MAP_KEY='dubChords106.midiMap.v1';
 let midiMap={}, knobMode='abs', learnOn=false, learnTarget=null;
 const caught={}, lastSet={}, msb={};
-function saveMap(){ try{ localStorage.setItem(MAP_KEY,JSON.stringify({map:midiMap,mode:knobMode})); }catch(e){} }
+function saveMap(){ try{ localStorage.setItem(MAP_KEY,JSON.stringify({map:midiMap,mode:knobMode,tpl:ccTpl})); }catch(e){} }
 function loadMap(){
   let saved=null; try{ saved=JSON.parse(localStorage.getItem(MAP_KEY)); }catch(e){}
   midiMap={}; const src=saved&&saved.map?saved.map:CC_DEFAULT;
   Object.entries(src).forEach(([cc,k])=>{ if(ctl[k]&&cc>=0&&cc<120&&cc!=64)midiMap[cc]=k; });
+  ccTpl=saved&&CC_TEMPLATES[saved.tpl]?saved.tpl:(saved&&saved.map?'custom':'standard');
   knobMode=saved&&['abs','pickup','rel2','rel64'].includes(saved.mode)?saved.mode:'abs';
 }
 function markMapped(){
@@ -1492,7 +1507,7 @@ function status(k,n){ learnNote.textContent=ctl[k].label+' '+Math.round(n*100)+'
 function bindCC(cc,k){
   if(cc===64||cc>=120)return;
   Object.keys(midiMap).forEach(c=>{ if(midiMap[c]===k||c==cc)delete midiMap[c]; });   // one knob per control, one control per knob
-  midiMap[cc]=k; saveMap(); markMapped(); learnNote.textContent='CC'+cc+' = '+ctl[k].label;
+  midiMap[cc]=k; ccTpl='custom'; ccTemplateSel.value=ccTpl; saveMap(); markMapped(); learnNote.textContent='CC'+cc+' = '+ctl[k].label;
   learnTarget=null; Object.values(ctl).forEach(c=>c.w.classList.remove('target'));
 }
 function setLearn(on){
@@ -1507,8 +1522,14 @@ document.addEventListener('click',e=>{
 },true);
 learnBtn.onclick=()=>{ setLearn(!learnOn); learnBtn.blur(); };
 knobModeSel.onchange=()=>{ knobMode=knobModeSel.value; saveMap(); knobModeSel.blur(); };
-mapReset.onclick=()=>{ try{localStorage.removeItem(MAP_KEY)}catch(e){} loadMap(); knobModeSel.value=knobMode; markMapped(); learnNote.textContent='CC map reset'; mapReset.blur(); };
-loadMap(); knobModeSel.value=knobMode; markMapped();
+Object.entries(CC_TEMPLATES).forEach(([id,t])=>{ const o=document.createElement('option'); o.value=id; o.textContent=t.name; ccTemplateSel.appendChild(o); });
+ccTemplateSel.onchange=()=>{
+  const t=CC_TEMPLATES[ccTemplateSel.value]; if(!t||!t.map){ ccTemplateSel.value=ccTpl; return; }
+  ccTpl=ccTemplateSel.value; midiMap={}; Object.entries(t.map).forEach(([cc,k])=>{ if(ctl[k]&&cc!=64)midiMap[cc]=k; });
+  saveMap(); markMapped(); learnNote.textContent=t.name.split(' (')[0]+' map loaded'; ccTemplateSel.blur();
+};
+mapReset.onclick=()=>{ try{localStorage.removeItem(MAP_KEY)}catch(e){} loadMap(); knobModeSel.value=knobMode; ccTemplateSel.value=ccTpl; markMapped(); learnNote.textContent='CC map reset'; mapReset.blur(); };
+loadMap(); knobModeSel.value=knobMode; ccTemplateSel.value=ccTpl; markMapped();
 async function enableMidi(){
   try{
     if(!navigator.requestMIDIAccess){ midiStatus.textContent='MIDI not supported in this browser'; return; }
