@@ -197,7 +197,7 @@
     <kbd>Q</kbd> chords · <kbd>R</kbd> randomize · <kbd>B</kbd> arp on/off · <kbd>M</kbd> arp ↔ chord · <kbd>N</kbd> new groove · <kbd>Z</kbd>/<kbd>X</kbd> octave · hold <kbd>Space</kbd> for delay throw. On a touchscreen just tap and hold the keys.
     Dots mark notes in the chosen scale; out-of-scale notes snap down to the nearest scale note when chords are on.<br>
     Arp / Groove: <b>Classic</b> runs up/down/random through the chord; <b>Smart</b> plays a generated house/techno groove (click steps to edit: off → on → accent). <b>Play</b> switches the same rhythm between single notes (Arp) and chord stabs (Chord). Tempo is shared with the delay.<br>
-    Wheels (left of the keys): Bend springs back, Mod stays put. MIDI: press “Enable MIDI”, then play from a keyboard (notes, pitch bend, mod wheel CC1, sustain pedal CC64). Knobs: CC74 cutoff, CC71 resonance, CC73/75/72 attack/decay/release work out of the box; pick your controller in the MIDI box (Akai MPK Mini, Arturia MiniLab 3, Novation Launchkey, Korg nanoKONTROL2) for a ready-made layout; for anything else press “MIDI Learn”, click a slider, move a knob.
+    Wheels (left of the keys): Bend springs back, Mod stays put. MIDI: press “Enable MIDI”, then play from a keyboard (notes, pitch bend, mod wheel CC1, sustain pedal CC64). Knobs: CC74 cutoff, CC71 resonance, CC73/75/72 attack/decay/release work out of the box; pick your controller in the MIDI box (Akai, Arturia, Novation, Korg, M-Audio, Native Instruments) for a ready-made layout; for anything else press “MIDI Learn”, click a slider, move a knob.
   </div>
  </div>
  <div class="cheek"></div>
@@ -1462,6 +1462,12 @@ const CC_TEMPLATES={
     71:'aA',72:'aD',73:'aS',74:'aR',75:'fA',76:'fD',77:'fS',78:'fR',79:'vol'}},
   nano2:{name:'Korg nanoKONTROL2 (CC mode)',map:{16:'fc',17:'fq',18:'famt',19:'lfoR',20:'dMix',21:'dFb',22:'rMix',23:'chMix',
     0:'aA',1:'aD',2:'aS',3:'aR',4:'fA',5:'fD',6:'fS',7:'fR'}},
+  keylab3:{name:'Arturia KeyLab / Essential MK3 (user template)',map:{74:'fc',71:'fq',76:'famt',77:'lfoR',93:'chMix',18:'dMix',19:'rMix',16:'dFb',17:'porta',
+    73:'aA',75:'aD',79:'aS',72:'aR',80:'fA',81:'fD',82:'fS',83:'fR',85:'vol'}},
+  mpk249:{name:'Akai MPK249 (preset 30, C bank; faders: Learn)',map:{83:'fc',85:'fq',86:'famt',87:'aA',88:'aD',89:'aS',90:'aR',91:'dMix'}},
+  oxygen:{name:'M-Audio Oxygen Pro (preset 16)',map:{44:'fc',45:'fq',46:'famt',47:'aA',62:'aD',63:'aS',75:'aR',76:'dMix'}},
+  nikk3:{name:'Native Instruments Kontrol S MK3 (MIDI mode)',map:{14:'fc',15:'fq',16:'famt',17:'aA',18:'aD',19:'aS',20:'aR',21:'dMix',
+    22:'fA',23:'fD',24:'fS',25:'fR',26:'lfoR',27:'chMix',28:'rMix',29:'porta'}},
   custom:{name:'Custom (learned)',map:null}
 };
 let ccTpl='standard';
