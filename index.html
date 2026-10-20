@@ -24,6 +24,8 @@
   .cheek{width:38px;flex:none;background:linear-gradient(90deg,#4a2a14,#7a4a26 40%,#5a3318);border-left:1px solid #00000066;border-right:1px solid #00000066}
   .body{background:linear-gradient(#34373e,var(--panel) 30%,var(--panel2));padding:18px 24px 16px}
   header{display:flex;align-items:center;gap:22px;margin-bottom:14px}
+  .fsTop{flex:none;padding:7px 12px;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+  #fsTip{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:10;max-width:min(92vw,340px);background:#2c2f35;border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:12.5px;line-height:1.45;text-align:center;box-shadow:0 8px 30px #000a}
   .logo{font-size:28px;font-weight:800;letter-spacing:.12em;font-style:italic;white-space:nowrap}
   .logo small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.35em;font-style:normal;color:var(--dim)}
   .stripe{flex:1;height:10px;border-radius:1px;background:linear-gradient(90deg,#f2b632 0 25%,var(--orange) 25% 50%,var(--red) 50% 75%,var(--blue) 75%)}
@@ -159,6 +161,7 @@
   <header>
     <div class="logo">DUB CHORDS 106<small>DUAL-CHORUS POLY SYNTHESIZER</small></div>
     <div class="stripe"></div>
+    <button id="fsBtn" class="fsTop" title="Hide the browser bars (Esc to leave)" style="display:none">Full screen</button>
     <div class="bpm" title="Tempo: drag the number, click to type, or use − / +  (Shift = 5)">
       <div><div class="lab0">Tempo (BPM)</div>
         <div class="bpmrow"><button class="step" id="bpmDn">&minus;</button><input id="bpmNum" type="text" inputmode="decimal" value="124" maxlength="5" aria-label="Tempo in BPM"><button class="step" id="bpmUp">+</button></div></div>
@@ -699,7 +702,6 @@ SECTIONS.forEach(([title,cls,defs])=>{
 { const m=document.createElement('div'); m.className='sec';
   m.innerHTML='<h2>MIDI</h2><div class="midi"><button id="midiBtn">Enable MIDI</button><div id="midiStatus">Not enabled</div>'
     +'<select id="ccTemplate" title="CC layout for your controller"></select>'
-    +'<button id="fsBtn" title="Hide the browser bars (Esc to leave)" style="display:none">Full screen</button>'
     +'<button id="learnBtn" class="led" title="Click, then click a slider, then move a knob on your controller">MIDI Learn</button>'
     +'<select id="knobMode" title="How your knobs send values"><option value="abs">Knobs: absolute</option><option value="pickup">Absolute, pickup</option><option value="rel2">Endless: 2\'s complement</option><option value="rel64">Endless: offset 64</option></select>'
     +'<button id="mapReset" title="Back to the standard CC map">Reset CC map</button><div id="learnNote"></div></div>';
@@ -1756,12 +1758,17 @@ document.getElementById('start').onclick=function(){ensureAudio();this.remove()}
 // Edgeless use: installed as an app (home screen / Chrome "Install") it opens without browser bars; in a plain desktop tab, Full screen does the same.
 { const fsBtn=document.getElementById('fsBtn'), de=document.documentElement;
   const inApp=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
-  const can=de.requestFullscreen||de.webkitRequestFullscreen;
-  if(can&&!inApp&&!/Electron/.test(navigator.userAgent)){ fsBtn.style.display='';   // the Mac app has its own full-screen button
-    fsBtn.onclick=()=>{ const on=document.fullscreenElement||document.webkitFullscreenElement;
-      try{ on?(document.exitFullscreen||document.webkitExitFullscreen).call(document):can.call(de); }catch(e){} fsBtn.blur(); };
-    const sync=()=>{ fsBtn.textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'Exit full screen':'Full screen'; setTimeout(fit,100); };
-    document.addEventListener('fullscreenchange',sync); document.addEventListener('webkitfullscreenchange',sync); }
+  const can=de.requestFullscreen||de.webkitRequestFullscreen, isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(!inApp&&!/Electron/.test(navigator.userAgent)){      // the Mac app has its own full-screen button; an installed app is already edgeless
+    if(can){ fsBtn.style.display='';
+      fsBtn.onclick=()=>{ const on=document.fullscreenElement||document.webkitFullscreenElement;
+        try{ on?(document.exitFullscreen||document.webkitExitFullscreen).call(document):can.call(de); }catch(e){} fsBtn.blur(); };
+      const sync=()=>{ fsBtn.textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'Exit full screen':'Full screen'; setTimeout(fit,100); };
+      document.addEventListener('fullscreenchange',sync); document.addEventListener('webkitfullscreenchange',sync); }
+    else if(isIOS){ fsBtn.style.display='';                // iPhone Safari has no full-screen API: installing is the way
+      fsBtn.onclick=()=>{ if(document.getElementById('fsTip'))return; const t=document.createElement('div'); t.id='fsTip';
+        t.innerHTML='For full screen: tap <b>Share</b>, then <b>Add to Home Screen</b>, and open it from the icon.'; document.body.appendChild(t);
+        setTimeout(()=>t.remove(),6000); t.onclick=()=>t.remove(); fsBtn.blur(); }; } }
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 document.getElementById('rotateHint').onclick=function(){this.remove()};
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&ctx&&ctx.state!=='running'&&ctx.state!=='closed'){ try{ctx.resume()}catch(e){} } });
