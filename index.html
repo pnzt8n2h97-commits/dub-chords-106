@@ -200,7 +200,7 @@
     Computer keys: <kbd>A</kbd><kbd>W</kbd><kbd>S</kbd><kbd>E</kbd><kbd>D</kbd><kbd>F</kbd><kbd>T</kbd><kbd>G</kbd><kbd>Y</kbd><kbd>H</kbd><kbd>U</kbd><kbd>J</kbd><kbd>K</kbd><kbd>O</kbd><kbd>L</kbd><kbd>P</kbd> (orange letters on the piano) ·
     <kbd>Q</kbd> chords · <kbd>R</kbd> randomize · <kbd>B</kbd> arp on/off · <kbd>M</kbd> arp ↔ chord · <kbd>N</kbd> new groove · <kbd>Z</kbd>/<kbd>X</kbd> octave · hold <kbd>Space</kbd> for delay throw. On a touchscreen just tap and hold the keys.
     Dots mark notes in the chosen scale; out-of-scale notes snap down to the nearest scale note when chords are on.<br>
-    Arp / Groove: <b>Classic</b> runs up/down/random through the chord; <b>Smart</b> plays a generated house/techno groove (click steps to edit: off → on → accent). <b>Play</b> switches the same rhythm between single notes (Arp) and chord stabs (Chord). Tempo is shared with the delay.<br>
+    Arp / Groove: <b>Smart</b> plays a generated house/techno groove; <b>Manual</b> is yours: click steps (off → on → accent → ghost), shift-click for octave, right-click for tie length. The row of boxes under the steps picks each step's chord note, or A (auto) to follow Direction and Range, so ALL STEPS ON gives a plain up/down/random arpeggio. <b>Play</b> switches the same rhythm between single notes (Arp) and chord stabs (Chord). Tempo is shared with the delay.<br>
     Wheels (left of the keys): Bend springs back, Mod stays put. MIDI: press “Enable MIDI”, then play from a keyboard (notes, pitch bend, mod wheel CC1, sustain pedal CC64). Knobs: CC74 cutoff, CC71 resonance, CC73/75/72 attack/decay/release work out of the box; pick your controller in the MIDI box (Akai, Arturia, Novation, Korg, M-Audio, Native Instruments) for a ready-made layout; for anything else press “MIDI Learn”, click a slider, move a knob.
   </div>
  </div>
@@ -338,7 +338,7 @@ const ARPDEFS=[
   {k:'arpOn',label:'Arp (B)',t:'btns',opts:['Off','On'],v:'Off',on:()=>arpSync()},
   {k:'arpHold',label:'Hold',t:'btns',opts:['Off','Hold'],v:'Off',on:()=>arpHoldChanged()},
   {k:'arpPlay',label:'Play (M)',t:'btns',opts:['Arp','Chord'],v:'Arp'},
-  {k:'arpStyle',label:'Pattern',t:'btns',opts:['Classic','Smart','Manual'],v:'Smart',on:()=>{ if(P.arpStyle==='Manual')seedManualNotes(); drawSteps(); }},
+  {k:'arpStyle',label:'Pattern',t:'btns',opts:['Smart','Manual'],v:'Smart',alias:{Classic:'Manual'},on:()=>{ if(P.arpStyle==='Manual')seedManualNotes(); drawSteps(); }},
   {k:'arpGate',label:'Gate',min:.05,max:1,step:.01,v:.5,fmt:v=>Math.round(v*100)+'%'},
   {k:'arpSwing',label:'Swing',min:50,max:75,step:1,v:50,fmt:v=>Math.round(v)+'%'},
   {k:'bpm',label:'Tempo',min:40,max:200,step:1,v:124,fmt:v=>Math.round(v)+'bpm',on:()=>updDelay()},
@@ -441,16 +441,16 @@ function stepColour(vel){
 }
 function arpFire(t,si,sd){
   const played=arpNotes(); if(!played.length)return;
-  const manual=P.arpStyle==='Manual', smart=P.arpStyle!=='Classic', chordMode=P.arpPlay==='Chord';
-  let vel=.8,len=1,oct=0;
-  if(smart){ const x=arp.pat.steps[si]; if(!x.on)return; vel=x.vel; len=x.len; oct=x.oct; }
+  const manual=P.arpStyle==='Manual', chordMode=P.arpPlay==='Chord', x=arp.pat.steps[si];
+  if(!x.on)return;
+  const vel=x.vel, len=x.len, oct=x.oct;
   const sorted=played.slice().sort((a,b)=>a-b);
   let notes;
   if(chordMode) notes=sorted;
-  else if(smart){ const L=sorted.length, m=arp.pat.motif, i=manual?(arp.pat.steps[si].n|0):m[arp.hit%m.length]; notes=[sorted[((i%L)+L)%L]+12*Math.floor(i/L)+12*oct]; }
-  else notes=[classicNote(played)];
+  else if(manual&&x.n===undefined) notes=[classicNote(played)+12*oct];   // auto: Direction and Range pick the note
+  else { const L=sorted.length, m=arp.pat.motif, i=manual?x.n:m[arp.hit%m.length]; notes=[sorted[((i%L)+L)%L]+12*Math.floor(i/L)+12*oct]; }
   arp.hit++;
-  const col=stepColour(smart?vel:null), from=arp.prev, gateAt=t+sd*(len-1+P.arpGate);
+  const col=stepColour(vel), from=arp.prev, gateAt=t+sd*(len-1+P.arpGate);
   const scale=.55/Math.sqrt(notes.length)*col.amp;               // same level as holding the key, unless accent/ghost
   // sub: under the chord root in Chord mode, under every note in Arp mode; LFO delay counts from the chord press
   notes.forEach((m,idx)=>makeVoice(m,t+(chordMode?idx*P.strum/1000:0),scale,chordMode?idx===0:true,from?from[Math.min(idx,from.length-1)]:null,col.oct,gateAt,arp.lfoT0));
@@ -514,49 +514,50 @@ function mutateGroove(){
   }
   fixTies(st); arp.pat.steps=st; setArp('arpStyle','Smart'); drawSteps();
 }
-// Manual pattern: each step is rhythm (off / on / accent / ghost) plus the chord note it plays (n: 0 = lowest held note,
-// past the chord's size it climbs an octave), an octave shift and a tie length.
-function enterManual(){ if(P.arpStyle==='Classic'){ setArp('arpStyle','Manual'); seedManualNotes(); } }   // placing steps by hand means Manual, not a silent jump to Smart
-function seedManualNotes(){   // switching to Manual keeps the notes the current groove was playing
+// Manual pattern: you place the steps (off / on / accent / ghost, octave, tie). Each step's note is either auto, which follows
+// Direction and Range like a plain arpeggio, or pinned to a chord note (n: 0 = lowest held note, past the chord's size it
+// climbs an octave). All steps on with auto notes is the old Classic arp.
+function seedManualNotes(){   // switching Smart -> Manual keeps the notes the groove was playing
   const st=arp.pat.steps, m=arp.pat.motif; let h=0;
-  st.forEach(x=>{ if(x.n===undefined)x.n=x.on?clamp(m[h++%m.length],0,8):0; });
+  if(st.some(x=>x.n!==undefined))return;                 // already has pinned notes
+  st.forEach(x=>{ if(x.on)x.n=clamp(m[h++%m.length],0,8); });
 }
+function allStepsOn(){ arp.pat.steps=Array.from({length:16},()=>({on:true,vel:.8,len:1,oct:0})); arp.hit=0; drawSteps(); }
+function autoNotes(){ arp.pat.steps.forEach(x=>{ delete x.n; }); drawSteps(); }
 function stepClick(i,e){   // off -> on -> accent -> ghost -> off; shift-click: octave 0 -> up -> down -> 0
-  enterManual();
   const st=arp.pat.steps, x=st[i];
   if(e&&e.shiftKey){ if(x.on)x.oct=x.oct>0?-1:x.oct<0?0:1; }
-  else if(!x.on) st[i]={on:true,vel:.8,len:1,oct:0,n:x.n|0};
+  else if(!x.on) st[i]={on:true,vel:.8,len:1,oct:0,...(x.n!==undefined?{n:x.n}:{})};
   else if(x.vel>=.6&&x.vel<1) x.vel=1;
   else if(x.vel>=1) x.vel=.45;
   else st[i]=OFF();
   fixTies(st); drawSteps();
 }
 function stepLen(i){   // right-click: tie length 1 -> 2 -> ... up to the next hit, then back to 1
-  enterManual();
   const st=arp.pat.steps, x=st[i]; if(!x.on)return;
   let room=1; while(i+room<16&&!st[i+room].on&&room<8)room++;
   x.len=x.len+1>room?1:x.len+1; fixTies(st); drawSteps();
 }
-function noteClick(i,dir){   // the chord note a step plays: 1..9
+function noteClick(i,dir){   // the chord note a step plays: A (auto), then 1..9
   const x=arp.pat.steps[i]; if(!x.on)return;
-  x.n=((x.n|0)+dir+9)%9; drawSteps();
+  const k=((x.n===undefined?0:x.n+1)+dir+10)%10; if(k===0)delete x.n; else x.n=k-1; drawSteps();
 }
 function drawSteps(){
   if(!arpGridEl)return;
-  const smart=P.arpStyle!=='Classic', manual=P.arpStyle==='Manual', st=arp.pat.steps; let tie=0;
+  const manual=P.arpStyle==='Manual', st=arp.pat.steps; let tie=0;
   arpCells.forEach((c,i)=>{
     const x=st[i]; let cls='stp'+(i%4===0?' beat':'');
-    if(!smart) cls+=' cls';
-    else if(x.on){ cls+=' on'+(x.vel>=1?' acc':x.vel<.6?' ghost':'')+(x.oct>0?' up':x.oct<0?' dn':''); tie=x.len-1; }
+    if(x.on){ cls+=' on'+(x.vel>=1?' acc':x.vel<.6?' ghost':'')+(x.oct>0?' up':x.oct<0?' dn':''); tie=x.len-1; }
     else if(tie>0){ cls+=' tie'; tie--; }
     if(i===arpHead)cls+=' now';
     c.className=cls;
   });
   arpGridEl.classList.toggle('off',!arp.on);
   arpGridEl.parentElement.classList.toggle('manual',manual);
-  arpNoteEls.forEach((c,i)=>{ const x=st[i]; c.textContent=x.on?(x.n|0)+1:'·'; c.classList.toggle('off',!x.on); });
-  const gb=document.getElementById('grooveBtn'), mb=document.getElementById('mutateBtn');   // Manual steps are never regenerated
-  if(gb){ gb.disabled=mb.disabled=manual; gb.title=mb.title=manual?'Manual pattern: your steps are never changed. Switch to Smart to generate grooves.':''; }
+  arpNoteEls.forEach((c,i)=>{ const x=st[i]; c.textContent=x.on?(x.n===undefined?'A':x.n+1):'·'; c.classList.toggle('off',!x.on); });
+  const gb=document.getElementById('grooveBtn'), mb=document.getElementById('mutateBtn');   // Manual steps are never regenerated: the buttons become step tools
+  if(gb){ gb.textContent=manual?'ALL STEPS ON':'NEW GROOVE (N)'; mb.textContent=manual?'AUTO NOTES':'MUTATE';
+    gb.title=manual?'Every step on, notes follow Direction and Range (a plain arpeggio)':''; mb.title=manual?'Keep your rhythm, let Direction and Range choose the notes':''; }
 }
 function setPlayhead(i){ if(i===arpHead)return; arpHead=i; arpCells.forEach((c,j)=>c.classList.toggle('now',j===i)); }
 (function arpAnim(){
@@ -653,8 +654,8 @@ SECTIONS.forEach(([title,cls,defs])=>{
     nt.addEventListener('contextmenu',e=>e.preventDefault());
     box.querySelector('#arpNotes').appendChild(nt); arpNoteEls.push(nt);
   }
-  box.querySelector('#grooveBtn').onclick=function(){newGroove();this.blur()};
-  box.querySelector('#mutateBtn').onclick=function(){mutateGroove();this.blur()};
+  box.querySelector('#grooveBtn').onclick=function(){P.arpStyle==='Manual'?allStepsOn():newGroove();this.blur()};
+  box.querySelector('#mutateBtn').onclick=function(){P.arpStyle==='Manual'?autoNotes():mutateGroove();this.blur()};
   drawSteps();
 }
 { const m=document.createElement('div'); m.className='sec';
@@ -1611,7 +1612,8 @@ function cleanPatch(o){
     else if(OPTMAP[k]){ const vv=(ALIAS[k]&&ALIAS[k][v])||v; if(OPTMAP[k].includes(vv)) c[k]=vv; }
   });
   if('chordOn' in o)c.chordOn=!!o.chordOn;
-  if(o.groove){ const g=cleanGroove(o.groove); if(g)c.groove=g; }
+  if(o.arpStyle==='Classic'){ const g=cleanGroove({steps:Array.from({length:16},()=>({on:true,vel:.8,len:1,oct:0})),motif:[0,1,2,3]}); if(g)c.groove=g; }   // old Classic = Manual, every step on, auto notes
+  else if(o.groove){ const g=cleanGroove(o.groove); if(g)c.groove=g; }
   return c;
 }
 const BADNAMES=new Set(['__proto__','constructor','prototype']);
@@ -1629,7 +1631,7 @@ function fillUser(selectName){
   if(selectName&&userPatches[selectName])userSel.value=selectName;
 }
 function snapshot(){ const o={}; Object.keys(setters).forEach(k=>o[k]=P[k]); o.chordOn=!!P.chordOn; o.groove=JSON.parse(JSON.stringify(arp.pat)); return o; }
-function loadSnapshot(o){ applyParams(o); if('chordOn' in o){ P.chordOn=!!o.chordOn; chordBtn.classList.toggle('on',P.chordOn); }
+function loadSnapshot(o){ const wasClassic=o.arpStyle==='Classic'; if(wasClassic)o=Object.assign({},o,{arpStyle:'Manual'}); applyParams(o); if(wasClassic){ allStepsOn(); delete o.groove; } if('chordOn' in o){ P.chordOn=!!o.chordOn; chordBtn.classList.toggle('on',P.chordOn); }
   if(o.groove){ const g=cleanGroove(o.groove); if(g){ arp.pat=g; drawSteps(); } } }
 function loadSelected(){ const n=userSel.value; if(n&&userPatches[n]){ loadSnapshot(userPatches[n]); userName.value=n; } }
 document.getElementById('userSave').onclick=function(){
