@@ -212,6 +212,11 @@
   body.juno #rowC .sec[data-t="Voice"],body.juno #rowC .sec[data-t="Tune"],body.juno #rowC .sec[data-t="Bender"],body.juno #rowC .sec[data-t="Mod wheel"],body.juno #rowC .sec[data-t="Out"]{display:none}
   body.juno #junoRow{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:14px;padding:0 0 18px;--fg:#f4f4ef;--dim:#b8bbbf;--line:#7a7d82;--cap:#ececE6;border-bottom:0}
   #junoRow .jstripe{flex:none;height:5px;border-radius:2px;background:linear-gradient(90deg,#e8672a 0 25%,#f2b632 25% 50%,#d6372f 50% 75%,#2f7fc1 75%);margin-bottom:-2px}
+  #junoRow .jpanel.jdm{display:none}
+  body.dm #junoRow .jpanel.jj{display:none}
+  body.dm #junoRow .jpanel.jdm{display:flex;flex-wrap:wrap;width:0;min-width:100%;row-gap:18px}
+  .jsend[data-m=dm] [data-for=juno],.jsend[data-m=juno] [data-for=dm]{display:none}
+  body.dm #junoRow .jstripe{background:linear-gradient(90deg,#2f7fc1 0 34%,#6b7076 34% 66%,#e8672a 66%)}
   #junoRow .jpanel{flex:none;display:flex;flex-wrap:nowrap;align-items:flex-start;background:linear-gradient(#3c3e42,#303236);border:1px solid #000;border-radius:5px;padding:16px 8px 14px;box-shadow:inset 0 1px 0 #ffffff1c,0 2px 8px #0008}
   #junoRow .jfx{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:flex-start;background:#26282b;border:1px solid #000;border-radius:5px;padding:14px 8px 12px;opacity:.96}
   #junoRow .sec{padding:0 11px}
@@ -365,6 +370,7 @@
       <button id="rndBtn">RANDOMIZE (R)</button>
       <button id="rndScaleBtn">RANDOM SCALE</button>
       <button id="junoView" class="led" title="Hear this patch the way a Juno-106 could play it: one oscillator (saw + pulse), one envelope, no delay or reverb">JUNO VIEW</button>
+      <button id="dmView" class="led" title="Hear this patch the way a Behringer DeepMind 6 / 12 could play it: two oscillators (saw + pulse), separate filter and amp envelopes, no sub oscillator">DEEPMIND VIEW</button>
     </div>
     <div class="tg">
       <div><div class="tabs"><button id="tabPre" class="tab on">Presets</button><button id="tabJuno" class="tab">Juno 106</button><button id="tabDub" class="tab">Dub Stabs</button><button id="tabPad" class="tab">Dub Pads</button><button id="tabBass" class="tab">Bass</button><button id="tabUser" class="tab">User</button></div>
@@ -1009,11 +1015,12 @@ function applyParamsRaw(set){
 // While JUNO VIEW is on, every patch that is loaded is translated first (see junoTranslate), so you can browse patches and hear each one as a Juno.
 const juno={on:false,base:null};
 const JUNO_ENV={aA:'fA',aD:'fD',aS:'fS',aR:'fR'};
+const dm={on:false,base:null};     // DEEPMIND VIEW: same idea as the Juno view, with the DeepMind's rules (see dmTranslate)
 function applyParams(set){
-  if(!juno.on){ applyParamsRaw(set); return; }
-  const keep=[...PERF,'scale','rootKey','cSize','chType','vol'], rest=withoutKeys(set,keep), live={};
+  if(!juno.on&&!dm.on){ applyParamsRaw(set); return; }
+  const V=juno.on?juno:dm, keep=[...PERF,'scale','rootKey','cSize','chType','vol'], rest=withoutKeys(set,keep), live={};
   keep.forEach(k=>{ if(k in set)live[k]=set[k]; });
-  Object.assign(juno.base,rest); junoApply(); if(Object.keys(live).length)applyParamsRaw(live);
+  Object.assign(V.base,rest); if(juno.on)junoApply(); else dmApply(); if(Object.keys(live).length)applyParamsRaw(live);
 }
 const presetSel=document.getElementById('preset');
 Object.keys(PRESETS).forEach(n=>{const o=document.createElement('option');o.textContent=n;presetSel.appendChild(o)});
@@ -1928,6 +1935,7 @@ function onMidi(e){
   else if(cmd===0x80||(cmd===0x90&&d2===0)) release('m'+d1);
   else if(cmd===0xE0){ const v=clamp(((d2<<7)|d1)-8192,-8192,8191)/8192; bendW.set(v); setBend(v); }
   else if(cmd===0xB0){
+    if(typeof dmRecvCC==='function'&&dmRecvCC(d))return;     // NRPN from a DeepMind's faders
     if(learnOn&&learnTarget&&d1!==64&&d1<120)midiCC(d1,d2,e.timeStamp);   // MIDI Learn takes any CC, the mod wheel's included
     else if(d1===1&&!midiMap[1]){ modW.set(d2/127); setMod(d2/127); }
     else if(d1===64) setSustain(d2>=64);
@@ -2528,7 +2536,7 @@ function jbtns(sec,label,items,cls){ const w=document.createElement('div'); w.cl
 function jsel(sec,label,k,opts){ const w=document.createElement('div'); w.className='sel'; w.innerHTML=`<span class="lab">${label}</span>`;
   const e=document.createElement('select'); opts.forEach(o=>{const x=document.createElement('option');x.value=o;x.textContent=o;e.appendChild(x)});
   e.onchange=()=>{ setters[k](e.value); const d=DEFS[k]; d&&d.on&&d.on(); e.blur(); }; jsync.push(()=>{e.value=P[k]}); w.appendChild(e); sec.top.appendChild(w); }
-const jstripe=document.createElement('div'); jstripe.className='jstripe'; const jmain=document.createElement('div'), jfx=document.createElement('div'); jmain.className='jpanel'; jfx.className='jfx';
+const jstripe=document.createElement('div'); jstripe.className='jstripe'; const jmain=document.createElement('div'), jfx=document.createElement('div'); jmain.className='jpanel jj'; jfx.className='jfx';
 jrow.append(jstripe,jmain);
 { let c=jsec('Controller'); jsel(c,'Voice','vmode',['Poly 1','Poly 2','Unison']); jsl(c,'porta','tune','bendDco','bendVcf',['modVib','Mod DCO'],['modVcf','Mod VCF']);
   c=jsec('LFO'); jsl(c,['lfoR','Rate'],['lfoDel','Delay']);
@@ -2595,18 +2603,19 @@ function junoSendBuild(){
     await junoSendList([...up,...down,cur].map(x=>[5,j7(x)]),45); jstat('Test done. Did the cutoff move? If a different control moved, open "If the test moves the wrong control".'); junoBtnState(); };
 }
 { const b=document.createElement('div'); b.className='jsend';
-  b.innerHTML=`<h3>Juno 106 link<em>EXPERIMENTAL</em></h3>
+  b.innerHTML=`<h3><span class="jt">Juno 106 link</span><em>EXPERIMENTAL</em></h3>
   <div class="jwarn"><b>Experimental.</b> Sends live values only, nothing is saved. The sound will differ. Back up first. Use at your own risk.</div>
   <div class="jgrp"><button class="jconn" title="Opens the MIDI connection both ways: sends to the Juno and listens to it">Connect MIDI!</button>
     <label>Output <select class="jout"><option value="">not connected</option></select></label>
-    <label>Juno channel <select class="jch">${[...Array(16)].map((_,i)=>`<option>${i+1}</option>`).join('')}</select></label>
+    <label><span class="jtn">Juno</span> channel <select class="jch">${[...Array(16)].map((_,i)=>`<option>${i+1}</option>`).join('')}</select></label>
     <label><input type="checkbox" class="jok"> I understand!</label></div>
   <div class="jgrp"><span class="jgl">SEND</span><button class="jtest" disabled>Test link!</button><button class="jsendb" disabled>Send this sound!</button>
     <div class="jstat">Press Connect MIDI, choose the interface, tick the box.</div></div>
-  <div class="jgrp"><span class="jgl">RECEIVE</span><button class="jrxb on" disabled title="The Juno's faders and buttons move this panel">Receive ON!</button>
+  <div class="jgrp"><span class="jgl">RECEIVE</span><button class="jrxb on" disabled title="The synth's faders and buttons move this panel">Receive ON!</button>
     <div class="jstat jrecv">From the Juno: nothing received yet</div></div>
   <details><summary>What was sent</summary><pre class="jvals">nothing yet</pre></details>
-  <details><summary>If the test moves the wrong control</summary>The spec's own example disagrees with its table by one control number. If the cutoff test moves a different control, pick +1 here and test again, then tell me what moved. <label>Control numbers <select class="jshift"><option value="0">as documented</option><option value="1">shifted +1</option></select></label></details>`;
+  <details data-for="dm"><summary>Set up the DeepMind first</summary>On the DeepMind open the global MIDI settings and set <b>MIDI Control</b> (USB and/or MIDI) to <b>NRPN</b>. This app does not change any setting on the synth. Receiving also needs the DeepMind to send its fader moves as NRPN. The value scale is an estimate and the OSC 2 pitch is not sent (see "What was sent").</details>
+  <details data-for="juno"><summary>If the test moves the wrong control</summary>The spec's own example disagrees with its table by one control number. If the cutoff test moves a different control, pick +1 here and test again, then tell me what moved. <label>Control numbers <select class="jshift"><option value="0">as documented</option><option value="1">shifted +1</option></select></label></details>`;
   const q=c=>b.querySelector(c);
   Object.assign(jui,{conn:q('.jconn'),out:q('.jout'),ch:q('.jch'),ok:q('.jok'),test:q('.jtest'),send:q('.jsendb'),stat:q('.jstat'),recv:q('.jrecv'),rxb:q('.jrxb'),vals:q('.jvals'),shift:q('.jshift')});
   try{ jui.ch.value=localStorage.getItem('dubChords106.junoCh')||'1'; }catch(e){}
@@ -2667,17 +2676,154 @@ function junoSync(){ jsync.forEach(f=>f()); }
 function junoPanel(on){ document.body.classList.toggle('juno',on); if(on)junoSync(); fit(); }
 // Both views get the same natural width (the wider of the two), so switching never changes the scale or the space the page uses
 function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.minWidth=''; synthEl.style.transform='none';
-  const was=document.body.classList.contains('juno'); let w=synthEl.offsetWidth;
-  document.body.classList.toggle('juno',!was); w=Math.max(w,synthEl.offsetWidth); document.body.classList.toggle('juno',was);
+  const cl=document.body.classList, wasJ=cl.contains('juno'), wasD=cl.contains('dm'); let w=0;
+  [[0,0],[1,0],[1,1]].forEach(([j,d])=>{ cl.toggle('juno',!!j); cl.toggle('dm',!!d); w=Math.max(w,synthEl.offsetWidth); }); cl.toggle('juno',wasJ); cl.toggle('dm',wasD);
   synthEl.style.width=(w+80)+'px'; document.body.dataset.locked='1'; fit(); }   // +80: headroom for text that grows later (chord name, status lines)
    // a fixed width: later text changes can't move the scale
 function junoSet(on){
   if(on===juno.on)return;
+  if(on&&dm.on)dmSet(false);
   if(on){ juno.base=withoutKeys(Object.fromEntries(Object.keys(setters).map(k=>[k,P[k]])),[...PERF,'scale','rootKey','cSize','chType','vol']); juno.on=true; junoApply(); junoPanel(true); junoNote.style.display=''; }
   else{ juno.on=false; applyParamsRaw(juno.base); juno.base=null; junoPanel(false); junoNote.style.display='none'; }
   junoBtn.classList.toggle('on',on);
 }
 junoBtn.onclick=function(){ junoSet(!juno.on); this.blur(); };
+
+// ---------- DEEPMIND VIEW: this patch, the way a Behringer DeepMind 6 / 12 could play it ----------
+// A preview, not a copy. From the NRPN list of the DeepMind 12 (the 6 has the same sound engine, with 6 voices): OSC 1 is saw and / or pulse with PWM,
+// OSC 2 is one more oscillator (modelled here as a sawtooth: its waveform is not in the documentation I found), noise, NO sub oscillator, a resonant
+// low-pass plus a separate high-pass, SEPARATE envelopes for filter and amp (the DeepMind has three; the third, the mod envelope, is not modelled),
+// two LFOs (one here), and its own four effects (not modelled: ours stay as they are). What cannot be kept is listed under the buttons.
+function dmTranslate(p){
+  const q={}, gone=[];
+  const osc=[1,2,3].map(i=>({w:p['o'+i+'w'],o:p['o'+i+'o'],l:p['o'+i+'l'],d:p['o'+i+'d']})).filter(x=>x.l>.02).sort((a,b)=>b.l-a.l);
+  const A=osc[0]||{w:'sawtooth',o:0,l:.6,d:0}, rest=osc.slice(1);
+  const main=A.o; let saw=A.w==='sawtooth'?A.l:0, pulse=A.w==='square'?A.l:0;
+  if(A.w==='triangle'||A.w==='sine'){ pulse=A.l*.8; gone.push('triangle / sine waves (played as pulse)'); }
+  let two=null;
+  rest.forEach(x=>{
+    if(x.o===main&&x.w==='square'&&!pulse){ pulse=x.l; }
+    else if(x.o===main&&x.w==='sawtooth'&&!saw&&!two){ saw=x.l; }
+    else if(!two){ two=x; if(x.w!=='sawtooth')gone.push('OSC 2 waveform (it is a saw here)'); }
+    else gone.push('a third oscillator layer');
+  });
+  gone.push(...[]);
+  if(p.subL>.02)gone.push('sub oscillator (the DeepMind has none)');
+  Object.assign(q,{o1w:'sawtooth',o1l:saw,o1o:clamp(main,-1,1),o1d:0,o3w:'square',o3l:pulse,o3o:clamp(main,-1,1),o3d:0,subL:0});
+  Object.assign(q,two?{o2w:'sawtooth',o2l:two.l,o2o:clamp(two.o,-1,1),o2d:clamp(two.d-A.d,-50,50)}:{o2w:'sawtooth',o2l:0});
+  if(!saw&&!pulse&&!(two&&two.l))q.o1l=.6;
+  if(osc.some(x=>Math.abs(x.o-main)>1)&&two&&Math.abs(two.o-main)>1)gone.push('OSC 2 more than an octave from OSC 1');
+  if(p.strum>0){ gone.push('strum'); q.strum=0; }
+  if(p.chMode!=='Off'||p.dMix>.02||p.rMix>.02)gone.push('effects: the DeepMind\'s own FX will sound different (not sent)');
+  return {q,gone};
+}
+const dmBtn=document.getElementById('dmView');
+function dmApply(){
+  const r=dmTranslate(dm.base); applyParamsRaw(Object.assign({},dm.base,r.q)); junoSync();
+  junoNote.innerHTML='<b>DeepMind view.</b> Two oscillators (saw + pulse on OSC 1, OSC 2 a saw), no sub, separate filter and amp envelopes.'+(r.gone.length?' <b>Not kept from this patch:</b> '+[...new Set(r.gone)].join(' · ')+'.':' Nothing in this patch had to be dropped.');
+}
+// the panel: same engine, the DeepMind's layout of sections (second copies of the sliders, like the Juno panel)
+const dmMain=document.createElement('div'); dmMain.className='jpanel jdm'; jrow.insertBefore(dmMain,jrow.querySelector('.jsend'));
+{ let c=jsec('Controller',dmMain); jsel(c,'Voice','vmode',['Poly 1','Poly 2','Unison']); jsl(c,'porta','tune','bendDco','bendVcf',['modVib','Mod DCO'],['modVcf','Mod VCF']);
+  c=jsec('LFO 1',dmMain); jsel(c,'Shape','lfoW',['sine','triangle','square','sawtooth']); jsl(c,['lfoR','Rate'],['lfoDel','Delay'],['vib','To DCO'],['lfoD','To VCF']);
+  c=jsec('OSC 1',dmMain); jsl(c,['o1l','Saw'],['o3l','Pulse'],['pw','PW'],['pwMod','PWM LFO']);
+  jbtns(c,'Range',[[-1,"16'"],[0,"8'"],[1,"4'"]].map(([v,t])=>({t,set:()=>{setters.o1o(v);setters.o3o(v)},on:()=>P.o1o===v})));
+  c=jsec('OSC 2',dmMain); jsl(c,['o2l','Level'],['o2d','Detune'],'nzL');
+  jbtns(c,'Range',[[-1,"16'"],[0,"8'"],[1,"4'"]].map(([v,t])=>({t,set:()=>setters.o2o(v),on:()=>P.o2o===v})));
+  c=jsec('HPF',dmMain); jsl(c,['hpf','Freq']);
+  c=jsec('VCF',dmMain); jsl(c,['fc','Freq'],['fq','Res'],['famt','Env'],['fkey','Kybd']);
+  c=jsec('VCF Env',dmMain); jsl(c,['fA','A'],['fD','D'],['fS','S'],['fR','R']);
+  c=jsec('VCA Env',dmMain); jsl(c,['aA','A'],['aD','D'],['aS','S'],['aR','R']);
+  c=jsec('VCA',dmMain); jsl(c,['vol','Level']); jbtns(c,'',['Env','Gate'].map(v=>({t:v,set:()=>setters.vcaMode(v),on:()=>P.vcaMode===v})));
+  c=jsec('Chorus',dmMain); { const has=n=>P.chMode==='I+II'||P.chMode===n;
+    jbtns(c,'',['I','II'].map(n=>({t:n,set:()=>{ const a=has('I')!==(n==='I'), b=has('II')!==(n==='II'); setters.chMode(a&&b?'I+II':a?'I':b?'II':'Off'); updChorus(); },on:()=>has(n)}))); }
+  c=jsec('Delay',dmMain); c.row.parentNode.classList.add('jx'); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
+  jsl(c,['dFb','Feedbk'],['dTone','Tone'],['dMix','Send'],['dWidth','Width']); jfx_(c,'dMix','Delay');
+  c=jsec('Reverb',dmMain); c.row.parentNode.classList.add('jx'); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); jfx_(c,'rMix','Reverb'); }
+// One link panel serves both synths: the labels follow the open view
+function linkMode(m){
+  const b=jrow.querySelector('.jsend'); if(!b)return; b.dataset.m=m;
+  b.querySelector('.jt').textContent=m==='dm'?'DeepMind link':'Juno 106 link'; b.querySelector('.jtn').textContent=m==='dm'?'DeepMind':'Juno';
+  jui.rxb.title='The '+(m==='dm'?'DeepMind':'Juno')+"'s faders and buttons move this panel";
+  jui.recv.textContent='From the '+(m==='dm'?'DeepMind':'Juno')+': nothing received yet'; jui.vals.textContent='nothing yet';
+}
+linkMode('juno');
+{ const oldPanel=junoPanel; junoPanel=function(on){ oldPanel(on); if(on)linkMode('juno'); }; }
+// ---------- SEND TO DEEPMIND (experimental): NRPN messages, one per parameter, live values only (no patch memory is written) ----------
+// NRPN numbers and ranges are from the DeepMind 12 NRPN table (0-255 values go out as CC6 = high bits, CC38 = low 7 bits, my reading of that table).
+// The units (Hz, seconds...) are ESTIMATES: the table gives 0-255 only. OSC 2 pitch is NOT sent (its range is not in the table I found).
+const dm8=x=>Math.max(0,Math.min(255,Math.round(x)));
+const DM_LFO=['sine','triangle','square','sawtooth'];
+function dmValues(){
+  const lfoPwm=P.pwMod>.02, lg=(v,a,b)=>255*jlg(v,a,b);
+  return [
+    [0,lg(P.lfoR,.05,12),'LFO 1 rate'],[1,255*P.lfoDel/3,'LFO 1 delay'],[2,Math.max(0,DM_LFO.indexOf(P.lfoW)),'LFO 1 shape'],
+    [14,P.o1o<0?0:P.o1o>0?2:1,'OSC 1 range'],[15,P.o2o<0?0:P.o2o>0?2:1,'OSC 2 range'],[16,lfoPwm?1:0,'OSC 1 PWM source'],
+    [18,P.o3l>.02?1:0,'OSC 1 pulse'],[19,P.o1l>.02?1:0,'OSC 1 saw'],[21,255*Math.min(1,P.vib/100),'OSC 1 pitch mod depth'],[22,0,'OSC 1 pitch mod: LFO 1'],
+    [25,255*(lfoPwm?P.pwMod:(P.pw-.05)/.9),'OSC 1 PWM depth'],[26,255*P.o2l,'OSC 2 level'],[33,255*Math.min(1,P.nzL),'noise level'],
+    [39,lg(P.fc,40,12000),'VCF frequency'],[40,lg(P.hpf,20,1500),'HPF frequency'],[41,255*Math.sqrt(Math.min(1,P.fq/20)),'VCF resonance'],
+    [42,255*Math.min(1,Math.abs(P.famt)/6),'VCF env depth'],[45,255*Math.min(1,P.lfoD/2400),'VCF LFO depth'],[46,0,'VCF LFO: LFO 1'],[49,255*P.fkey,'VCF keyboard tracking'],
+    [50,P.famt<0?0:1,'VCF env polarity'],
+    [62,lg(P.fA,.001,3),'VCF env attack'],[63,lg(P.fD,.002,12),'VCF env decay'],[64,255*P.fS,'VCF env sustain'],[65,lg(P.fR,.002,12),'VCF env release'],
+    [53,lg(P.aA,.001,3),'VCA env attack'],[54,lg(P.aD,.002,12),'VCA env decay'],[55,255*P.aS,'VCA env sustain'],[56,lg(P.aR,.002,12),'VCA env release'],
+    [80,255*Math.min(.86,P.vol),'VCA level'],[81,255,'VCA env depth']
+  ].map(([n,v,l])=>[n,dm8(v),l]);
+}
+const dmNrpn=(ch,n,v)=>{ const b=0xB0|(ch&15); return [[b,99,n>>7],[b,98,n&127],[b,6,v>>7],[b,38,v&127]]; };
+async function dmSendList(list,gap){ for(const [n,v] of list){ dmNrpn(jchan(),n,v).forEach(m=>jmidi.out.send(m)); await jwait(gap||15); } }
+function dmByHand(){ const t=Math.round(((P.o2o-P.o1o)*1200)+(P.o2d-P.o1d)); return 'OSC 2 pitch NOT sent: set it by hand to '+(t>=0?'+':'')+t+' cents from OSC 1'; }
+{ const oS=jui.send.onclick, oT=jui.test.onclick;
+  jui.send.onclick=async()=>{ if(!dm.on)return oS(); if(!junoReady())return; const v=dmValues(); jui.send.disabled=jui.test.disabled=true; jstat('Sending…');
+    await dmSendList(v,18);
+    jui.vals.textContent=v.map(([n,x,l])=>('NRPN '+n).padEnd(9)+l.padEnd(26)+String(x).padStart(4)).join('\n')+'\n'+dmByHand()+'\nchannel '+(jchan()+1);
+    jstat('Sent '+v.length+' values to channel '+(jchan()+1)+'. Listed under "What was sent".'); junoBtnState(); };
+  jui.test.onclick=async()=>{ if(!dm.on)return oT(); if(!junoReady())return; jui.send.disabled=jui.test.disabled=true; const cur=dmValues().find(x=>x[0]===39)[1];
+    jstat('Sweeping the filter cutoff: hold a note on the DeepMind. It should open and close, then land on the current value.');
+    const up=[...Array(17).keys()].map(i=>Math.min(255,i*16)), down=up.slice().reverse();
+    await dmSendList([...up,...down,cur].map(x=>[39,x]),45); jstat('Test done. Did the cutoff move? If nothing moved, check MIDI Control = NRPN on the DeepMind and the channel.'); junoBtnState(); }; }
+// ---------- the other way: a DeepMind's faders (NRPN) drive this panel ----------
+const dmin={msb:0,lsb:0,sel:null,hi:0,pwmLfo:false,pwm:128};
+const dmx=(v,a,b)=>a*Math.pow(b/a,v/255);
+function dmPwm(){ if(dmin.pwmLfo){ setters.pw(.5); setters.pwMod(Math.max(.05,dmin.pwm/255)); } else { setters.pwMod(0); setters.pw(.05+.9*dmin.pwm/255); } }
+const DM_LABELS=Object.fromEntries(dmValues().map(([n,,l])=>[n,l]));
+function dmApplyControl(n,v){
+  const on=k=>DEFS[k]&&DEFS[k].on&&DEFS[k].on(), set=(k,x)=>{ setters[k](x); on(k); };
+  switch(n){
+    case 0: set('lfoR',dmx(v,.05,12)); break;  case 1: set('lfoDel',3*v/255); break;  case 2: set('lfoW',DM_LFO[Math.min(3,v)]); break;
+    case 14: { const r=[-1,0,1][Math.min(2,v)]; setters.o1o(r); setters.o3o(r); break; }  case 15: setters.o2o([-1,0,1][Math.min(2,v)]); break;
+    case 16: dmin.pwmLfo=v===1||v===2; dmPwm(); updLFO(); break;
+    case 18: setters.o3l(v?.7:0); break;  case 19: setters.o1l(v?.7:0); break;  case 21: set('vib',100*v/255); break;
+    case 25: dmin.pwm=v; dmPwm(); on('pw'); on('pwMod'); break;  case 26: set('o2l',v/255); break;  case 33: set('nzL',v/255); break;
+    case 39: set('fc',dmx(v,40,12000)); break;  case 40: set('hpf',dmx(v,20,1500)); break;  case 41: set('fq',Math.max(.1,20*Math.pow(v/255,2))); break;
+    case 42: set('famt',(P.famt<0?-1:1)*6*v/255); break;  case 45: set('lfoD',2400*v/255); break;  case 49: set('fkey',v/255); break;
+    case 50: setters.famt((v?1:-1)*Math.abs(P.famt)); break;
+    case 62: set('fA',dmx(v,.001,3)); break;  case 63: set('fD',dmx(v,.002,12)); break;  case 64: set('fS',v/255); break;  case 65: set('fR',dmx(v,.002,12)); break;
+    case 53: set('aA',dmx(v,.001,3)); break;  case 54: set('aD',dmx(v,.002,12)); break;  case 55: set('aS',v/255); break;  case 56: set('aR',dmx(v,.002,12)); break;
+    case 80: set('vol',v/255); break;
+    default: return false;
+  }
+  updCut(); updRes(); updLFO(); updPW(); updHPF(); return true;
+}
+function dmRecvCC(d){
+  if(!jin.rx)return false; const cc=d[1], v=d[2];
+  if(cc===99){ dmin.msb=v; dmin.sel=null; return true; }
+  if(cc===98){ dmin.sel=(dmin.msb<<7)|v; dmin.hi=0; return true; }
+  if(dmin.sel===null||(cc!==6&&cc!==38))return false;
+  if(cc===6){ dmin.hi=v; return true; }
+  const val=(dmin.hi<<7)|v, n=dmin.sel; if(!(n in DM_LABELS))return true;
+  if(!dm.on)dmSet(true);
+  if(dmApplyControl(n,val)){ junoSync(); const t=DM_LABELS[n]+' = '+val+'  (channel '+((d[0]&15)+1)+')'; jui.recv.textContent='From the DeepMind: '+t; midiStatus.textContent='DeepMind: '+t; }
+  return true;
+}
+function dmPanel(on){ const cl=document.body.classList; cl.toggle('dm',on); cl.toggle('juno',on); if(on){ junoSync(); linkMode('dm'); } fit(); }
+function dmSet(on){
+  if(on===dm.on)return;
+  if(on&&juno.on)junoSet(false);
+  if(on){ dm.base=withoutKeys(Object.fromEntries(Object.keys(setters).map(k=>[k,P[k]])),[...PERF,'scale','rootKey','cSize','chType','vol']); dm.on=true; dmApply(); dmPanel(true); junoNote.style.display=''; }
+  else{ dm.on=false; applyParamsRaw(dm.base); dm.base=null; dmPanel(false); junoNote.style.display='none'; }
+  dmBtn.classList.toggle('on',on);
+}
+dmBtn.onclick=function(){ dmSet(!dm.on); this.blur(); };
 
 // ---------- sidechain to an invisible kick ----------
 // A silent kick pattern, locked to the beat LED's grid (so it follows the tempo and a Link / MIDI clock), ducks the synth the way a compressor keyed to a
