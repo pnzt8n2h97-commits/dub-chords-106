@@ -217,6 +217,9 @@
   .phone #junoRow .jsend{display:none}
   .phone body.juno .grp{display:none}
   .phone #junoRow .sec{padding:0 7px}
+  .phone #junoRow .jhpfsec{flex:0 0 100%;border-top:1px solid var(--line);padding-top:12px}
+  .phone #junoRow .jhpfsec .btns,.phone #junoRow .jhpfsec .jhpf{width:100%;flex-direction:row;gap:8px;margin:0}
+  .phone #junoRow .jhpfsec .jhpf button{flex:1;padding:14px 0;font-size:16px}
   .phone #junoRow .sec{max-width:100%;box-sizing:border-box}
   .phone #junoRow .stop{flex-wrap:wrap;gap:6px}
   .phone #junoRow .sec.jx select{width:76px}
@@ -2558,6 +2561,7 @@ jrow.append(jstripe,jmain);
   jbtns(c,'Range',[[-1,"16'"],[0,"8'"],[1,"4'"]].map(([v,t])=>({t,set:()=>{setters.o1o(v);setters.o2o(v)},on:()=>P.o1o===v})));
   jbtns(c,'Wave',[{t:'Pulse',set:()=>setters.o2l(P.o2l>.02?0:.7),on:()=>P.o2l>.02},{t:'Saw',set:()=>setters.o1l(P.o1l>.02?0:.7),on:()=>P.o1l>.02}]);
   c=jsec('HPF'); jbtns(c,'',JUNO_HPF.map((f,i)=>({t:String(i),set:()=>{setters.hpf(f);updHPF()},on:()=>P.hpf===f})),'jhpf');
+  { const hs=c.top.parentElement; hs.classList.add('jhpfsec'); if(PHONE)hs.querySelector('h2').textContent='HPF · bass cut (0 = off)'; }
   c=jsec('VCF'); jsl(c,['fc','Freq'],['fq','Res'],['famt','Env'],['lfoD','LFO'],['fkey','Kybd']);
   c=jsec('VCA'); jsl(c,['vol','Level']); jbtns(c,'',['Env','Gate'].map(v=>({t:v,set:()=>setters.vcaMode(v),on:()=>P.vcaMode===v})));
   c=jsec('Envelope'); jsl(c,['aA','A'],['aD','D'],['aS','S'],['aR','R']);
