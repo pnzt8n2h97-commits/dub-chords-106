@@ -222,7 +222,11 @@
   #junoRow .btns{width:64px;gap:5px;margin-right:2px}
   #junoRow .btns button{padding:6px 7px;font-size:11px}
   #junoRow select{padding:6px 5px;font-size:12px;min-width:74px}
-  #junoRow .jfxb{width:70px;align-self:flex-end;margin:0 6px 0 0}
+  #junoRow .jfxb{width:104px;align-self:flex-end;margin:0 6px 0 0}
+  #junoRow .jfxb button{font-weight:800;letter-spacing:.06em;white-space:nowrap}
+  #junoRow .jfxb button::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#3a1512;margin-right:7px;box-shadow:0 0 0 1px #000}
+  #junoRow .jfxb button.on::before{background:#ff4a3c;box-shadow:0 0 7px #ff4a3c,0 0 0 1px #000}
+  #junoRow .jfxb button.on{background:#5a3a36}
   #junoRow .jhpf{width:38px;gap:4px;margin-right:0}
   #junoRow .jhpf button{padding:7px 0;text-align:center}
   #junoRow .jhpf button::before{display:none}
@@ -2421,7 +2425,7 @@ function jsec(title,host){ const s=document.createElement('div'); s.className='s
 function jsl(sec,...ks){ ks.forEach(k=>{ const [key,label]=Array.isArray(k)?k:[k]; const keep=ctl[key]; addControl({top:sec.top,row:sec.row},jdef(key,label)); ctl[key]=keep; }); }
 function jbtns(sec,label,items,cls){ const w=document.createElement('div'); w.className='btns '+(cls||''); w.innerHTML=label?`<span class="lab">${label}</span>`:'';
   const bs=items.map(it=>{ const b=document.createElement('button'); b.textContent=it.t; b.onclick=()=>{it.set(); junoSync(); b.blur()}; w.appendChild(b); return {b,it}; });
-  jsync.push(()=>bs.forEach(({b,it})=>b.classList.toggle('on',!!it.on()))); sec.row.appendChild(w); return w; }
+  jsync.push(()=>bs.forEach(({b,it})=>{ b.classList.toggle('on',!!it.on()); if(it.txt)b.textContent=it.txt(); })); sec.row.appendChild(w); return w; }
 function jsel(sec,label,k,opts){ const w=document.createElement('div'); w.className='sel'; w.innerHTML=`<span class="lab">${label}</span>`;
   const e=document.createElement('select'); opts.forEach(o=>{const x=document.createElement('option');x.value=o;x.textContent=o;e.appendChild(x)});
   e.onchange=()=>{ setters[k](e.value); const d=DEFS[k]; d&&d.on&&d.on(); e.blur(); }; jsync.push(()=>{e.value=P[k]}); w.appendChild(e); sec.top.appendChild(w); }
@@ -2440,7 +2444,7 @@ jrow.append(jstripe,jmain);
     jbtns(c,'',['I','II'].map(n=>({t:n,set:()=>{ const a=has('I')!==(n==='I'), b=has('II')!==(n==='II'); setters.chMode(a&&b?'I+II':a?'I':b?'II':'Off'); updChorus(); },on:()=>has(n)}))); } }
 // one on/off per effect: Off sets the send to 0 and remembers it; On brings back that value, or the patch's own, or a modest default
 const jfxMem={};
-function jfx_(c,k,label){ jbtns(c,'',[{t:label,set:()=>{ if(P[k]>0){jfxMem[k]=P[k];setters[k](0)} else setters[k](jfxMem[k]||(juno.base&&juno.base[k])||.3); DEFS[k].on&&DEFS[k].on(); },on:()=>P[k]>0}],'jfxb'); c.top.prepend(c.row.lastChild); }
+function jfx_(c,k,label){ jbtns(c,'',[{t:label,txt:()=>label.toUpperCase()+(P[k]>0?' ON':' OFF'),set:()=>{ if(P[k]>0){jfxMem[k]=P[k];setters[k](0)} else setters[k](jfxMem[k]||(juno.base&&juno.base[k])||.3); DEFS[k].on&&DEFS[k].on(); },on:()=>P[k]>0}],'jfxb'); c.top.prepend(c.row.lastChild); }
 { let c=jsec('Delay',jmain); c.row.parentNode.classList.add('jx'); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
   jsl(c,['dFb','Feedbk'],['dTone','Tone'],['dMix','Send'],['dWidth','Width']); jfx_(c,'dMix','Delay');
   c=jsec('Reverb',jmain); c.row.parentNode.classList.add('jx'); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); jfx_(c,'rMix','Reverb'); }
