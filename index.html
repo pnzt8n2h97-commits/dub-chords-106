@@ -213,6 +213,13 @@
   body.juno #junoRow{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:14px;padding:0 0 18px;--fg:#f4f4ef;--dim:#b8bbbf;--line:#7a7d82;--cap:#ececE6;border-bottom:0}
   #junoRow .jstripe{flex:none;height:5px;border-radius:2px;background:linear-gradient(90deg,#e8672a 0 25%,#f2b632 25% 50%,#d6372f 50% 75%,#2f7fc1 75%);margin-bottom:-2px}
   #junoRow .jpanel.jdm{display:none}
+  .phone #junoRow .jpanel{flex-wrap:wrap;width:0;min-width:100%;row-gap:16px;padding:12px 4px}
+  .phone #junoRow .jsend{display:none}
+  .phone body.juno .grp{display:none}
+  .phone #junoRow .sec{padding:0 7px}
+  .phone #junoRow .sec{max-width:100%;box-sizing:border-box}
+  .phone #junoRow .stop{flex-wrap:wrap;gap:6px}
+  .phone #junoRow .sec.jx select{width:76px}
   body.dm #junoRow .jpanel.jj{display:none}
   body.dm #junoRow .jpanel.jdm{display:flex;flex-wrap:wrap;width:0;min-width:100%;row-gap:18px}
   .jsend[data-m=dm] [data-for=juno],.jsend[data-m=juno] [data-for=dm]{display:none}
@@ -2828,8 +2835,8 @@ function dmSet(on){
   dmBtn.classList.toggle('on',on);
 }
 dmBtn.onclick=function(){ dmSet(!dm.on); this.blur(); };
-// Phones: the Juno / DeepMind panels are desktop-wide and iOS Safari has no Web MIDI, so the buttons and the controller entries stay out of the way
-if(PHONE){ junoBtn.style.display='none'; dmBtn.style.display='none'; [...ccTemplateSel.options].filter(o=>o.value==='juno106'||o.value==='deepmind').forEach(o=>o.remove()); }
+// Phones keep both views (the panels wrap into rows, see the .phone rules); only the MIDI link is left out, because iOS Safari has no Web MIDI
+if(PHONE){ [...ccTemplateSel.options].filter(o=>o.value==='juno106'||o.value==='deepmind').forEach(o=>o.remove()); }
 
 // ---------- sidechain to an invisible kick ----------
 // A silent kick pattern, locked to the beat LED's grid (so it follows the tempo and a Link / MIDI clock), ducks the synth the way a compressor keyed to a
