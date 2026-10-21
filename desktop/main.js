@@ -24,7 +24,9 @@ app.whenReady().then(() => {
   ses.setPermissionRequestHandler((_wc, permission, callback) => {
     callback(ALLOWED_PERMISSIONS.has(permission));
   });
-  ses.setPermissionCheckHandler((_wc, permission) => ALLOWED_PERMISSIONS.has(permission));
+  // 'media' is answered "yes" to a permission *check* only so Chromium shows the names of the audio output devices (for the output picker).
+  // Requests stay denied above, so the page still cannot open the microphone: getUserMedia is refused.
+  ses.setPermissionCheckHandler((_wc, permission) => permission === 'media' || ALLOWED_PERMISSIONS.has(permission));
 
   // The patch-bank download is a blob: link. Without a handler Electron drops it, so ask where to save.
   ses.on('will-download', (_event, item) => {

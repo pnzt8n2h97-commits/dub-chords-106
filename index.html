@@ -107,6 +107,10 @@
   .sstep.beat em{color:var(--fg);font-weight:700}
   .phone .seq{padding:8px 8px 10px}
   .phone .seqhint{display:none}
+  .phone .tabs{flex-wrap:wrap}
+  .phone .tab{padding:9px 11px;font-size:11px;white-space:nowrap}
+  .phone #preset,.phone #junoSel,.phone #dubSel,.phone #padSel,.phone #userSel{min-width:0;font-size:16px}
+  .phone #userPane2 input[type=text]{width:100px}
   .phone .seqpop{left:8px!important;width:calc(100% - 16px)}
   .phone .seqgrid{gap:2px}
   .phone .spitch{height:70px}
@@ -187,13 +191,18 @@
   .hint{color:var(--dim);line-height:1.8;margin-top:8px;font-size:12px;white-space:normal;max-width:1150px}
   kbd{background:#3b3f47;border:1px solid #1a1c20;border-radius:3px;padding:0 5px;color:var(--fg)}
   .tabs{display:flex;gap:2px;margin-bottom:4px}
-  .tab{padding:3px 10px;font-size:10px;letter-spacing:.1em;border-radius:3px 3px 0 0;text-transform:uppercase;opacity:.7}
+  .tab{padding:8px 14px;font-size:12px;letter-spacing:.1em;border-radius:3px 3px 0 0;text-transform:uppercase;opacity:.7}
   .tab.on{opacity:1;background:#4a4f58;box-shadow:0 -2px 0 var(--orange) inset}
-  #junoSel,#preset,#userSel{min-width:150px}
-  #userPane .urow{display:flex;gap:3px;margin-top:3px}
-  #userPane input[type=text]{width:96px;background:#23262b;color:var(--fg);border:1px solid #1a1c20;border-radius:3px;padding:5px 6px;font:inherit;font-size:11px}
-  #userPane button{padding:5px 7px;font-size:10.5px}
-  #userNote{font-size:9px;color:var(--dim);margin-top:2px;max-width:250px;min-height:11px}
+  #preset,#junoSel,#dubSel,#padSel,#userSel{width:100%;min-width:250px;padding:10px 12px;font-size:15px;font-weight:600}
+  .pickrow{display:flex;align-items:center;gap:6px}
+  .pickbox{flex:1;min-width:0}
+  .pbtn{flex:none;width:40px;height:40px;padding:0;font-size:14px;border-radius:4px}
+  #patchCount{flex:none;min-width:46px;text-align:center;font-size:11px;color:var(--dim);letter-spacing:.08em}
+  #userPane2{margin-top:6px}
+  #userPane2 .urow{display:flex;gap:3px;margin-top:3px}
+  #userPane2 input[type=text]{width:130px;background:#23262b;color:var(--fg);border:1px solid #1a1c20;border-radius:3px;padding:5px 6px;font:inherit;font-size:11px}
+  #userPane2 button{padding:7px 9px;font-size:11px}
+  #userNote{font-size:10px;color:var(--dim);margin-top:2px;max-width:250px;min-height:11px}
   #rowC{justify-content:flex-start}
   .kbrow{display:flex;align-items:stretch}
   .kbrow .keys{flex:1}
@@ -292,9 +301,12 @@
       <button id="rndScaleBtn">RANDOM SCALE</button>
     </div>
     <div class="tg">
-      <div><div class="tabs"><button id="tabPre" class="tab on">Presets</button><button id="tabJuno" class="tab">Juno 106</button><button id="tabUser" class="tab">User</button><button id="tabDub" class="tab">Dub Stabs</button><button id="tabPad" class="tab">Dub Pads</button></div>
-        <select id="preset"></select><select id="junoSel" style="display:none"></select><select id="dubSel" style="display:none"></select><select id="padSel" style="display:none"></select>
-        <div id="userPane" style="display:none"><select id="userSel"></select>
+      <div><div class="tabs"><button id="tabPre" class="tab on">Presets</button><button id="tabJuno" class="tab">Juno 106</button><button id="tabDub" class="tab">Dub Stabs</button><button id="tabPad" class="tab">Dub Pads</button><button id="tabUser" class="tab">User</button></div>
+        <div class="pickrow"><button id="patchPrev" class="pbtn" title="Previous patch ( ← or [ )">&#9664;</button>
+        <div class="pickbox"><select id="preset"></select><select id="junoSel" style="display:none"></select><select id="dubSel" style="display:none"></select><select id="padSel" style="display:none"></select>
+        <div id="userPane" style="display:none"><select id="userSel"></select></div></div>
+        <button id="patchNext" class="pbtn" title="Next patch ( → or ] )">&#9654;</button><span id="patchCount"></span></div>
+        <div id="userPane2" style="display:none">
           <div class="urow"><input id="userName" type="text" placeholder="patch name" maxlength="24"><button id="userSave">Save</button><button id="userLoad">Load</button><button id="userDel">Del</button><button id="userExp" title="Download all your patches as a file">&#8681;</button><button id="userImp" title="Load patches from a file">&#8679;</button><input id="userFile" type="file" accept=".json,application/json" style="display:none"></div>
           <div id="userNote"></div></div></div>
       <div><div class="lab0">Octave (Z/X)</div>
@@ -322,7 +334,7 @@
 
   <div class="hint">
     Computer keys: <kbd>A</kbd><kbd>W</kbd><kbd>S</kbd><kbd>E</kbd><kbd>D</kbd><kbd>F</kbd><kbd>T</kbd><kbd>G</kbd><kbd>Y</kbd><kbd>H</kbd><kbd>U</kbd><kbd>J</kbd><kbd>K</kbd><kbd>O</kbd><kbd>L</kbd><kbd>P</kbd> (orange letters on the piano) ·
-    <kbd>Q</kbd> chords · <kbd>R</kbd> randomize · <kbd>B</kbd> arp on/off · <kbd>M</kbd> arp ↔ chord · <kbd>N</kbd> new groove · <kbd>Z</kbd>/<kbd>X</kbd> octave · <kbd>Space</kbd> play / stop the sequencer · hold <kbd>V</kbd> for delay throw. On a touchscreen just tap and hold the keys.
+    <kbd>Q</kbd> chords · <kbd>R</kbd> randomize · <kbd>B</kbd> arp on/off · <kbd>M</kbd> arp ↔ chord · <kbd>N</kbd> new groove · <kbd>Z</kbd>/<kbd>X</kbd> octave · <kbd>&larr;</kbd> <kbd>&rarr;</kbd> (or <kbd>[</kbd> <kbd>]</kbd>) previous / next patch · <kbd>Space</kbd> play / stop the sequencer · hold <kbd>V</kbd> for delay throw. On a touchscreen just tap and hold the keys.
     Dots mark notes in the chosen scale; out-of-scale notes snap down to the nearest scale note when chords are on.<br>
     Arp / Groove: <b>Smart</b> plays a generated house/techno groove; <b>Manual</b> is yours: click steps (off → on → accent → ghost), shift-click for octave, right-click for tie length. The row of boxes under the steps picks each step's chord note, or A (auto) to follow Direction and Range, so ALL STEPS ON gives a plain up/down/random arpeggio. <b>Play</b> switches the same rhythm between single notes (Arp) and chord stabs (Chord). Tempo is shared with the delay.<br>
     Wheels (left of the keys): Bend springs back, Mod stays put. MIDI: press “Enable MIDI”, then play from a keyboard (notes, pitch bend, mod wheel CC1, sustain pedal CC64). Knobs: CC74 cutoff, CC71 resonance, CC73/75/72 attack/decay/release work out of the box; pick your controller in the MIDI box (Akai, Arturia, Novation, Korg, M-Audio, Native Instruments) for a ready-made layout; for anything else press “MIDI Learn”, click a slider, move a knob.
@@ -843,11 +855,51 @@ SECTIONS.forEach(([title,cls,defs])=>{
     +'<select id="knobMode" title="How your knobs send values"><option value="abs">Knobs: absolute</option><option value="pickup">Absolute, pickup</option><option value="rel2">Endless: 2\'s complement</option><option value="rel64">Endless: offset 64</option></select>'
     +'<button id="mapReset" title="Back to the standard CC map">Reset CC map</button><div id="learnNote"></div></div>';
   rowC.appendChild(m); }
+// ---------- audio output picker ----------
+// Send the sound to any output: the speakers, headphones, an interface, or a virtual device such as BlackHole, which Logic (or any DAW) can then take as
+// the input of an audio track. Needs AudioContext.setSinkId (Chrome, Edge, the Mac app); otherwise the section is hidden. In the Mac app the device names
+// come from a permission *check* only; the microphone itself stays blocked. In a browser, 'Choose a device…' opens Chrome's own picker.
+const OUT_KEY='dubChords106.output', outCan=typeof AudioContext!=='undefined'&&'setSinkId' in AudioContext.prototype;
+let outSel,outNote;
+if(outCan){
+  const m=document.createElement('div'); m.className='sec';
+  m.innerHTML='<h2>Audio out</h2><div class="midi"><select id="outSel" title="Where the sound goes. For Logic: pick BlackHole here, then set a Logic audio track&rsquo;s input to BlackHole."></select><div id="outNote">System default</div></div>';
+  rowC.appendChild(m); outSel=m.querySelector('#outSel'); outNote=m.querySelector('#outNote');
+}
+const outLoad=()=>{ try{ const o=JSON.parse(localStorage.getItem(OUT_KEY)); return o&&typeof o.id==='string'?o:null; }catch(e){ return null; } };
+const outSave=o=>{ try{ o?localStorage.setItem(OUT_KEY,JSON.stringify(o)):localStorage.removeItem(OUT_KEY); }catch(e){} };
+async function outFill(){
+  if(!outCan||!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;
+  let devs=[]; try{ devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput'); }catch(e){}
+  const named=devs.filter(d=>d.label&&d.deviceId!=='default'&&d.deviceId!=='communications'), saved=outLoad();
+  outSel.innerHTML='';
+  const add=(v,t)=>{ const o=document.createElement('option'); o.value=v; o.textContent=t; outSel.appendChild(o); };
+  add('','System default'); named.forEach(d=>add(d.deviceId,d.label));
+  if(saved&&saved.id&&!named.some(d=>d.deviceId===saved.id))add(saved.id,saved.label||'Chosen device');
+  if(!named.length&&navigator.mediaDevices.selectAudioOutput)add('__choose','Choose a device…');
+  outSel.value=saved&&saved.id?saved.id:'';
+}
+async function outApply(){
+  if(!ctx||!outCan)return;
+  const o=outLoad();
+  try{ await ctx.setSinkId(o&&o.id?o.id:''); outNote.textContent=o&&o.id?(o.label||'Chosen device'):'System default'; }
+  catch(e){ outNote.textContent='Could not use that device, back to the default.'; outSave(null); try{ await ctx.setSinkId(''); }catch(_){} outFill(); }
+}
+if(outCan){
+  outSel.onchange=async()=>{
+    let v=outSel.value, label=outSel.options[outSel.selectedIndex].textContent;
+    if(v==='__choose'){
+      try{ const d=await navigator.mediaDevices.selectAudioOutput(); v=d.deviceId; label=d.label; }catch(e){ outFill(); return; }
+    }
+    outSave(v?{id:v,label}:null); await outFill(); outApply(); outSel.blur();
+  };
+  outFill(); if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{ outFill(); });
+}
 const ccTemplateSel=document.getElementById('ccTemplate'), learnBtn=document.getElementById('learnBtn'), knobModeSel=document.getElementById('knobMode'), mapReset=document.getElementById('mapReset'), learnNote=document.getElementById('learnNote');
 // Phone: fold the panels into five cards (one open at a time) and put octave buttons next to the pinned keyboard.
 if(PHONE){
   const GROUPS=[['Oscillators',['lfo','pwm','dco 1','dco 2','dco 3','sub']],['Filter & envelopes',['hpf','vcf','filter env','vca env']],
-    ['Effects',['chorus','dub delay','reverb','sidechain']],['Arp / groove',['arp']],['Performance',['voice','tune','bender','mod wheel','out','midi']]];
+    ['Effects',['chorus','dub delay','reverb','sidechain']],['Arp / groove',['arp']],['Performance',['voice','tune','bender','mod wheel','out','midi','audio out']]];
   const secs=[...document.querySelectorAll('#grid .sec')], grid=document.getElementById('grid'), cards=[];
   GROUPS.forEach(([title,keys])=>{
     const card=document.createElement('div'); card.className='grp';
@@ -1029,10 +1081,10 @@ Object.entries(JUNO_BANK).forEach(([g,list])=>{
   junoSel.appendChild(og);
 });
 junoSel.onchange=()=>{applyParams(Object.assign({},JUNO_BASE,JUNO_FLAT[junoSel.value]));junoSel.blur()};
-const tabUser=document.getElementById('tabUser'), userPane=document.getElementById('userPane');
+const tabUser=document.getElementById('tabUser'), userPane=document.getElementById('userPane'), userPane2=document.getElementById('userPane2');
 function showTab(which){   // 'pre' | 'juno' | 'user' | 'dub' | 'pad'
   tabPre.classList.toggle('on',which==='pre'); tabJuno.classList.toggle('on',which==='juno'); tabUser.classList.toggle('on',which==='user'); tabDub.classList.toggle('on',which==='dub'); tabPad.classList.toggle('on',which==='pad');
-  presetSel.style.display=which==='pre'?'':'none'; junoSel.style.display=which==='juno'?'':'none'; userPane.style.display=which==='user'?'':'none'; dubSel.style.display=which==='dub'?'':'none'; padSel.style.display=which==='pad'?'':'none';
+  presetSel.style.display=which==='pre'?'':'none'; junoSel.style.display=which==='juno'?'':'none'; userPane.style.display=which==='user'?'':'none'; userPane2.style.display=which==='user'?'':'none'; dubSel.style.display=which==='dub'?'':'none'; padSel.style.display=which==='pad'?'':'none';
 }
 // Switching to another bank loads that bank's first patch and plays a note, so you hear where you landed. (Clicking the tab you are already on does nothing.)
 const TABS=()=>({pre:tabPre,juno:tabJuno,user:tabUser,dub:tabDub,pad:tabPad});
@@ -1041,13 +1093,30 @@ function tabPick(which){
   showTab(which);
   const sel={pre:presetSel,juno:junoSel,user:userSel,dub:dubSel,pad:padSel}[which];
   if(sel.options.length&&sel.options[0].value!==''){ sel.selectedIndex=0; if(which==='user')loadSelected(); else sel.onchange(); }
-  auditionChord(which==='pad'?2.2:.9);
+  patchCountUpd(); auditionChord(which==='pad'?2.2:.9);
 }
 function auditionChord(len){      // the keyboard's root note (as a chord when Chords is on), straight to the voices
   ensureAudio(); const t=ctx.currentTime+.04, notes=getNotes(startMidi()), scale=.55/Math.sqrt(notes.length);
   noteVel=100; notes.forEach((m,idx)=>makeVoice(m,t+idx*P.strum/1000,scale,idx===0,null,0,t+len,null));
   np.textContent=chordName(notes);
 }
+// ◀ ▶ (and [ ] on the keyboard) step through the patches of the open tab, load each one and play a note, so you can audition a bank quickly.
+function curTab(){ const t=TABS(); return Object.keys(t).find(k=>t[k].classList.contains('on')); }
+const SELS=()=>({pre:presetSel,juno:junoSel,user:userSel,dub:dubSel,pad:padSel});
+function patchCountUpd(){
+  const sel=SELS()[curTab()], real=[...sel.options].filter(o=>o.value!==''||sel!==userSel);
+  document.getElementById('patchCount').textContent=real.length?(sel.selectedIndex+1)+' / '+real.length:'';
+}
+function patchStep(dir){
+  const w=curTab(), sel=SELS()[w], n=sel.options.length; if(!n||sel.options[0].value===''&&w==='user')return;
+  sel.selectedIndex=(sel.selectedIndex+dir+n)%n;
+  if(w==='user')loadSelected(); else sel.onchange();
+  patchCountUpd();
+  if(!seq.on)auditionChord(w==='pad'?2.2:.9);
+}
+document.getElementById('patchPrev').onclick=function(){ patchStep(-1); this.blur(); };
+document.getElementById('patchNext').onclick=function(){ patchStep(1); this.blur(); };
+setTimeout(()=>{ [presetSel,junoSel,userSel,dubSel,padSel].forEach(x=>x.addEventListener('change',patchCountUpd)); patchCountUpd(); },0);   // after the whole script has run (userSel is defined further down)
 tabPre.onclick=()=>{tabPick('pre');tabPre.blur()};
 tabJuno.onclick=()=>{tabPick('juno');tabJuno.blur()};
 tabUser.onclick=()=>{tabPick('user');tabUser.blur()};
@@ -1075,6 +1144,18 @@ const DUB_STABS={
   'Long Dub Chord':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:-1,o2o:-1,o3o:-2,o1d:-7,o2d:6,o3d:0,o1l:0.73,o2l:0.608,o3l:0.268,pw:0.62,pwMod:0.2,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.049,hpf:65,fc:380,fq:4,fkey:0.35,famt:2.2,fA:0.03,fD:1,fS:0.25,fR:1.2,aA:0.004,aD:1,aS:0.3,aR:1.3,vcaMode:'Env',chMode:'II',chMix:0.7,chDepth:1,chRate:1,dMode:'Mono',div:'1/2',divR:'= L',dFb:0.7,dTone:1500,dMix:0.45,dWidth:0.6,rSize:5.5,rDamp:2500,rMix:0.35,strum:0},
   'Tape Stab':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:-1,o2o:-1,o3o:-2,o1d:-10,o2d:9,o3d:0,o1l:0.919,o2l:0.765,o3l:0.337,pw:0.62,pwMod:0.2,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.122,hpf:65,fc:400,fq:2.5,fkey:0.35,famt:2.2,fA:0.02,fD:0.4,fS:0.08,fR:0.5,aA:0.004,aD:0.4,aS:0.06,aR:0.55,vcaMode:'Env',chMode:'II',chMix:0.7,chDepth:1,chRate:1,dMode:'Stereo',div:'Dotted 1/8',divR:'1/4',dFb:0.78,dTone:1100,dMix:0.5,dWidth:0.95,rSize:3.4,rDamp:2000,rMix:0.3,strum:0},
   'Open Hat Chord':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:-1,o2o:-1,o3o:-2,o1d:-7,o2d:6,o3d:0,o1l:0.973,o2l:0.811,o3l:0.195,pw:0.62,pwMod:0.2,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.162,hpf:200,fc:720,fq:3,fkey:0.35,famt:2.2,fA:0.008,fD:0.22,fS:0.08,fR:0.5,aA:0.004,aD:0.2,aS:0,aR:0.3,vcaMode:'Env',chMode:'II',chMix:0.7,chDepth:1,chRate:1,dMode:'Ping-pong',div:'1/16',divR:'= L',dFb:0.55,dTone:4000,dMix:0.4,dWidth:0.85,rSize:0.9,rDamp:9000,rMix:0.25,strum:0},
+  'Warehouse':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:-1,o2o:-1,o3o:-2,o1d:-7,o2d:6,o3d:0,o1l:1.0,o2l:1.0,o3l:0.229,pw:0.35,pwMod:0.5,lfoW:'triangle',lfoR:0.8,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.076,hpf:85,fc:520,fq:5,fkey:0.35,famt:2.8,fA:0.006,fD:0.2,fS:0.08,fR:0.5,aA:0.004,aD:0.22,aS:0,aR:0.35,vcaMode:'Env',chMode:'II',chMix:0.7,chDepth:1,chRate:1,dMode:'Ping-pong',div:'Dotted 1/8',divR:'= L',dFb:0.6,dTone:2600,dMix:0.36,dWidth:0.9,rSize:1.6,rDamp:4500,rMix:0.2,strum:0},
+  'Submarine':{o1w:'sawtooth',o2w:'square',o3w:'square',o1o:-2,o2o:-2,o3o:-2,o1d:-7,o2d:6,o3d:0,o1l:0.635,o2l:0.424,o3l:0.318,pw:0.62,pwMod:0.2,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.371,nzL:0.042,hpf:28,fc:220,fq:4,fkey:0.35,famt:3.2,fA:0.03,fD:0.4,fS:0.08,fR:0.5,aA:0.004,aD:0.5,aS:0.06,aR:0.7,vcaMode:'Env',chMode:'II',chMix:0.7,chDepth:1,chRate:1,dMode:'Mono',div:'1/4',divR:'= L',dFb:0.72,dTone:800,dMix:0.4,dWidth:0.5,rSize:2.5,rDamp:700,rMix:0.22,strum:0},
+  'Rain Stab':{o1w:'triangle',o2w:'sine',o3w:'triangle',o1o:0,o2o:1,o3o:-1,o1d:-7,o2d:6,o3d:0,o1l:1.0,o2l:0.72,o3l:0.257,pw:0.62,pwMod:0.2,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.154,hpf:240,fc:1800,fq:2,fkey:0.35,famt:1.2,fA:0.004,fD:0.18,fS:0.08,fR:0.5,aA:0.004,aD:0.16,aS:0,aR:0.28,vcaMode:'Env',chMode:'II',chMix:0.7,chDepth:1,chRate:1,dMode:'Stereo',div:'1/16',divR:'1/8',dFb:0.7,dTone:4200,dMix:0.5,dWidth:1,rSize:4,rDamp:9000,rMix:0.38,strum:0},
+  'Chord Memory':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:-1,o2o:-1,o3o:-2,o1d:-9,o2d:8,o3d:0,o1l:0.805,o2l:0.732,o3l:0.293,pw:0.62,pwMod:0.2,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.059,hpf:70,fc:600,fq:5,fkey:0.35,famt:2.4,fA:0.01,fD:0.45,fS:0.08,fR:0.5,aA:0.004,aD:0.5,aS:0.15,aR:0.7,vcaMode:'Env',chMode:'I',chMix:0.7,chDepth:1,chRate:1,dMode:'Ping-pong',div:'1/8',divR:'Dotted 1/8',dFb:0.66,dTone:2000,dMix:0.4,dWidth:1,rSize:3.2,rDamp:3500,rMix:0.28,strum:0},
+  'Tape Loop Stab':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:-1,o2o:-1,o3o:-2,o1d:-12,o2d:10,o3d:0,o1l:0.867,o2l:0.723,o3l:0.318,pw:0.62,pwMod:0.2,lfoW:'triangle',lfoR:0.6,lfoD:0,vib:18,lfoDel:0,subW:'square',subL:0.0,nzL:0.145,hpf:75,fc:420,fq:2.5,fkey:0.35,famt:2.2,fA:0.03,fD:0.4,fS:0.08,fR:0.5,aA:0.004,aD:0.4,aS:0.06,aR:0.6,vcaMode:'Env',chMode:'II',chMix:0.7,chDepth:1,chRate:1,dMode:'Stereo',div:'Dotted 1/8',divR:'1/4',dFb:0.8,dTone:1000,dMix:0.5,dWidth:0.95,rSize:3,rDamp:1800,rMix:0.28,strum:0},
+  'Wood Stab':{o1w:'sine',o2w:'triangle',o3w:'triangle',o1o:0,o2o:1,o3o:-1,o1d:-7,o2d:6,o3d:0,o1l:1.0,o2l:0.949,o3l:0.443,pw:0.62,pwMod:0.2,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.095,hpf:110,fc:1100,fq:3,fkey:0.35,famt:1.6,fA:0.003,fD:0.14,fS:0.08,fR:0.5,aA:0.004,aD:0.14,aS:0,aR:0.22,vcaMode:'Env',chMode:'II',chMix:0.7,chDepth:1,chRate:1,dMode:'Ping-pong',div:'1/8 triplet',divR:'= L',dFb:0.55,dTone:3000,dMix:0.34,dWidth:0.9,rSize:1.2,rDamp:6500,rMix:0.2,strum:0},
+  'Radio Stab':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:0,o2o:0,o3o:-1,o1d:-7,o2d:6,o3d:0,o1l:1.0,o2l:0.865,o3l:0.216,pw:0.62,pwMod:0.2,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.173,hpf:380,fc:1500,fq:5,fkey:0.35,famt:1.2,fA:0.008,fD:0.2,fS:0.08,fR:0.5,aA:0.004,aD:0.2,aS:0,aR:0.3,vcaMode:'Env',chMode:'II',chMix:0.7,chDepth:1,chRate:1,dMode:'Mono',div:'1/8',divR:'= L',dFb:0.62,dTone:2400,dMix:0.4,dWidth:0.4,rSize:1,rDamp:3500,rMix:0.18,strum:0},
+  'Fluxion Pulse':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:-1,o2o:-1,o3o:-2,o1d:-7,o2d:6,o3d:0,o1l:0.798,o2l:1.0,o3l:0.372,pw:0.3,pwMod:0.7,lfoW:'triangle',lfoR:1.6,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.106,hpf:90,fc:620,fq:4,fkey:0.35,famt:2.4,fA:0.03,fD:0.24,fS:0.08,fR:0.5,aA:0.004,aD:0.26,aS:0,aR:0.4,vcaMode:'Env',chMode:'II',chMix:0.7,chDepth:1,chRate:1,dMode:'Ping-pong',div:'1/8 triplet',divR:'= L',dFb:0.64,dTone:2800,dMix:0.42,dWidth:1,rSize:3,rDamp:5000,rMix:0.28,strum:20},
+  'Hollow Triad':{o1w:'square',o2w:'square',o3w:'triangle',o1o:-1,o2o:-1,o3o:-2,o1d:-7,o2d:6,o3d:0,o1l:0.658,o2l:0.732,o3l:0.146,pw:0.5,pwMod:0.1,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.029,hpf:60,fc:300,fq:7,fkey:0.35,famt:2.4,fA:0.03,fD:0.32,fS:0.08,fR:0.5,aA:0.004,aD:0.36,aS:0.05,aR:0.5,vcaMode:'Env',chMode:'II',chMix:0.7,chDepth:1,chRate:1,dMode:'Ping-pong',div:'Dotted 1/8',divR:'= L',dFb:0.68,dTone:1800,dMix:0.4,dWidth:0.9,rSize:3.6,rDamp:2600,rMix:0.3,strum:0},
+  'Smoke Stab':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:-1,o2o:-1,o3o:-2,o1d:-11,o2d:10,o3d:0,o1l:0.782,o2l:0.651,o3l:0.287,pw:0.62,pwMod:0.2,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.052,hpf:55,fc:330,fq:2.5,fkey:0.35,famt:2,fA:0.05,fD:0.6,fS:0.08,fR:0.5,aA:0.004,aD:0.6,aS:0.1,aR:1.1,vcaMode:'Env',chMode:'II',chMix:0.7,chDepth:1,chRate:1,dMode:'Stereo',div:'1/2',divR:'1/4',dFb:0.7,dTone:1100,dMix:0.3,dWidth:1,rSize:8,rDamp:1400,rMix:0.6,strum:0},
+  'Chord Throw':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:-1,o2o:-1,o3o:-2,o1d:-7,o2d:6,o3d:0,o1l:0.274,o2l:0.229,o3l:0.073,pw:0.62,pwMod:0.2,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.018,hpf:70,fc:400,fq:3,fkey:0.35,famt:2.4,fA:0.03,fD:0.28,fS:0.08,fR:0.5,aA:0.004,aD:0.26,aS:0,aR:0.4,vcaMode:'Env',chMode:'II',chMix:0.7,chDepth:1,chRate:1,dMode:'Ping-pong',div:'1/4',divR:'= L',dFb:0.84,dTone:1500,dMix:0.7,dWidth:1,rSize:4.5,rDamp:2000,rMix:0.3,strum:0},
+  'Detuned Minor':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:-1,o2o:-1,o3o:-2,o1d:-20,o2d:19,o3d:0,o1l:0.95,o2l:0.871,o3l:0.317,pw:0.62,pwMod:0.2,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.063,hpf:60,fc:460,fq:3,fkey:0.35,famt:2.4,fA:0.03,fD:0.34,fS:0.08,fR:0.5,aA:0.004,aD:0.38,aS:0.06,aR:0.55,vcaMode:'Env',chMode:'II',chMix:0.9,chDepth:1,chRate:1,dMode:'Stereo',div:'Dotted 1/8',divR:'1/4',dFb:0.7,dTone:2000,dMix:0.4,dWidth:1,rSize:3.4,rDamp:3200,rMix:0.3,strum:0},
 };
 const DUB_PADS={
   'Deepchord Fog':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:0,o2o:0,o3o:-1,o1d:-7,o2d:6,o3d:0,o1l:0.519,o2l:0.425,o3l:0.189,pw:0.62,pwMod:0.3,lfoW:'triangle',lfoR:0.16,lfoD:350,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.028,hpf:110,fc:420,fq:2.5,fkey:0.3,famt:1.6,fA:1.2,fD:2,fS:0.55,fR:2.5,aA:1.1,aD:1.5,aS:0.85,aR:3,vcaMode:'Env',chMode:'II',chMix:0.75,chDepth:1,chRate:1,dMode:'Stereo',div:'1/2',divR:'1/4',dFb:0.6,dTone:1400,dMix:0.3,dWidth:1,rSize:8,rDamp:1800,rMix:0.6,strum:25},
@@ -1093,6 +1174,14 @@ const DUB_PADS={
   'Frozen Chord':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:0,o2o:0,o3o:-1,o1d:-7,o2d:6,o3d:0,o1l:0.339,o2l:0.278,o3l:0.123,pw:0.62,pwMod:0.3,lfoW:'triangle',lfoR:0.16,lfoD:150,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.019,hpf:110,fc:500,fq:2.5,fkey:0.3,famt:0.8,fA:1.2,fD:2,fS:1,fR:2.5,aA:0.7,aD:1.5,aS:1,aR:4,vcaMode:'Env',chMode:'II',chMix:0.75,chDepth:1,chRate:1,dMode:'Mono',div:'1/2',divR:'= L',dFb:0.5,dTone:1100,dMix:0.12,dWidth:0.6,rSize:8,rDamp:1000,rMix:0.8,strum:25},
   'Night Ride':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:0,o2o:0,o3o:-1,o1d:-7,o2d:6,o3d:0,o1l:0.452,o2l:0.37,o3l:0.164,pw:0.62,pwMod:0.3,lfoW:'triangle',lfoR:0.16,lfoD:350,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.025,hpf:90,fc:300,fq:3,fkey:0.3,famt:2,fA:1.2,fD:2,fS:0.55,fR:2.5,aA:1.2,aD:1.5,aS:0.85,aR:3,vcaMode:'Env',chMode:'I',chMix:0.75,chDepth:1,chRate:1,dMode:'Stereo',div:'1/4',divR:'1/2',dFb:0.62,dTone:1000,dMix:0.32,dWidth:0.95,rSize:5,rDamp:900,rMix:0.5,strum:25},
   'Monochrome Hum':{o1w:'sawtooth',o2w:'square',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-7,o2d:6,o3d:0,o1l:0.0,o2l:0.668,o3l:0.239,pw:0.62,pwMod:0.15,lfoW:'triangle',lfoR:0.16,lfoD:350,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.019,hpf:100,fc:340,fq:2,fkey:0.3,famt:1.4,fA:1.2,fD:2,fS:0.55,fR:2.5,aA:1.1,aD:1.5,aS:0.85,aR:2.8,vcaMode:'Env',chMode:'II',chMix:0.75,chDepth:1,chRate:1,dMode:'Ping-pong',div:'1/4',divR:'= L',dFb:0.5,dTone:1600,dMix:0.2,dWidth:0.8,rSize:1.2,rDamp:3000,rMix:0.35,strum:25},
+  'Cold Room':{o1w:'triangle',o2w:'sine',o3w:'triangle',o1o:0,o2o:0,o3o:-1,o1d:-7,o2d:6,o3d:0,o1l:0.523,o2l:0.419,o3l:0.105,pw:0.62,pwMod:0.3,lfoW:'triangle',lfoR:0.16,lfoD:350,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.021,hpf:150,fc:900,fq:1.5,fkey:0.3,famt:0.8,fA:1.2,fD:2,fS:0.55,fR:2.5,aA:1.4,aD:1.5,aS:0.85,aR:2.8,vcaMode:'Env',chMode:'II',chMix:0.75,chDepth:1,chRate:1,dMode:'Mono',div:'1/4',divR:'= L',dFb:0.4,dTone:2500,dMix:0.1,dWidth:0.6,rSize:2.2,rDamp:9000,rMix:0.45,strum:25},
+  'Submerged':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:0,o2o:0,o3o:-1,o1d:-7,o2d:6,o3d:0,o1l:0.31,o2l:0.349,o3l:0.194,pw:0.62,pwMod:0.3,lfoW:'triangle',lfoR:0.1,lfoD:500,vib:0,lfoDel:0,subW:'square',subL:0.155,nzL:0.023,hpf:40,fc:220,fq:2.5,fkey:0.3,famt:1.8,fA:2,fD:2,fS:0.55,fR:2.5,aA:1.6,aD:1.5,aS:0.85,aR:3.4,vcaMode:'Env',chMode:'II',chMix:0.75,chDepth:1,chRate:1,dMode:'Stereo',div:'1/2',divR:'1/4',dFb:0.55,dTone:800,dMix:0.2,dWidth:1,rSize:8,rDamp:700,rMix:0.65,strum:25},
+  'Choir Fog':{o1w:'triangle',o2w:'sine',o3w:'triangle',o1o:0,o2o:1,o3o:-1,o1d:-7,o2d:6,o3d:0,o1l:0.644,o2l:0.451,o3l:0.258,pw:0.62,pwMod:0.3,lfoW:'triangle',lfoR:0.14,lfoD:300,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.039,hpf:180,fc:1100,fq:6,fkey:0.3,famt:0.8,fA:1.2,fD:2,fS:0.55,fR:2.5,aA:1.8,aD:1.5,aS:0.85,aR:3,vcaMode:'Env',chMode:'II',chMix:0.75,chDepth:1,chRate:1,dMode:'Ping-pong',div:'1/4',divR:'= L',dFb:0.5,dTone:2200,dMix:0.2,dWidth:1,rSize:7.5,rDamp:3800,rMix:0.6,strum:25},
+  'Late Train':{o1w:'sawtooth',o2w:'sawtooth',o3w:'triangle',o1o:0,o2o:0,o3o:-1,o1d:-14,o2d:13,o3d:0,o1l:0.616,o2l:0.616,o3l:0.148,pw:0.62,pwMod:0.3,lfoW:'triangle',lfoR:0.09,lfoD:700,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.037,hpf:120,fc:500,fq:2,fkey:0.3,famt:1.6,fA:2.2,fD:2,fS:0.55,fR:2.5,aA:1.2,aD:1.5,aS:0.85,aR:3,vcaMode:'Env',chMode:'II',chMix:0.75,chDepth:1,chRate:1,dMode:'Ping-pong',div:'1/4',divR:'= L',dFb:0.62,dTone:1500,dMix:0.3,dWidth:1,rSize:5,rDamp:2400,rMix:0.5,strum:25},
+  'Whispers':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:0,o2o:0,o3o:-1,o1d:-7,o2d:6,o3d:0,o1l:0.546,o2l:0.455,o3l:0.182,pw:0.62,pwMod:0.3,lfoW:'triangle',lfoR:0.25,lfoD:800,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.546,hpf:300,fc:1500,fq:8,fkey:0.3,famt:0.6,fA:1.2,fD:2,fS:0.55,fR:2.5,aA:1.4,aD:1.5,aS:0.85,aR:2.6,vcaMode:'Env',chMode:'II',chMix:0.75,chDepth:1,chRate:1,dMode:'Stereo',div:'1/8 triplet',divR:'1/4',dFb:0.5,dTone:3500,dMix:0.24,dWidth:1,rSize:6,rDamp:6500,rMix:0.55,strum:25},
+  'Pulse Ocean':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:0,o2o:0,o3o:-1,o1d:-7,o2d:6,o3d:0,o1l:0.23,o2l:0.689,o3l:0.23,pw:0.4,pwMod:0.9,lfoW:'sine',lfoR:0.45,lfoD:350,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.034,hpf:130,fc:560,fq:2.5,fkey:0.3,famt:1.4,fA:1.2,fD:2,fS:0.55,fR:2.5,aA:1.2,aD:1.5,aS:0.85,aR:3,vcaMode:'Env',chMode:'II',chMix:0.75,chDepth:1,chRate:1,dMode:'Ping-pong',div:'1/4',divR:'Dotted 1/8',dFb:0.55,dTone:1800,dMix:0.24,dWidth:1,rSize:6,rDamp:3200,rMix:0.5,strum:25},
+  'Iron Hum':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:-1,o2o:-1,o3o:-1,o1d:-7,o2d:6,o3d:0,o1l:0.707,o2l:0.636,o3l:0.353,pw:0.62,pwMod:0.3,lfoW:'triangle',lfoR:0.16,lfoD:350,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.057,hpf:45,fc:260,fq:4,fkey:0.3,famt:1.6,fA:1.2,fD:2,fS:0.55,fR:2.5,aA:1.1,aD:1.5,aS:0.85,aR:2.8,vcaMode:'Env',chMode:'II',chMix:0.75,chDepth:1,chRate:1,dMode:'Mono',div:'1/4',divR:'= L',dFb:0.5,dTone:1100,dMix:0.16,dWidth:0.6,rSize:3,rDamp:1200,rMix:0.38,strum:25},
+  'Dawn Chord':{o1w:'sawtooth',o2w:'triangle',o3w:'triangle',o1o:0,o2o:0,o3o:-1,o1d:-7,o2d:6,o3d:0,o1l:0.505,o2l:0.561,o3l:0.168,pw:0.62,pwMod:0.3,lfoW:'triangle',lfoR:0.16,lfoD:350,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.034,hpf:170,fc:1500,fq:1.5,fkey:0.3,famt:2,fA:1.6,fD:2,fS:0.55,fR:2.5,aA:0.8,aD:1.5,aS:0.85,aR:2.6,vcaMode:'Env',chMode:'II',chMix:0.85,chDepth:1,chRate:1,dMode:'Stereo',div:'1/8 triplet',divR:'1/4',dFb:0.5,dTone:2800,dMix:0.24,dWidth:1,rSize:6.5,rDamp:5500,rMix:0.6,strum:25},
 };
 [[DUB_STABS,dubSel],[DUB_PADS,padSel]].forEach(([bank,sel])=>Object.keys(bank).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
 dubSel.onchange=()=>{ applyParams(Object.assign({},JUNO_BASE,DUB_STABS[dubSel.value])); dubSel.blur(); };
@@ -1120,19 +1209,19 @@ function randomizeSound(){
   o.fA=Math.random()<.7?lrnd(.002,.04):lrnd(.1,1.5); o.fD=lrnd(.12,2.5); o.fS=rnd(0,.7); o.fR=lrnd(.15,2.5);
   o.lfoW=pick(['sine','triangle','square','sawtooth']); o.lfoR=lrnd(.06,6); o.lfoD=Math.random()<.45?0:Math.round(rnd(100,1600)/10)*10;
   o.chMode=pick(['I','II','I+II','I+II']); o.chMix=rnd(.5,1); o.chDepth=rnd(.7,1.5); o.chRate=rnd(.7,1.4);
-  o.div=pick(['Dotted 1/8','Dotted 1/8','1/4','1/8','1/8 triplet','1/16']); o.dFb=rnd(.4,.85); o.dTone=lrnd(900,5000); o.dMix=rnd(.2,.6);
-  o.rSize=Math.round(rnd(1.5,6)*10)/10; o.rDamp=lrnd(1500,8000); o.rMix=rnd(.15,.5);
+  o.div=pick(['Dotted 1/8','Dotted 1/8','1/4','1/8','1/8 triplet','1/16']); o.dFb=rnd(.25,.65); o.dTone=lrnd(900,5000); o.dMix=rnd(.05,.3);
+  o.rSize=Math.round(rnd(1.5,6)*10)/10; o.rDamp=lrnd(1500,8000); o.rMix=rnd(.05,.3);
   o.strum=Math.random()<.5?0:Math.round(rnd(5,45));
   o.pw=rnd(.2,.8); o.pwMod=Math.random()<.45?rnd(.2,.85):0;
   o.subL=Math.random()<.4?rnd(.2,.7):0; o.subW=pick(['square','square','sine','triangle']);
   o.hpf=Math.random()<.7?20:lrnd(50,450);
-  o.dMode=pick(['Stereo','Ping-pong','Ping-pong']); o.divR=pick(['= L','= L','1/4','1/8','Dotted 1/8']); o.dWidth=rnd(.5,1);
+  o.dMode=pick(['Stereo','Ping-pong','Ping-pong']); o.divR=pick(['= L','= L','1/4','1/8','Dotted 1/8']); o.dWidth=rnd(.3,.9);
   o.nzL=Math.random()<.2?rnd(.05,.3):0; o.lfoDel=Math.random()<.4?rnd(.2,1.5):0; o.vib=Math.random()<.3?Math.round(rnd(5,40)):0;
   o.vcaMode=Math.random()<.1?'Gate':'Env';
   applyParams(o);
 }
 function randomizeScale(){
-  applyParams({scale:pick(Object.keys(SCALES).filter(s=>s!==FREE)),rootKey:pick(NAMES),cSize:pick(['7th','7th','9th','11th','Triad'])});
+  applyParams({scale:pick(Object.keys(SCALES).filter(s=>s!==FREE)),rootKey:pick(NAMES),cSize:pick(['Triad','Triad','Triad','Triad','7th','7th','7th','7th','7th','9th','9th','11th'])});
 }
 document.getElementById('rndBtn').onclick=function(){randomizeSound();this.blur()};
 document.getElementById('rndScaleBtn').onclick=function(){randomizeScale();this.blur()};
@@ -1251,7 +1340,7 @@ function ensureAudio(){
   n.noiseBuf=ctx.createBuffer(1,Math.floor(ctx.sampleRate*2),ctx.sampleRate);
   { const d=n.noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; }
   updLFO(); updDelay(true); updChorus(true); updHPF(); updTune(); updBend();
-  scInit();
+  scInit(); outApply();
   drawScope();
 }
 
@@ -1632,6 +1721,8 @@ addEventListener('keydown',e=>{
   const tn=e.target.tagName; if(tn==='SELECT'||(tn==='INPUT'&&e.target.type==='text')||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.code==='Space'){e.preventDefault(); if(!e.repeat){ if(tn==='BUTTON')e.target.blur(); ensureAudio(); seqEl.play.click(); } return}   // transport: always play / stop
   if(e.code==='KeyV'){ if(!e.repeat){ ensureAudio(); setThrow(true); } return }
+  if(e.code==='BracketLeft'||e.code==='ArrowLeft'||e.code==='ArrowUp'){ e.preventDefault(); if(e.repeat)return; if(tn==='INPUT')e.target.blur(); patchStep(-1); return }   // arrow keys: previous / next patch
+  if(e.code==='BracketRight'||e.code==='ArrowRight'||e.code==='ArrowDown'){ e.preventDefault(); if(e.repeat)return; if(tn==='INPUT')e.target.blur(); patchStep(1); return }
   if(e.repeat)return;
   if(e.code==='KeyQ'){toggleChords();return}
   if(e.code==='KeyR'){randomizeSound();return}
@@ -1689,6 +1780,7 @@ function onMidi(e){
 // ---------- MIDI CC -> sliders: standard map, MIDI Learn, endless encoders, 14-bit ----------
 // Standard map = the MIDI "sound controller" CCs most controllers use out of the box. Anything else: MIDI Learn.
 const CC_DEFAULT={74:'fc',71:'fq',73:'aA',75:'aD',72:'aR',7:'vol',5:'porta',76:'lfoR',91:'rMix',93:'chMix',94:'dMix'};
+// The later five (Launchkey Mini MK3, MPK Mini Plus, VI49, Impact LX49 mk3, Oxygen 49 MK5) use the CC numbers Spectrasonics documents for each model's default mode.
 // Factory CC numbers per controller (as documented for each model's default mode) mapped onto this panel: filter and both
 // envelopes first. The CC numbers are the controllers'; the choice of what each knob does here is ours. Edit any with MIDI Learn.
 const CC_TEMPLATES={
@@ -1705,6 +1797,12 @@ const CC_TEMPLATES={
   oxygen:{name:'M-Audio Oxygen Pro (preset 16)',map:{44:'fc',45:'fq',46:'famt',47:'aA',62:'aD',63:'aS',75:'aR',76:'dMix'}},
   nikk3:{name:'Native Instruments Kontrol S MK3 (MIDI mode)',map:{14:'fc',15:'fq',16:'famt',17:'aA',18:'aD',19:'aS',20:'aR',21:'dMix',
     22:'fA',23:'fD',24:'fS',25:'fR',26:'lfoR',27:'chMix',28:'rMix',29:'porta'}},
+  lkmini3:{name:'Novation Launchkey Mini MK3 (Custom pot mode)',map:{21:'fc',22:'fq',23:'famt',24:'lfoR',25:'dMix',26:'dFb',27:'rMix',28:'porta'}},
+  mpkplus:{name:'Akai MPK Mini Plus (PGM1: MPC)',map:{70:'fc',71:'fq',72:'famt',73:'aA',74:'aD',75:'aS',76:'aR',77:'dMix'}},
+  vi49:{name:'Alesis VI49 / VI61 (factory preset)',map:{20:'fc',21:'fq',22:'famt',23:'lfoR',24:'aA',25:'aD',26:'aS',27:'aR',28:'dMix',29:'dFb',30:'rMix',31:'chMix'}},
+  lx49:{name:'Nektar Impact LX49 mk3 (Preset 5)',map:{89:'fc',90:'fq',96:'famt',97:'lfoR',116:'dMix',117:'dFb',118:'rMix',119:'chMix',
+    80:'aA',81:'aD',82:'aS',83:'aR',85:'fA',86:'fD',87:'fS',88:'fR'}},
+  oxy49:{name:'M-Audio Oxygen 49 MK5 (Preset 01)',map:{44:'fc',45:'fq',46:'famt',47:'aA',62:'aD',63:'aS',75:'aR',76:'dMix'}},
   custom:{name:'Custom (learned)',map:null}
 };
 let ccTpl='standard';
