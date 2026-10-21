@@ -398,6 +398,7 @@ const SECTIONS = [
     {k:'scPat',label:'Invisible kick',t:'sel',opts:Object.keys(SC_PATS),v:'Four on floor',on:()=>updSC()},
     {k:'scTarget',label:'Ducks',t:'sel',opts:['Everything','Before FX'],v:'Everything',on:()=>updSC()},
     {k:'scDepth',label:'Depth',min:0,max:1,step:.01,v:.7},
+    {k:'scAtk',label:'Attack',min:.001,max:.12,log:true,v:.004,fmt:v=>v<.01?(v*1000).toFixed(1)+'ms':Math.round(v*1000)+'ms'},
     {k:'scRel',label:'Release',min:.05,max:.8,step:.01,v:.25,fmt:v=>Math.round(v*1000)+'ms'}]]
 ];
 
@@ -810,7 +811,7 @@ const DEFAULTS=JSON.parse(JSON.stringify(P));
 const OPTMAP={}, RANGE={}, ALIAS={};
 [...TOPDEFS,...SECTIONS.flatMap(sec=>sec[2]),...ARPDEFS].forEach(d=>{ if(d.opts)OPTMAP[d.k]=d.opts; if(d.alias)ALIAS[d.k]=d.alias; if(d.min!==undefined)RANGE[d.k]=[d.min,d.max]; });
 // performance settings that patches/presets never overwrite
-const PERF=['vmode','porta','tune','bendDco','bendVcf','modVib','modVcf','bpm','scOn','scPat','scTarget','scDepth','scRel',...ARPDEFS.map(d=>d.k)];   // tempo + arp settings too
+const PERF=['vmode','porta','tune','bendDco','bendVcf','modVib','modVcf','bpm','scOn','scPat','scTarget','scDepth','scAtk','scRel',...ARPDEFS.map(d=>d.k)];   // tempo + arp settings too
 const withoutKeys=(o,ks)=>{const c=Object.assign({},o);ks.forEach(k=>delete c[k]);return c};
 
 function applyParams(set){
@@ -1991,13 +1992,13 @@ function scInit(){ sc.timer=setInterval(scTick,25); updSC(); }
 function scTick(){
   if(!ctx||!nodes.duck||P.scOn!=='On'||beatAnchor==null)return;
   const g=scGain().gain, now=ctx.currentTime, step=60/P.bpm/4, hits=SC_PATS[P.scPat]||SC_PATS['Four on floor'];
-  const floor=clamp(1-P.scDepth,0,1), tau=Math.max(.02,P.scRel)/3;
+  const floor=clamp(1-P.scDepth,0,1), tau=Math.max(.02,P.scRel)/3, a=clamp(P.scAtk,.001,.12);
   for(let n=Math.ceil((now+.003-beatAnchor)/step);;n++){
     const t=beatAnchor+n*step; if(t>now+.15)break;
     if(t<=sc.lastT+.01||!hits.includes(((n%16)+16)%16))continue;
     const v0=scValueAt(t); g.cancelScheduledValues(t); g.setValueAtTime(v0,t);
-    g.linearRampToValueAtTime(floor,t+.004); g.setTargetAtTime(1,t+.004,tau);
-    Object.assign(sc,{lastT:t,t,v0,floor,a:.004,tau});
+    g.linearRampToValueAtTime(floor,t+a); g.setTargetAtTime(1,t+a,tau);
+    Object.assign(sc,{lastT:t,t,v0,floor,a,tau});
   }
 }
 bpmNum.value=bpmFmt(P.bpm);
