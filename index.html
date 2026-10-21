@@ -1882,6 +1882,7 @@ const CC_TEMPLATES={
   oxy49:{name:'M-Audio Oxygen 49 MK5 (Preset 01)',map:{44:'fc',45:'fq',46:'famt',47:'aA',62:'aD',63:'aS',75:'aR',76:'dMix'}},
   custom:{name:'Custom (learned)',map:null}
 };
+CC_TEMPLATES.juno106={name:'Roland Juno-106 (notes + faders via SysEx: Juno view)'};   // no CC map: see the onchange handler
 let ccTpl='standard';
 const MAP_KEY='dubChords106.midiMap.v1';
 let midiMap={}, knobMode='abs', learnOn=false, learnTarget=null;
@@ -1942,6 +1943,10 @@ learnBtn.onclick=()=>{ setLearn(!learnOn); learnBtn.blur(); };
 knobModeSel.onchange=()=>{ knobMode=knobModeSel.value; saveMap(); knobModeSel.blur(); };
 Object.entries(CC_TEMPLATES).forEach(([id,t])=>{ const o=document.createElement('option'); o.value=id; o.textContent=t.name; ccTemplateSel.appendChild(o); });
 ccTemplateSel.onchange=()=>{
+  if(ccTemplateSel.value==='juno106'){      // not a CC map: the 106 sends SysEx, so its faders are handled by the Juno link panel
+    ccTemplateSel.value=ccTpl; ccTemplateSel.blur(); junoSet(true);
+    learnNote.textContent='Juno 106: notes work after Enable MIDI. Its faders: Connect MIDI in the Juno link panel (opened below)';
+    const p=document.querySelector('#junoRow .jsend'); p&&p.scrollIntoView({behavior:'smooth',block:'center'}); return; }
   const t=CC_TEMPLATES[ccTemplateSel.value]; if(!t||!t.map){ ccTemplateSel.value=ccTpl; return; }
   ccTpl=ccTemplateSel.value; midiMap={}; Object.entries(t.map).forEach(([cc,k])=>{ if(ctl[k]&&cc!=64)midiMap[cc]=k; });
   saveMap(); markMapped(); learnNote.textContent=t.name.split(' (')[0]+' map loaded'; ccTemplateSel.blur();
