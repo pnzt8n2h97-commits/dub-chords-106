@@ -1935,11 +1935,25 @@ const modW=makeWheel(document.getElementById('modWheel'),false,setMod);
 // ---------- MIDI input ----------
 const midiStatus=document.getElementById('midiStatus'), midiBtn=document.getElementById('midiBtn');
 function midiNoteOn(n){ const i=n-startMidi(); press('m'+n,n,(i>=0&&i<NKEYS)?keyEls[i]:null); }
+// Vestax VCI-400: each deck has 8 pads (notes 7-14 on MIDI channels 3-6; hot cue / loop / roll / sampler only change the lights, the pads send the same notes).
+// They play the scale (left decks = degrees 1-8, right decks = the next 8, so two decks give two octaves). Its other buttons also send notes, which would sound as stray low notes, so those are dropped.
+const VCI_FREE=[0,2,4,5,7,9,11,12];
+function vciNote(d){
+  if(ccTpl!=='vci400')return false;
+  const cmd=d[0]&0xF0, ch=d[0]&15; if(cmd!==0x90&&cmd!==0x80)return false;
+  if(!(ch>=2&&ch<=5||ch>=12&&ch<=14||(ch===0&&d[1]===1)))return false;
+  const pad=d[1]-7; if(ch<2||ch>5||pad<0||pad>7)return true;   // a button, not a pad: swallow it
+  const right=ch===3||ch===5;
+  const note=isScaleMode()?noteAt(degreeFor(48)+pad+(right?8:0)):48+VCI_FREE[pad]+(right?12:0);
+  if(cmd===0x90&&d[2]>0){ ensureAudio(); midiNoteOn(note); } else release('m'+note);
+  return true;
+}
 function onMidi(e){
   const d=e.data; if(!d||!d.length)return;
   if(d[0]>=0xF8){ clockMsg(d[0],e.timeStamp); return; }     // real-time bytes: clock and transport (1 byte each)
   if(d[0]===0xF0){ if(typeof junoRecv==='function')junoRecv(d); return; }     // SysEx: a Juno-106's faders and buttons
   if(d.length<2)return;
+  if(vciNote(d))return;
   const cmd=d[0]&0xF0, d1=d[1], d2=d.length>2?d[2]:0;
   if(cmd===0x90&&d2>0){ ensureAudio(); midiNoteOn(d1); }
   else if(cmd===0x80||(cmd===0x90&&d2===0)) release('m'+d1);
