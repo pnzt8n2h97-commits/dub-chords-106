@@ -71,9 +71,10 @@
   .logo small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.35em;font-style:normal;color:var(--dim)}
   .stripe{flex:1;height:10px;border-radius:1px;background:linear-gradient(90deg,#f2b632 0 25%,var(--orange) 25% 50%,var(--red) 50% 75%,var(--blue) 75%)}
   .recbar{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:8px 12px;background:#00000030;border:1px solid #00000050;border-radius:5px}
-  .recb{flex:none;padding:9px 16px;letter-spacing:.1em;white-space:nowrap}
-  .recb.armed{background:#6a2a22;animation:recblink .6s steps(2) infinite}
-  .recb.live{background:#a3281f;color:#fff}
+  .recb{flex:none;padding:10px 18px;letter-spacing:.1em;white-space:nowrap;background:linear-gradient(#e0392f,#b3261d);color:#fff;border-color:#4a0f0b;box-shadow:0 0 0 1px #00000040,0 0 12px #d6372f55;text-shadow:0 1px 0 #00000055}
+  .recb:hover{background:linear-gradient(#ee4a40,#c32a20)}
+  .recb.armed{background:linear-gradient(#ff8a3c,#e8672a);animation:recblink .6s steps(2) infinite}
+  .recb.live{background:linear-gradient(#ff3b30,#d6191a);box-shadow:0 0 0 1px #00000040,0 0 18px #ff3b30}
   @keyframes recblink{50%{opacity:.55}}
   .recmid{flex:1;min-width:0}
   #recStatus{font-size:11px;color:var(--dim);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
