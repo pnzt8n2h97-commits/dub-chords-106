@@ -767,7 +767,7 @@ function addControl(target,d){
   P[d.k]=d.v;
   if(d.t==='sel'){
     const w=document.createElement('div'); w.className='sel';
-    w.innerHTML=`<span class="lab">${d.label}</span>`;
+    w.innerHTML=`<span class="lab">${d.label}</span>`; w.dataset.k=d.k;
     const s=document.createElement('select');
     d.opts.forEach(o=>{const e=document.createElement('option');e.value=o;e.textContent=o;s.appendChild(e)});
     s.value=d.v;
@@ -775,13 +775,13 @@ function addControl(target,d){
     setters[d.k]=v=>{if(d.alias&&d.alias[v])v=d.alias[v];s.value=v;P[d.k]=v};
     w.appendChild(s); target.top.appendChild(w);
   } else if(d.t==='btns'){
-    const w=document.createElement('div'); w.className='btns';
+    const w=document.createElement('div'); w.className='btns'; w.dataset.k=d.k;
     w.innerHTML=`<span class="lab">${d.label}</span>`;
     const bs=d.opts.map(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{set(o);d.on&&d.on();b.blur()};w.appendChild(b);return b});
     const set=v=>{P[d.k]=v;bs.forEach(b=>b.classList.toggle('on',b.textContent===v))};
     setters[d.k]=set; set(d.v); target.row.appendChild(w);
   } else if(d.t==='chorus'){   // Juno-106 style push buttons I and II: neither lit = Off, both = I+II
-    const w=document.createElement('div'); w.className='chbtns';
+    const w=document.createElement('div'); w.className='chbtns'; w.dataset.k=d.k;
     w.innerHTML=`<span class="lab">${d.label}</span><div class="cbrow"></div><div class="cbcap"></div>`;
     const row=w.querySelector('.cbrow'), cap=w.querySelector('.cbcap');
     const mk=txt=>{ const c=document.createElement('div'); c.className='cb'; c.innerHTML='<i></i>';
@@ -820,7 +820,7 @@ const ROWA=new Set(['LFO','PWM','DCO 1','DCO 2','DCO 3','Sub / Noise','Chorus'])
 const ROWC=new Set(['Voice','Tune','Bender','Mod wheel','Out','Sidechain']);
 SECTIONS.forEach(([title,cls,defs])=>{
   const s=document.createElement('div'); s.className='sec '+cls;
-  s.innerHTML=`<h2>${title}</h2>`;
+  s.innerHTML=`<h2>${title}</h2>`; s.dataset.t=title;
   const top=document.createElement('div'); top.className='stop';
   const row=document.createElement('div'); row.className='row';
   s.append(top,row);
@@ -2387,10 +2387,20 @@ function junoApply(){
   [['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']].forEach(([f,x])=>setters[f](P[x]));      // one ADSR: the filter follows the amp, step for step
   junoNote.innerHTML='<b>Juno view.</b> One oscillator, one envelope for filter and amp, no delay or reverb, 6 voices.'+(r.gone.length?' <b>Not kept from this patch:</b> '+r.gone.join(' · ')+'.':' Nothing in this patch had to be dropped.');
 }
+// The panel shrinks to what a 106 has: these controls and sections disappear while JUNO VIEW is on.
+const JUNO_HIDE_K=['o1w','o1o','o1d','o2w','o2o','o2d','subW','lfoW','chDepth','chRate','strum'], JUNO_HIDE_SEC=['DCO 3','Filter env','Dub delay','Reverb'];
+{ const st=document.createElement('style');
+  st.textContent=JUNO_HIDE_K.map(k=>`body.juno [data-k="${k}"]`).concat(JUNO_HIDE_SEC.map(t=>`body.juno .sec[data-t="${t}"]`)).join(',')+'{display:none!important}';
+  document.head.appendChild(st); }
+function junoPanel(on){
+  document.body.classList.toggle('juno',on);
+  const h=(t,x)=>{ const e=document.querySelector(`.sec[data-t="${t}"] h2`); if(e){ if(on&&!e.dataset.o)e.dataset.o=e.firstChild.textContent; if(e.dataset.o)e.firstChild.textContent=on?x:e.dataset.o; } };
+  h('DCO 1','DCO · Saw'); h('DCO 2','DCO · Pulse'); h('VCA env','Envelope (VCF + VCA)');
+}
 function junoSet(on){
   if(on===juno.on)return;
-  if(on){ juno.base=withoutKeys(Object.fromEntries(Object.keys(setters).map(k=>[k,P[k]])),[...PERF,'scale','rootKey','cSize','chType','vol']); juno.on=true; VOICE_CAP=6; junoApply(); junoNote.style.display=''; }
-  else{ juno.on=false; VOICE_CAP=48; applyParamsRaw(juno.base); juno.base=null; junoNote.style.display='none'; }
+  if(on){ juno.base=withoutKeys(Object.fromEntries(Object.keys(setters).map(k=>[k,P[k]])),[...PERF,'scale','rootKey','cSize','chType','vol']); juno.on=true; VOICE_CAP=6; junoApply(); junoPanel(true); junoNote.style.display=''; }
+  else{ juno.on=false; VOICE_CAP=48; applyParamsRaw(juno.base); juno.base=null; junoPanel(false); junoNote.style.display='none'; }
   junoBtn.classList.toggle('on',on);
 }
 junoBtn.onclick=function(){ junoSet(!juno.on); this.blur(); };
