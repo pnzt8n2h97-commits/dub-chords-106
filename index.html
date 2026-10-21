@@ -992,7 +992,7 @@ if(PHONE){
     card.querySelector('.gh').onclick=()=>{ const open=!card.classList.contains('open'); cards.forEach(c=>c.classList.remove('open')); card.classList.toggle('open',open); setTimeout(fit,0); };
     cards.push(card); grid.appendChild(card);
   });
-  grid.querySelectorAll('.srow').forEach(r=>r.remove());
+  grid.querySelectorAll('.srow:not(#junoRow)').forEach(r=>r.remove());   // #junoRow stays: the Juno / DeepMind panels are built into it later
   const oct=document.createElement('div'); oct.className='phoneOct';
   oct.innerHTML='<button type="button" id="pOctUp">OCT +</button><button type="button" id="pOctDn">OCT −</button>';
   document.querySelector('.kbrow').insertBefore(oct,document.querySelector('.kbrow .wheels'));
@@ -2829,6 +2829,8 @@ function dmSet(on){
   dmBtn.classList.toggle('on',on);
 }
 dmBtn.onclick=function(){ dmSet(!dm.on); this.blur(); };
+// Phones: the Juno / DeepMind panels are desktop-wide and iOS Safari has no Web MIDI, so the buttons and the controller entries stay out of the way
+if(PHONE){ junoBtn.style.display='none'; dmBtn.style.display='none'; [...ccTemplateSel.options].filter(o=>o.value==='juno106'||o.value==='deepmind').forEach(o=>o.remove()); }
 
 // ---------- sidechain to an invisible kick ----------
 // A silent kick pattern, locked to the beat LED's grid (so it follows the tempo and a Link / MIDI clock), ducks the synth the way a compressor keyed to a
