@@ -1981,6 +1981,7 @@ const CC_TEMPLATES={
   oxy49:{name:'M-Audio Oxygen 49 MK5 (Preset 01)',map:{44:'fc',45:'fq',46:'famt',47:'aA',62:'aD',63:'aS',75:'aR',76:'dMix'}},
   beatstep:{name:'Arturia BeatStep / BeatStep Pro (Control mode; check with Learn)',map:{74:'fc',71:'fq',76:'famt',77:'lfoR',93:'chMix',73:'aA',75:'aD',79:'aS',72:'aR',18:'dMix',19:'rMix',16:'porta'}},
   keystepro:{name:'Arturia KeyStep Pro (Control mode, 5 knobs; check with Learn)',map:{74:'fc',75:'fq',76:'famt',77:'lfoR',78:'dMix'}},
+  vci400:{name:'Vestax VCI-400 (DJ controller: EQ / filter / gain knobs, faders, FX knobs, master)',map:{16:'fc',14:'fq',13:'famt',15:'lfoR',12:'chMix',17:'aS',18:'aR',1:'dMix',2:'dFb',3:'rMix',4:'dTone',43:'vol'}},
   custom:{name:'Custom (learned)',map:null}
 };
 CC_TEMPLATES.juno106={name:'Roland Juno-106 (notes + faders via SysEx: Juno view)'};   // no CC map: see the onchange handler
@@ -2066,7 +2067,7 @@ loadMap(); knobModeSel.value=knobMode; ccTemplateSel.value=ccTpl; markMapped();
 // Only acts on inputs it has not seen yet, and never overrides a controller you picked (or saved) yourself.
 let ccManual=ccTpl!=='standard', autoPick=false; const seenIn=new Set();
 const CC_DETECT=[[/deepmind/i,'deepmind'],[/mpk\s*mini\s*(plus|\+)/i,'mpkplus'],[/mpk\s*mini/i,'mpkmini3'],[/mpk\s*249/i,'mpk249'],[/minilab\s*3/i,'minilab3'],
-  [/beatstep/i,'beatstep'],[/keystep\s*pro/i,'keystepro'],[/keylab|essential/i,'keylab3'],[/launchkey\s*mini/i,'lkmini3'],[/launchkey/i,'lkmk3'],[/nano\s*kontrol\s*2/i,'nano2'],[/oxygen\s*pro/i,'oxygen'],[/oxygen\s*49|oxy\s*49/i,'oxy49'],
+  [/beatstep/i,'beatstep'],[/vci[\s-]*400/i,'vci400'],[/keystep\s*pro/i,'keystepro'],[/keylab|essential/i,'keylab3'],[/launchkey\s*mini/i,'lkmini3'],[/launchkey/i,'lkmk3'],[/nano\s*kontrol\s*2/i,'nano2'],[/oxygen\s*pro/i,'oxygen'],[/oxygen\s*49|oxy\s*49/i,'oxy49'],
   [/kontrol\s*s\d/i,'nikk3'],[/\bvi\s*(49|61)\b/i,'vi49'],[/impact\s*lx/i,'lx49'],[/juno/i,'juno106']];
 function detectController(inputs){
   inputs.forEach(inp=>{ if(seenIn.has(inp.id))return; seenIn.add(inp.id);
