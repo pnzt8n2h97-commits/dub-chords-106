@@ -1945,9 +1945,18 @@ function vciNote(d){
   const pad=d[1]-7; if(ch<2||ch>5||pad<0||pad>7)return true;   // a button, not a pad: swallow it
   const right=ch===3||ch===5;
   const note=isScaleMode()?noteAt(degreeFor(48)+pad+(right?8:0)):48+VCI_FREE[pad]+(right?12:0);
-  if(cmd===0x90&&d[2]>0){ ensureAudio(); midiNoteOn(note); } else release('m'+note);
+  const on=cmd===0x90&&d[2]>0;
+  if(on){ ensureAudio(); midiNoteOn(note); } else release('m'+note);
+  vciLed(ch,d[1],on);      // the pad lights while you hold it
   return true;
 }
+// MIDI out to the VCI-400: an LED is lit by sending the same note on the same channel back, velocity 127 = on, 0 = off.
+let midiAccessMain=null;
+function vciLed(ch,note,on){
+  if(!midiAccessMain)return;
+  midiAccessMain.outputs.forEach(o=>{ if(/vci[\s-]*400/i.test(o.name||'')){ try{ o.send([0x90|ch,note,on?127:0]); }catch(e){} } });
+}
+function vciHello(){ [2,3].forEach(ch=>{ for(let n=7;n<=14;n++)setTimeout(()=>vciLed(ch,n,true),(n-7)*45); }); setTimeout(()=>[2,3].forEach(ch=>{ for(let n=7;n<=14;n++)vciLed(ch,n,false); }),700); }
 function onMidi(e){
   const d=e.data; if(!d||!d.length)return;
   if(d[0]>=0xF8){ clockMsg(d[0],e.timeStamp); return; }     // real-time bytes: clock and transport (1 byte each)
@@ -2088,12 +2097,13 @@ function detectController(inputs){
     if(ccManual)return; const hit=CC_DETECT.find(([re])=>re.test(inp.name||'')); if(!hit)return;
     autoPick=true; try{ ccTemplateSel.value=hit[1]; ccTemplateSel.onchange(); ccTemplateSel.value=hit[1]; }finally{ autoPick=false; }
     if(!/^(juno106|deepmind)$/.test(hit[1]))learnNote.textContent='Detected "'+inp.name+'": '+CC_TEMPLATES[hit[1]].name;
+    if(hit[1]==='vci400')vciHello();
     ccManual=true; });
 }
 async function enableMidi(){
   try{
     if(!navigator.requestMIDIAccess){ midiStatus.textContent='MIDI not supported in this browser'; return; }
-    const access=await navigator.requestMIDIAccess();
+    const access=await navigator.requestMIDIAccess(); midiAccessMain=access;
     const hook=()=>{ let n=0; access.inputs.forEach(inp=>{ inp.onmidimessage=onMidi; n++; }); detectController(access.inputs);
       midiStatus.textContent=n?('MIDI on: '+n+' input'+(n>1?'s':'')):'MIDI on: no devices found'; midiBtn.textContent='MIDI enabled'; };
     access.onstatechange=hook; hook();
