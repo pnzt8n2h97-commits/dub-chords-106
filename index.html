@@ -2032,15 +2032,17 @@ document.addEventListener('click',e=>{
 learnBtn.onclick=()=>{ setLearn(!learnOn); learnBtn.blur(); };
 knobModeSel.onchange=()=>{ knobMode=knobModeSel.value; saveMap(); knobModeSel.blur(); };
 ['juno106','deepmind',...Object.keys(CC_TEMPLATES).filter(k=>k!=='juno106'&&k!=='deepmind')].map(id=>[id,CC_TEMPLATES[id]]).forEach(([id,t])=>{ const o=document.createElement('option'); o.value=id; o.textContent=t.name; ccTemplateSel.appendChild(o); });
+// A Roland / Behringer keyboard as the controller on the main page: connect (sysex allowed), then its notes AND faders drive the normal controls.
+async function hardwareConnect(name,tail){
+  learnNote.textContent=name+': connecting…';
+  await junoConnect(); jin.rx=true; if(jui.rxb){ jui.rxb.textContent='Receive ON!'; jui.rxb.classList.add('on'); }
+  learnNote.textContent=name+': '+(jmidi.access?'listening. Play notes and move its faders; the controls on this page follow. '+tail:jui.stat.textContent);
+}
 ccTemplateSel.onchange=()=>{
   if(ccTemplateSel.value==='juno106'){      // not a CC map: the 106 sends SysEx, so its faders are handled by the Juno link panel
-    ccTemplateSel.value=ccTpl; ccTemplateSel.blur(); junoSet(true);
-    learnNote.textContent='Juno 106: notes work after Enable MIDI. Its faders: Connect MIDI in the Juno link panel (opened below)';
-    const p=document.querySelector('#junoRow .jsend'); p&&p.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    ccTemplateSel.value=ccTpl; ccTemplateSel.blur(); hardwareConnect('Juno 106','Open JUNO VIEW to send a sound to it.'); return; }
   if(ccTemplateSel.value==='deepmind'){     // not a CC map either: the DeepMind's faders come in as NRPN, handled by the DeepMind link panel
-    ccTemplateSel.value=ccTpl; ccTemplateSel.blur(); dmSet(true);
-    learnNote.textContent='DeepMind: notes work after Enable MIDI. Its faders: set MIDI Control to NRPN on the synth, then Connect MIDI in the DeepMind link panel (opened below)';
-    const p=document.querySelector('#junoRow .jsend'); p&&p.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    ccTemplateSel.value=ccTpl; ccTemplateSel.blur(); hardwareConnect('DeepMind','Set MIDI Control to NRPN on the synth first. Open DEEPMIND VIEW to send a sound to it.'); return; }
   const t=CC_TEMPLATES[ccTemplateSel.value]; if(!t||!t.map){ ccTemplateSel.value=ccTpl; return; }
   ccTpl=ccTemplateSel.value; midiMap={}; Object.entries(t.map).forEach(([cc,k])=>{ if(ctl[k]&&cc!=64)midiMap[cc]=k; });
   saveMap(); markMapped(); learnNote.textContent=t.name.split(' (')[0]+' map loaded'; ccTemplateSel.blur();
@@ -2667,10 +2669,8 @@ function junoRecv(d){
   const name=i=>JNAMES[i]||('control '+i);
   if(m[2]===0x32&&m.length===7){
     const [cc,v]=[m[4],m[5]]; if(cc>17)return;
-    if(!juno.on)junoSet(true);
     junoApplyControl(cc,v); junoSync(); jin.last=name(cc)+' = '+v+'  (channel '+((m[3]&15)+1)+')';
   } else if(m[2]===0x30&&m.length===24){
-    if(!juno.on)junoSet(true);
     const v=m.slice(5,23); junoApplyControl(17,v[17]); junoApplyControl(16,v[16]); for(let i=0;i<16;i++)junoApplyControl(i,v[i]);
     junoSync(); jin.last='patch '+m[4]+' received (all 18 controls)  channel '+((m[3]&15)+1);
   } else return;
@@ -2816,7 +2816,6 @@ function dmRecvCC(d){
   if(dmin.sel===null||(cc!==6&&cc!==38))return false;
   if(cc===6){ dmin.hi=v; return true; }
   const val=(dmin.hi<<7)|v, n=dmin.sel; if(!(n in DM_LABELS))return true;
-  if(!dm.on)dmSet(true);
   if(dmApplyControl(n,val)){ junoSync(); const t=DM_LABELS[n]+' = '+val+'  (channel '+((d[0]&15)+1)+')'; jui.recv.textContent='From the DeepMind: '+t; midiStatus.textContent='DeepMind: '+t; }
   return true;
 }
