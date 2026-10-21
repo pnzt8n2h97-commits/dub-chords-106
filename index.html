@@ -222,6 +222,7 @@
   #junoRow .btns{width:64px;gap:5px;margin-right:2px}
   #junoRow .btns button{padding:6px 7px;font-size:11px}
   #junoRow select{padding:6px 5px;font-size:12px;min-width:74px}
+  #junoRow .jfxb{width:70px;align-self:flex-end;margin:0 6px 0 0}
   #junoRow .jhpf{width:38px;gap:4px;margin-right:0}
   #junoRow .jhpf button{padding:7px 0;text-align:center}
   #junoRow .jhpf button::before{display:none}
@@ -2437,9 +2438,13 @@ jrow.append(jstripe,jmain);
   c=jsec('Envelope'); jsl(c,['aA','A'],['aD','D'],['aS','S'],['aR','R']);
   c=jsec('Chorus'); { const has=n=>P.chMode==='I+II'||P.chMode===n;
     jbtns(c,'',['I','II'].map(n=>({t:n,set:()=>{ const a=has('I')!==(n==='I'), b=has('II')!==(n==='II'); setters.chMode(a&&b?'I+II':a?'I':b?'II':'Off'); updChorus(); },on:()=>has(n)}))); } }
+// one on/off per effect: Off sets the send to 0 and remembers it; On brings back that value, or the patch's own, or a modest default
+const jfxMem={};
+function jfx_(c,k,label){ jbtns(c,'',[{t:label,set:()=>{ if(P[k]>0){jfxMem[k]=P[k];setters[k](0)} else setters[k](jfxMem[k]||(juno.base&&juno.base[k])||.3); DEFS[k].on&&DEFS[k].on(); },on:()=>P[k]>0}],'jfxb'); c.top.prepend(c.row.lastChild); }
 { let c=jsec('Delay',jmain); c.row.parentNode.classList.add('jx'); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
-  jsl(c,['dFb','Feedbk'],['dTone','Tone'],['dMix','Send'],['dWidth','Width']);
-  c=jsec('Reverb',jmain); c.row.parentNode.classList.add('jx'); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); }
+  jsl(c,['dFb','Feedbk'],['dTone','Tone'],['dMix','Send'],['dWidth','Width']); jfx_(c,'dMix','Delay');
+  c=jsec('Reverb',jmain); c.row.parentNode.classList.add('jx'); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); jfx_(c,'rMix','Reverb'); }
+jrow.addEventListener('input',()=>junoSync());
 function junoSync(){ jsync.forEach(f=>f()); }
 function junoPanel(on){ document.body.classList.toggle('juno',on); if(on)junoSync(); }
 function junoSet(on){
