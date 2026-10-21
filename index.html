@@ -308,6 +308,7 @@ const CHORDS = {
   'Minor 7':[0,3,7,10],'Minor 9':[0,3,7,10,14],'Minor 11':[0,3,7,10,14,17],'Dub stack':[0,7,10,15,19],
   'Major 7':[0,4,7,11],'Sus 4 (m7)':[0,5,7,10],'Fifth':[0,7,12],'Open minor':[0,7,15,22]
 };
+const SC_PATS = {'Four on floor':[0,4,8,12],'Half time':[0,8],'Backbeat (2 & 4)':[4,12],'Off-beat':[2,6,10,14],'Rolling 1/8':[0,2,4,6,8,10,12,14],'Broken':[0,3,6,10,12]};   // hit steps in a bar of 16ths
 const DIVS = {'1/2':2,'1/4':1,'Dotted 1/8':0.75,'1/8':0.5,'1/8 triplet':1/3,'1/16':0.25};
 const CHMODES = ['Off','I','II','I+II'];
 
@@ -391,7 +392,13 @@ const SECTIONS = [
     {k:'modVcf',label:'To VCF',min:0,max:1,step:.01,v:0,on:()=>updLFO()}]],
   ['Out','',[
     {k:'strum',label:'Strum',min:0,max:120,step:1,v:0,fmt:v=>Math.round(v)+'ms'},
-    {k:'vol',label:'Volume',min:0,max:1,step:.01,v:.7,on:()=>nodes.master&&(nodes.master.gain.value=P.vol)}]]
+    {k:'vol',label:'Volume',min:0,max:1,step:.01,v:.7,on:()=>nodes.master&&(nodes.master.gain.value=P.vol)}]],
+  ['Sidechain','d',[
+    {k:'scOn',label:'Kick duck',t:'btns',opts:['Off','On'],v:'Off',on:()=>updSC()},
+    {k:'scPat',label:'Invisible kick',t:'sel',opts:Object.keys(SC_PATS),v:'Four on floor',on:()=>updSC()},
+    {k:'scTarget',label:'Ducks',t:'sel',opts:['Everything','Before FX'],v:'Everything',on:()=>updSC()},
+    {k:'scDepth',label:'Depth',min:0,max:1,step:.01,v:.7},
+    {k:'scRel',label:'Release',min:.05,max:.8,step:.01,v:.25,fmt:v=>Math.round(v*1000)+'ms'}]]
 ];
 
 const PRESETS = {
@@ -735,7 +742,7 @@ const scaleGrp=document.getElementById('scaleGrp');
 TOPDEFS.forEach(d=>addControl({top:scaleGrp,row:scaleGrp},d));
 const rowA=document.getElementById('rowA'), rowB=document.getElementById('rowB'), rowC=document.getElementById('rowC');
 const ROWA=new Set(['LFO','PWM','DCO 1','DCO 2','DCO 3','Sub / Noise','Chorus']);
-const ROWC=new Set(['Voice','Tune','Bender','Mod wheel','Out']);
+const ROWC=new Set(['Voice','Tune','Bender','Mod wheel','Out','Sidechain']);
 SECTIONS.forEach(([title,cls,defs])=>{
   const s=document.createElement('div'); s.className='sec '+cls;
   s.innerHTML=`<h2>${title}</h2>`;
@@ -781,7 +788,7 @@ const ccTemplateSel=document.getElementById('ccTemplate'), learnBtn=document.get
 // Phone: fold the panels into five cards (one open at a time) and put octave buttons next to the pinned keyboard.
 if(PHONE){
   const GROUPS=[['Oscillators',['lfo','pwm','dco 1','dco 2','dco 3','sub']],['Filter & envelopes',['hpf','vcf','filter env','vca env']],
-    ['Effects',['chorus','dub delay','reverb']],['Arp / groove',['arp']],['Performance',['voice','tune','bender','mod wheel','out','midi']]];
+    ['Effects',['chorus','dub delay','reverb','sidechain']],['Arp / groove',['arp']],['Performance',['voice','tune','bender','mod wheel','out','midi']]];
   const secs=[...document.querySelectorAll('#grid .sec')], grid=document.getElementById('grid'), cards=[];
   GROUPS.forEach(([title,keys])=>{
     const card=document.createElement('div'); card.className='grp';
@@ -803,7 +810,7 @@ const DEFAULTS=JSON.parse(JSON.stringify(P));
 const OPTMAP={}, RANGE={}, ALIAS={};
 [...TOPDEFS,...SECTIONS.flatMap(sec=>sec[2]),...ARPDEFS].forEach(d=>{ if(d.opts)OPTMAP[d.k]=d.opts; if(d.alias)ALIAS[d.k]=d.alias; if(d.min!==undefined)RANGE[d.k]=[d.min,d.max]; });
 // performance settings that patches/presets never overwrite
-const PERF=['vmode','porta','tune','bendDco','bendVcf','modVib','modVcf','bpm',...ARPDEFS.map(d=>d.k)];   // tempo + arp settings too
+const PERF=['vmode','porta','tune','bendDco','bendVcf','modVib','modVcf','bpm','scOn','scPat','scTarget','scDepth','scRel',...ARPDEFS.map(d=>d.k)];   // tempo + arp settings too
 const withoutKeys=(o,ks)=>{const c=Object.assign({},o);ks.forEach(k=>delete c[k]);return c};
 
 function applyParams(set){
@@ -1126,14 +1133,14 @@ function ensureAudio(){
   n.master=ctx.createGain(); n.master.gain.value=P.vol;
   n.comp=ctx.createDynamicsCompressor(); n.comp.threshold.value=-10; n.comp.ratio.value=6; n.comp.attack.value=.005; n.comp.release.value=.2;
   n.analyser=ctx.createAnalyser(); n.analyser.fftSize=1024;
-  n.master.connect(n.comp); n.comp.connect(n.analyser); n.analyser.connect(ctx.destination);
+  n.duck=ctx.createGain(); n.master.connect(n.duck); n.duck.connect(n.comp); n.comp.connect(n.analyser); n.analyser.connect(ctx.destination);   // n.duck: sidechain, whole output
 
   n.synth=ctx.createGain(); n.bus=ctx.createGain(); n.bus.connect(n.master);
   loadVCF();
   n.fcBus=ctx.createConstantSource(); n.fcBus.offset.value=1200*Math.log2(P.fc/VREF); n.fcBus.start();   // Freq slider, live
   // global high-pass (Juno HPF) sits between the voices and the chorus
   n.hpf=ctx.createBiquadFilter(); n.hpf.type='highpass'; n.hpf.Q.value=.707; n.hpf.frequency.value=P.hpf;
-  n.synth.connect(n.hpf);
+  n.duckPre=ctx.createGain(); n.synth.connect(n.duckPre); n.duckPre.connect(n.hpf);                                  // n.duckPre: sidechain, before the effects
   buildChorus();
 
   // stereo delay: two delay lines (L/R), each with tone filters, self-feedback and cross-feedback.
@@ -1170,6 +1177,7 @@ function ensureAudio(){
   n.noiseBuf=ctx.createBuffer(1,Math.floor(ctx.sampleRate*2),ctx.sampleRate);
   { const d=n.noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; }
   updLFO(); updDelay(true); updChorus(true); updHPF(); updTune(); updBend();
+  scInit();
   drawScope();
 }
 
@@ -1961,6 +1969,37 @@ recBtn.onclick=()=>{ if(rec.state==='idle')recStart(); else if(rec.state!=='tail
 recWav.onclick=()=>{ if(rec.wav)recDownload(rec.wav,'wav'); recWav.blur(); };
 recMid.onclick=()=>{ if(rec.mid)recDownload(rec.mid,'mid'); recMid.blur(); };
 recUI();
+
+// ---------- sidechain to an invisible kick ----------
+// A silent kick pattern, locked to the beat LED's grid (so it follows the tempo and a Link / MIDI clock), ducks the synth the way a compressor keyed to a
+// kick drum would: a fast dip on every kick, then a curved recovery. Nothing is played; only the gain moves. 'Everything' ducks the whole output, delay and
+// reverb included; 'Before FX' ducks only the new sound going into the effects, so earlier echoes and the reverb tail keep ringing through the pumping.
+const sc={lastT:-1,t:-1,v0:1,floor:1,a:.004,tau:.08,timer:null};
+function scValueAt(t){      // exact gain at time t, following the last kick that was scheduled
+  if(sc.t<0||t<=sc.t)return sc.v0;
+  const dt=t-sc.t; if(dt<sc.a)return sc.v0+(sc.floor-sc.v0)*dt/sc.a;
+  return 1-(1-sc.floor)*Math.exp(-(dt-sc.a)/sc.tau);
+}
+function scGain(){ return P.scTarget==='Before FX'?nodes.duckPre:nodes.duck; }
+function updSC(){
+  if(!ctx||!nodes.duck)return;
+  const now=ctx.currentTime;
+  [nodes.duck,nodes.duckPre].forEach(g=>{ const live=P.scOn==='On'&&g===scGain(); if(live)return; g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(1,now,.01); });   // the other one, or both when off: back to unity
+  Object.assign(sc,{lastT:-1,t:-1,v0:1});
+}
+function scInit(){ sc.timer=setInterval(scTick,25); updSC(); }
+function scTick(){
+  if(!ctx||!nodes.duck||P.scOn!=='On'||beatAnchor==null)return;
+  const g=scGain().gain, now=ctx.currentTime, step=60/P.bpm/4, hits=SC_PATS[P.scPat]||SC_PATS['Four on floor'];
+  const floor=clamp(1-P.scDepth,0,1), tau=Math.max(.02,P.scRel)/3;
+  for(let n=Math.ceil((now+.003-beatAnchor)/step);;n++){
+    const t=beatAnchor+n*step; if(t>now+.15)break;
+    if(t<=sc.lastT+.01||!hits.includes(((n%16)+16)%16))continue;
+    const v0=scValueAt(t); g.cancelScheduledValues(t); g.setValueAtTime(v0,t);
+    g.linearRampToValueAtTime(floor,t+.004); g.setTargetAtTime(1,t+.004,tau);
+    Object.assign(sc,{lastT:t,t,v0,floor,a:.004,tau});
+  }
+}
 bpmNum.value=bpmFmt(P.bpm);
 // drag the number up/down, or click it to type
 { let y0=null,b0=0,moved=false;
