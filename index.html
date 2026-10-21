@@ -2685,7 +2685,7 @@ function junoRecv(d){
   midiStatus.textContent='Juno 106: '+jin.last;
 }
 function junoSync(){ jsync.forEach(f=>f()); }
-function junoPanel(on){ document.body.classList.toggle('juno',on); if(on)junoSync(); fit(); }
+function junoPanel(on){ document.body.classList.toggle('juno',on); if(on)junoSync(); fit(); if(PHONE&&on)setTimeout(()=>jrow.scrollIntoView({block:'start'}),50); }
 // Both views get the same natural width (the wider of the two), so switching never changes the scale or the space the page uses
 function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.minWidth=''; synthEl.style.transform='none';
   const cl=document.body.classList, wasJ=cl.contains('juno'), wasD=cl.contains('dm'); let w=0;
