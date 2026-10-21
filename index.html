@@ -807,7 +807,7 @@ function addControl(target,d){
     r.value=toS(d.v);
     const mine=v=>{P[d.k]=v;r.value=toS(v);show()}, prev=setters[d.k];
     setters[d.k]=prev?(v=>{prev(v);mine(v)}):mine;          // a second slider for the same value stays in sync
-    r.oninput=()=>{setters[d.k](fromS(r.value));d.on&&d.on()};
+    r.oninput=()=>{setters[d.k](fromS(r.value));d.on&&d.on(); if(juno.on&&JUNO_ENV[d.k])setters[JUNO_ENV[d.k]](P[d.k])};     // Juno view: one ADSR, so the filter envelope follows
     r.onchange=()=>r.blur();
     show(); box.appendChild(r); w.append(val,box,lab); target.row.appendChild(w);
     w.dataset.k=d.k; ctl[d.k]={d,r,w,label:d.label};
@@ -936,6 +936,7 @@ function applyParamsRaw(set){
 }
 // While JUNO VIEW is on, every patch that is loaded is translated first (see junoTranslate), so you can browse patches and hear each one as a Juno.
 const juno={on:false,base:null};
+const JUNO_ENV={aA:'fA',aD:'fD',aS:'fS',aR:'fR'};
 function applyParams(set){
   if(!juno.on){ applyParamsRaw(set); return; }
   const keep=[...PERF,'scale','rootKey','cSize','chType','vol'], rest=withoutKeys(set,keep), live={};
