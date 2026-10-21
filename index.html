@@ -2049,6 +2049,7 @@ async function hardwareConnect(name,tail){
   learnNote.textContent=name+': '+(jmidi.access?'listening. Play notes and move its faders; the controls on this page follow. '+tail:jui.stat.textContent);
 }
 ccTemplateSel.onchange=()=>{
+  if(!autoPick)ccManual=true;
   if(ccTemplateSel.value==='juno106'){      // not a CC map: the 106 sends SysEx, so its faders are handled by the Juno link panel
     ccTpl='juno106'; ccTemplateSel.blur(); hardwareConnect('Juno 106','Open JUNO VIEW to send a sound to it.'); return; }
   if(ccTemplateSel.value==='deepmind'){     // not a CC map either: the DeepMind's faders come in as NRPN, handled by the DeepMind link panel
@@ -2059,11 +2060,24 @@ ccTemplateSel.onchange=()=>{
 };
 mapReset.onclick=()=>{ try{localStorage.removeItem(MAP_KEY)}catch(e){} loadMap(); knobModeSel.value=knobMode; ccTemplateSel.value=ccTpl; markMapped(); learnNote.textContent='CC map reset'; mapReset.blur(); };
 loadMap(); knobModeSel.value=knobMode; ccTemplateSel.value=ccTpl; markMapped();
+// Auto-detect: match the names the browser reports for the plugged-in inputs against the controllers in the list.
+// Only acts on inputs it has not seen yet, and never overrides a controller you picked (or saved) yourself.
+let ccManual=ccTpl!=='standard', autoPick=false; const seenIn=new Set();
+const CC_DETECT=[[/deepmind/i,'deepmind'],[/mpk\s*mini\s*(plus|\+)/i,'mpkplus'],[/mpk\s*mini/i,'mpkmini3'],[/mpk\s*249/i,'mpk249'],[/minilab\s*3/i,'minilab3'],
+  [/keylab|essential/i,'keylab3'],[/launchkey\s*mini/i,'lkmini3'],[/launchkey/i,'lkmk3'],[/nano\s*kontrol\s*2/i,'nano2'],[/oxygen\s*pro/i,'oxygen'],[/oxygen\s*49|oxy\s*49/i,'oxy49'],
+  [/kontrol\s*s\d/i,'nikk3'],[/\bvi\s*(49|61)\b/i,'vi49'],[/impact\s*lx/i,'lx49'],[/juno/i,'juno106']];
+function detectController(inputs){
+  inputs.forEach(inp=>{ if(seenIn.has(inp.id))return; seenIn.add(inp.id);
+    if(ccManual)return; const hit=CC_DETECT.find(([re])=>re.test(inp.name||'')); if(!hit)return;
+    autoPick=true; try{ ccTemplateSel.value=hit[1]; ccTemplateSel.onchange(); ccTemplateSel.value=hit[1]; }finally{ autoPick=false; }
+    if(!/^(juno106|deepmind)$/.test(hit[1]))learnNote.textContent='Detected "'+inp.name+'": '+CC_TEMPLATES[hit[1]].name;
+    ccManual=true; });
+}
 async function enableMidi(){
   try{
     if(!navigator.requestMIDIAccess){ midiStatus.textContent='MIDI not supported in this browser'; return; }
     const access=await navigator.requestMIDIAccess();
-    const hook=()=>{ let n=0; access.inputs.forEach(inp=>{ inp.onmidimessage=onMidi; n++; });
+    const hook=()=>{ let n=0; access.inputs.forEach(inp=>{ inp.onmidimessage=onMidi; n++; }); detectController(access.inputs);
       midiStatus.textContent=n?('MIDI on: '+n+' input'+(n>1?'s':'')):'MIDI on: no devices found'; midiBtn.textContent='MIDI enabled'; };
     access.onstatechange=hook; hook();
   }catch(err){ midiStatus.textContent='MIDI blocked here ('+((err&&err.name)||'error')+'). Try the page in its own tab or the downloaded file.'; }
