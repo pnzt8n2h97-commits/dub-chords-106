@@ -2927,8 +2927,12 @@ document.getElementById('start').onclick=function(){ensureAudio();this.remove()}
       location.href=location.pathname; };
     // In the full panel a phone shows it shrunk, so the little header button is tiny: a big one floats on top (sized in vw so it reads the same at any zoom)
     if(!PHONE){ viewBtn.style.display='none';
-      const fb=document.createElement('button'); fb.id='phoneBtn'; fb.textContent='PHONE VIEW'; fb.onclick=viewBtn.onclick;
-      fb.style.cssText='position:fixed;right:2vw;top:2vw;z-index:60;font:800 6vw/1 system-ui,sans-serif;letter-spacing:.08em;padding:3vw 5.5vw;border-radius:1.8vw;border:1px solid #000;background:#e8672a;color:#fff;box-shadow:0 0 0 1px #ffffff30,0 .6vw 2vw #0009';
+      const fb=document.createElement('div'); fb.id='phoneBtn';
+      fb.style.cssText='position:absolute;right:1.5vw;top:1.5vw;z-index:60;display:flex;gap:.8vw;font:800 3vw/1 system-ui,sans-serif;letter-spacing:.06em';
+      const go=document.createElement('button'), x=document.createElement('button'); go.textContent='PHONE VIEW'; x.textContent='×'; go.onclick=viewBtn.onclick; x.onclick=()=>fb.remove();
+      const st='font:inherit;letter-spacing:inherit;padding:1.6vw 2.6vw;border-radius:1vw;border:1px solid #000;background:#e8672a;color:#fff;box-shadow:0 .4vw 1.2vw #0009';
+      go.style.cssText=st; x.style.cssText=st+';background:#3a3c40;padding:1.6vw 2.2vw';
+      fb.append(go,x);
       document.body.appendChild(fb); } }
   try{ const c=sessionStorage.getItem(CARRY_KEY); if(c){ sessionStorage.removeItem(CARRY_KEY); const o=cleanPatch(JSON.parse(c)); if(o)loadSnapshot(o); } }catch(e){}
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
