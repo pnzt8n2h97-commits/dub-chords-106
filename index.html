@@ -427,7 +427,7 @@
 // Phone layout: touch device with a short side under 600 px (any iPhone, not iPads). The header button switches to the full panel and
 // back, and remembers it. ?phone=1 / ?phone=0 in the link overrides everything.
 const VIEW_KEY='dubChords106.view', CARRY_KEY='dubChords106.carry';
-const DEVICE_PHONE=matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<600;
+const DEVICE_PHONE=((matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0)&&Math.min(screen.width,screen.height)<600)||/iPhone|iPod/.test(navigator.userAgent);   // also true when the browser reports a desktop site
 const PHONE=(()=>{ const q=new URLSearchParams(location.search).get('phone'); if(q==='1')return true; if(q==='0')return false;
   let v=null; try{ v=localStorage.getItem(VIEW_KEY); }catch(e){} return DEVICE_PHONE&&v!=='full'; })();
 document.documentElement.classList.toggle('phone',PHONE);
@@ -2924,7 +2924,12 @@ document.getElementById('start').onclick=function(){ensureAudio();this.remove()}
   const viewBtn=document.getElementById('viewBtn');   // phone <-> full panel; the sound you have now carries over the reload
   if(DEVICE_PHONE||PHONE){ viewBtn.style.display=''; viewBtn.textContent=PHONE?'Full view':'Phone view';
     viewBtn.onclick=()=>{ try{ sessionStorage.setItem(CARRY_KEY,JSON.stringify(snapshot())); localStorage.setItem(VIEW_KEY,PHONE?'full':'phone'); }catch(e){}
-      location.href=location.pathname; }; }
+      location.href=location.pathname; };
+    // In the full panel a phone shows it shrunk, so the little header button is tiny: a big one floats on top (sized in vw so it reads the same at any zoom)
+    if(!PHONE){ viewBtn.style.display='none';
+      const fb=document.createElement('button'); fb.id='phoneBtn'; fb.textContent='PHONE VIEW'; fb.onclick=viewBtn.onclick;
+      fb.style.cssText='position:fixed;right:2vw;top:2vw;z-index:60;font:800 6vw/1 system-ui,sans-serif;letter-spacing:.08em;padding:3vw 5.5vw;border-radius:1.8vw;border:1px solid #000;background:#e8672a;color:#fff;box-shadow:0 0 0 1px #ffffff30,0 .6vw 2vw #0009';
+      document.body.appendChild(fb); } }
   try{ const c=sessionStorage.getItem(CARRY_KEY); if(c){ sessionStorage.removeItem(CARRY_KEY); const o=cleanPatch(JSON.parse(c)); if(o)loadSnapshot(o); } }catch(e){}
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 document.getElementById('rotateHint').onclick=function(){this.remove()};
