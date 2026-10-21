@@ -2410,7 +2410,7 @@ function junoTranslate(p){
 }
 const junoBtn=document.getElementById('junoView'), junoNote=document.getElementById('junoNote');
 function junoApply(){
-  const r=junoTranslate(juno.base); applyParamsRaw(r.q);
+  const r=junoTranslate(juno.base); applyParamsRaw(Object.assign({},juno.base,r.q));   // the whole patch, with the Juno changes on top (q alone left filter, LFO, PWM... at whatever was loaded before)
   JUNO_Q.forEach(k=>{ if(ctl[k]&&ctl[k].r)setNorm(k,Math.round(norm(k)*127)/127); });     // the 106's 7-bit steps
   [['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']].forEach(([f,x])=>setters[f](P[x]));      // one ADSR: the filter follows the amp, step for step
   junoSync();
