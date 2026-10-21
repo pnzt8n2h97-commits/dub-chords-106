@@ -204,6 +204,26 @@
   #userPane2 button{padding:7px 9px;font-size:11px}
   #userNote{font-size:10px;color:var(--dim);margin-top:2px;max-width:250px;min-height:11px}
   #rowC{justify-content:flex-start}
+  /* JUNO VIEW: the panel laid out like a Juno-106 (left to right: controller, LFO, DCO, HPF, VCF, VCA, envelope, chorus), charcoal with white print */
+  #junoRow{display:none}
+  body.juno #rowA,body.juno #rowB{display:none}
+  body.juno #rowC .sec[data-t="Voice"],body.juno #rowC .sec[data-t="Tune"],body.juno #rowC .sec[data-t="Bender"],body.juno #rowC .sec[data-t="Mod wheel"],body.juno #rowC .sec[data-t="Out"]{display:none}
+  body.juno #junoRow{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:20px 0;padding:0 0 18px;--fg:#f4f4ef;--dim:#b8bbbf;--line:#7a7d82;--cap:#ececE6;border-bottom:0}
+  #junoRow .jstripe{flex:0 0 100%;height:5px;border-radius:2px;background:linear-gradient(90deg,#e8672a 0 25%,#f2b632 25% 50%,#d6372f 50% 75%,#2f7fc1 75%);margin-bottom:-2px}
+  #junoRow .jpanel{flex:0 0 100%;display:flex;flex-wrap:nowrap;align-items:flex-start;background:linear-gradient(#3c3e42,#303236);border:1px solid #000;border-radius:5px;padding:16px 8px 14px;box-shadow:inset 0 1px 0 #ffffff1c,0 2px 8px #0008}
+  #junoRow .jfx{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:flex-start;background:#26282b;border:1px solid #000;border-radius:5px;padding:14px 8px 12px;opacity:.96}
+  #junoRow .sec{padding:0 11px}
+  #junoRow .sec h2{font-size:10.5px;letter-spacing:.24em;color:var(--fg)}
+  #junoRow .sec h2::after{opacity:.55}
+  #junoRow .jfx .sec h2{color:#b8bbbf}
+  #junoRow .sl{width:44px}
+  #junoRow .btns{width:64px;gap:5px;margin-right:2px}
+  #junoRow .btns button{padding:6px 7px;font-size:11px}
+  #junoRow select{padding:6px 5px;font-size:12px;min-width:74px}
+  #junoRow .jhpf{flex-direction:row;width:auto;gap:4px}
+  #junoRow .jhpf button{padding:8px 11px;text-align:center}
+  #junoRow .jhpf button::before{display:none}
+  #junoRow .jhpf button.on{background:#e8672a;color:#fff}
   #junoNote{margin:0 0 12px;padding:7px 10px;font-size:11px;line-height:1.5;color:var(--dim);background:#00000030;border-left:3px solid var(--orange);border-radius:3px}
   #junoNote b{color:var(--fg)}
   .kbrow{display:flex;align-items:stretch}
@@ -320,7 +340,7 @@
   </div>
 
   <div id="junoNote" style="display:none"></div>
-  <div id="grid" class="sections"><div class="srow" id="rowA"></div><div class="srow" id="rowB"></div><div class="srow" id="rowC"></div></div>
+  <div id="grid" class="sections"><div class="srow" id="junoRow"></div><div class="srow" id="rowA"></div><div class="srow" id="rowB"></div><div class="srow" id="rowC"></div></div>
   <div class="recbar" id="recBarBox">
     <button id="recBtn" class="recb" title="Record from the next bar line: a WAV that loops cleanly and a MIDI file of the notes">&#9679; REC 16 BARS</button>
     <select id="recLen" class="recsel" title="How many bars to record"><option value="4">4 bars</option><option value="8">8 bars</option><option value="16" selected>16 bars</option><option value="32">32 bars</option></select>
@@ -2371,11 +2391,11 @@ function junoTranslate(p){
   if(osc.some(x=>x.w==='triangle'||x.w==='sine'))gone.push('triangle / sine waves (played as pulse)');
   if(layers||osc.filter(x=>x.o===main).length>(saw&&pulse?2:1))gone.push('extra oscillator layers');
   if(osc.some(x=>Math.abs(x.d)>2))gone.push('detune between oscillators');
-  Object.assign(q,{o1w:'sawtooth',o1l:saw?.7:0,o2w:'square',o2l:pulse?.7:0,o3l:0,o1o:main,o2o:main,o3o:main,o1d:0,o2d:0,o3d:0,subL:sub});
+  Object.assign(q,{o1w:'sawtooth',o1l:saw?.7:0,o2w:'square',o2l:pulse?.7:0,o3l:0,o1o:clamp(main,-1,1),o2o:clamp(main,-1,1),o3o:0,o1d:0,o2d:0,o3d:0,subL:sub});
   const e=[['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']]; if(e.some(([f,a])=>!near(p[f]+.02,p[a]+.02)))gone.push('a separate filter envelope (the 106 has one ADSR for both)');
   Object.assign(q,{fA:p.aA,fD:p.aD,fS:p.aS,fR:p.aR});
   if(p.lfoW!=='triangle'&&(p.vib>0||p.lfoD>0||p.pwMod>0))gone.push('LFO shape (the 106 has a triangle)'); q.lfoW='triangle';
-  if(p.dMix>.02)gone.push('delay'); if(p.rMix>.02)gone.push('reverb'); q.dMix=0; q.rMix=0;
+  if(p.dMix>.02||p.rMix>.02)gone.push('delay / reverb (switched off; the sends are still on the panel)'); q.dMix=0; q.rMix=0;
   if(p.strum>0)gone.push('strum'); q.strum=0;
   Object.assign(q,{chMix:.7,chDepth:1,chRate:1});
   q.hpf=JUNO_HPF.reduce((a,b)=>Math.abs(Math.log(b/p.hpf))<Math.abs(Math.log(a/p.hpf))?b:a);
@@ -2386,18 +2406,40 @@ function junoApply(){
   const r=junoTranslate(juno.base); applyParamsRaw(r.q);
   JUNO_Q.forEach(k=>{ if(ctl[k]&&ctl[k].r)setNorm(k,Math.round(norm(k)*127)/127); });     // the 106's 7-bit steps
   [['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']].forEach(([f,x])=>setters[f](P[x]));      // one ADSR: the filter follows the amp, step for step
+  junoSync();
   junoNote.innerHTML='<b>Juno view.</b> One oscillator, one envelope for filter and amp, no delay or reverb.'+(r.gone.length?' <b>Not kept from this patch:</b> '+r.gone.join(' · ')+'.':' Nothing in this patch had to be dropped.');
 }
-// The panel shrinks to what a 106 has: these controls and sections disappear while JUNO VIEW is on.
-const JUNO_HIDE_K=['o1w','o1o','o1d','o2w','o2o','o2d','subW','lfoW','chDepth','chRate','strum'], JUNO_HIDE_SEC=['DCO 3','Filter env','Dub delay','Reverb'];
-{ const st=document.createElement('style');
-  st.textContent=JUNO_HIDE_K.map(k=>`body.juno [data-k="${k}"]`).concat(JUNO_HIDE_SEC.map(t=>`body.juno .sec[data-t="${t}"]`)).join(',')+'{display:none!important}';
-  document.head.appendChild(st); }
-function junoPanel(on){
-  document.body.classList.toggle('juno',on);
-  const h=(t,x)=>{ const e=document.querySelector(`.sec[data-t="${t}"] h2`); if(e){ if(on&&!e.dataset.o)e.dataset.o=e.firstChild.textContent; if(e.dataset.o)e.firstChild.textContent=on?x:e.dataset.o; } };
-  h('DCO 1','DCO · Saw'); h('DCO 2','DCO · Pulse'); h('VCA env','Envelope (VCF + VCA)');
-}
+// The Juno panel: same engine, the controls in the 106's order. Sliders are second copies of the normal ones (their setters chain, so both stay in step);
+// switches write through the normal setters, and junoSync() re-reads P to light them.
+const DEFS=Object.fromEntries(SECTIONS.flatMap(([,,d])=>d).map(d=>[d.k,d])), jsync=[], jrow=document.getElementById('junoRow');
+const jdef=(k,label)=>Object.assign({},DEFS[k],label?{label}:{});
+function jsec(title,host){ const s=document.createElement('div'); s.className='sec'; s.dataset.t='J '+title; s.innerHTML=`<h2>${title}</h2>`;
+  const top=document.createElement('div'); top.className='stop'; const row=document.createElement('div'); row.className='row'; s.append(top,row); (host||jmain).appendChild(s); return {top,row}; }
+function jsl(sec,...ks){ ks.forEach(k=>{ const [key,label]=Array.isArray(k)?k:[k]; const keep=ctl[key]; addControl({top:sec.top,row:sec.row},jdef(key,label)); ctl[key]=keep; }); }
+function jbtns(sec,label,items,cls){ const w=document.createElement('div'); w.className='btns '+(cls||''); w.innerHTML=label?`<span class="lab">${label}</span>`:'';
+  const bs=items.map(it=>{ const b=document.createElement('button'); b.textContent=it.t; b.onclick=()=>{it.set(); junoSync(); b.blur()}; w.appendChild(b); return {b,it}; });
+  jsync.push(()=>bs.forEach(({b,it})=>b.classList.toggle('on',!!it.on()))); sec.row.appendChild(w); return w; }
+function jsel(sec,label,k,opts){ const w=document.createElement('div'); w.className='sel'; w.innerHTML=`<span class="lab">${label}</span>`;
+  const e=document.createElement('select'); opts.forEach(o=>{const x=document.createElement('option');x.value=o;x.textContent=o;e.appendChild(x)});
+  e.onchange=()=>{ setters[k](e.value); const d=DEFS[k]; d&&d.on&&d.on(); e.blur(); }; jsync.push(()=>{e.value=P[k]}); w.appendChild(e); sec.top.appendChild(w); }
+const jstripe=document.createElement('div'); jstripe.className='jstripe'; const jmain=document.createElement('div'), jfx=document.createElement('div'); jmain.className='jpanel'; jfx.className='jfx';
+jrow.append(jstripe,jmain,jfx);
+{ let c=jsec('Controller'); jsel(c,'Voice','vmode',['Poly 1','Poly 2','Unison']); jsl(c,'porta','tune','bendDco','bendVcf',['modVib','Mod DCO'],['modVcf','Mod VCF']);
+  c=jsec('LFO'); jsl(c,['lfoR','Rate'],['lfoDel','Delay']);
+  c=jsec('DCO'); jsl(c,['vib','LFO'],['pw','PWM'],['pwMod','PWM LFO'],'subL','nzL');
+  jbtns(c,'Range',[[-1,"16'"],[0,"8'"],[1,"4'"]].map(([v,t])=>({t,set:()=>{setters.o1o(v);setters.o2o(v)},on:()=>P.o1o===v})));
+  jbtns(c,'Wave',[{t:'Pulse',set:()=>setters.o2l(P.o2l>.02?0:.7),on:()=>P.o2l>.02},{t:'Saw',set:()=>setters.o1l(P.o1l>.02?0:.7),on:()=>P.o1l>.02}]);
+  c=jsec('HPF'); jbtns(c,'',JUNO_HPF.map((f,i)=>({t:String(i),set:()=>{setters.hpf(f);updHPF()},on:()=>P.hpf===f})),'jhpf');
+  c=jsec('VCF'); jsl(c,['fc','Freq'],['fq','Res'],['famt','Env'],['lfoD','LFO'],['fkey','Kybd']);
+  c=jsec('VCA'); jsl(c,['vol','Level']); jbtns(c,'',['Env','Gate'].map(v=>({t:v,set:()=>setters.vcaMode(v),on:()=>P.vcaMode===v})));
+  c=jsec('Envelope'); jsl(c,['aA','A'],['aD','D'],['aS','S'],['aR','R']);
+  c=jsec('Chorus'); { const has=n=>P.chMode==='I+II'||P.chMode===n;
+    jbtns(c,'',['I','II'].map(n=>({t:n,set:()=>{ const a=has('I')!==(n==='I'), b=has('II')!==(n==='II'); setters.chMode(a&&b?'I+II':a?'I':b?'II':'Off'); updChorus(); },on:()=>has(n)}))); } }
+{ let c=jsec('Delay  (not on a 106)',jfx); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
+  jsl(c,['dFb','Feedbk'],['dTone','Tone'],['dMix','Send'],['dWidth','Width']);
+  c=jsec('Reverb  (not on a 106)',jfx); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); }
+function junoSync(){ jsync.forEach(f=>f()); }
+function junoPanel(on){ document.body.classList.toggle('juno',on); if(on)junoSync(); }
 function junoSet(on){
   if(on===juno.on)return;
   if(on){ juno.base=withoutKeys(Object.fromEntries(Object.keys(setters).map(k=>[k,P[k]])),[...PERF,'scale','rootKey','cSize','chType','vol']); juno.on=true; junoApply(); junoPanel(true); junoNote.style.display=''; }
