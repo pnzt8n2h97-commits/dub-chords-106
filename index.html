@@ -2426,9 +2426,9 @@ recUI();
 // with Chords on, each step is a chord stab; with Chords off, single notes. It runs on the same bar-locked beat grid as the sidechain and the recorder,
 // so it follows the tempo and a Link / MIDI clock, and starts on the next bar line.
 const SEQ_KEY='dubChords106.seq.v1', SEQ_MIN=-7, SEQ_MAX=14;
-const seq={on:false,len:16,rate:'1/16',gate:.55,swing:50,oct:0,startN:null,lastT:-1,marks:[],
+const seq={on:false,len:8,rate:'1/8',gate:.35,swing:50,oct:0,startN:null,lastT:-1,marks:[],
   steps:Array.from({length:16},()=>({s:0,d:0}))};
-[[0,0,1],[3,0,1],[6,0,2],[10,0,1],[14,0,1]].forEach(([i,d,st])=>{ seq.steps[i]={s:st,d}; });   // a dub-style off-beat start
+[[2,0,1],[6,0,1]].forEach(([i,d,st])=>{ seq.steps[i]={s:st,d}; });   // a reggae skank start: 8 steps of 1/8, chord on beats 2 and 4
 try{ const o=JSON.parse(localStorage.getItem(SEQ_KEY)); if(o&&Array.isArray(o.steps)&&o.steps.length===16){
   seq.steps=o.steps.map(x=>({s:clamp(Math.round(+x.s)||0,0,2),d:clamp(Math.round(+x.d)||0,SEQ_MIN,SEQ_MAX)}));
   seq.len=clamp(Math.round(+o.len)||16,1,16); if(ARP_RATES[o.rate])seq.rate=o.rate;
