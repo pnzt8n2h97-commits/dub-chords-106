@@ -61,6 +61,7 @@
   @media (orientation:portrait) and (max-width:700px){#rotateHint{display:block}}
   #start{position:fixed;inset:0;background:#15161aee;display:flex;align-items:center;justify-content:center;z-index:9;cursor:pointer;font-size:20px;letter-spacing:.3em;color:var(--fg)}
   #fitbox{flex:none}
+  .synth>.body{flex:1 1 auto;min-width:0}
   .synth{transform-origin:0 0;display:flex;flex:none;width:max-content;box-shadow:0 20px 60px #000a;border-radius:8px;overflow:hidden}
   .cheek{width:38px;flex:none;background:linear-gradient(90deg,#4a2a14,#7a4a26 40%,#5a3318);border-left:1px solid #00000066;border-right:1px solid #00000066}
   .body{background:linear-gradient(#34373e,var(--panel) 30%,var(--panel2));padding:18px 24px 16px}
@@ -238,6 +239,24 @@
   #junoRow .jsend select{min-width:0;padding:5px 6px}
   #junoRow .jsend button{font-size:14px;font-weight:800;letter-spacing:.06em;padding:13px 24px;min-height:46px}
   #junoRow .jsend .jwarn{font-size:13px}
+  #junoRow .jsend{font-size:15px;gap:14px 18px;padding:18px 22px}
+  #junoRow .jsend h3{font-size:14px}
+  #junoRow .jsend .jwarn{font-size:16px;line-height:1.5}
+  #junoRow .jsend label{font-size:15px}
+  #junoRow .jsend select{font-size:15px;padding:9px 11px}
+  #junoRow .jsend button{font-size:16px;padding:14px 26px;min-height:52px}
+  #junoRow .jsend .jgrp{flex:0 0 100%;display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px}
+  #junoRow .jsend .jgl{flex:0 0 96px;font-weight:800;letter-spacing:.2em;font-size:14px;color:#f2b632}
+  #junoRow .jsend .jstat{font-size:15px;color:#e4e6ea}
+  #junoRow .jsend .jrecv{font:600 16px ui-monospace,Menlo,monospace;color:#fff}
+  #junoRow .jsend details{font-size:15px}
+  #junoRow .jsend pre{font-size:14px}
+  #junoRow .jsend .jrxb.on::before,#junoRow .jsend .jrxb::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:#3a1512;margin-right:9px;box-shadow:0 0 0 1px #000}
+  #junoRow .jsend .jrxb.on::before{background:#ff4a3c;box-shadow:0 0 8px #ff4a3c,0 0 0 1px #000}
+  #junoRow .sl .val{font-size:12px}
+  #junoRow .sl .lab,#junoRow .sel .lab,#junoRow .btns .lab{font-size:12.5px}
+  #junoRow .btns button{font-size:13px}
+  #junoRow .sec h2{font-size:12.5px}
   #junoRow .jsend button:disabled{opacity:.4;cursor:not-allowed}
   #junoRow .jsend .jstat{flex:1 1 260px;color:var(--dim);font-size:11px}
   #junoRow .jsend details{flex:0 0 100%;color:var(--dim)}
@@ -2501,7 +2520,7 @@ async function junoConnect(){
     const fill=()=>{ const outs=[...jmidi.access.outputs.values()]; jui.out.innerHTML=outs.length?'':'<option value="">no MIDI outputs found</option>';
       outs.forEach(o=>{const e=document.createElement('option');e.value=o.id;e.textContent=o.name;jui.out.appendChild(e)});
       try{const w=localStorage.getItem('dubChords106.junoOut'); if(w&&outs.some(o=>o.id===w))jui.out.value=w}catch(e){}
-      jmidi.out=outs.find(o=>o.id===jui.out.value)||null; junoBtnState();
+      jmidi.out=outs.find(o=>o.id===jui.out.value)||null; junoBtnState(); jui.rxb.disabled=false;
       let nin=0; jmidi.access.inputs.forEach(i=>{ i.onmidimessage=onMidi; nin++; });     // the same connection listens: notes, bend, mod, pedal, and the Juno's faders (SysEx)
       jstat((outs.length?'Output ready. Tick the box, then try TEST LINK. ':'No MIDI output found. ')+(nin?'Listening on '+nin+' input'+(nin>1?'s':'')+': move a fader on the Juno and this panel follows.':'No MIDI input found.')); };
     jmidi.access.onstatechange=fill; fill(); jui.conn.textContent='Connected!';
@@ -2521,25 +2540,27 @@ function junoSendBuild(){
 { const b=document.createElement('div'); b.className='jsend';
   b.innerHTML=`<h3>Juno 106 link<em>EXPERIMENTAL</em></h3>
   <div class="jwarn"><b>Experimental.</b> Never tried on a real Juno-106. Sends live values only, nothing is saved. The sound will differ. Back up first. Use at your own risk.</div>
-  <button class="jconn" title="Sends to the Juno and listens to it: its keys, bender, hold pedal and its faders and buttons">Connect MIDI!</button>
-  <label>Output <select class="jout"><option value="">not connected</option></select></label>
-  <label>Juno MIDI channel <select class="jch">${[...Array(16)].map((_,i)=>`<option>${i+1}</option>`).join('')}</select></label>
-  <label><input type="checkbox" class="jok"> I understand!</label>
-  <button class="jtest" disabled>Test link!</button><button class="jsendb" disabled>Send this sound!</button>
-  <div class="jstat">Press Connect MIDI, choose the interface, tick the box.</div>
-  <div class="jstat jrecv">From the Juno: nothing received yet</div>
+  <div class="jgrp"><button class="jconn" title="Opens the MIDI connection both ways: sends to the Juno and listens to it">Connect MIDI!</button>
+    <label>Output <select class="jout"><option value="">not connected</option></select></label>
+    <label>Juno channel <select class="jch">${[...Array(16)].map((_,i)=>`<option>${i+1}</option>`).join('')}</select></label>
+    <label><input type="checkbox" class="jok"> I understand!</label></div>
+  <div class="jgrp"><span class="jgl">SEND</span><button class="jtest" disabled>Test link!</button><button class="jsendb" disabled>Send this sound!</button>
+    <div class="jstat">Press Connect MIDI, choose the interface, tick the box.</div></div>
+  <div class="jgrp"><span class="jgl">RECEIVE</span><button class="jrxb on" disabled title="The Juno's faders and buttons move this panel">Receive ON!</button>
+    <div class="jstat jrecv">From the Juno: nothing received yet</div></div>
   <details><summary>What was sent</summary><pre class="jvals">nothing yet</pre></details>
   <details><summary>If the test moves the wrong control</summary>The spec's own example disagrees with its table by one control number. If the cutoff test moves a different control, pick +1 here and test again, then tell me what moved. <label>Control numbers <select class="jshift"><option value="0">as documented</option><option value="1">shifted +1</option></select></label></details>`;
   const q=c=>b.querySelector(c);
-  Object.assign(jui,{conn:q('.jconn'),out:q('.jout'),ch:q('.jch'),ok:q('.jok'),test:q('.jtest'),send:q('.jsendb'),stat:q('.jstat'),recv:q('.jrecv'),vals:q('.jvals'),shift:q('.jshift')});
+  Object.assign(jui,{conn:q('.jconn'),out:q('.jout'),ch:q('.jch'),ok:q('.jok'),test:q('.jtest'),send:q('.jsendb'),stat:q('.jstat'),recv:q('.jrecv'),rxb:q('.jrxb'),vals:q('.jvals'),shift:q('.jshift')});
   try{ jui.ch.value=localStorage.getItem('dubChords106.junoCh')||'1'; }catch(e){}
   jui.conn.onclick=junoConnect; jui.ok.onchange=junoBtnState;
+  jui.rxb.onclick=()=>{ jin.rx=!jin.rx; jui.rxb.textContent=jin.rx?'Receive ON!':'Receive OFF!'; jui.rxb.classList.toggle('on',jin.rx); jui.rxb.blur(); };
   jui.out.onchange=()=>{ jmidi.out=[...jmidi.access.outputs.values()].find(o=>o.id===jui.out.value)||null; try{localStorage.setItem('dubChords106.junoOut',jui.out.value)}catch(e){} junoBtnState(); };
   jui.ch.onchange=()=>{ try{localStorage.setItem('dubChords106.junoCh',jui.ch.value)}catch(e){} };
   jrow.appendChild(b); junoSendBuild(); }
 // ---------- the other way: a real Juno-106's faders and buttons drive this panel (messages the 106 transmits, per the same MIDI implementation text) ----------
 // Inverse of junoValues(), so the same estimated curves apply. Switching a Juno control turns JUNO VIEW on, since that is the panel it moves.
-const jin={pwmLfo:false,neg:false,pwm:64,last:''};
+const jin={pwmLfo:false,neg:false,pwm:64,last:'',rx:true};
 const jexp=(p,a,b)=>a*Math.pow(b/a,p/127);
 function junoPwm(){ if(jin.pwmLfo){ setters.pw(.5); setters.pwMod(Math.max(.05,jin.pwm/127)); } else { setters.pwMod(0); setters.pw(.05+.9*jin.pwm/127); } }
 function junoApplyControl(cc,v){
@@ -2570,6 +2591,7 @@ function junoApplyControl(cc,v){
   updCut(); updRes(); updLFO(); updPW(); updHPF();
 }
 function junoRecv(d){
+  if(!jin.rx)return;
   const m=Array.from(d); if(m[1]!==0x41||m[m.length-1]!==0xF7)return;
   const name=i=>JNAMES[i]||('control '+i);
   if(m[2]===0x32&&m.length===7){
@@ -2585,7 +2607,13 @@ function junoRecv(d){
   midiStatus.textContent='Juno 106: '+jin.last;
 }
 function junoSync(){ jsync.forEach(f=>f()); }
-function junoPanel(on){ document.body.classList.toggle('juno',on); if(on)junoSync(); }
+function junoPanel(on){ document.body.classList.toggle('juno',on); if(on)junoSync(); fit(); }
+// Both views get the same natural width (the wider of the two), so switching never changes the scale or the space the page uses
+function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.minWidth=''; synthEl.style.transform='none';
+  const was=document.body.classList.contains('juno'); let w=synthEl.offsetWidth;
+  document.body.classList.toggle('juno',!was); w=Math.max(w,synthEl.offsetWidth); document.body.classList.toggle('juno',was);
+  synthEl.style.width=(w+80)+'px'; document.body.dataset.locked='1'; fit(); }   // +80: headroom for text that grows later (chord name, status lines)
+   // a fixed width: later text changes can't move the scale
 function junoSet(on){
   if(on===juno.on)return;
   if(on){ juno.base=withoutKeys(Object.fromEntries(Object.keys(setters).map(k=>[k,P[k]])),[...PERF,'scale','rootKey','cSize','chType','vol']); juno.on=true; junoApply(); junoPanel(true); junoNote.style.display=''; }
@@ -2698,6 +2726,7 @@ function fit(){
   fitbox.style.width=(w*sc)+'px'; fitbox.style.height=(h*sc)+'px';
 }
 addEventListener('resize',fit); addEventListener('orientationchange',()=>setTimeout(fit,250)); fit();
+setTimeout(()=>{ try{lockWidth()}catch(e){} },0); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ if(!document.body.dataset.locked){ try{lockWidth()}catch(e){} } });
 
 // ---------- scope ----------
 function drawScope(){
