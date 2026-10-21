@@ -20,7 +20,7 @@
   html.phone body{display:block;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
   .phone #fitbox{width:100%!important;height:auto!important}
   .phone .synth{width:100%;display:block;border-radius:0;box-shadow:none;transform:none!important;overflow:visible}   /* visible: lets the keyboard stick */
-  .phone .cheek,.phone .stripe,.phone .logo small,.phone .hint,.phone #scope,.phone #rotateHint{display:none!important}
+  .phone .cheek,.phone .stripe,.phone .logo small,.phone .hint,.phone #scope,.phone #meter,.phone #rotateHint{display:none!important}
   .phone .body{padding:max(8px,env(safe-area-inset-top)) 8px 0}
   .phone header{gap:8px;margin-bottom:8px;justify-content:space-between;flex-wrap:wrap}
   .phone .logo{font-size:16px;letter-spacing:.08em}
@@ -395,6 +395,7 @@
         <button id="octDn">−</button> <span id="octLbl" style="font-weight:700;font-size:13px;display:inline-block;min-width:18px;text-align:center">0</span> <button id="octUp">+</button></div>
       <div><div class="lab0">Chord</div><div id="nowPlaying">–</div></div>
       <canvas id="scope" width="340" height="68"></canvas>
+      <canvas id="meter" width="300" height="68" title="Output level: red = clipping"></canvas>
     </div>
   </div>
 
@@ -1515,7 +1516,7 @@ function ensureAudio(){
   { const d=n.noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; }
   updLFO(); updDelay(true); updChorus(true); updHPF(); updTune(); updBend();
   scInit(); outApply();
-  drawScope();
+  drawScope(); drawMeter();
 }
 
 // Juno chorus: one triangle LFO per mode drives a pair of delays with opposite phase, panned L/R. Figures are the measured Juno-60 chorus
@@ -3026,6 +3027,28 @@ function drawScope(){
     g.clearRect(0,0,c.width,c.height); g.strokeStyle='#7fe08a'; g.lineWidth=1.5; g.beginPath();
     for(let i=0;i<buf.length;i++){const x=i/buf.length*c.width,y=buf[i]/255*c.height; i?g.lineTo(x,y):g.moveTo(x,y)}
     g.stroke(); requestAnimationFrame(loop);
+  })();
+}
+// ---------- horizontal LED level meter (stereo, peak hold, red clip light) ----------
+function drawMeter(){
+  const c=document.getElementById('meter'),g=c.getContext('2d'), sp=ctx.createChannelSplitter(2), an=[0,1].map(()=>{ const a=ctx.createAnalyser(); a.fftSize=1024; return a; });
+  nodes.analyser.connect(sp); an.forEach((a,i)=>sp.connect(a,i));
+  const bufs=an.map(a=>new Float32Array(a.fftSize)), N=24, FLOOR=-48, st=[{lvl:-99,pk:-99,pkT:0,clip:0},{lvl:-99,pk:-99,pkT:0,clip:0}];
+  const ledColor=(i,on)=>{ const db=FLOOR+(i+1)/N*-FLOOR; const col=db>-3?(on?'#ff3b30':'#3a1512'):db>-12?(on?'#f2c230':'#3a3216'):(on?'#3fd36a':'#173a22'); return col; };
+  (function loop(){
+    const now=performance.now(); g.clearRect(0,0,c.width,c.height);
+    an.forEach((a,ch)=>{
+      a.getFloatTimeDomainData(bufs[ch]); let p=0; for(let i=0;i<bufs[ch].length;i++){ const v=Math.abs(bufs[ch][i]); if(v>p)p=v; }
+      const db=p>0?20*Math.log10(p):-99, s=st[ch];
+      s.lvl=db>s.lvl?db:Math.max(db,s.lvl-1.2);                       // fast attack, smooth fall
+      if(db>s.pk||now-s.pkT>900){ if(db>=s.pk){ s.pk=db; s.pkT=now; } else s.pk=Math.max(db,s.pk-0.8); }
+      if(db>=-0.5)s.clip=now;
+      const y=6+ch*30, w=(c.width-34)/N, h=22, lit=Math.max(0,Math.min(N,Math.round((s.lvl-FLOOR)/-FLOOR*N))), pkI=Math.max(0,Math.min(N-1,Math.round((s.pk-FLOOR)/-FLOOR*N)-1));
+      g.fillStyle='#9aa0a6'; g.font='bold 11px system-ui,sans-serif'; g.textBaseline='middle'; g.fillText(ch?'R':'L',4,y+h/2);
+      for(let i=0;i<N;i++){ g.fillStyle=ledColor(i,i<lit||(i===pkI&&s.pk>FLOOR)); g.fillRect(18+i*w,y,w-2,h); }
+      g.fillStyle=now-s.clip<1500?'#ff3b30':'#3a1512'; g.beginPath(); g.arc(c.width-8,y+h/2,5,0,7); g.fill();     // clip lamp: stays on for 1.5 s
+    });
+    requestAnimationFrame(loop);
   })();
 }
 </script>
