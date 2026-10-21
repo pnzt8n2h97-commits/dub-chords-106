@@ -301,7 +301,7 @@
       <button id="throwBtn" class="led">DELAY THROW (V)</button>
       <button id="rndBtn">RANDOMIZE (R)</button>
       <button id="rndScaleBtn">RANDOM SCALE</button>
-      <button id="junoView" class="led" title="Hear this patch the way a Juno-106 could play it: one oscillator (saw + pulse), one envelope, no delay or reverb, 6 voices">JUNO VIEW</button>
+      <button id="junoView" class="led" title="Hear this patch the way a Juno-106 could play it: one oscillator (saw + pulse), one envelope, no delay or reverb">JUNO VIEW</button>
     </div>
     <div class="tg">
       <div><div class="tabs"><button id="tabPre" class="tab on">Presets</button><button id="tabJuno" class="tab">Juno 106</button><button id="tabDub" class="tab">Dub Stabs</button><button id="tabPad" class="tab">Dub Pads</button><button id="tabUser" class="tab">User</button></div>
@@ -1555,7 +1555,7 @@ function hold(p,t){
   if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t);
   else{const v=p.value;p.cancelScheduledValues(t);p.setValueAtTime(v,t)}
 }
-const allVoices=new Set(); let VOICE_CAP=48;
+const allVoices=new Set(); const VOICE_CAP=48;
 const liveNotes=new Set(); let noteVel=100;     // every sounding note (start, release time, velocity): the recorder reads this to write MIDI
 const recHook={onNote:null};
 function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
@@ -2353,7 +2353,7 @@ seqSync(); window.__seqReady=true;      // refreshKeys() (run on every Scale / K
 
 // ---------- JUNO VIEW: this patch, the way a Juno-106 could play it ----------
 // A preview, not a copy: the patch is squeezed into what a 106 has. One DCO (saw and / or pulse together, one octave) plus a sub and noise, ONE ADSR that
-// drives both filter and amp, a triangle LFO, a fixed chorus (I / II / I+II), a 4-position high-pass, no delay or reverb, 6 voices, and every control snapped to
+// drives both filter and amp, a triangle LFO, a fixed chorus (I / II / I+II), a 4-position high-pass, no delay or reverb, and every control snapped to
 // the 106's 0-127 steps (as far as each slider's own step allows). What it cannot keep is listed under the buttons. The exact HPF frequencies and the 7-bit mapping of our units are estimates until a real
 // 106 is measured. Nothing else is touched: tempo, scale, key, chord, volume and the sequencer stay yours, and turning it off puts the patch back exactly.
 const JUNO_Q=['fc','fq','famt','fkey','aA','aD','aS','aR','lfoR','lfoDel','lfoD','vib','pwMod','pw','nzL','subL'], JUNO_HPF=[20,120,300,700];
@@ -2385,7 +2385,7 @@ function junoApply(){
   const r=junoTranslate(juno.base); applyParamsRaw(r.q);
   JUNO_Q.forEach(k=>{ if(ctl[k]&&ctl[k].r)setNorm(k,Math.round(norm(k)*127)/127); });     // the 106's 7-bit steps
   [['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']].forEach(([f,x])=>setters[f](P[x]));      // one ADSR: the filter follows the amp, step for step
-  junoNote.innerHTML='<b>Juno view.</b> One oscillator, one envelope for filter and amp, no delay or reverb, 6 voices.'+(r.gone.length?' <b>Not kept from this patch:</b> '+r.gone.join(' · ')+'.':' Nothing in this patch had to be dropped.');
+  junoNote.innerHTML='<b>Juno view.</b> One oscillator, one envelope for filter and amp, no delay or reverb.'+(r.gone.length?' <b>Not kept from this patch:</b> '+r.gone.join(' · ')+'.':' Nothing in this patch had to be dropped.');
 }
 // The panel shrinks to what a 106 has: these controls and sections disappear while JUNO VIEW is on.
 const JUNO_HIDE_K=['o1w','o1o','o1d','o2w','o2o','o2d','subW','lfoW','chDepth','chRate','strum'], JUNO_HIDE_SEC=['DCO 3','Filter env','Dub delay','Reverb'];
@@ -2399,8 +2399,8 @@ function junoPanel(on){
 }
 function junoSet(on){
   if(on===juno.on)return;
-  if(on){ juno.base=withoutKeys(Object.fromEntries(Object.keys(setters).map(k=>[k,P[k]])),[...PERF,'scale','rootKey','cSize','chType','vol']); juno.on=true; VOICE_CAP=6; junoApply(); junoPanel(true); junoNote.style.display=''; }
-  else{ juno.on=false; VOICE_CAP=48; applyParamsRaw(juno.base); juno.base=null; junoPanel(false); junoNote.style.display='none'; }
+  if(on){ juno.base=withoutKeys(Object.fromEntries(Object.keys(setters).map(k=>[k,P[k]])),[...PERF,'scale','rootKey','cSize','chType','vol']); juno.on=true; junoApply(); junoPanel(true); junoNote.style.display=''; }
+  else{ juno.on=false; applyParamsRaw(juno.base); juno.base=null; junoPanel(false); junoNote.style.display='none'; }
   junoBtn.classList.toggle('on',on);
 }
 junoBtn.onclick=function(){ junoSet(!juno.on); this.blur(); };
