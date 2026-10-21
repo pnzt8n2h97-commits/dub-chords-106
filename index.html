@@ -1992,7 +1992,7 @@ function loadMap(){
   let saved=null; try{ saved=JSON.parse(localStorage.getItem(MAP_KEY)); }catch(e){}
   midiMap={}; const src=saved&&saved.map?saved.map:CC_DEFAULT;
   Object.entries(src).forEach(([cc,k])=>{ if(ctl[k]&&cc>=0&&cc<120&&cc!=64)midiMap[cc]=k; });
-  ccTpl=saved&&CC_TEMPLATES[saved.tpl]?saved.tpl:(saved&&saved.map?'custom':'standard');
+  ccTpl=saved&&CC_TEMPLATES[saved.tpl]&&saved.tpl!=='juno106'&&saved.tpl!=='deepmind'?saved.tpl:(saved&&saved.map?'custom':'standard');
   knobMode=saved&&['abs','pickup','rel2','rel64'].includes(saved.mode)?saved.mode:'abs';
 }
 function markMapped(){
@@ -2050,9 +2050,9 @@ async function hardwareConnect(name,tail){
 }
 ccTemplateSel.onchange=()=>{
   if(ccTemplateSel.value==='juno106'){      // not a CC map: the 106 sends SysEx, so its faders are handled by the Juno link panel
-    ccTemplateSel.value=ccTpl; ccTemplateSel.blur(); hardwareConnect('Juno 106','Open JUNO VIEW to send a sound to it.'); return; }
+    ccTpl='juno106'; ccTemplateSel.blur(); hardwareConnect('Juno 106','Open JUNO VIEW to send a sound to it.'); return; }
   if(ccTemplateSel.value==='deepmind'){     // not a CC map either: the DeepMind's faders come in as NRPN, handled by the DeepMind link panel
-    ccTemplateSel.value=ccTpl; ccTemplateSel.blur(); hardwareConnect('DeepMind','Set MIDI Control to NRPN on the synth first. Open DEEPMIND VIEW to send a sound to it.'); return; }
+    ccTpl='deepmind'; ccTemplateSel.blur(); hardwareConnect('DeepMind','Set MIDI Control to NRPN on the synth first. Open DEEPMIND VIEW to send a sound to it.'); return; }
   const t=CC_TEMPLATES[ccTemplateSel.value]; if(!t||!t.map){ ccTemplateSel.value=ccTpl; return; }
   ccTpl=ccTemplateSel.value; midiMap={}; Object.entries(t.map).forEach(([cc,k])=>{ if(ctl[k]&&cc!=64)midiMap[cc]=k; });
   saveMap(); markMapped(); learnNote.textContent=t.name.split(' (')[0]+' map loaded'; ccTemplateSel.blur();
