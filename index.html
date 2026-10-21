@@ -140,6 +140,7 @@
   button,select{background:#3b3f47;color:var(--fg);border:1px solid #1a1c20;border-bottom-color:#14151a;padding:8px 13px;font:inherit;font-size:12px;font-weight:600;letter-spacing:.06em;border-radius:3px;cursor:pointer;box-shadow:0 1px 0 #ffffff18 inset}
   button.on{background:#4a4f58}
   button.led::before,.btns button.on::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#3a1512;margin-right:7px;vertical-align:0;box-shadow:0 0 0 1px #000}
+  .fxon{align-self:flex-end;margin-bottom:2px} .fxon button{font-weight:800;letter-spacing:.06em;white-space:nowrap;padding:8px 9px;font-size:11px}
   button.led.on::before,.btns button.on::before{background:#ff4a3c;box-shadow:0 0 7px #ff4a3c,0 0 0 1px #000}
   canvas{background:#0b0d0f;border:1px solid #000;border-radius:3px;width:200px;height:40px}
   #nowPlaying{min-width:80px;font-size:19px;font-weight:700;color:#ffd27a;font-family:ui-monospace,Menlo,monospace;text-shadow:0 0 6px #ff9a1f66}
@@ -510,11 +511,13 @@ const SECTIONS = [
     {k:'dFb',label:'Feedbk',min:0,max:.95,step:.01,v:.68,on:()=>updDelay()},
     {k:'dTone',label:'Tone',min:300,max:9000,log:true,v:2200,fmt:v=>Math.round(v)+'Hz',on:()=>updDelay()},
     {k:'dMix',label:'Send',min:0,max:1,step:.01,v:.4,on:()=>updDelay()},
-    {k:'dWidth',label:'Width',min:0,max:1,step:.01,v:.85,on:()=>updDelay()}]],
+    {k:'dWidth',label:'Width',min:0,max:1,step:.01,v:.85,on:()=>updDelay()},
+    {t:'fxon',fk:'dMix',label:'Delay',on:()=>updDelay()}]],
   ['Reverb','d',[
     {k:'rSize',label:'Size',min:.5,max:8,step:.1,v:3.5,fmt:v=>v.toFixed(1)+'s',on:()=>queueIR()},
     {k:'rDamp',label:'Damp',min:500,max:14000,log:true,v:4000,fmt:v=>Math.round(v)+'Hz',on:()=>queueIR()},
-    {k:'rMix',label:'Send',min:0,max:1,step:.01,v:.35,on:()=>nodes.rSend&&(nodes.rSend.gain.value=P.rMix)}]],
+    {k:'rMix',label:'Send',min:0,max:1,step:.01,v:.35,on:()=>nodes.rSend&&(nodes.rSend.gain.value=P.rMix)},
+    {t:'fxon',fk:'rMix',label:'Reverb',on:()=>nodes.rSend&&(nodes.rSend.gain.value=P.rMix)}]],
   ['Voice','',[
     {k:'vmode',label:'Mode',t:'sel',opts:['Poly 1','Poly 2','Unison'],v:'Poly 1'},
     {k:'porta',label:'Porta',min:0,max:2,step:.01,v:0,fmt:v=>v.toFixed(2)+'s'}]],
@@ -825,8 +828,9 @@ function setPlayhead(i){ if(i===arpHead)return; arpHead=i; arpCells.forEach((c,j
 })();
 
 // ---------- UI ----------
+const jfxMem={};
 function addControl(target,d){
-  P[d.k]=d.v;
+  if(d.t!=='fxon')P[d.k]=d.v;
   if(d.t==='sel'){
     const w=document.createElement('div'); w.className='sel';
     w.innerHTML=`<span class="lab">${d.label}</span>`; w.dataset.k=d.k;
@@ -842,6 +846,12 @@ function addControl(target,d){
     const bs=d.opts.map(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{set(o);d.on&&d.on();b.blur()};w.appendChild(b);return b});
     const set=v=>{P[d.k]=v;bs.forEach(b=>b.classList.toggle('on',b.textContent===v))};
     setters[d.k]=set; set(d.v); target.row.appendChild(w);
+  } else if(d.t==='fxon'){   // effect on/off: Off zeroes the send and remembers it, On brings it back (needs the send slider defined before it)
+    const k=d.fk, w=document.createElement('div'); w.className='btns fxon'; const b=document.createElement('button'); w.appendChild(b);
+    const show=()=>{ b.classList.toggle('on',P[k]>0); b.textContent=d.label.toUpperCase()+(P[k]>0?' ON':' OFF'); }, prev=setters[k];
+    setters[k]=v=>{prev(v);show()}; show();
+    b.onclick=()=>{ if(P[k]>0){jfxMem[k]=P[k];setters[k](0)}else setters[k](jfxMem[k]||.3); d.on&&d.on(); b.blur(); };
+    target.row.appendChild(w);
   } else if(d.t==='chorus'){   // Juno-106 style push buttons I and II: neither lit = Off, both = I+II
     const w=document.createElement('div'); w.className='chbtns'; w.dataset.k=d.k;
     w.innerHTML=`<span class="lab">${d.label}</span><div class="cbrow"></div><div class="cbcap"></div>`;
@@ -985,7 +995,7 @@ if(PHONE){
 const DEFAULTS=JSON.parse(JSON.stringify(P));
 // valid options / ranges per control (used to sanitise saved and imported patches)
 const OPTMAP={}, RANGE={}, ALIAS={};
-[...TOPDEFS,...SECTIONS.flatMap(sec=>sec[2]),...ARPDEFS].forEach(d=>{ if(d.opts)OPTMAP[d.k]=d.opts; if(d.alias)ALIAS[d.k]=d.alias; if(d.min!==undefined)RANGE[d.k]=[d.min,d.max]; });
+[...TOPDEFS,...SECTIONS.flatMap(sec=>sec[2]),...ARPDEFS].filter(d=>d.k).forEach(d=>{ if(d.opts)OPTMAP[d.k]=d.opts; if(d.alias)ALIAS[d.k]=d.alias; if(d.min!==undefined)RANGE[d.k]=[d.min,d.max]; });
 // performance settings that patches/presets never overwrite
 const PERF=['vmode','porta','tune','bendDco','bendVcf','modVib','modVcf','bpm','scOn','scPat','scTarget','scDepth','scAtk','scRel',...ARPDEFS.map(d=>d.k)];   // tempo + arp settings too
 const withoutKeys=(o,ks)=>{const c=Object.assign({},o);ks.forEach(k=>delete c[k]);return c};
@@ -2472,7 +2482,7 @@ function junoApply(){
 }
 // The Juno panel: same engine, the controls in the 106's order. Sliders are second copies of the normal ones (their setters chain, so both stay in step);
 // switches write through the normal setters, and junoSync() re-reads P to light them.
-const DEFS=Object.fromEntries(SECTIONS.flatMap(([,,d])=>d).map(d=>[d.k,d])), jsync=[], jrow=document.getElementById('junoRow');
+const DEFS=Object.fromEntries(SECTIONS.flatMap(([,,d])=>d).filter(d=>d.k).map(d=>[d.k,d])), jsync=[], jrow=document.getElementById('junoRow');
 const jdef=(k,label)=>Object.assign({},DEFS[k],label?{label}:{});
 function jsec(title,host){ const s=document.createElement('div'); s.className='sec'; s.dataset.t='J '+title; s.innerHTML=`<h2>${title}</h2>`;
   const top=document.createElement('div'); top.className='stop'; const row=document.createElement('div'); row.className='row'; s.append(top,row); (host||jmain).appendChild(s); return {top,row}; }
@@ -2497,7 +2507,6 @@ jrow.append(jstripe,jmain);
   c=jsec('Chorus'); { const has=n=>P.chMode==='I+II'||P.chMode===n;
     jbtns(c,'',['I','II'].map(n=>({t:n,set:()=>{ const a=has('I')!==(n==='I'), b=has('II')!==(n==='II'); setters.chMode(a&&b?'I+II':a?'I':b?'II':'Off'); updChorus(); },on:()=>has(n)}))); } }
 // one on/off per effect: Off sets the send to 0 and remembers it; On brings back that value, or the patch's own, or a modest default
-const jfxMem={};
 function jfx_(c,k,label){ jbtns(c,'',[{t:label,txt:()=>label.toUpperCase()+(P[k]>0?' ON':' OFF'),set:()=>{ if(P[k]>0){jfxMem[k]=P[k];setters[k](0)} else setters[k](jfxMem[k]||(juno.base&&juno.base[k])||.3); DEFS[k].on&&DEFS[k].on(); },on:()=>P[k]>0}],'jfxb'); c.top.prepend(c.row.lastChild); }
 { let c=jsec('Delay',jmain); c.row.parentNode.classList.add('jx'); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
   jsl(c,['dFb','Feedbk'],['dTone','Tone'],['dMix','Send'],['dWidth','Width']); jfx_(c,'dMix','Delay');
