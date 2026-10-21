@@ -140,7 +140,7 @@
   button,select{background:#3b3f47;color:var(--fg);border:1px solid #1a1c20;border-bottom-color:#14151a;padding:8px 13px;font:inherit;font-size:12px;font-weight:600;letter-spacing:.06em;border-radius:3px;cursor:pointer;box-shadow:0 1px 0 #ffffff18 inset}
   button.on{background:#4a4f58}
   button.led::before,.btns button.on::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#3a1512;margin-right:7px;vertical-align:0;box-shadow:0 0 0 1px #000}
-  .fxon{align-self:flex-end;margin-bottom:2px} .fxon button{font-weight:800;letter-spacing:.06em;white-space:nowrap;padding:8px 9px;font-size:11px}
+  .fxon{align-self:flex-end;margin-bottom:2px} .fxon button{font-weight:800;letter-spacing:.06em;white-space:pre-line;line-height:1.35;padding:8px 9px;font-size:11px}
   button.led.on::before,.btns button.on::before{background:#ff4a3c;box-shadow:0 0 7px #ff4a3c,0 0 0 1px #000}
   canvas{background:#0b0d0f;border:1px solid #000;border-radius:3px;width:200px;height:40px}
   #nowPlaying{min-width:80px;font-size:19px;font-weight:700;color:#ffd27a;font-family:ui-monospace,Menlo,monospace;text-shadow:0 0 6px #ff9a1f66}
@@ -848,7 +848,7 @@ function addControl(target,d){
     setters[d.k]=set; set(d.v); target.row.appendChild(w);
   } else if(d.t==='fxon'){   // effect on/off: Off zeroes the send and remembers it, On brings it back (needs the send slider defined before it)
     const k=d.fk, w=document.createElement('div'); w.className='btns fxon'; const b=document.createElement('button'); w.appendChild(b);
-    const show=()=>{ b.classList.toggle('on',P[k]>0); b.textContent=d.label.toUpperCase()+(P[k]>0?' ON':' OFF'); }, prev=setters[k];
+    const show=()=>{ b.classList.toggle('on',P[k]>0); b.textContent=d.label.toUpperCase()+(P[k]>0?'\nON':'\nOFF'); }, prev=setters[k];
     setters[k]=v=>{prev(v);show()}; show();
     b.onclick=()=>{ if(P[k]>0){jfxMem[k]=P[k];setters[k](0)}else setters[k](jfxMem[k]||.3); d.on&&d.on(); b.blur(); };
     target.row.appendChild(w);
