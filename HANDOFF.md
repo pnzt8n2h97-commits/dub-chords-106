@@ -36,3 +36,9 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - Source of truth: `index.html` at the repo root (web version, hosted on Vercel). `desktop/` is the Electron Mac app; `npm run sync` copies `../index.html` into it.
 - Desktop extras: `desktop/bridge/` (Ableton Link to MIDI clock menu-bar app), `desktop/sysex/` (Juno-106 SysEx codec + tests).
 - iOS/iPad: pinch-zoom is allowed, safe-area padding, audioSession 'playback' so sound plays with the silent switch on, audio resumes after interruptions. Web MIDI does not exist in iOS Safari (the synth plays by touch there).
+
+## Juno view and "Send to Juno 106" (experimental)
+- JUNO VIEW (button next to RANDOM SCALE) re-plays the current patch inside Juno-106 limits (`junoTranslate`) and swaps the sound panel for a 106-ordered one (`#junoRow`). `juno.base` holds the untranslated patch; `applyParams` translates everything loaded while it is on.
+- SEND TO JUNO 106 (bottom of the Juno panel): Web MIDI with sysex, live control changes only (`F0 41 32 0n cc vv F7`, cc 0-15 faders, 16/17 bit-masked switches). Bit layout is from the MIDI implementation text the user pasted (see `desktop/sysex/juno106_sysex.py`). `junoValues()` maps our units to 0-127: **all curves are estimates, never measured on hardware**. Tested only against a fake MIDI output; byte-identical to the Python codec.
+- Known open points: the spec's example disagrees with its own control table by one (a "+1" diagnostic is in the panel); receiving is implied, not specified; I+II chorus is sent as II; delay/reverb/our chorus model do not transfer.
+- Next step if the friend reports back: record cutoff / envelope / LFO sweeps from the real 106, compare with the app, adjust the curves in `junoValues()`.
