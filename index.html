@@ -70,6 +70,20 @@
   .logo{font-size:28px;font-weight:800;letter-spacing:.12em;font-style:italic;white-space:nowrap}
   .logo small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.35em;font-style:normal;color:var(--dim)}
   .stripe{flex:1;height:10px;border-radius:1px;background:linear-gradient(90deg,#f2b632 0 25%,var(--orange) 25% 50%,var(--red) 50% 75%,var(--blue) 75%)}
+  .recbar{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:8px 12px;background:#00000030;border:1px solid #00000050;border-radius:5px}
+  .recb{flex:none;padding:9px 16px;letter-spacing:.1em;white-space:nowrap}
+  .recb.armed{background:#6a2a22;animation:recblink .6s steps(2) infinite}
+  .recb.live{background:#a3281f;color:#fff}
+  @keyframes recblink{50%{opacity:.55}}
+  .recmid{flex:1;min-width:0}
+  #recStatus{font-size:11px;color:var(--dim);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #recProg{height:6px;background:#00000060;border-radius:3px;overflow:hidden}
+  #recProg i{display:block;height:100%;width:0;background:var(--orange)}
+  .recdl{flex:none;padding:9px 14px}
+  .recdl:disabled{opacity:.35;cursor:default}
+  .phone .recbar{flex-wrap:wrap;gap:8px}
+  .phone .recmid{order:3;flex:1 0 100%}
+  .phone #recStatus{white-space:normal}
   .tools{display:flex;gap:16px;align-items:flex-end;margin-bottom:18px;padding:10px 14px;background:#00000030;border:1px solid #00000050;border-radius:5px}
   .tg{display:flex;gap:10px;align-items:flex-end}
   .tg+.tg{padding-left:16px;border-left:1px solid #00000060}
@@ -233,6 +247,12 @@
   </div>
 
   <div id="grid" class="sections"><div class="srow" id="rowA"></div><div class="srow" id="rowB"></div><div class="srow" id="rowC"></div></div>
+  <div class="recbar" id="recBarBox">
+    <button id="recBtn" class="recb" title="Record 16 bars from the next bar line: a WAV that loops cleanly and a MIDI file of the notes">&#9679; REC 16 BARS</button>
+    <div class="recmid"><div id="recStatus">Press REC, then play. It starts on the next bar line after a count-in.</div><div id="recProg"><i></i></div></div>
+    <button id="recWav" class="recdl" disabled title="Download the audio loop">WAV</button>
+    <button id="recMid" class="recdl" disabled title="Download the notes as a MIDI file">MIDI</button>
+  </div>
   <div class="kbrow">
     <div class="wheels">
       <div class="wlab"><div class="wheel" id="bendWheel" title="Pitch bend (springs back to centre)"><i></i></div><span>Bend</span></div>
@@ -540,6 +560,7 @@ function arpFire(t,si,sd){
   else { const L=sorted.length, m=arp.pat.motif, i=manual?x.n:m[arp.hit%m.length]; notes=[sorted[((i%L)+L)%L]+12*Math.floor(i/L)+12*oct]; }
   arp.hit++;
   const col=stepColour(vel), from=arp.prev, gateAt=t+sd*(len-1+P.arpGate);
+  noteVel=vel>=1?118:vel!=null&&vel<.6?56:100;
   const scale=.55/Math.sqrt(notes.length)*col.amp;               // same level as holding the key, unless accent/ghost
   // sub: under the chord root in Chord mode, under every note in Arp mode; LFO delay counts from the chord press
   notes.forEach((m,idx)=>makeVoice(m,t+(chordMode?idx*P.strum/1000:0),scale,chordMode?idx===0:true,from?from[Math.min(idx,from.length-1)]:null,col.oct,gateAt,arp.lfoT0));
@@ -1327,6 +1348,8 @@ function hold(p,t){
   else{const v=p.value;p.cancelScheduledValues(t);p.setValueAtTime(v,t)}
 }
 const allVoices=new Set(), VOICE_CAP=48;
+const liveNotes=new Set(); let noteVel=100;     // every sounding note (start, release time, velocity): the recorder reads this to write MIDI
+const recHook={onNote:null};
 function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
   const f=makeVCF();
   const amp=ctx.createGain(); amp.gain.value=0;     // closed until the note starts
@@ -1411,9 +1434,10 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     ns.connect(ng); ng.connect(f.input); ns.start(t0,Math.random()*1.9); oscs.push(ns);
   }
 
+  const nr={midi,t0,vel:noteVel,off:gateAt!=null?tR:null}; liveNotes.add(nr); if(recHook.onNote)recHook.onNote(nr);
   let released=false, killed=false, cleaned=false;
   const cleanup=()=>{
-    if(cleaned)return; cleaned=true; allVoices.delete(voice);
+    if(cleaned)return; cleaned=true; allVoices.delete(voice); liveNotes.delete(nr);
     try{nodes.lfoG.disconnect(vfF)}catch(e){}
     try{nodes.vibG.disconnect(vfV)}catch(e){}
     if(vfP){try{nodes.pwG.disconnect(vfP)}catch(e){}}
@@ -1433,6 +1457,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     release(){
       if(released||killed)return; released=true;
       const t=Math.max(ctx.currentTime,t0), R=gate?.03:Math.max(P.aR,.01), fR=Math.max(P.fR,.01);
+      if(nr.off==null)nr.off=t;
       hold(amp.gain,t); amp.gain.setTargetAtTime(0,t,R/3);
       hold(f.frequency,t); f.frequency.setTargetAtTime(base,t,fR/3);
       schedStop(t+R*2+.1);
@@ -1440,6 +1465,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     kill(){   // fast fade-out (voice stealing, Poly 2 re-press, mono mode)
       if(killed)return; killed=true; allVoices.delete(voice);
       const t=Math.max(ctx.currentTime,t0);
+      if(nr.off==null)nr.off=t;
       hold(amp.gain,t); amp.gain.setTargetAtTime(0,t,.008);
       schedStop(t+.06);
     }
@@ -1460,6 +1486,7 @@ const active={}, tails={}, heldStack=[], pendingRel=new Set();
 let lastChord=null;
 const np=document.getElementById('nowPlaying');
 function trigger(id,midi,el){
+  noteVel=100;
   const notes=getNotes(midi), scale=.55/Math.sqrt(notes.length), now=ctx.currentTime+.005, from=lastChord;
   active[id]={el,midi,vs:notes.map((m,idx)=>makeVoice(m,now+idx*P.strum/1000,scale,idx===0,from?from[Math.min(idx,from.length-1)]:null))};
   lastChord=notes;
@@ -1790,11 +1817,149 @@ const bpmFmt=v=>{ const r=Math.round(v*10)/10; return Number.isInteger(r)?String
 let beatAnchor=null;                                   // audio time of beat 0; re-anchored whenever the tempo changes
 { const orig=setters.bpm;
   setters.bpm=v=>{
-    v=clamp(+v||P.bpm,BPM_MIN,BPM_MAX); const old=P.bpm;
+    v=clamp(+v||P.bpm,BPM_MIN,BPM_MAX); const old=P.bpm; if(typeof recTempoNote==='function')recTempoNote(v);
     if(ctx&&beatAnchor!=null&&old>0){ const now=ctx.currentTime, beats=(now-beatAnchor)*old/60; beatAnchor=now-beats*60/v; }   // keep the beat count continuous
     orig(v); if(document.activeElement!==bpmNum)bpmNum.value=bpmFmt(P.bpm);
   }; }
 function setBpm(v){ setters.bpm(Math.round(clamp(v,BPM_MIN,BPM_MAX)*10)/10); updDelay(); }
+
+// ---------- record a 16-bar phrase: a loop-ready WAV and a MIDI file ----------
+// Audio comes from a tap on the synth's own output (after the compressor: what you hear), never the microphone. Recording starts on the
+// next bar line of the beat grid (the beat LED's downbeat) after a count-in click that is not recorded, and stops after 16 bars. The delay and
+// reverb tail that rings on past bar 16 is folded back onto bar 1 so the WAV loops without a gap. MIDI is every note the engine actually played,
+// with its real timing and the tempo (including tempo changes from a Link / MIDI clock).
+const REC_BARS=16, REC_TAIL_MAX=12, REC_PPQ=480;
+const REC_SRC=`class RecTap extends AudioWorkletProcessor{
+  constructor(){ super(); this.on=false; this.port.onmessage=e=>{ this.on=!!e.data; }; }
+  process(inputs){ const i=inputs[0]; if(this.on&&i&&i[0]){ const l=i[0].slice(), r=(i[1]||i[0]).slice(); this.port.postMessage({f:currentFrame,l,r},[l.buffer,r.buffer]); } return true; }
+}
+registerProcessor('rec-tap',RecTap);`;
+const rec={state:'idle',tap:null,collect:false,chunks:[],notes:[],pre:[],tempo:[],T0:0,Bt:0,E:0,timer:null,quiet:0,wav:null,mid:null,bpm0:120};
+const recBtn=document.getElementById('recBtn'), recWav=document.getElementById('recWav'), recMid=document.getElementById('recMid');
+const recStatus=document.getElementById('recStatus'), recProg=document.querySelector('#recProg i');
+function recTempoNote(v){ if(ctx&&(rec.state==='recording'||rec.state==='tail'))rec.tempo.push({t:ctx.currentTime,bpm:v}); }
+function recBeatsAt(t){      // beats since bar 1, following every tempo change made during the take
+  let b=0; const tp=rec.tempo;
+  for(let i=0;i<tp.length;i++){ const t1=i+1<tp.length?tp[i+1].t:Infinity, e=Math.min(t,t1); if(e>tp[i].t)b+=(e-tp[i].t)*tp[i].bpm/60; if(t<=t1)break; }
+  return b;
+}
+function recTimeAtBeat(beat){
+  let b=0; const tp=rec.tempo;
+  for(let i=0;i<tp.length;i++){ const t1=i+1<tp.length?tp[i+1].t:Infinity, seg=(t1-tp[i].t)*tp[i].bpm/60; if(b+seg>=beat||t1===Infinity)return tp[i].t+(beat-b)*60/tp[i].bpm; b+=seg; }
+  return rec.T0;
+}
+async function ensureRecTap(){
+  if(rec.tap)return rec.tap;
+  if(!ctx.audioWorklet||typeof AudioWorkletNode==='undefined')throw new Error('no worklet');
+  const load=url=>ctx.audioWorklet.addModule(url);
+  let blobUrl=null; try{ blobUrl=URL.createObjectURL(new Blob([REC_SRC],{type:'application/javascript'})); }catch(e){}
+  await (blobUrl?load(blobUrl):Promise.reject()).catch(()=>load('data:application/javascript;charset=utf-8,'+encodeURIComponent(REC_SRC)));
+  const n=new AudioWorkletNode(ctx,'rec-tap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
+  n.port.onmessage=e=>{ if(rec.collect)rec.chunks.push(e.data); };
+  const mute=ctx.createGain(); mute.gain.value=0;           // keeps the tap in the graph; it makes no sound itself
+  nodes.analyser.connect(n); n.connect(mute); mute.connect(ctx.destination);
+  return rec.tap=n;
+}
+function recClick(t,f){
+  const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.22,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+.07);
+  o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+.09);   // straight to the speakers, so it is not on the recording
+}
+function recUI(){
+  const st=rec.state;
+  recBtn.classList.toggle('armed',st==='armed'); recBtn.classList.toggle('live',st==='recording');
+  recBtn.innerHTML=st==='idle'?'&#9679; REC 16 BARS':st==='tail'?'FINISHING…':'&#9632; CANCEL';
+  recBtn.disabled=st==='tail';
+  recWav.disabled=!rec.wav; recMid.disabled=!rec.mid;
+}
+function recSay(t){ recStatus.textContent=t; }
+async function recStart(){
+  try{ ensureAudio(); if(ctx.state==='suspended')await ctx.resume(); await ensureRecTap(); }
+  catch(e){ recSay('Recording needs a browser with AudioWorklet (current Chrome, Safari or Edge).'); return; }
+  if(rec.timer)clearInterval(rec.timer);
+  const now=ctx.currentTime, bpm=P.bpm;
+  if(beatAnchor==null)beatAnchor=now;
+  rec.Bt=Math.ceil(((now-beatAnchor)*bpm/60+1.5)/4)*4;      // first bar line at least 1.5 beats away, in the beat LED's own count
+  for(let k=4;k>=1;k--){ const tt=beatAnchor+(rec.Bt-k)*60/bpm; if(tt>now+.02)recClick(tt,k===4?1500:1000); }
+  Object.assign(rec,{state:'armed',collect:false,chunks:[],notes:[],pre:[],tempo:[],wav:null,mid:null,quiet:0,bpm0:bpm});
+  recHook.onNote=null; rec.tap.port.postMessage(false);
+  recUI(); recProg.style.width='0'; recSay('Count-in…  recording starts on the next bar line. Play now.');
+  rec.timer=setInterval(recTick,25);
+}
+function recCancel(msg){
+  clearInterval(rec.timer); rec.timer=null; rec.collect=false; recHook.onNote=null; if(rec.tap)rec.tap.port.postMessage(false);
+  rec.state='idle'; rec.chunks=[]; recProg.style.width='0'; recUI(); recSay(msg||'Cancelled.');
+}
+function recTick(){
+  if(!ctx)return; const now=ctx.currentTime;
+  if(rec.state==='armed'){
+    const T0=beatAnchor+rec.Bt*60/P.bpm;
+    if(T0-now<.2){      // lock the downbeat and start capturing a moment early; the file is trimmed to the bar line afterwards
+      rec.T0=T0; rec.tempo=[{t:T0,bpm:P.bpm}]; rec.pre=[...liveNotes]; recHook.onNote=nr=>rec.notes.push(nr);
+      rec.collect=true; rec.tap.port.postMessage(true); rec.state='recording'; recUI();
+    }
+  } else if(rec.state==='recording'){
+    const beats=Math.max(0,recBeatsAt(now)), bar=Math.min(REC_BARS,Math.floor(beats/4)+1);
+    recProg.style.width=Math.min(100,beats/(REC_BARS*4)*100)+'%';
+    recSay(now<rec.T0?'Get ready…':'Recording  bar '+bar+' of '+REC_BARS+'  ·  '+bpmFmt(P.bpm)+' BPM');
+    if(beats>=REC_BARS*4){ rec.E=recTimeAtBeat(REC_BARS*4); rec.state='tail'; recHook.onNote=null; recUI(); recSay('Catching the delay and reverb tail…'); }
+  } else if(rec.state==='tail'){
+    recProg.style.width='100%';
+    const a=nodes.analyser, buf=new Float32Array(a.fftSize); a.getFloatTimeDomainData(buf);
+    let e=0; for(const x of buf)e+=x*x; rec.quiet=Math.sqrt(e/buf.length)<5e-4?rec.quiet+1:0;
+    if(now>rec.E+.3&&(rec.quiet>=8||now>rec.E+REC_TAIL_MAX))recFinish();
+  }
+}
+function recFinish(){
+  clearInterval(rec.timer); rec.timer=null; rec.collect=false; rec.tap.port.postMessage(false);
+  const sr=ctx.sampleRate, S=Math.round(rec.T0*sr), N=Math.round((rec.E-rec.T0)*sr);
+  const total=Math.min(Math.round((ctx.currentTime-rec.T0)*sr),Math.round((rec.E-rec.T0+REC_TAIL_MAX)*sr)); 
+  const L=new Float32Array(Math.max(N,total)), R=new Float32Array(L.length);
+  rec.chunks.forEach(c=>{ const off=c.f-S; for(let i=0;i<c.l.length;i++){ const j=off+i; if(j>=0&&j<L.length){ L[j]=c.l[i]; R[j]=c.r[i]; } } });
+  const oL=L.slice(0,N), oR=R.slice(0,N);
+  for(let j=N;j<L.length&&j-N<N;j++){ oL[j-N]+=L[j]; oR[j-N]+=R[j]; }      // the tail rings into bar 1: a seamless loop
+  let pk=0; for(let i=0;i<N;i++)pk=Math.max(pk,Math.abs(oL[i]),Math.abs(oR[i]));
+  rec.chunks=[];
+  if(pk<1e-4){ rec.state='idle'; recUI(); recProg.style.width='0'; recSay('Nothing was recorded. Play something while it records, and make sure the sound is on.'); return; }
+  const g=Math.pow(10,-1/20)/pk; for(let i=0;i<N;i++){ oL[i]*=g; oR[i]*=g; }   // peak at -1 dBFS
+  rec.wav=encodeWav24(oL,oR,sr); rec.mid=encodeMidi();
+  rec.state='idle'; recUI();
+  recSay('Done: '+REC_BARS+' bars, '+(N/sr).toFixed(1)+' s at '+bpmFmt(rec.bpm0)+' BPM. WAV loops cleanly and is normalised to -1 dB. Download below.');
+}
+function encodeWav24(L,R,sr){
+  const n=L.length, ds=n*6, v=new DataView(new ArrayBuffer(44+ds)); let p=0;
+  const str=t=>{ for(const ch of t)v.setUint8(p++,ch.charCodeAt(0)); }, u32=x=>{ v.setUint32(p,x,true); p+=4; }, u16=x=>{ v.setUint16(p,x,true); p+=2; };
+  str('RIFF'); u32(36+ds); str('WAVE'); str('fmt '); u32(16); u16(1); u16(2); u32(sr); u32(sr*6); u16(6); u16(24); str('data'); u32(ds);
+  const w=x=>{ const q=Math.max(-8388608,Math.min(8388607,Math.round(x*8388607))); v.setUint8(p++,q&255); v.setUint8(p++,(q>>8)&255); v.setUint8(p++,(q>>16)&255); };
+  for(let i=0;i<n;i++){ w(L[i]); w(R[i]); }
+  return new Blob([v.buffer],{type:'audio/wav'});
+}
+function encodeMidi(){
+  const ev=[], tk=t=>Math.round(Math.max(0,recBeatsAt(t))*REC_PPQ), end=REC_BARS*4*REC_PPQ;
+  rec.tempo.forEach(s=>{ const us=Math.round(60e6/s.bpm); ev.push({t:Math.min(end,tk(s.t)),o:0,b:[0xFF,0x51,3,(us>>16)&255,(us>>8)&255,us&255]}); });
+  [...rec.pre,...rec.notes].forEach(nr=>{
+    const a=Math.max(nr.t0,rec.T0), z=nr.off==null?rec.E:Math.min(nr.off,rec.E);
+    if(z<=rec.T0||a>=rec.E-.002)return;      // a note that only starts as the take ends belongs to the next bar
+    const t1=Math.min(end-1,tk(a)); let t2=Math.min(end,tk(z)); if(t2<=t1)t2=t1+1;
+    ev.push({t:t1,o:2,b:[0x90,nr.midi&127,Math.max(1,Math.min(127,nr.vel))]}); ev.push({t:t2,o:1,b:[0x80,nr.midi&127,0]});
+  });
+  ev.sort((a,b)=>a.t-b.t||a.o-b.o);
+  const vlq=n=>{ const o=[n&127]; while((n>>=7))o.unshift((n&127)|128); return o; };
+  const trk=[0,0xFF,0x03,15,...'Dub Chords 106'.split('').concat([' ']).map(c=>c.charCodeAt(0)), 0,0xFF,0x58,4,4,2,24,8];
+  let last=0; ev.forEach(e=>{ trk.push(...vlq(e.t-last),...e.b); last=e.t; });
+  trk.push(...vlq(Math.max(0,end-last)),0xFF,0x2F,0);
+  const hdr=[0x4D,0x54,0x68,0x64,0,0,0,6,0,0,0,1,REC_PPQ>>8,REC_PPQ&255], len=trk.length;
+  return new Blob([new Uint8Array([...hdr,0x4D,0x54,0x72,0x6B,(len>>>24)&255,(len>>16)&255,(len>>8)&255,len&255,...trk])],{type:'audio/midi'});
+}
+function recDownload(blob,ext){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='dub-chords-'+Math.round(rec.bpm0)+'bpm-'+REC_BARS+'bars.'+ext; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000);
+}
+recBtn.onclick=()=>{ if(rec.state==='idle')recStart(); else if(rec.state!=='tail')recCancel(); recBtn.blur(); };
+recWav.onclick=()=>{ if(rec.wav)recDownload(rec.wav,'wav'); recWav.blur(); };
+recMid.onclick=()=>{ if(rec.mid)recDownload(rec.mid,'mid'); recMid.blur(); };
+recUI();
 bpmNum.value=bpmFmt(P.bpm);
 // drag the number up/down, or click it to type
 { let y0=null,b0=0,moved=false;
