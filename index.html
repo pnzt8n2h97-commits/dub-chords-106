@@ -2539,7 +2539,7 @@ function junoSendBuild(){
 }
 { const b=document.createElement('div'); b.className='jsend';
   b.innerHTML=`<h3>Juno 106 link<em>EXPERIMENTAL</em></h3>
-  <div class="jwarn"><b>Experimental.</b> Never tried on a real Juno-106. Sends live values only, nothing is saved. The sound will differ. Back up first. Use at your own risk.</div>
+  <div class="jwarn"><b>Experimental.</b> Sends live values only, nothing is saved. The sound will differ. Back up first. Use at your own risk.</div>
   <div class="jgrp"><button class="jconn" title="Opens the MIDI connection both ways: sends to the Juno and listens to it">Connect MIDI!</button>
     <label>Output <select class="jout"><option value="">not connected</option></select></label>
     <label>Juno channel <select class="jch">${[...Array(16)].map((_,i)=>`<option>${i+1}</option>`).join('')}</select></label>
