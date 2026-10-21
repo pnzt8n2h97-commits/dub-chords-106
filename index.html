@@ -215,7 +215,9 @@
   #junoRow .sec{padding:0 11px}
   #junoRow .sec h2{font-size:10.5px;letter-spacing:.24em;color:var(--fg)}
   #junoRow .sec h2::after{opacity:.55}
-  #junoRow .jfx .sec h2{color:#b8bbbf}
+  #junoRow .sec.jx{border-left:1px solid var(--line)}
+  #junoRow .sec.jx h2{color:#b8bbbf}
+  #junoRow .sec.jx select{min-width:0;width:86px;padding:5px 3px;font-size:11px}
   #junoRow .sl{width:44px}
   #junoRow .btns{width:64px;gap:5px;margin-right:2px}
   #junoRow .btns button{padding:6px 7px;font-size:11px}
@@ -2423,7 +2425,7 @@ function jsel(sec,label,k,opts){ const w=document.createElement('div'); w.classN
   const e=document.createElement('select'); opts.forEach(o=>{const x=document.createElement('option');x.value=o;x.textContent=o;e.appendChild(x)});
   e.onchange=()=>{ setters[k](e.value); const d=DEFS[k]; d&&d.on&&d.on(); e.blur(); }; jsync.push(()=>{e.value=P[k]}); w.appendChild(e); sec.top.appendChild(w); }
 const jstripe=document.createElement('div'); jstripe.className='jstripe'; const jmain=document.createElement('div'), jfx=document.createElement('div'); jmain.className='jpanel'; jfx.className='jfx';
-jrow.append(jstripe,jmain,jfx);
+jrow.append(jstripe,jmain);
 { let c=jsec('Controller'); jsel(c,'Voice','vmode',['Poly 1','Poly 2','Unison']); jsl(c,'porta','tune','bendDco','bendVcf',['modVib','Mod DCO'],['modVcf','Mod VCF']);
   c=jsec('LFO'); jsl(c,['lfoR','Rate'],['lfoDel','Delay']);
   c=jsec('DCO'); jsl(c,['vib','LFO'],['pw','PWM'],['pwMod','PWM LFO'],'subL','nzL');
@@ -2435,9 +2437,9 @@ jrow.append(jstripe,jmain,jfx);
   c=jsec('Envelope'); jsl(c,['aA','A'],['aD','D'],['aS','S'],['aR','R']);
   c=jsec('Chorus'); { const has=n=>P.chMode==='I+II'||P.chMode===n;
     jbtns(c,'',['I','II'].map(n=>({t:n,set:()=>{ const a=has('I')!==(n==='I'), b=has('II')!==(n==='II'); setters.chMode(a&&b?'I+II':a?'I':b?'II':'Off'); updChorus(); },on:()=>has(n)}))); } }
-{ let c=jsec('Delay  (not on a 106)',jfx); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
+{ let c=jsec('Delay',jmain); c.row.parentNode.classList.add('jx'); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
   jsl(c,['dFb','Feedbk'],['dTone','Tone'],['dMix','Send'],['dWidth','Width']);
-  c=jsec('Reverb  (not on a 106)',jfx); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); }
+  c=jsec('Reverb',jmain); c.row.parentNode.classList.add('jx'); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); }
 function junoSync(){ jsync.forEach(f=>f()); }
 function junoPanel(on){ document.body.classList.toggle('juno',on); if(on)junoSync(); }
 function junoSet(on){
