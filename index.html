@@ -236,6 +236,8 @@
   #junoRow .jsend .jwarn b{color:#f4f4ef}
   #junoRow .jsend label{display:flex;align-items:center;gap:6px;color:#f4f4ef}
   #junoRow .jsend select{min-width:0;padding:5px 6px}
+  #junoRow .jsend button{font-size:14px;font-weight:800;letter-spacing:.06em;padding:13px 24px;min-height:46px}
+  #junoRow .jsend .jwarn{font-size:13px}
   #junoRow .jsend button:disabled{opacity:.4;cursor:not-allowed}
   #junoRow .jsend .jstat{flex:1 1 260px;color:var(--dim);font-size:11px}
   #junoRow .jsend details{flex:0 0 100%;color:var(--dim)}
@@ -2502,7 +2504,7 @@ async function junoConnect(){
       jmidi.out=outs.find(o=>o.id===jui.out.value)||null; junoBtnState();
       let nin=0; jmidi.access.inputs.forEach(i=>{ i.onmidimessage=onMidi; nin++; });     // the same connection listens: notes, bend, mod, pedal, and the Juno's faders (SysEx)
       jstat((outs.length?'Output ready. Tick the box, then try TEST LINK. ':'No MIDI output found. ')+(nin?'Listening on '+nin+' input'+(nin>1?'s':'')+': move a fader on the Juno and this panel follows.':'No MIDI input found.')); };
-    jmidi.access.onstatechange=fill; fill(); jui.conn.textContent='Connected';
+    jmidi.access.onstatechange=fill; fill(); jui.conn.textContent='Connected!';
   }catch(err){ jstat('MIDI blocked ('+((err&&err.name)||'error')+'). SysEx permission is needed.'); }
 }
 function junoSendBuild(){
@@ -2518,13 +2520,12 @@ function junoSendBuild(){
 }
 { const b=document.createElement('div'); b.className='jsend';
   b.innerHTML=`<h3>Juno 106 link<em>EXPERIMENTAL</em></h3>
-  <div class="jwarn"><b>Read first.</b> This has never been tried on a real Juno-106. It sends live control changes to the synth's current sound only (no patch memory is written), but I can't promise how your unit reacts.
-    The values are estimates, so it will <b>not</b> sound exactly like the app. Delay, reverb and this app's chorus don't transfer (chorus I / II / off does). Back up your patches first. Use at your own risk.</div>
-  <button class="jconn" title="Sends to the Juno and listens to it: its keys, bender, hold pedal and its faders and buttons">Connect MIDI</button>
+  <div class="jwarn"><b>Experimental.</b> Never tried on a real Juno-106. Sends live values only, nothing is saved. The sound will differ. Back up first. Use at your own risk.</div>
+  <button class="jconn" title="Sends to the Juno and listens to it: its keys, bender, hold pedal and its faders and buttons">Connect MIDI!</button>
   <label>Output <select class="jout"><option value="">not connected</option></select></label>
   <label>Juno MIDI channel <select class="jch">${[...Array(16)].map((_,i)=>`<option>${i+1}</option>`).join('')}</select></label>
-  <label><input type="checkbox" class="jok"> I understand</label>
-  <button class="jtest" disabled>Test link</button><button class="jsendb" disabled>Send this sound</button>
+  <label><input type="checkbox" class="jok"> I understand!</label>
+  <button class="jtest" disabled>Test link!</button><button class="jsendb" disabled>Send this sound!</button>
   <div class="jstat">Press Connect MIDI, choose the interface, tick the box.</div>
   <div class="jstat jrecv">From the Juno: nothing received yet</div>
   <details><summary>What was sent</summary><pre class="jvals">nothing yet</pre></details>
