@@ -16,6 +16,18 @@ import rumps
 import link_clock
 
 BRIDGE_FLAG = "--bridge"
+_activity = None
+
+
+def keep_awake():
+    """macOS App Nap throttles the timers of a windowless background app (the clock came out at a third of its rate): opt out."""
+    global _activity
+    try:
+        from Foundation import NSProcessInfo
+        user_initiated, latency_critical = 0x00FFFFFF, 0xFF00000000
+        _activity = NSProcessInfo.processInfo().beginActivityWithOptions_reason_(user_initiated | latency_critical, "Link to MIDI clock")
+    except Exception:
+        pass
 BPM_RE = re.compile(r"^([\d.]+) BPM, beat [\d.]+, peers (\d+)")
 TRANSPORT_RE = re.compile(r"^transport (playing|stopped)")
 
@@ -23,6 +35,7 @@ TRANSPORT_RE = re.compile(r"^transport (playing|stopped)")
 def run_bridge():
     """Child-process mode: the Link to MIDI bridge, with its status on stdout."""
     sys.argv = sys.argv[:1]                  # link_clock's own parser does not know --bridge
+    keep_awake()
     link_clock.main()
 
 
@@ -92,4 +105,5 @@ if __name__ == "__main__":
     if BRIDGE_FLAG in sys.argv:
         run_bridge()
     else:
+        keep_awake()
         LinkClockApp().run()
