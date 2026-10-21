@@ -1840,6 +1840,7 @@ function midiNoteOn(n){ const i=n-startMidi(); press('m'+n,n,(i>=0&&i<NKEYS)?key
 function onMidi(e){
   const d=e.data; if(!d||!d.length)return;
   if(d[0]>=0xF8){ clockMsg(d[0],e.timeStamp); return; }     // real-time bytes: clock and transport (1 byte each)
+  if(d[0]===0xF0){ if(typeof junoRecv==='function')junoRecv(d); return; }     // SysEx: a Juno-106's faders and buttons
   if(d.length<2)return;
   const cmd=d[0]&0xF0, d1=d[1], d2=d.length>2?d[2]:0;
   if(cmd===0x90&&d2>0){ ensureAudio(); midiNoteOn(d1); }
@@ -2492,7 +2493,8 @@ async function junoConnect(){
       outs.forEach(o=>{const e=document.createElement('option');e.value=o.id;e.textContent=o.name;jui.out.appendChild(e)});
       try{const w=localStorage.getItem('dubChords106.junoOut'); if(w&&outs.some(o=>o.id===w))jui.out.value=w}catch(e){}
       jmidi.out=outs.find(o=>o.id===jui.out.value)||null; junoBtnState();
-      jstat(outs.length?'Output ready. Tick the box, then try TEST LINK.':'No MIDI output found. Plug in the MIDI interface and press Connect again.'); };
+      let nin=0; jmidi.access.inputs.forEach(i=>{ i.onmidimessage=onMidi; nin++; });     // the same connection listens: notes, bend, mod, pedal, and the Juno's faders (SysEx)
+      jstat((outs.length?'Output ready. Tick the box, then try TEST LINK. ':'No MIDI output found. ')+(nin?'Listening on '+nin+' input'+(nin>1?'s':'')+': move a fader on the Juno and this panel follows.':'No MIDI input found.')); };
     jmidi.access.onstatechange=fill; fill(); jui.conn.textContent='Connected';
   }catch(err){ jstat('MIDI blocked ('+((err&&err.name)||'error')+'). SysEx permission is needed.'); }
 }
@@ -2508,24 +2510,72 @@ function junoSendBuild(){
     await junoSendList([...up,...down,cur].map(x=>[5,j7(x)]),45); jstat('Test done. Did the cutoff move? If a different control moved, open "If the test moves the wrong control".'); junoBtnState(); };
 }
 { const b=document.createElement('div'); b.className='jsend';
-  b.innerHTML=`<h3>Send to Juno 106<em>EXPERIMENTAL</em></h3>
+  b.innerHTML=`<h3>Juno 106 link<em>EXPERIMENTAL</em></h3>
   <div class="jwarn"><b>Read first.</b> This has never been tried on a real Juno-106. It sends live control changes to the synth's current sound only (no patch memory is written), but I can't promise how your unit reacts.
     The values are estimates, so it will <b>not</b> sound exactly like the app. Delay, reverb and this app's chorus don't transfer (chorus I / II / off does). Back up your patches first. Use at your own risk.</div>
-  <button class="jconn">Connect MIDI</button>
+  <button class="jconn" title="Sends to the Juno and listens to it: its keys, bender, hold pedal and its faders and buttons">Connect MIDI</button>
   <label>Output <select class="jout"><option value="">not connected</option></select></label>
   <label>Juno MIDI channel <select class="jch">${[...Array(16)].map((_,i)=>`<option>${i+1}</option>`).join('')}</select></label>
   <label><input type="checkbox" class="jok"> I understand</label>
   <button class="jtest" disabled>Test link</button><button class="jsendb" disabled>Send this sound</button>
   <div class="jstat">Press Connect MIDI, choose the interface, tick the box.</div>
+  <div class="jstat jrecv">From the Juno: nothing received yet</div>
   <details><summary>What was sent</summary><pre class="jvals">nothing yet</pre></details>
   <details><summary>If the test moves the wrong control</summary>The spec's own example disagrees with its table by one control number. If the cutoff test moves a different control, pick +1 here and test again, then tell me what moved. <label>Control numbers <select class="jshift"><option value="0">as documented</option><option value="1">shifted +1</option></select></label></details>`;
   const q=c=>b.querySelector(c);
-  Object.assign(jui,{conn:q('.jconn'),out:q('.jout'),ch:q('.jch'),ok:q('.jok'),test:q('.jtest'),send:q('.jsendb'),stat:q('.jstat'),vals:q('.jvals'),shift:q('.jshift')});
+  Object.assign(jui,{conn:q('.jconn'),out:q('.jout'),ch:q('.jch'),ok:q('.jok'),test:q('.jtest'),send:q('.jsendb'),stat:q('.jstat'),recv:q('.jrecv'),vals:q('.jvals'),shift:q('.jshift')});
   try{ jui.ch.value=localStorage.getItem('dubChords106.junoCh')||'1'; }catch(e){}
   jui.conn.onclick=junoConnect; jui.ok.onchange=junoBtnState;
   jui.out.onchange=()=>{ jmidi.out=[...jmidi.access.outputs.values()].find(o=>o.id===jui.out.value)||null; try{localStorage.setItem('dubChords106.junoOut',jui.out.value)}catch(e){} junoBtnState(); };
   jui.ch.onchange=()=>{ try{localStorage.setItem('dubChords106.junoCh',jui.ch.value)}catch(e){} };
   jrow.appendChild(b); junoSendBuild(); }
+// ---------- the other way: a real Juno-106's faders and buttons drive this panel (messages the 106 transmits, per the same MIDI implementation text) ----------
+// Inverse of junoValues(), so the same estimated curves apply. Switching a Juno control turns JUNO VIEW on, since that is the panel it moves.
+const jin={pwmLfo:false,neg:false,pwm:64,last:''};
+const jexp=(p,a,b)=>a*Math.pow(b/a,p/127);
+function junoPwm(){ if(jin.pwmLfo){ setters.pw(.5); setters.pwMod(Math.max(.05,jin.pwm/127)); } else { setters.pwMod(0); setters.pw(.05+.9*jin.pwm/127); } }
+function junoApplyControl(cc,v){
+  const f=DEFS, on=k=>f[k]&&f[k].on&&f[k].on(), set=(k,x)=>{ setters[k](x); on(k); };
+  switch(cc){
+    case 0: set('lfoR',jexp(v,.05,12)); break;
+    case 1: set('lfoDel',3*v/127); break;
+    case 2: set('vib',100*v/127); break;
+    case 3: jin.pwm=v; junoPwm(); on('pw'); on('pwMod'); break;
+    case 4: set('nzL',v/127); break;
+    case 5: set('fc',jexp(v,40,12000)); break;
+    case 6: set('fq',Math.max(.1,20*Math.pow(v/127,2))); break;
+    case 7: set('famt',(jin.neg?-1:1)*6*v/127); break;
+    case 8: set('lfoD',2400*v/127); break;
+    case 9: set('fkey',v/127); break;
+    case 10: set('vol',v/127); break;
+    case 11: set('aA',jexp(v,.001,3)); set('fA',P.aA); break;
+    case 12: set('aD',jexp(v,.002,12)); set('fD',P.aD); break;
+    case 13: set('aS',v/127); set('fS',P.aS); break;
+    case 14: set('aR',jexp(v,.002,12)); set('fR',P.aR); break;
+    case 15: set('subL',v/127); break;
+    case 16: { const r=v&1?-1:v&2?0:v&4?1:P.o1o; setters.o1o(r); setters.o2o(r);
+      setters.o2l(v&8?.7:0); setters.o1l(v&16?.7:0);
+      setters.chMode(v&32?'Off':v&64?'I':'II'); updChorus(); break; }
+    case 17: { jin.pwmLfo=!(v&1); jin.neg=!!(v&2); setters.famt((jin.neg?-1:1)*Math.abs(P.famt)); setters.vcaMode(v&4?'Gate':'Env');
+      setters.hpf(JUNO_HPF[3-((v>>3)&3)]); updHPF(); junoPwm(); updLFO(); break; }
+  }
+  updCut(); updRes(); updLFO(); updPW(); updHPF();
+}
+function junoRecv(d){
+  const m=Array.from(d); if(m[1]!==0x41||m[m.length-1]!==0xF7)return;
+  const name=i=>JNAMES[i]||('control '+i);
+  if(m[2]===0x32&&m.length===7){
+    const [cc,v]=[m[4],m[5]]; if(cc>17)return;
+    if(!juno.on)junoSet(true);
+    junoApplyControl(cc,v); junoSync(); jin.last=name(cc)+' = '+v+'  (channel '+((m[3]&15)+1)+')';
+  } else if(m[2]===0x30&&m.length===24){
+    if(!juno.on)junoSet(true);
+    const v=m.slice(5,23); junoApplyControl(17,v[17]); junoApplyControl(16,v[16]); for(let i=0;i<16;i++)junoApplyControl(i,v[i]);
+    junoSync(); jin.last='patch '+m[4]+' received (all 18 controls)  channel '+((m[3]&15)+1);
+  } else return;
+  if(jui.recv)jui.recv.textContent='From the Juno: '+jin.last;
+  midiStatus.textContent='Juno 106: '+jin.last;
+}
 function junoSync(){ jsync.forEach(f=>f()); }
 function junoPanel(on){ document.body.classList.toggle('juno',on); if(on)junoSync(); }
 function junoSet(on){
