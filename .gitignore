@@ -8,3 +8,4 @@ desktop/bridge/*.spec
 __pycache__/
 .DS_Store
 .vercel
+.deploy

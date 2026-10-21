@@ -375,9 +375,9 @@ const SECTIONS = [
 
 const PRESETS = {
   'Basic stab': {},
-  'Warm pad': {scale:'Natural minor',cSize:'9th',o1w:'sawtooth',o2w:'triangle',o3w:'sine',aA:.6,aD:1.2,aS:.7,aR:2,fc:300,famt:2,fA:1.2,fD:2,fS:.5,fR:2,lfoD:300,lfoR:.2,dFb:.6,rSize:6,rMix:.5,strum:30,chMode:'I+II'},
+  'Warm pad': {scale:'Natural minor',cSize:'9th',o1w:'sawtooth',o2w:'triangle',o3w:'sine',aA:.6,aD:1.2,aS:.7,aR:2,fc:300,famt:2,fA:1.2,fD:2,fS:.5,fR:2,lfoD:300,lfoR:.2,dFb:.6,rSize:6,rMix:.5,strum:30,chMode:'II'},
   'Pluck pulse': {cSize:'7th',o1w:'square',o2w:'sawtooth',o3w:'sawtooth',aA:.002,aD:.18,aS:0,aR:.25,fc:250,famt:4,fq:7,fA:.001,fD:.2,fS:0,fR:.2,dFb:.75,dMix:.5,chMode:'II'},
-  'Deep sweep': {scale:'Phrygian',cSize:'9th',o1w:'sawtooth',o2w:'sawtooth',o3w:'square',aA:.15,aD:2,aS:.6,aR:1.5,fc:200,famt:-3,fq:9,fA:.01,fD:2.5,fS:.6,fR:1.5,lfoW:'triangle',lfoR:.12,lfoD:1200,rSize:5,rMix:.45,chMode:'I+II'},
+  'Deep sweep': {scale:'Phrygian',cSize:'9th',o1w:'sawtooth',o2w:'sawtooth',o3w:'square',aA:.15,aD:2,aS:.6,aR:1.5,fc:200,famt:-3,fq:9,fA:.01,fD:2.5,fS:.6,fR:1.5,lfoW:'triangle',lfoR:.12,lfoD:1200,rSize:5,rMix:.45,chMode:'II'},
   'Fifths drone': {scale:FREE,chType:'Fifth',o1w:'sawtooth',o2w:'sawtooth',o3w:'triangle',aA:.3,aD:.5,aS:.9,aR:1.2,fc:500,famt:1.5,fA:.4,fD:1,fS:.7,lfoD:500,lfoR:.4,dFb:.8,chMode:'II'}
 };
 
@@ -811,35 +811,35 @@ const JUNO_BANK={
   'Brass 3 (Swell)':{o3l:.3,aA:.25,aD:.6,aS:.9,aR:.4,fc:350,fq:2,famt:3.2,fA:.35,fD:.8,fS:.6,fR:.4},
   'Low Brass':{o1o:-1,o2o:0,o3o:-2,o3l:.4,aA:.05,aD:.4,aS:.85,aR:.25,fc:300,fq:1.5,famt:2.2,fA:.06,fD:.5,fS:.5}},
  'Strings & Pads':{
-  'Strings 1':{o3w:'sawtooth',o3o:0,o3l:.5,o1d:-9,o2d:9,aA:.4,aD:.9,aS:.85,aR:.9,fc:2200,fq:.8,famt:.4,fA:.4,fD:1,fS:.8,fR:.8,chMode:'I+II'},
-  'Strings 2 (Slow)':{o3w:'sawtooth',o3o:0,o3l:.5,o1d:-10,o2d:10,aA:.9,aD:1.2,aS:.9,aR:1.6,fc:1500,fq:.8,famt:.8,fA:.9,fD:1.5,fS:.8,fR:1.4,chMode:'I+II'},
-  'String Pizz':{o3w:'sawtooth',o3o:0,o3l:.4,aA:.003,aD:.25,aS:0,aR:.2,fc:900,fq:1,famt:2,fA:.003,fD:.2,fS:0,fR:.2,chMode:'I+II'},
-  'Poly Pad':{o2w:'triangle',o3w:'sine',o3l:.4,aA:.6,aD:1.2,aS:.75,aR:1.5,fc:800,fq:1.5,famt:1.8,fA:1.2,fD:2,fS:.5,fR:1.5,lfoD:200,lfoR:.25,chMode:'I+II',rMix:.3},
-  'Sweep Pad':{o3l:.35,aA:.8,aD:1.5,aS:.85,aR:2,fc:250,fq:7,famt:4,fA:2,fD:3.5,fS:.4,fR:2,lfoW:'triangle',lfoR:.15,lfoD:900,chMode:'I+II',rMix:.3},
-  'Choir Pad':{o1w:'triangle',o2w:'sine',o2o:1,o3w:'triangle',o3l:.3,o2l:.5,aA:.5,aD:1,aS:.85,aR:1.2,fc:1000,fq:5,famt:1,fA:.5,fD:1,fS:.6,fR:1,lfoD:150,lfoR:.35,chMode:'I+II'},
-  'Glass Pad':{o1w:'triangle',o2w:'sine',o2o:1,o3w:'sine',o3o:2,o3l:.2,aA:.7,aD:1.5,aS:.8,aR:2,fc:3500,fq:1,famt:1,fA:.7,fD:1.5,fS:.7,fR:1.5,chMode:'I+II',rMix:.35},
-  'Warm Bed':{o1o:-1,o3w:'triangle',o3o:0,o3l:.4,aA:.9,aD:1.5,aS:.9,aR:2.2,fc:450,fq:1,famt:1.5,fA:1,fD:2,fS:.7,fR:2,chMode:'I+II',rMix:.25}},
+  'Strings 1':{o3w:'sawtooth',o3o:0,o3l:.5,o1d:-9,o2d:9,aA:.4,aD:.9,aS:.85,aR:.9,fc:2200,fq:.8,famt:.4,fA:.4,fD:1,fS:.8,fR:.8,chMode:'II'},
+  'Strings 2 (Slow)':{o3w:'sawtooth',o3o:0,o3l:.5,o1d:-10,o2d:10,aA:.9,aD:1.2,aS:.9,aR:1.6,fc:1500,fq:.8,famt:.8,fA:.9,fD:1.5,fS:.8,fR:1.4,chMode:'II'},
+  'String Pizz':{o3w:'sawtooth',o3o:0,o3l:.4,aA:.003,aD:.25,aS:0,aR:.2,fc:900,fq:1,famt:2,fA:.003,fD:.2,fS:0,fR:.2,chMode:'II'},
+  'Poly Pad':{o2w:'triangle',o3w:'sine',o3l:.4,aA:.6,aD:1.2,aS:.75,aR:1.5,fc:800,fq:1.5,famt:1.8,fA:1.2,fD:2,fS:.5,fR:1.5,lfoD:200,lfoR:.25,chMode:'II',rMix:.3},
+  'Sweep Pad':{o3l:.35,aA:.8,aD:1.5,aS:.85,aR:2,fc:250,fq:7,famt:4,fA:2,fD:3.5,fS:.4,fR:2,lfoW:'triangle',lfoR:.15,lfoD:900,chMode:'II',rMix:.3},
+  'Choir Pad':{o1w:'triangle',o2w:'sine',o2o:1,o3w:'triangle',o3l:.3,o2l:.5,aA:.5,aD:1,aS:.85,aR:1.2,fc:1000,fq:5,famt:1,fA:.5,fD:1,fS:.6,fR:1,lfoD:150,lfoR:.35,chMode:'II'},
+  'Glass Pad':{o1w:'triangle',o2w:'sine',o2o:1,o3w:'sine',o3o:2,o3l:.2,aA:.7,aD:1.5,aS:.8,aR:2,fc:3500,fq:1,famt:1,fA:.7,fD:1.5,fS:.7,fR:1.5,chMode:'II',rMix:.35},
+  'Warm Bed':{o1o:-1,o3w:'triangle',o3o:0,o3l:.4,aA:.9,aD:1.5,aS:.9,aR:2.2,fc:450,fq:1,famt:1.5,fA:1,fD:2,fS:.7,fR:2,chMode:'II',rMix:.25}},
  'Bass':{
   'Synth Bass 1':{o1o:-1,o2o:-1,o3w:'sine',o3o:-2,o3l:.5,o1d:-3,o2d:3,aA:.002,aD:.28,aS:.55,aR:.1,fc:140,fq:6,fkey:.3,famt:3.5,fA:.001,fD:.22,fS:.08,fR:.1,chMode:'Off'},
   'Synth Bass 2 (Pulse)':{o1w:'square',o2w:'square',o1o:-1,o2o:-1,o3w:'sawtooth',o3o:-2,o3l:.3,aA:.002,aD:.4,aS:.7,aR:.12,fc:200,fq:3,fkey:.3,famt:2.5,fA:.001,fD:.35,fS:.15,fR:.12,chMode:'Off'},
   'Sub Bass':{o1w:'sine',o2w:'sine',o1o:-1,o2o:-2,o3w:'triangle',o3o:-1,o3l:.2,o1d:0,o2d:0,aA:.01,aD:1,aS:1,aR:.2,fc:400,fq:.8,famt:.5,fA:.01,fD:.5,fS:.8,fR:.2,chMode:'Off'},
   'Rubber Bass':{o1o:-1,o2o:-1,o3l:0,aA:.002,aD:.2,aS:.3,aR:.1,fc:120,fq:12,famt:4,fA:.001,fD:.15,fS:0,fR:.1,chMode:'Off'}},
  'Keys & Plucks':{
-  'Electric Piano':{o1w:'triangle',o2w:'sine',o2o:1,o2l:.5,o3w:'square',o3l:.12,o3o:0,aA:.004,aD:1.4,aS:.15,aR:.35,fc:1400,fq:1,famt:1.5,fA:.003,fD:.6,fS:.2,fR:.3,chMode:'I+II'},
+  'Electric Piano':{o1w:'triangle',o2w:'sine',o2o:1,o2l:.5,o3w:'square',o3l:.12,o3o:0,aA:.004,aD:1.4,aS:.15,aR:.35,fc:1400,fq:1,famt:1.5,fA:.003,fD:.6,fS:.2,fR:.3,chMode:'II'},
   'Clav':{o2w:'square',o3l:0,aA:.002,aD:.18,aS:.05,aR:.1,fc:600,fq:4,famt:3,fA:.001,fD:.14,fS:0,fR:.1,chMode:'Off'},
   'Harpsichord':{o2w:'square',o2o:1,o2l:.4,o3l:0,aA:.002,aD:.35,aS:0,aR:.15,fc:2500,fq:1,famt:1,fA:.002,fD:.3,fS:0,fR:.15,chMode:'Off'},
   'Organ 1':{o1w:'square',o2w:'square',o2o:1,o2l:.4,o3w:'square',o3o:2,o3l:.2,o1d:0,o2d:0,aA:.005,aD:.05,aS:1,aR:.05,fc:5000,fq:.7,fkey:.9,famt:0,chMode:'II'},
   'Organ 2':{o1w:'triangle',o2w:'sine',o2o:1,o3w:'sine',o3o:-1,o3l:.5,o1d:0,o2d:0,aA:.005,aD:.05,aS:1,aR:.06,fc:3500,fq:.7,fkey:.8,famt:0,chMode:'II'},
-  'Vibes':{o1w:'sine',o2w:'sine',o2o:2,o2l:.3,o3w:'triangle',o3l:.15,o3o:0,o1d:0,o2d:0,aA:.003,aD:1.8,aS:0,aR:1.2,fc:4000,fq:.7,famt:.5,fA:.003,fD:1,fS:0,fR:1,chMode:'I+II'},
+  'Vibes':{o1w:'sine',o2w:'sine',o2o:2,o2l:.3,o3w:'triangle',o3l:.15,o3o:0,o1d:0,o2d:0,aA:.003,aD:1.8,aS:0,aR:1.2,fc:4000,fq:.7,famt:.5,fA:.003,fD:1,fS:0,fR:1,chMode:'II'},
   'Pluck 1':{o3l:.25,aA:.002,aD:.3,aS:0,aR:.2,fc:300,fq:2,famt:3.5,fA:.001,fD:.25,fS:0,fR:.2},
   'Pluck 2 (Resonant)':{o3l:.2,aA:.002,aD:.25,aS:0,aR:.2,fc:250,fq:9,famt:3.5,fA:.001,fD:.2,fS:0,fR:.2},
   'Marimba':{o1w:'sine',o2w:'triangle',o2o:2,o2l:.2,o3l:0,o1d:0,o2d:0,aA:.002,aD:.35,aS:0,aR:.25,fc:2500,fq:1,famt:1,fA:.002,fD:.25,fS:0,fR:.2,chMode:'I'}},
  'Leads & FX':{
   'Lead 1':{o3l:.3,aA:.01,aD:.2,aS:1,aR:.2,fc:2200,fq:3,fkey:.8,famt:1.2,fA:.01,fD:.3,fS:.7,fR:.2,lfoR:5.5,lfoD:120},
   'Whistle Lead':{o1w:'sine',o2w:'triangle',o2o:1,o2l:.2,o3l:0,o1d:0,o2d:3,aA:.04,aD:.2,aS:1,aR:.2,fc:5000,fq:.8,famt:.5,lfoR:5.5,lfoD:80},
-  'Sci-Fi Sweep':{o1d:-25,o2d:25,o3w:'square',o3o:0,o3l:.4,aA:.3,aD:1,aS:.7,aR:1.5,fc:300,fq:10,famt:-2,fA:.3,fD:2,fS:.4,fR:1.2,lfoW:'square',lfoR:.8,lfoD:1800,chMode:'I+II',rMix:.3},
+  'Sci-Fi Sweep':{o1d:-25,o2d:25,o3w:'square',o3o:0,o3l:.4,aA:.3,aD:1,aS:.7,aR:1.5,fc:300,fq:10,famt:-2,fA:.3,fD:2,fS:.4,fR:1.2,lfoW:'square',lfoR:.8,lfoD:1800,chMode:'II',rMix:.3},
   'Dub Stab':{o3l:.3,aA:.003,aD:.35,aS:.05,aR:.5,fc:300,fq:5,famt:3.4,fA:.003,fD:.4,fS:.05,fR:.7,dMix:.5,dFb:.7,dTone:2200,rSize:3.5,rMix:.35},
-  'Dub Pad':{o2w:'triangle',o3l:.3,aA:.5,aD:1.2,aS:.7,aR:2,fc:260,fq:5,famt:2.5,fA:.8,fD:2,fS:.3,fR:2,lfoR:.2,lfoD:400,chMode:'I+II',dMix:.5,dFb:.75,dTone:1800,rSize:5,rMix:.45}}
+  'Dub Pad':{o2w:'triangle',o3l:.3,aA:.5,aD:1.2,aS:.7,aR:2,fc:260,fq:5,famt:2.5,fA:.8,fD:2,fS:.3,fR:2,lfoR:.2,lfoD:400,chMode:'II',dMix:.5,dFb:.75,dTone:1800,rSize:5,rMix:.45}}
 };
 // PWM / sub / HPF additions to the patch bank
 const JM=(g,n,o)=>Object.assign(JUNO_BANK[g][n],o);
@@ -869,7 +869,7 @@ JM('Leads & FX','Whistle Lead',{vib:25,lfoDel:.5});
 JM('Leads & FX','Sci-Fi Sweep',{nzL:.2});
 JM('Strings & Pads','Strings 1',{vib:6,lfoDel:.8});
 JM('Brass','Brass 1',{vib:10,lfoDel:.6});
-JUNO_BANK['Leads & FX']['Wind Sweep']={o1l:0,o2l:0,o3l:0,nzL:.9,aA:.9,aD:1.5,aS:.8,aR:1.5,fc:400,fq:6,famt:3,fA:1.2,fD:2.5,fS:.4,fR:1.5,lfoR:.2,lfoD:500,chMode:'I+II',rMix:.35};
+JUNO_BANK['Leads & FX']['Wind Sweep']={o1l:0,o2l:0,o3l:0,nzL:.9,aA:.9,aD:1.5,aS:.8,aR:1.5,fc:400,fq:6,famt:3,fA:1.2,fD:2.5,fS:.4,fR:1.5,lfoR:.2,lfoD:500,chMode:'II',rMix:.35};
 JUNO_BANK['Leads & FX']['Chiff Flute']={o1w:'triangle',o2w:'sine',o2o:1,o2l:.3,o3l:0,nzL:.12,o1d:0,o2d:2,aA:.05,aD:.2,aS:.9,aR:.2,fc:3000,fq:1,famt:1,fA:.04,fD:.3,fS:.6,vib:22,lfoR:5,lfoDel:.7,chMode:'I'};
 JUNO_BANK['Leads & FX']['Hi-Hat Hiss']={o1l:0,o2l:0,o3l:0,nzL:1,aA:.001,aD:.08,aS:0,aR:.06,fc:6000,fq:2,fkey:0,famt:0,fA:.001,fD:.05,fS:0,fR:.05,hpf:1200,chMode:'Off',dMix:.2};
 // 50 more Juno-tab patches: original, hand-made approximations (not factory data). Appended to the existing groups,
@@ -885,15 +885,15 @@ const JUNO_MORE={
   'Brass Rise':{o3l:.3,aA:.9,aD:.8,aS:.9,aR:.5,fc:200,fq:3,famt:3.8,fA:1.2,fD:1,fS:.9,fR:.5},
   'Trombone':{o1o:-1,o3l:.4,o2d:5,aA:.04,aD:.4,aS:.7,aR:.2,fc:350,fq:1.5,famt:2,fA:.05,fD:.5,fS:.4,fR:.2}},
  'Strings & Pads':{
-  'Ensemble Cloud':{o2d:12,o3w:'sawtooth',o3l:.4,aA:.7,aD:1.3,aS:.85,aR:1.8,fc:1800,fq:.8,famt:.5,fA:.7,fD:1.5,fS:.8,fR:1.5,chMode:'I+II',rMix:.35},
-  'Airy Pad':{o2w:'triangle',o3w:'sine',o3l:.3,aA:1.2,aD:2,aS:.6,aR:2.5,fc:2400,fq:.7,famt:.3,fA:1.5,fD:2.5,fS:.6,fR:2,chMode:'I+II',rMix:.45},
-  'Detuned Brass Pad':{o2d:-8,o1d:8,o3l:.4,aA:.3,aD:1,aS:.8,aR:1.2,fc:900,fq:1.5,famt:1.2,fA:.4,fD:1,fS:.7,fR:1.2,chMode:'I+II'},
-  'Dark Strings':{o3w:'sawtooth',o3l:.45,aA:.6,aD:1.4,aS:.8,aR:1.6,fc:500,fq:1.2,famt:1,fA:.8,fD:1.6,fS:.6,fR:1.5,chMode:'I+II',hpf:40},
-  'Bright Strings':{o3w:'sawtooth',o3l:.5,aA:.35,aD:.8,aS:.9,aR:.9,fc:4000,fq:.8,famt:.3,fA:.4,fD:.9,fS:.9,fR:.8,chMode:'I+II'},
-  'Pulse Pad':{o1w:'square',o2w:'square',pw:.5,pwMod:.7,lfoR:.18,o3l:.2,aA:.5,aD:1.2,aS:.8,aR:1.6,fc:1200,fq:1,famt:1,fA:.6,fD:1.4,fS:.6,fR:1.4,chMode:'I+II',rMix:.3},
-  'Swell Strings':{o3w:'sawtooth',o3l:.45,aA:1.5,aD:1.5,aS:.9,aR:2,fc:700,fq:1,famt:1.5,fA:1.6,fD:1.8,fS:.9,fR:2,chMode:'I+II'},
-  'Fog Pad':{o2w:'triangle',o3w:'triangle',o3l:.35,o2l:.4,aA:1.8,aD:2.5,aS:.7,aR:3,fc:600,fq:2,famt:1.5,fA:2,fD:3,fS:.5,fR:2.5,lfoD:600,lfoR:.1,chMode:'I+II',rMix:.5},
-  'Organ Strings':{o1w:'square',o2w:'sawtooth',o3w:'sawtooth',o3l:.3,aA:.4,aD:.6,aS:.9,aR:.5,fc:2000,fq:1,famt:.6,fA:.4,fD:.8,fS:.9,fR:.5,chMode:'I+II',pw:.45}},
+  'Ensemble Cloud':{o2d:12,o3w:'sawtooth',o3l:.4,aA:.7,aD:1.3,aS:.85,aR:1.8,fc:1800,fq:.8,famt:.5,fA:.7,fD:1.5,fS:.8,fR:1.5,chMode:'II',rMix:.35},
+  'Airy Pad':{o2w:'triangle',o3w:'sine',o3l:.3,aA:1.2,aD:2,aS:.6,aR:2.5,fc:2400,fq:.7,famt:.3,fA:1.5,fD:2.5,fS:.6,fR:2,chMode:'II',rMix:.45},
+  'Detuned Brass Pad':{o2d:-8,o1d:8,o3l:.4,aA:.3,aD:1,aS:.8,aR:1.2,fc:900,fq:1.5,famt:1.2,fA:.4,fD:1,fS:.7,fR:1.2,chMode:'II'},
+  'Dark Strings':{o3w:'sawtooth',o3l:.45,aA:.6,aD:1.4,aS:.8,aR:1.6,fc:500,fq:1.2,famt:1,fA:.8,fD:1.6,fS:.6,fR:1.5,chMode:'II',hpf:40},
+  'Bright Strings':{o3w:'sawtooth',o3l:.5,aA:.35,aD:.8,aS:.9,aR:.9,fc:4000,fq:.8,famt:.3,fA:.4,fD:.9,fS:.9,fR:.8,chMode:'II'},
+  'Pulse Pad':{o1w:'square',o2w:'square',pw:.5,pwMod:.7,lfoR:.18,o3l:.2,aA:.5,aD:1.2,aS:.8,aR:1.6,fc:1200,fq:1,famt:1,fA:.6,fD:1.4,fS:.6,fR:1.4,chMode:'II',rMix:.3},
+  'Swell Strings':{o3w:'sawtooth',o3l:.45,aA:1.5,aD:1.5,aS:.9,aR:2,fc:700,fq:1,famt:1.5,fA:1.6,fD:1.8,fS:.9,fR:2,chMode:'II'},
+  'Fog Pad':{o2w:'triangle',o3w:'triangle',o3l:.35,o2l:.4,aA:1.8,aD:2.5,aS:.7,aR:3,fc:600,fq:2,famt:1.5,fA:2,fD:3,fS:.5,fR:2.5,lfoD:600,lfoR:.1,chMode:'II',rMix:.5},
+  'Organ Strings':{o1w:'square',o2w:'sawtooth',o3w:'sawtooth',o3l:.3,aA:.4,aD:.6,aS:.9,aR:.5,fc:2000,fq:1,famt:.6,fA:.4,fD:.8,fS:.9,fR:.5,chMode:'II',pw:.45}},
  'Bass':{
   'Acid Bass':{o1o:-1,o2o:-1,o3l:.2,aA:.001,aD:.2,aS:.2,aR:.08,fc:180,fq:10,fkey:.4,famt:4,fA:.001,fD:.18,fS:.1,fR:.1,chMode:'Off'},
   'Warm Sub Bass':{o1w:'sine',o2w:'triangle',o1o:-1,o2o:-2,o3l:0,aA:.005,aD:.5,aS:.8,aR:.2,fc:300,fq:1,famt:1,fA:.01,fD:.6,fS:.6,fR:.2,subL:.6,chMode:'Off'},
@@ -911,7 +911,7 @@ const JUNO_MORE={
   'Harp Pluck':{o1w:'triangle',o2w:'sine',o2o:1,o2l:.2,aA:.001,aD:.9,aS:0,aR:.7,fc:3000,fq:1,famt:1.5,fA:.001,fD:.7,fS:0,fR:.6},
   'Celesta':{o1w:'sine',o2w:'sine',o2o:2,o2l:.2,aA:.001,aD:1.2,aS:0,aR:.8,fc:6000,fq:.5,famt:0,chMode:'I'},
   'Kalimba':{o1w:'sine',o2w:'triangle',o2o:2,o2l:.3,aA:.001,aD:.6,aS:0,aR:.4,fc:3500,fq:1.5,famt:1.8,fA:.001,fD:.3,fS:0,fR:.3,chMode:'Off'},
-  'Dub Organ':{o1w:'square',o2w:'square',o2o:1,o2l:.3,o3w:'sine',o3o:-1,o3l:.3,aA:.01,aD:.05,aS:1,aR:.1,fc:1800,fq:.6,fkey:.5,famt:0,chMode:'I+II',dMix:.25,dFb:.5,dTone:2500},
+  'Dub Organ':{o1w:'square',o2w:'square',o2o:1,o2l:.3,o3w:'sine',o3o:-1,o3l:.3,aA:.01,aD:.05,aS:1,aR:.1,fc:1800,fq:.6,fkey:.5,famt:0,chMode:'II',dMix:.25,dFb:.5,dTone:2500},
   'Muted Guitar':{o1w:'sawtooth',o2w:'square',o3l:.2,aA:.001,aD:.18,aS:0,aR:.1,fc:900,fq:2,famt:2.5,fA:.001,fD:.14,fS:0,fR:.1,hpf:120,chMode:'Off'}},
  'Leads & FX':{
   'Saw Lead':{o1w:'sawtooth',o2w:'sawtooth',o2d:7,o3l:.2,aA:.01,aD:.2,aS:.9,aR:.2,fc:2600,fq:2.5,fkey:.7,famt:1.5,fA:.02,fD:.3,fS:.6,fR:.2,lfoR:5,lfoD:200},
@@ -928,9 +928,9 @@ const JUNO_MORE={
   'Kick Thump':{o1w:'sine',o2w:'sine',o1o:-2,o2o:-2,o3l:0,aA:.001,aD:.35,aS:0,aR:.1,fc:300,fq:1,famt:2,fA:.001,fD:.25,fS:0,fR:.1,subL:.7,chMode:'Off'},
   'Tom Hit':{o1w:'sine',o2w:'triangle',o1o:-1,o2o:-1,o3l:0,aA:.001,aD:.5,aS:0,aR:.2,fc:700,fq:2,famt:1.5,fA:.001,fD:.4,fS:0,fR:.2,chMode:'Off',dMix:.2},
   'Rim Click':{o1w:'square',o1l:.3,o2l:0,o3l:0,pw:.2,aA:.001,aD:.03,aS:0,aR:.02,fc:3000,fq:4,famt:1,fA:.001,fD:.02,fS:0,fR:.02,hpf:600,chMode:'Off'},
-  'Dub Shaker':{o1l:0,o2l:0,o3l:0,nzL:.7,aA:.003,aD:.06,aS:0,aR:.05,fc:4500,fq:1,famt:0,hpf:2000,chMode:'I+II',dMix:.4,dFb:.4,dTone:3000,div:'Dotted 1/8'},
-  'Reverse Splash':{o1l:0,o2l:0,o3l:0,nzL:.9,aA:1.2,aD:.3,aS:0,aR:.4,fc:600,fq:3,famt:2,fA:1.2,fD:.5,fS:0,fR:.5,chMode:'I+II',rMix:.5,rSize:4},
-  'Echo Chord Hit':{o3l:.35,aA:.002,aD:.25,aS:.05,aR:.4,fc:900,fq:2,famt:2,fA:.002,fD:.3,fS:.05,fR:.5,chMode:'I+II',dMix:.6,dFb:.7,dTone:2000,rMix:.3,rSize:3}}
+  'Dub Shaker':{o1l:0,o2l:0,o3l:0,nzL:.7,aA:.003,aD:.06,aS:0,aR:.05,fc:4500,fq:1,famt:0,hpf:2000,chMode:'II',dMix:.4,dFb:.4,dTone:3000,div:'Dotted 1/8'},
+  'Reverse Splash':{o1l:0,o2l:0,o3l:0,nzL:.9,aA:1.2,aD:.3,aS:0,aR:.4,fc:600,fq:3,famt:2,fA:1.2,fD:.5,fS:0,fR:.5,chMode:'II',rMix:.5,rSize:4},
+  'Echo Chord Hit':{o3l:.35,aA:.002,aD:.25,aS:.05,aR:.4,fc:900,fq:2,famt:2,fA:.002,fD:.3,fS:.05,fR:.5,chMode:'II',dMix:.6,dFb:.7,dTone:2000,rMix:.3,rSize:3}}
 };
 Object.entries(JUNO_MORE).forEach(([g,list])=>{ JUNO_BANK[g]=Object.assign(JUNO_BANK[g]||{},list); });
 const junoSel=document.getElementById('junoSel'), tabPre=document.getElementById('tabPre'), tabJuno=document.getElementById('tabJuno');
@@ -955,14 +955,14 @@ tabUser.onclick=()=>{showTab('user');tabUser.blur()};
 const tabDub=document.getElementById('tabDub'), dubSel=document.getElementById('dubSel');
 // 10 stab families x 10 variations. Every family is a short chord stab with a filter snap and a delay/reverb tail.
 const DUB_FAMILIES={
-  'Rain Stab':{o3l:.3,aA:.002,aD:.3,aS:.05,aR:.6,fc:420,fq:3,famt:3,fA:.003,fD:.35,fS:.05,fR:.6,chMode:'I+II',hpf:60,dMix:.5,dFb:.7,dTone:2200,rSize:3.5,rMix:.35,div:'Dotted 1/8',dMode:'Ping-pong'},
+  'Rain Stab':{o3l:.3,aA:.002,aD:.3,aS:.05,aR:.6,fc:420,fq:3,famt:3,fA:.003,fD:.35,fS:.05,fR:.6,chMode:'II',hpf:60,dMix:.5,dFb:.7,dTone:2200,rSize:3.5,rMix:.35,div:'Dotted 1/8',dMode:'Ping-pong'},
   'Tesla Stab':{o1w:'square',pw:.35,pwMod:.4,lfoR:.8,o3l:.25,aA:.001,aD:.2,aS:0,aR:.5,fc:900,fq:5,famt:3.2,fA:.001,fD:.22,fS:0,fR:.5,chMode:'II',hpf:100,dMix:.55,dFb:.72,dTone:3000,rSize:3,rMix:.3,div:'Dotted 1/8',dMode:'Ping-pong'},
-  'Storm Chord':{o3l:.4,aA:.01,aD:.6,aS:.3,aR:1.2,fc:500,fq:2,famt:2.2,fA:.02,fD:.7,fS:.2,fR:1.2,chMode:'I+II',hpf:50,dMix:.5,dFb:.7,dTone:2000,rSize:5.5,rMix:.5,div:'1/4',dMode:'Ping-pong'},
+  'Storm Chord':{o3l:.4,aA:.01,aD:.6,aS:.3,aR:1.2,fc:500,fq:2,famt:2.2,fA:.02,fD:.7,fS:.2,fR:1.2,chMode:'II',hpf:50,dMix:.5,dFb:.7,dTone:2000,rSize:5.5,rMix:.5,div:'1/4',dMode:'Ping-pong'},
   'Deep Minor':{o3w:'triangle',o3l:.4,subL:.3,aA:.003,aD:.35,aS:.05,aR:.7,fc:300,fq:2.5,famt:2.5,fA:.004,fD:.4,fS:.05,fR:.7,chMode:'I',hpf:40,dMix:.45,dFb:.68,dTone:1500,rSize:4,rMix:.35,div:'Dotted 1/8',dMode:'Ping-pong'},
   'Basement Stab':{o3l:.3,subL:.5,aA:.002,aD:.28,aS:0,aR:.5,fc:260,fq:3.5,famt:3,fA:.002,fD:.3,fS:0,fR:.5,chMode:'I',hpf:30,dMix:.45,dFb:.65,dTone:1800,rSize:3,rMix:.3,div:'1/4',dMode:'Ping-pong'},
-  'Electric Stab':{o1w:'square',o2w:'square',pw:.4,pwMod:.6,lfoR:1.4,o3w:'sawtooth',o3l:.3,aA:.002,aD:.25,aS:.1,aR:.5,fc:700,fq:4,famt:2.8,fA:.002,fD:.3,fS:.1,fR:.5,chMode:'I+II',hpf:120,dMix:.5,dFb:.72,dTone:2600,rSize:3.5,rMix:.35,div:'Dotted 1/8',dMode:'Ping-pong'},
-  'Thunder Hit':{o3l:.35,aA:.001,aD:.18,aS:0,aR:.4,fc:1100,fq:2,famt:3.5,fA:.001,fD:.18,fS:0,fR:.4,chMode:'I+II',hpf:80,dMix:.7,dFb:.8,dTone:2400,rSize:6,rMix:.55,div:'Dotted 1/8',dMode:'Ping-pong'},
-  'Fog Stab':{o2w:'triangle',o3w:'triangle',o3l:.3,aA:.04,aD:.5,aS:.2,aR:1,fc:450,fq:1.5,famt:1.8,fA:.06,fD:.6,fS:.2,fR:1,chMode:'I+II',hpf:60,dMix:.5,dFb:.7,dTone:1600,rSize:6,rMix:.5,div:'1/4',dMode:'Ping-pong'},
+  'Electric Stab':{o1w:'square',o2w:'square',pw:.4,pwMod:.6,lfoR:1.4,o3w:'sawtooth',o3l:.3,aA:.002,aD:.25,aS:.1,aR:.5,fc:700,fq:4,famt:2.8,fA:.002,fD:.3,fS:.1,fR:.5,chMode:'II',hpf:120,dMix:.5,dFb:.72,dTone:2600,rSize:3.5,rMix:.35,div:'Dotted 1/8',dMode:'Ping-pong'},
+  'Thunder Hit':{o3l:.35,aA:.001,aD:.18,aS:0,aR:.4,fc:1100,fq:2,famt:3.5,fA:.001,fD:.18,fS:0,fR:.4,chMode:'II',hpf:80,dMix:.7,dFb:.8,dTone:2400,rSize:6,rMix:.55,div:'Dotted 1/8',dMode:'Ping-pong'},
+  'Fog Stab':{o2w:'triangle',o3w:'triangle',o3l:.3,aA:.04,aD:.5,aS:.2,aR:1,fc:450,fq:1.5,famt:1.8,fA:.06,fD:.6,fS:.2,fR:1,chMode:'II',hpf:60,dMix:.5,dFb:.7,dTone:1600,rSize:6,rMix:.5,div:'1/4',dMode:'Ping-pong'},
   'Echo Chamber':{o3l:.3,aA:.002,aD:.25,aS:0,aR:.5,fc:600,fq:3,famt:2.8,fA:.002,fD:.28,fS:0,fR:.5,chMode:'I',hpf:70,dMix:.65,dFb:.82,dTone:2000,rSize:4.5,rMix:.4,div:'1/4',divR:'Dotted 1/8',dMode:'Ping-pong'},
   'Spark Stab':{o1w:'sawtooth',o2w:'square',o2d:9,o3l:.2,aA:.001,aD:.15,aS:0,aR:.35,fc:1000,fq:4,famt:3.5,fA:.001,fD:.14,fS:0,fR:.3,chMode:'II',hpf:150,dMix:.55,dFb:.7,dTone:3200,rSize:3,rMix:.3,div:'1/8',dMode:'Ping-pong'}
 };
@@ -1142,9 +1142,10 @@ function ensureAudio(){
   drawScope();
 }
 
-// Double chorus: two BBD-style engines (I and II), each a pair of modulated delays
-// with opposite LFO phase panned hard L/R. Engines run alone or together.
-const CHENG=[{rate:.513,base:.0033,depth:.0011},{rate:.863,base:.0043,depth:.0014}];
+// Juno chorus: one triangle LFO per mode drives a pair of delays with opposite phase, panned L/R. Figures are the measured Juno-60 chorus
+// (pendragon-andyh/Juno60, Chorus/README): I 0.513 Hz and II 0.863 Hz both sweep 1.66-5.35 ms; I+II is its own mode, 9.75 Hz over 3.3-3.7 ms,
+// a fast shallow wobble, mono. Only one mode runs at a time.
+const CHENG=[{rate:.513,base:.003505,depth:.001845,pan:.95},{rate:.863,base:.003505,depth:.001845,pan:.95},{rate:9.75,base:.0035,depth:.0002,pan:0}];
 function buildChorus(){
   const n=nodes;
   n.chDry=ctx.createGain(); n.hpf.connect(n.chDry); n.chDry.connect(n.bus);
@@ -1155,7 +1156,7 @@ function buildChorus(){
     const dl=ctx.createDelay(.05), dr=ctx.createDelay(.05); dl.delayTime.value=c.base; dr.delayTime.value=c.base;
     const gl=ctx.createGain(), gr=ctx.createGain(); gl.gain.value=c.depth; gr.gain.value=-c.depth;
     lfo.connect(gl); gl.connect(dl.delayTime); lfo.connect(gr); gr.connect(dr.delayTime);
-    const pl=ctx.createStereoPanner(), pr=ctx.createStereoPanner(); pl.pan.value=-.95; pr.pan.value=.95;
+    const pl=ctx.createStereoPanner(), pr=ctx.createStereoPanner(); pl.pan.value=-c.pan; pr.pan.value=c.pan;
     const eg=ctx.createGain(); eg.gain.value=0;
     n.chLP.connect(dl); n.chLP.connect(dr); dl.connect(pl); dr.connect(pr); pl.connect(eg); pr.connect(eg); eg.connect(n.bus);
     lfo.start();
@@ -1164,10 +1165,10 @@ function buildChorus(){
 }
 function updChorus(instant){
   if(!ctx||!nodes.eng)return;
-  const on=[P.chMode==='I'||P.chMode==='I+II', P.chMode==='II'||P.chMode==='I+II'];
-  const both=on[0]&&on[1], now=ctx.currentTime, tc=instant?.001:.03;
+  const on=[P.chMode==='I', P.chMode==='II', P.chMode==='I+II'];
+  const now=ctx.currentTime, tc=instant?.001:.03;
   nodes.eng.forEach((e,i)=>{
-    e.eg.gain.setTargetAtTime(on[i]?P.chMix*(both?.7:1):0,now,tc);
+    e.eg.gain.setTargetAtTime(on[i]?P.chMix*(i===2?.7:1):0,now,tc);
     e.lfo.frequency.setTargetAtTime(e.c.rate*P.chRate,now,.05);
     e.gl.gain.setTargetAtTime(e.c.depth*P.chDepth,now,.05);
     e.gr.gain.setTargetAtTime(-e.c.depth*P.chDepth,now,.05);
