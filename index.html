@@ -1380,8 +1380,8 @@ function randomizeSound(){
   o.fA=Math.random()<.7?lrnd(.002,.04):lrnd(.1,1.5); o.fD=lrnd(.12,2.5); o.fS=rnd(0,.7); o.fR=lrnd(.15,2.5);
   o.lfoW=pick(['sine','triangle','square','sawtooth']); o.lfoR=lrnd(.06,6); o.lfoD=Math.random()<.45?0:Math.round(rnd(100,1600)/10)*10;
   o.chMode=pick(['I','II','I+II','I+II']); o.chMix=rnd(.5,1); o.chDepth=rnd(.7,1.5); o.chRate=rnd(.7,1.4);
-  o.div=pick(['Dotted 1/8','Dotted 1/8','1/4','1/8','1/8 triplet','1/16']); o.dFb=rnd(.25,.65); o.dTone=lrnd(900,5000); o.dMix=rnd(.03,.2);
-  o.rSize=Math.round(rnd(1.5,6)*10)/10; o.rDamp=lrnd(1500,8000); o.rMix=rnd(.03,.16);
+  o.div=pick(['Dotted 1/8','Dotted 1/8','1/4','1/8','1/8 triplet','1/16']); o.dFb=rnd(.25,.65); o.dTone=lrnd(900,5000); o.dMix=rnd(.05,.3);
+  o.rSize=Math.round(rnd(1.5,6)*10)/10; o.rDamp=lrnd(1500,8000); o.rMix=rnd(.05,.3);
   o.strum=Math.random()<.5?0:Math.round(rnd(5,45));
   o.pw=rnd(.2,.8); o.pwMod=Math.random()<.45?rnd(.2,.85):0;
   o.subL=Math.random()<.4?rnd(.2,.7):0; o.subW=pick(['square','square','sine','triangle']);
@@ -1389,10 +1389,6 @@ function randomizeSound(){
   o.dMode=pick(['Stereo','Ping-pong','Ping-pong']); o.divR=pick(['= L','= L','1/4','1/8','Dotted 1/8']); o.dWidth=rnd(.3,.9);
   o.nzL=Math.random()<.2?rnd(.05,.3):0; o.lfoDel=Math.random()<.4?rnd(.2,1.5):0; o.vib=Math.random()<.3?Math.round(rnd(5,40)):0;
   o.vcaMode=Math.random()<.1?'Gate':'Env';
-  // about half the time a short stab: fast attack, quick decay, little sustain, short release
-  if(Math.random()<.5){ o.aA=lrnd(.002,.012); o.aD=lrnd(.08,.35); o.aS=rnd(0,.12); o.aR=lrnd(.08,.35); o.fA=lrnd(.002,.01); o.fD=lrnd(.08,.4); o.fS=rnd(0,.1); o.fR=lrnd(.08,.35); o.strum=Math.random()<.6?0:o.strum; }
-  // and keep it dry: about 4 in 10 have no delay or reverb, a few more only one of them
-  const wet=Math.random(); if(wet<.4){ o.dMix=0; o.rMix=0; } else if(wet<.55)o.dMix=0; else if(wet<.7)o.rMix=0;
   applyParams(o);
 }
 function randomizeScale(){
