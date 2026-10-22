@@ -96,3 +96,5 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - **Full screen button after switching views:** the button's show/hide decision (installed app vs tab) is now re-made after load (800 ms, 2.5 s), on display-mode changes and on pageshow. Before, a tab that still reported display-mode 'fullscreen' for a moment right after the view-switch reload hid the button for good. Installed apps (standalone) still hide it.
 
 - **TRANSPOSE in the step sequencer:** − / + next to OCT move every step (on or off) one scale degree up or down (one semitone in a chromatic mode), clamped to the sequencer range. REC records the sequencer output as usual.
+
+- **UNDO (everything):** the button sits in the sequencer bar beside EDIT (also in the compact phone bar), plus Ctrl/Cmd+Z on a computer (not while typing in a text box). Every change to the sound, the arp/groove or the sequencer is kept once it settles (500 ms without change, so one knob drag is one step), up to 30 steps. Built on snapshot() / loadSnapshot(); the snapshot is checked every 150 ms. Not in the undo: PACK options, AUTO, MIDI map, the view. Redo: none.

@@ -123,6 +123,8 @@
   .phone .seq.compact .seqtop>:not(#seqPlay){display:none}
   .phone .seq.compact .spitch{display:none}
   .phone .seq.compact .seqtop>#seqEdit.on{display:inline-block}
+  .phone .seq.compact .seqtop>#seqUndo{display:inline-block}
+  #seqUndo:disabled{opacity:.4}
   .phone .tabs{flex-wrap:wrap}
   .phone .tab{padding:9px 11px;font-size:11px;white-space:nowrap}
   .phone #preset,.phone #junoSel,.phone #dubSel,.phone #padSel,.phone #bassSel,.phone #keysSel,.phone #motSel,.phone #userSel{min-width:0;font-size:16px}
@@ -401,6 +403,7 @@
       <span class="seqoct" title="Transpose every step: in a scale mode one step is one scale degree, so the melody stays in key. Recorded by REC like anything else."><button id="seqTrDn">&minus;</button><small>TRANSPOSE</small><button id="seqTrUp">+</button></span>
       <button id="seqRnd" title="Random pattern and pitches">RANDOM</button>
       <button id="seqClr" title="Clear all steps">CLEAR</button>
+      <button id="seqUndo" disabled title="Undo the last change (Ctrl/Cmd+Z)">UNDO</button>
       <button id="seqEdit" title="Keyboard step edit (Tab): arrows move, piano keys write notes, Enter = off / on / accent, Backspace clears, / = suggestions, Esc leaves">EDIT (TAB)</button>
       <span class="seqhint">Click a step&rsquo;s bar for harmonic suggestions &middot; drag it for pitch &middot; pad: off / on / accent &middot; <b>Tab</b>: type steps from the keyboard or a MIDI keyboard</span>
     </div>
@@ -2836,6 +2839,27 @@ document.getElementById('seqClr').onclick=function(){ seq.steps.forEach(x=>{ x.s
 function seqTranspose(k){ seq.steps.forEach(x=>{ x.d=clamp(x.d+k,SEQ_MIN,SEQ_MAX); }); seqDraw(); seqSave(); if(seqPopStep>=0)seqPopRender(); }
 document.getElementById('seqTrUp').onclick=function(){ seqTranspose(1); this.blur(); };
 document.getElementById('seqTrDn').onclick=function(){ seqTranspose(-1); this.blur(); };
+// UNDO: every change to the sound or the sequencer (a knob, a patch, a step, CLEAR, TRANSPOSE...) is kept once it has settled (500 ms without change, so one drag = one step), up to 30 steps back.
+const UNDO_MAX=30, undoStack=[]; let undoLast=null, undoSeen=null, undoSince=0;
+function undoRefresh(){ const b=document.getElementById('seqUndo'); if(!b)return; b.disabled=!undoStack.length; b.title=undoStack.length?'Undo the last change ('+undoStack.length+' step'+(undoStack.length>1?'s':'')+' back), Ctrl/Cmd+Z':'Nothing to undo yet'; }
+function undoTick(){
+  const now=JSON.stringify(snapshot());
+  if(undoLast===null){ undoLast=undoSeen=now; return; }
+  if(now!==undoSeen){ undoSeen=now; undoSince=Date.now(); return; }     // still changing: wait until it settles
+  if(now!==undoLast&&Date.now()-undoSince>=500){ undoStack.push(undoLast); if(undoStack.length>UNDO_MAX)undoStack.shift(); undoLast=now; undoRefresh(); }
+}
+setInterval(undoTick,150);
+function undoDo(){
+  if(!undoStack.length)return;
+  try{ loadSnapshot(JSON.parse(undoStack.pop())); }catch(e){}
+  undoLast=undoSeen=JSON.stringify(snapshot()); undoRefresh(); try{ seqDraw(); }catch(e){}
+}
+document.getElementById('seqUndo').onclick=function(){ undoDo(); this.blur(); };
+addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||e.code!=='KeyZ')return;
+  const tn=e.target.tagName; if(tn==='INPUT'||tn==='TEXTAREA'||tn==='SELECT')return;     // typing keeps its own undo
+  e.preventDefault(); undoDo();
+});
 document.getElementById('seqRnd').onclick=function(){
   const hits=3+Math.floor(Math.random()*4);
   seq.steps.forEach(x=>{ x.s=0; x.d=0; });
