@@ -121,7 +121,7 @@
   .phone .seqhint{display:none}
   .phone .tabs{flex-wrap:wrap}
   .phone .tab{padding:9px 11px;font-size:11px;white-space:nowrap}
-  .phone #preset,.phone #junoSel,.phone #dubSel,.phone #padSel,.phone #bassSel,.phone #keysSel,.phone #userSel{min-width:0;font-size:16px}
+  .phone #preset,.phone #junoSel,.phone #dubSel,.phone #padSel,.phone #bassSel,.phone #keysSel,.phone #motSel,.phone #userSel{min-width:0;font-size:16px}
   .phone #userPane2 input[type=text]{width:100px}
   .phone .seqpop{left:8px!important;width:calc(100% - 16px)}
   .phone .seqgrid{gap:2px}
@@ -206,10 +206,10 @@
   .phone body.showhelp .hint{display:none}
   .hint{color:var(--dim);line-height:1.8;margin-top:8px;font-size:12px;white-space:normal;max-width:1150px}
   kbd{background:#3b3f47;border:1px solid #1a1c20;border-radius:3px;padding:0 5px;color:var(--fg)}
-  .tabs{display:flex;gap:2px;margin-bottom:4px}
+  .tabs{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:4px}
   .tab{padding:8px 14px;font-size:12px;letter-spacing:.1em;border-radius:3px 3px 0 0;text-transform:uppercase;opacity:.7}
   .tab.on{opacity:1;background:#4a4f58;box-shadow:0 -2px 0 var(--orange) inset}
-  #preset,#junoSel,#dubSel,#padSel,#bassSel,#keysSel,#userSel{width:100%;min-width:250px;padding:10px 12px;font-size:15px;font-weight:600}
+  #preset,#junoSel,#dubSel,#padSel,#bassSel,#keysSel,#motSel,#userSel{width:100%;min-width:250px;padding:10px 12px;font-size:15px;font-weight:600}
   .pickrow{display:flex;align-items:center;gap:6px}
   .pickbox{flex:1;min-width:0}
   .pbtn{flex:none;width:40px;height:40px;padding:0;font-size:14px;border-radius:4px}
@@ -401,9 +401,9 @@
       <button id="dmView" class="led" title="Hear this patch the way a Behringer DeepMind 6 / 12 could play it: two oscillators (saw + pulse), separate filter and amp envelopes, no sub oscillator">DEEPMIND VIEW</button>
     </div>
     <div class="tg">
-      <div><div class="tabs"><button id="tabPre" class="tab on">Presets</button><button id="tabJuno" class="tab">Juno 106</button><button id="tabDub" class="tab">Dub Stabs</button><button id="tabPad" class="tab">Dub Pads</button><button id="tabBass" class="tab">Bass</button><button id="tabKeys" class="tab">Keys</button><button id="tabUser" class="tab">User</button></div>
+      <div><div class="tabs"><button id="tabPre" class="tab on">Presets</button><button id="tabJuno" class="tab">Juno 106</button><button id="tabDub" class="tab">Dub Stabs</button><button id="tabPad" class="tab">Dub Pads</button><button id="tabBass" class="tab">Bass</button><button id="tabKeys" class="tab">Keys</button><button id="tabMotion" class="tab">Motion</button><button id="tabUser" class="tab">User</button></div>
         <div class="pickrow"><button id="patchPrev" class="pbtn" title="Previous patch ( ← or [ )">&#9664;</button>
-        <div class="pickbox"><select id="preset"></select><select id="junoSel" style="display:none"></select><select id="dubSel" style="display:none"></select><select id="padSel" style="display:none"></select><select id="bassSel" style="display:none"></select><select id="keysSel" style="display:none"></select>
+        <div class="pickbox"><select id="preset"></select><select id="junoSel" style="display:none"></select><select id="dubSel" style="display:none"></select><select id="padSel" style="display:none"></select><select id="bassSel" style="display:none"></select><select id="keysSel" style="display:none"></select><select id="motSel" style="display:none"></select>
         <div id="userPane" style="display:none"><select id="userSel"></select></div></div>
         <button id="patchNext" class="pbtn" title="Next patch ( → or ] )">&#9654;</button><span id="patchCount"></span></div>
         <div id="userPane2" style="display:none">
@@ -1205,8 +1205,8 @@ Object.entries(JUNO_BANK).forEach(([g,list])=>{
 junoSel.onchange=()=>{fxFlush();applyParams(Object.assign({},JUNO_BASE,JUNO_FLAT[junoSel.value]));junoSel.blur()};
 const tabUser=document.getElementById('tabUser'), userPane=document.getElementById('userPane'), userPane2=document.getElementById('userPane2');
 function showTab(which){   // 'pre' | 'juno' | 'user' | 'dub' | 'pad' | 'bass'
-  tabPre.classList.toggle('on',which==='pre'); tabJuno.classList.toggle('on',which==='juno'); tabUser.classList.toggle('on',which==='user'); tabDub.classList.toggle('on',which==='dub'); tabPad.classList.toggle('on',which==='pad'); tabBass.classList.toggle('on',which==='bass'); tabKeys.classList.toggle('on',which==='keys');
-  presetSel.style.display=which==='pre'?'':'none'; junoSel.style.display=which==='juno'?'':'none'; userPane.style.display=which==='user'?'':'none'; userPane2.style.display=which==='user'?'':'none'; dubSel.style.display=which==='dub'?'':'none'; padSel.style.display=which==='pad'?'':'none'; bassSel.style.display=which==='bass'?'':'none'; keysSel.style.display=which==='keys'?'':'none';
+  tabPre.classList.toggle('on',which==='pre'); tabJuno.classList.toggle('on',which==='juno'); tabUser.classList.toggle('on',which==='user'); tabDub.classList.toggle('on',which==='dub'); tabPad.classList.toggle('on',which==='pad'); tabBass.classList.toggle('on',which==='bass'); tabKeys.classList.toggle('on',which==='keys'); tabMotion.classList.toggle('on',which==='mot');
+  presetSel.style.display=which==='pre'?'':'none'; junoSel.style.display=which==='juno'?'':'none'; userPane.style.display=which==='user'?'':'none'; userPane2.style.display=which==='user'?'':'none'; dubSel.style.display=which==='dub'?'':'none'; padSel.style.display=which==='pad'?'':'none'; bassSel.style.display=which==='bass'?'':'none'; keysSel.style.display=which==='keys'?'':'none'; motSel.style.display=which==='mot'?'':'none';
   bassChords(which==='bass');
 }
 // Bass is played one note at a time: the BASS tab turns Chords off, and the tab you leave to gets your Chords setting back
@@ -1216,11 +1216,11 @@ function bassChords(on){
   else if(!on&&chordsBeforeBass!==null){ if(!!P.chordOn!==chordsBeforeBass)toggleChords(); chordsBeforeBass=null; }
 }
 // Switching to another bank loads that bank's first patch and plays a note, so you hear where you landed. (Clicking the tab you are already on does nothing.)
-const TABS=()=>({pre:tabPre,juno:tabJuno,user:tabUser,dub:tabDub,pad:tabPad,bass:tabBass,keys:tabKeys});
+const TABS=()=>({pre:tabPre,juno:tabJuno,user:tabUser,dub:tabDub,pad:tabPad,bass:tabBass,keys:tabKeys,mot:tabMotion});
 function tabPick(which){
   const tabs=TABS(); if(tabs[which].classList.contains('on'))return;
   showTab(which);
-  const sel={pre:presetSel,juno:junoSel,user:userSel,dub:dubSel,pad:padSel,bass:bassSel,keys:keysSel}[which];
+  const sel={pre:presetSel,juno:junoSel,user:userSel,dub:dubSel,pad:padSel,bass:bassSel,keys:keysSel,mot:motSel}[which];
   if(which==='user'){ patchCountUpd(); return; }     // the USER tab only opens: nothing is loaded, so the sound you just made (a randomized patch...) is still there to be saved
   if(sel.options.length&&sel.options[0].value!==''){ sel.selectedIndex=0; sel.onchange(); }
   patchCountUpd(); auditionChord(which==='pad'?2.2:.9);
@@ -1232,7 +1232,7 @@ function auditionChord(len){      // the keyboard's root note (as a chord when C
 }
 // ◀ ▶ (and [ ] on the keyboard) step through the patches of the open tab, load each one and play a note, so you can audition a bank quickly.
 function curTab(){ const t=TABS(); return Object.keys(t).find(k=>t[k].classList.contains('on')); }
-const SELS=()=>({pre:presetSel,juno:junoSel,user:userSel,dub:dubSel,pad:padSel,bass:bassSel,keys:keysSel});
+const SELS=()=>({pre:presetSel,juno:junoSel,user:userSel,dub:dubSel,pad:padSel,bass:bassSel,keys:keysSel,mot:motSel});
 function patchCountUpd(){
   const sel=SELS()[curTab()], real=[...sel.options].filter(o=>o.value!==''||sel!==userSel);
   document.getElementById('patchCount').textContent=real.length?(sel.selectedIndex+1)+' / '+real.length:'';
@@ -1246,7 +1246,7 @@ function patchStep(dir){
 }
 document.getElementById('patchPrev').onclick=function(){ patchStep(-1); this.blur(); };
 document.getElementById('patchNext').onclick=function(){ patchStep(1); this.blur(); };
-setTimeout(()=>{ [presetSel,junoSel,userSel,dubSel,padSel,bassSel,keysSel].forEach(x=>x.addEventListener('change',patchCountUpd)); patchCountUpd(); },0);   // after the whole script has run (userSel is defined further down)
+setTimeout(()=>{ [presetSel,junoSel,userSel,dubSel,padSel,bassSel,keysSel,motSel].forEach(x=>x.addEventListener('change',patchCountUpd)); patchCountUpd(); },0);   // after the whole script has run (userSel is defined further down)
 tabPre.onclick=()=>{tabPick('pre');tabPre.blur()};
 tabJuno.onclick=()=>{tabPick('juno');tabJuno.blur()};
 tabUser.onclick=()=>{tabPick('user');tabUser.blur()};
@@ -1255,7 +1255,7 @@ tabUser.onclick=()=>{tabPick('user');tabUser.blur()};
 // Hand-built from published dub techno recipes: stabs sit low (an octave or two down) with a short amp envelope, a low filter that opens slowly,
 // a thin high-passed body, a little noise chuff and a dark ping-pong dotted-1/8 delay into a plate-style reverb. Pads are slow, wide and dark.
 // Levels are matched to each other by measurement. The first stab (Object.keys(DUB_STABS)[0]) is also the patch the app opens with.
-const tabDub=document.getElementById('tabDub'), dubSel=document.getElementById('dubSel'), tabPad=document.getElementById('tabPad'), padSel=document.getElementById('padSel'), tabBass=document.getElementById('tabBass'), bassSel=document.getElementById('bassSel'), tabKeys=document.getElementById('tabKeys'), keysSel=document.getElementById('keysSel');
+const tabDub=document.getElementById('tabDub'), dubSel=document.getElementById('dubSel'), tabPad=document.getElementById('tabPad'), padSel=document.getElementById('padSel'), tabBass=document.getElementById('tabBass'), bassSel=document.getElementById('bassSel'), tabKeys=document.getElementById('tabKeys'), keysSel=document.getElementById('keysSel'), tabMotion=document.getElementById('tabMotion'), motSel=document.getElementById('motSel');
 const DUB_STABS={
   'Dark Pluck':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:-1,o2o:-1,o3o:-2,o1d:-7,o2d:6,o3d:0,o1l:0.829,o2l:0.414,o3l:0.414,pw:0.62,pwMod:0.2,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.055,hpf:40,fc:240,fq:3,fkey:0.35,famt:3.6,fA:0.008,fD:0.18,fS:0.08,fR:0.5,aA:0.004,aD:1.5,aS:0,aR:0.3,vcaMode:'Env',chMode:'II',chMix:0.7,chDepth:1,chRate:1,dMode:'Stereo',div:'1/8',divR:'1/4',dFb:0.72,dTone:1700,dMix:0.42,dWidth:0.95,rSize:1.8,rDamp:2000,rMix:0.22,strum:0},
   'Coal Pluck':{o1w:'sawtooth',o2w:'square',o3w:'triangle',o1o:-1,o2o:-1,o3o:-2,o1d:-7,o2d:6,o3d:0,o1l:0.838,o2l:0.419,o3l:0.419,pw:0.62,pwMod:0.2,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.056,hpf:40,fc:240,fq:3,fkey:0.35,famt:3.6,fA:0.008,fD:0.18,fS:0.08,fR:0.5,aA:0.004,aD:1.5,aS:0,aR:0.3,vcaMode:'Env',chMode:'II',chMix:0.7,chDepth:1,chRate:1,dMode:'Stereo',div:'1/8',divR:'1/4',dFb:0.55,dTone:1700,dMix:0.22,dWidth:0.9,rSize:1.4,rDamp:2200,rMix:0.1,strum:0},
@@ -1442,9 +1442,35 @@ const DUB_KEYS={
   'House Organ Reed':{o1w:'square',o2w:'square',o3w:'sawtooth',o1o:0,o2o:1,o3o:1,o1d:0,o2d:0,o3d:0,o1l:0.881,o2l:0.441,o3l:0.151,nzL:0.025,subW:'sine',subL:0.0,hpf:136,fc:560,fq:1.8,fkey:0.6,famt:1.4,fA:0.002,fD:0.14,fS:0.4,fR:0.1,aA:0.002,aD:0.5,aS:0.65,aR:0.09,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,pwMod:0,chMode:'Off',chMix:0,dMode:'Stereo',div:'1/8',divR:'Dotted 1/8',dFb:0.4,dTone:2600,dMix:0,dWidth:0.8,rSize:1.4,rDamp:4000,rMix:0.04,strum:0,pw:0.28},
   'House Organ Stab':{o1w:'square',o2w:'square',o3w:'triangle',o1o:0,o2o:1,o3o:0,o1d:0,o2d:0,o3d:0,o1l:0.851,o2l:0.34,o3l:0.34,nzL:0.023,subW:'sine',subL:0.0,hpf:120,fc:520,fq:1.3,fkey:0.5,famt:1.4,fA:0.002,fD:0.1,fS:0.2,fR:0.08,aA:0.002,aD:0.2,aS:0.15,aR:0.07,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,pwMod:0,chMode:'Off',chMix:0,dMode:'Stereo',div:'1/8',divR:'Dotted 1/8',dFb:0.4,dTone:2600,dMix:0.04,dWidth:0.8,rSize:1.6,rDamp:4000,rMix:0.06,strum:0,pw:0.5},
 };
+const DUB_MOTION={
+  'Juwapp':{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.529,o2l:0.485,o3l:0.22,pw:0.5,pwMod:0,nzL:0.013,subW:'sine',subL:0.0,hpf:60,fc:200,fq:8,fkey:0.4,famt:4.6,fA:0.42,fD:0.8,fS:0.06,fR:0.5,aA:0.02,aD:1.4,aS:0.6,aR:0.4,lfoW:'sine',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,chMode:'II',chMix:0.7,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.2,strum:0},
+  'Juuuwap Slow':{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.586,o2l:0.537,o3l:0.244,pw:0.5,pwMod:0,nzL:0.015,subW:'sine',subL:0.0,hpf:60,fc:180,fq:9,fkey:0.4,famt:4.8,fA:0.9,fD:1.5,fS:0.05,fR:0.8,aA:0.05,aD:2,aS:0.6,aR:0.7,lfoW:'sine',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,chMode:'II',chMix:0.7,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.2,strum:0},
+  'Yoyo Rise':{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.445,o2l:0.408,o3l:0.185,pw:0.5,pwMod:0,nzL:0.011,subW:'sine',subL:0.0,hpf:60,fc:220,fq:7,fkey:0.4,famt:4.4,fA:1.3,fD:0.3,fS:0.9,fR:0.9,aA:0.06,aD:1,aS:0.9,aR:0.9,lfoW:'sine',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,chMode:'II',chMix:0.7,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.2,strum:0},
+  'Backwards Swell':{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.635,o2l:0.582,o3l:0.265,pw:0.5,pwMod:0,nzL:0.016,subW:'sine',subL:0.0,hpf:60,fc:3200,fq:4,fkey:0.4,famt:-3.2,fA:0.004,fD:1.8,fS:0,fR:0.6,aA:0.03,aD:2,aS:0.7,aR:0.6,lfoW:'sine',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,chMode:'II',chMix:0.7,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.2,strum:0},
+  'Wahh Vowel':{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.755,o2l:0.692,o3l:0.315,pw:0.5,pwMod:0,nzL:0.019,subW:'sine',subL:0.0,hpf:60,fc:420,fq:11,fkey:0.4,famt:3.2,fA:0.012,fD:0.4,fS:0.12,fR:0.3,aA:0.02,aD:0.9,aS:0.5,aR:0.3,lfoW:'sine',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,chMode:'II',chMix:0.5,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.2,strum:0},
+  'Laser Zap':{o1w:'sawtooth',o2w:'square',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.962,o2l:0.882,o3l:0.401,pw:0.5,pwMod:0,nzL:0.024,subW:'sine',subL:0.0,hpf:60,fc:300,fq:13,fkey:0.4,famt:5.4,fA:0.002,fD:0.22,fS:0,fR:0.2,aA:0.02,aD:0.5,aS:0,aR:0.25,lfoW:'sine',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,chMode:'II',chMix:0.3,dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:0.6,dTone:2200,dMix:0.28,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.2,strum:0},
+  'Rubber Pluck':{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:1.0,o2l:0.923,o3l:0.42,pw:0.5,pwMod:0,nzL:0.025,subW:'sine',subL:0.0,hpf:60,fc:260,fq:10,fkey:0.4,famt:4.2,fA:0.004,fD:0.3,fS:0.04,fR:0.2,aA:0.02,aD:0.6,aS:0,aR:0.2,lfoW:'sine',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,chMode:'II',chMix:0.4,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.2,strum:0},
+  'Throat Bloom':{o1w:'sawtooth',o2w:'triangle',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.586,o2l:0.537,o3l:0.244,pw:0.5,pwMod:0,nzL:0.015,subW:'sine',subL:0.0,hpf:60,fc:300,fq:12,fkey:0.4,famt:3.6,fA:0.7,fD:1.2,fS:0.35,fR:1,aA:0.15,aD:1.5,aS:0.8,aR:1,lfoW:'sine',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,chMode:'II',chMix:0.8,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.3,strum:0},
+  'Breathing Pad':{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.593,o2l:0.543,o3l:0.247,pw:0.5,pwMod:0,nzL:0.015,subW:'sine',subL:0.0,hpf:60,fc:600,fq:3,fkey:0.4,famt:0,fA:0.01,fD:0.4,fS:1,fR:0.5,aA:1.4,aD:0.8,aS:0.9,aR:1.8,lfoW:'sine',lfoR:0.12,lfoD:1500,vib:0,lfoDel:0,chMode:'II',chMix:0.8,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:5,rDamp:3500,rMix:0.3,strum:0},
+  'Tide Pad':{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:1.0,o2l:1.0,o3l:0.566,pw:0.5,pwMod:0.4,nzL:0.034,subW:'sine',subL:0.0,hpf:60,fc:450,fq:2.4,fkey:0.4,famt:0,fA:0.01,fD:0.4,fS:1,fR:0.5,aA:2,aD:0.8,aS:0.9,aR:2.5,lfoW:'sine',lfoR:0.06,lfoD:2200,vib:0,lfoDel:0,chMode:'II',chMix:0.85,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:6,rDamp:3500,rMix:0.36,strum:0},
+  'Wobble Slow':{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.388,o2l:0.355,o3l:0.162,pw:0.5,pwMod:0,nzL:0.01,subW:'sine',subL:0.0,hpf:60,fc:380,fq:6,fkey:0.4,famt:0,fA:0.01,fD:0.4,fS:1,fR:0.5,aA:0.02,aD:0.8,aS:1,aR:0.8,lfoW:'sine',lfoR:0.8,lfoD:2200,vib:0,lfoDel:0,chMode:'II',chMix:0.7,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.2,strum:0},
+  'Wobble Mid':{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.614,o2l:0.563,o3l:0.256,pw:0.5,pwMod:0,nzL:0.015,subW:'sine',subL:0.0,hpf:60,fc:320,fq:8,fkey:0.4,famt:0,fA:0.01,fD:0.4,fS:1,fR:0.5,aA:0.02,aD:0.8,aS:0.9,aR:0.8,lfoW:'sine',lfoR:2.6,lfoD:2400,vib:0,lfoDel:0,chMode:'II',chMix:0.4,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.2,strum:0},
+  'Wobble Fast':{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.593,o2l:0.543,o3l:0.247,pw:0.5,pwMod:0,nzL:0.015,subW:'sine',subL:0.0,hpf:60,fc:360,fq:9,fkey:0.4,famt:0,fA:0.01,fD:0.4,fS:1,fR:0.5,aA:0.02,aD:0.8,aS:0.9,aR:0.8,lfoW:'sine',lfoR:6.4,lfoD:2400,vib:0,lfoDel:0,chMode:'II',chMix:0.3,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.2,strum:0},
+  'Square Stutter':{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.705,o2l:0.646,o3l:0.294,pw:0.5,pwMod:0,nzL:0.018,subW:'sine',subL:0.0,hpf:60,fc:240,fq:6,fkey:0.4,famt:0,fA:0.01,fD:0.4,fS:1,fR:0.5,aA:0.01,aD:0.8,aS:0.9,aR:0.8,lfoW:'square',lfoR:4,lfoD:2400,vib:0,lfoDel:0,chMode:'II',chMix:0.4,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.1,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.2,strum:0},
+  'Saw Ramps':{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.523,o2l:0.479,o3l:0.218,pw:0.5,pwMod:0,nzL:0.013,subW:'sine',subL:0.0,hpf:60,fc:330,fq:8,fkey:0.4,famt:0,fA:0.01,fD:0.4,fS:1,fR:0.5,aA:0.04,aD:0.8,aS:0.9,aR:0.8,lfoW:'sawtooth',lfoR:0.45,lfoD:2400,vib:0,lfoDel:0,chMode:'II',chMix:0.7,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.2,strum:0},
+  'Alien Choir':{o1w:'square',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.415,o2l:0.381,o3l:0.173,pw:0.4,pwMod:0,nzL:0.01,subW:'sine',subL:0.0,hpf:60,fc:900,fq:14,fkey:0.4,famt:0,fA:0.01,fD:0.4,fS:1,fR:0.5,aA:0.6,aD:0.8,aS:0.9,aR:1.2,lfoW:'sine',lfoR:0.5,lfoD:1400,vib:0,lfoDel:0,chMode:'II',chMix:0.8,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.28,strum:0},
+  'PWM Strings':{o1w:'square',o2w:'square',o3w:'sawtooth',o1o:0,o2o:0,o3o:0,o1d:-9,o2d:9,o3d:0,o1l:0.445,o2l:0.408,o3l:0.148,pw:0.5,pwMod:1,nzL:0.011,subW:'sine',subL:0.0,hpf:60,fc:1500,fq:1.2,fkey:0.4,famt:0,fA:0.01,fD:0.4,fS:1,fR:0.5,aA:0.4,aD:0.8,aS:0.9,aR:1,lfoW:'sine',lfoR:0.35,lfoD:500,vib:0,lfoDel:0,chMode:'I+II',chMix:0.8,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.2,strum:0},
+  'PWM Swarm':{o1w:'square',o2w:'square',o3w:'square',o1o:0,o2o:0,o3o:1,o1d:-14,o2d:14,o3d:0,o1l:0.471,o2l:0.432,o3l:0.235,pw:0.5,pwMod:1,nzL:0.012,subW:'sine',subL:0.0,hpf:60,fc:1800,fq:1.6,fkey:0.4,famt:0,fA:0.01,fD:0.4,fS:1,fR:0.5,aA:0.3,aD:0.8,aS:0.9,aR:0.9,lfoW:'sine',lfoR:0.7,lfoD:600,vib:0,lfoDel:0,chMode:'II',chMix:0.85,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.2,strum:0},
+  'Drift Choir':{o1w:'sawtooth',o2w:'triangle',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.523,o2l:0.479,o3l:0.218,pw:0.5,pwMod:0,nzL:0.013,subW:'sine',subL:0.0,hpf:60,fc:900,fq:2,fkey:0.4,famt:0,fA:0.01,fD:0.4,fS:1,fR:0.5,aA:0.5,aD:0.8,aS:0.9,aR:1.2,lfoW:'sine',lfoR:4.8,lfoD:1100,vib:18,lfoDel:1.6,chMode:'II',chMix:0.8,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.3,strum:0},
+  'Seasick Pad':{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.566,o2l:0.519,o3l:0.236,pw:0.5,pwMod:0,nzL:0.014,subW:'sine',subL:0.0,hpf:60,fc:700,fq:2,fkey:0.4,famt:0,fA:0.01,fD:0.4,fS:1,fR:0.5,aA:0.5,aD:0.8,aS:0.9,aR:1.2,lfoW:'sine',lfoR:0.5,lfoD:700,vib:48,lfoDel:0,chMode:'II',chMix:0.7,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.26,strum:0},
+  'Evolving Glass':{o1w:'triangle',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:1,o1d:-9,o2d:9,o3d:0,o1l:0.607,o2l:0.556,o3l:0.202,pw:0.5,pwMod:0.6,nzL:0.015,subW:'sine',subL:0.0,hpf:60,fc:500,fq:5,fkey:0.4,famt:2.4,fA:2.5,fD:2.5,fS:0.4,fR:2,aA:1.6,aD:0.8,aS:0.9,aR:2,lfoW:'sine',lfoR:0.2,lfoD:900,vib:0,lfoDel:0,chMode:'II',chMix:0.85,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:6,rDamp:3500,rMix:0.35,strum:0},
+  'Ocean Swell':{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.962,o2l:0.882,o3l:0.401,pw:0.5,pwMod:0,nzL:0.024,subW:'sine',subL:0.0,hpf:60,fc:260,fq:3,fkey:0.4,famt:3.4,fA:2.8,fD:3,fS:0.5,fR:3,aA:2.5,aD:2,aS:0.9,aR:3,lfoW:'sine',lfoR:0.09,lfoD:700,vib:0,lfoDel:0,chMode:'II',chMix:0.85,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:7,rDamp:3500,rMix:0.42,strum:0},
+  'Vapor Drift':{o1w:'sawtooth',o2w:'sawtooth',o3w:'sawtooth',o1o:0,o2o:0,o3o:0,o1d:-16,o2d:16,o3d:0,o1l:0.505,o2l:0.463,o3l:0.336,pw:0.5,pwMod:0,nzL:0.013,subW:'sine',subL:0.0,hpf:60,fc:550,fq:2.2,fkey:0.4,famt:0,fA:0.01,fD:0.4,fS:1,fR:0.5,aA:1.2,aD:0.8,aS:0.9,aR:2,lfoW:'sine',lfoR:0.09,lfoD:1800,vib:14,lfoDel:2,chMode:'II',chMix:0.9,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.45,dTone:2200,dMix:0.16,dWidth:0.9,rSize:3.2,rDamp:3500,rMix:0.34,strum:0},
+  'Dub Throb':{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-9,o2d:9,o3d:0,o1l:0.425,o2l:0.389,o3l:0.177,pw:0.5,pwMod:0,nzL:0.011,subW:'sine',subL:0.0,hpf:60,fc:420,fq:6,fkey:0.4,famt:0,fA:0.01,fD:0.4,fS:1,fR:0.5,aA:0.01,aD:0.8,aS:0.9,aR:0.8,lfoW:'sine',lfoR:0.55,lfoD:1700,vib:0,lfoDel:0,chMode:'II',chMix:0.6,dMode:'Ping-pong',div:'Dotted 1/8',divR:'= L',dFb:0.66,dTone:2200,dMix:0.4,dWidth:0.9,rSize:4,rDamp:3500,rMix:0.2,strum:0},
+};
 // Dub Stabs list, newest first: the reggae / dub keyboard stabs, then the pluck-family additions (Moss Pluck...), then the rest in their old order (DUB_STABS itself keeps its order: its first entry is the start-up stab)
 const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'); return r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; })();
-[[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel],[DUB_KEYS,keysSel]].forEach(([bank,sel])=>(bank===DUB_STABS?stabOrder:Object.keys(bank)).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
+[[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel],[DUB_KEYS,keysSel],[DUB_MOTION,motSel]].forEach(([bank,sel])=>(bank===DUB_STABS?stabOrder:Object.keys(bank)).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
 dubSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_STABS[dubSel.value])); dubSel.blur(); };
 padSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_PADS[padSel.value])); padSel.blur(); };
 tabDub.onclick=()=>{ tabPick('dub'); tabDub.blur(); };
@@ -1453,6 +1479,8 @@ tabPad.onclick=()=>{ tabPick('pad'); tabPad.blur(); };
 tabBass.onclick=()=>{ tabPick('bass'); tabBass.blur(); };
 keysSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_KEYS[keysSel.value])); keysSel.blur(); };
 tabKeys.onclick=()=>{ tabPick('keys'); tabKeys.blur(); };
+motSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_MOTION[motSel.value])); motSel.blur(); };
+tabMotion.onclick=()=>{ tabPick('mot'); tabMotion.blur(); };
 // the opening patch: first stab, also what the Presets tab's "Basic stab" gives
 const FIRST_STAB=DUB_STABS[Object.keys(DUB_STABS)[0]];
 PRESETS['Basic stab']=Object.assign({},FIRST_STAB);
