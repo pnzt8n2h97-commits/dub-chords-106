@@ -122,6 +122,7 @@
   .phone .seq.compact{padding:6px 8px}
   .phone .seq.compact .seqtop>:not(#seqPlay){display:none}
   .phone .seq.compact .spitch{display:none}
+  .phone .seq.compact .seqtop>#seqEdit.on{display:inline-block}
   .phone .tabs{flex-wrap:wrap}
   .phone .tab{padding:9px 11px;font-size:11px;white-space:nowrap}
   .phone #preset,.phone #junoSel,.phone #dubSel,.phone #padSel,.phone #bassSel,.phone #keysSel,.phone #motSel,.phone #userSel{min-width:0;font-size:16px}
@@ -1652,7 +1653,9 @@ function buildKeys(){
     if(black){ el.style.left=((wi+1)*wW-wW*.3)+'%'; el.style.width=(wW*.6)+'%'; }
     else wi++;
     keyEls.push(el); kbd.appendChild(el);
-    el.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();press('ptr'+e.pointerId+'_'+i,startMidi()+i,el)});
+    el.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();
+      if(seq.edit){ seqEditNote(startMidi()+i,100); el.classList.add('act'); setTimeout(()=>el.classList.remove('act'),160); return; }     // step edit: the on-screen keys (touch or mouse) write the note into the cursor step, like the computer keys
+      press('ptr'+e.pointerId+'_'+i,startMidi()+i,el)});
     const up=e=>release('ptr'+e.pointerId+'_'+i);
     ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,up));
   }
@@ -2913,6 +2916,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape')seqPopClose(); });
 seqEl.edit=document.getElementById('seqEdit');
 function seqEditSet(on){ seq.edit=on; document.body.classList.toggle('editing',on); seqEl.edit.classList.toggle('on',on); if(seq.cur>=seq.len)seq.cur=0; seqEl.edit.blur(); seqDraw(); }
 seqEl.edit.onclick=()=>seqEditSet(!seq.edit);
+if(PHONE){ seqEl.edit.textContent='EDIT'; seqEl.edit.title='Step edit: tap EDIT, then play the on-screen keys to write notes into the steps (the blue step is where the next note goes; tap a step to move there)'; }
 function seqHear(i){ const st=seq.steps[i]; ensureAudio(); const t=ctx.currentTime+.02; seqVoices(t,st.d,st.s===2,t+.35); }
 // a note (computer key or MIDI keyboard) into the cursor step: it turns the step on (hard MIDI hit, velocity 110+, makes it an accent), sounds it, and moves on
 function seqEditNote(m,vel){
