@@ -443,6 +443,7 @@
   <div id="packRow" class="packrow" style="display:none">
     <label>Range <select id="packRange" title="Note names follow the MPC: middle C is C3 here (the on-screen keyboard calls it C4)"><option value="36-72" selected>C1 – C4</option><option value="24-60">C0 – C3 (bass)</option><option value="48-84">C2 – C5 (high)</option><option value="24-84">C0 – C5 (wide)</option></select></label>
     <label>Sample every <select id="packStep" title="1 = a recording of every single key. Larger steps record fewer keys; the sampler stretches each sample up and down to fill the gaps."><option value="1">key (every note)</option><option value="2">2 keys</option><option value="3" selected>3 keys (default)</option><option value="4">4 keys</option><option value="6">6 keys</option><option value="12">octave</option></select></label>
+    <label>Play <select id="packMode" title="Single notes, or each key as the chord the app builds from it (your Scale, Key and chord Size)"><option value="note" selected>single notes</option><option value="chord">chords (as set)</option></select></label>
     <label>Hold <select id="packLen"><option value="2">2 s</option><option value="4" selected>4 s</option><option value="6">6 s</option><option value="8">8 s</option></select></label>
     <label>Effects <select id="packFx"><option value="wet" selected>as heard</option><option value="dry">dry (no delay / reverb)</option></select></label>
     <button id="packGo" class="recb">MAKE PACK</button>
@@ -2611,8 +2612,8 @@ recUI();
 // (C3 = MIDI 60, the Akai / Yamaha way), plus an SFZ map and a README. Real time: it takes about (hold + tail) seconds per note. All samples share ONE gain (peak -1 dB), so their levels stay matched.
 const pack={busy:false,cancel:false}, PACK_KEY='dubChords106.pack';
 const packEl={btn:document.getElementById('packBtn'),row:document.getElementById('packRow'),go:document.getElementById('packGo'),info:document.getElementById('packInfo'),
-  range:document.getElementById('packRange'),step:document.getElementById('packStep'),len:document.getElementById('packLen'),fx:document.getElementById('packFx')};
-try{ const o=JSON.parse(localStorage.getItem(PACK_KEY)||'{}'); ['range','step','len','fx'].forEach(k=>{ if(o[k]&&[...packEl[k].options].some(x=>x.value===o[k]))packEl[k].value=o[k]; }); }catch(e){}
+  range:document.getElementById('packRange'),step:document.getElementById('packStep'),mode:document.getElementById('packMode'),len:document.getElementById('packLen'),fx:document.getElementById('packFx')};
+try{ const o=JSON.parse(localStorage.getItem(PACK_KEY)||'{}'); ['range','step','mode','len','fx'].forEach(k=>{ if(o[k]&&[...packEl[k].options].some(x=>x.value===o[k]))packEl[k].value=o[k]; }); }catch(e){}
 const packNotes=()=>{ const [lo,hi]=(packEl.range.value||'36-72').split('-').map(Number), st=+packEl.step.value||3, a=[]; for(let m=lo;m<=hi;m+=st)a.push(m); return a; };
 const packFileNote=m=>NAMES[m%12]+(Math.floor(m/12)-2);           // C3 = 60 here (the Akai / Yamaha naming); the real root note is inside the file as well
 const packSafe=t=>String(t||'Dub Chords sound').replace(/[^A-Za-z0-9 _+()-]/g,'_').trim().slice(0,40)||'Dub Chords sound';
@@ -2620,7 +2621,7 @@ function packInfoUpd(){
   const n=packNotes().length, len=+packEl.len.value, per=len+(packEl.fx.value==='wet'?2.6:1.2), s=n*per, mb=n*per*(ctx?ctx.sampleRate:44100)*6/1048576;
   packEl.info.textContent=n+' samples (one per '+(+packEl.step.value===1?'key':packEl.step.value+' keys')+'), about '+(s<90?Math.round(s)+' seconds':(s/60).toFixed(1)+' minutes')+' and ~'+Math.round(mb)+' MB. Keep this tab in front and don\'t play while it records.';
 }
-['range','step','len','fx'].forEach(k=>packEl[k].onchange=()=>{ try{ localStorage.setItem(PACK_KEY,JSON.stringify({range:packEl.range.value,step:packEl.step.value,len:packEl.len.value,fx:packEl.fx.value})); }catch(e){} packInfoUpd(); packEl[k].blur(); });
+['range','step','mode','len','fx'].forEach(k=>packEl[k].onchange=()=>{ try{ localStorage.setItem(PACK_KEY,JSON.stringify({range:packEl.range.value,step:packEl.step.value,mode:packEl.mode.value,len:packEl.len.value,fx:packEl.fx.value})); }catch(e){} packInfoUpd(); packEl[k].blur(); });
 packEl.btn.onclick=()=>{ const open=packEl.row.style.display==='none'; packEl.row.style.display=open?'flex':'none'; packEl.btn.classList.toggle('on',open); if(open)packInfoUpd(); packEl.btn.blur(); };
 const crcT=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
 const crc32=b=>{ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
@@ -2656,7 +2657,7 @@ async function packRun(){
   if(rec.state!=='idle'){ recSay('Finish or cancel the recording first.'); return; }
   if(seq.on||arp.on){ packEl.info.textContent='Turn off the sequencer and the arpeggiator first: the pack plays the sound one note at a time.'; return; }
   const notes=packNotes(), len=+packEl.len.value, dry=packEl.fx.value==='dry', TAIL=dry?2.5:5;
-  const tab=curTab(), sel=SELS()[tab], name=packSafe(sel&&sel.value), sr0=ctx&&ctx.sampleRate;
+  const chords=packEl.mode.value==='chord', tab=curTab(), sel=SELS()[tab], name=packSafe(sel&&sel.value)+(chords?' chords':'');
   pack.busy=true; pack.cancel=false; packEl.go.textContent='CANCEL'; recBtn.disabled=true; recLen.disabled=true; packEl.btn.disabled=true;
   const take=[];
   try{
@@ -2670,7 +2671,8 @@ async function packRun(){
       recSay('Pack '+(i+1)+' of '+notes.length+':  recording '+packFileNote(m));
       const t=ctx.currentTime+.08, S=Math.round(t*sr);
       rec.chunks=[]; rec.collect=true; rec.tap.port.postMessage(true);
-      makeVoice(m,t,.55,true,null,0,t+len,null);
+      let ns=[m]; if(chords){ const was=P.chordOn; P.chordOn=true; try{ ns=getNotes(m); }finally{ P.chordOn=was; } }      // a chord: the same one the keyboard would play from this key
+      const sc=.55/Math.sqrt(ns.length); ns.forEach((mm,k)=>makeVoice(mm,t+k*P.strum/1000,sc,k===0,null,0,t+len,null));
       let quiet=0; for(;;){ await packWait(30); const now=ctx.currentTime; if(pack.cancel)break; if(now>t+len+.25){ quiet=packQuiet()?quiet+1:0; if(quiet>=6||now>t+len+TAIL)break; } }
       const E=Math.round(ctx.currentTime*sr); await packWait(60);
       rec.collect=false; rec.tap.port.postMessage(false);
@@ -2686,7 +2688,7 @@ async function packRun(){
     let pk=0; take.forEach(x=>{ for(let k=0;k<x.l.length;k++)pk=Math.max(pk,Math.abs(x.l[k]),Math.abs(x.r[k])); });
     if(pk<1e-4)throw new Error('silent');
     const g=Math.pow(10,-1/20)/pk, files=[], enc=new TextEncoder(), dir=name+' sample pack/';
-    let sfz='// '+name+' (made with Dub Chords 106)\n<control>\ndefault_path=\n<group>\nloop_mode=no_loop\n';
+    let sfz='// '+name+' (made with Dub Chords 106)'+(chords?' (each sample is a chord built on its key; pitch_keycenter is that key)':'')+'\n<control>\ndefault_path=\n<group>\nloop_mode=no_loop\n';
     take.forEach((x,i)=>{
       for(let k=0;k<x.l.length;k++){ x.l[k]*=g; x.r[k]*=g; }
       const fn=name+'_'+packFileNote(x.m)+'.wav'; files.push({name:dir+fn,data:encodeWavRoot(x.l,x.r,ctx.sampleRate,x.m)});
@@ -2697,7 +2699,7 @@ async function packRun(){
     files.push({name:dir+'README.txt',data:enc.encode(
 `${name}: a sample pack made with Dub Chords 106.
 
-${take.length} samples, ${packFileNote(take[0].m)} to ${packFileNote(take[take.length-1].m)}, one every ${packEl.step.selectedOptions[0].textContent}. 24-bit stereo, ${ctx.sampleRate} Hz, hold ${len} s, effects: ${dry?'dry (no delay or reverb)':'as heard (chorus, delay and reverb included)'}.
+${take.length} samples${chords?' (each one a chord built on its key, with the scale, key and size set in the app: the key is the root note written in the file, so the chord moves up and down with the keys)':''}, ${packFileNote(take[0].m)} to ${packFileNote(take[take.length-1].m)}, one every ${packEl.step.selectedOptions[0].textContent}. 24-bit stereo, ${ctx.sampleRate} Hz, hold ${len} s, effects: ${dry?'dry (no delay or reverb)':'as heard (chorus, delay and reverb included)'}.
 All samples share one gain (loudest peak at -1 dB), so their levels stay matched.
 The root note is written inside every WAV, and in the name: C3 = MIDI note 60 (the Akai / Yamaha way; some programs call that C4).
 
