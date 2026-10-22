@@ -388,7 +388,7 @@
       <button id="throwBtn" class="led">DELAY THROW (V)</button>
       <button id="rndBtn">RANDOMIZE (R)</button>
       <button id="rndScaleBtn">RANDOM SCALE</button>
-      <button id="junoView" class="led" title="Hear this patch the way a Juno-106 could play it: one oscillator (saw + pulse), one envelope, no delay or reverb">JUNO VIEW</button>
+      <button id="junoView" class="led" title="Hear this patch the way a Juno-106 could play it: one oscillator (saw + pulse), one envelope; delay and reverb stay as they are">JUNO VIEW</button>
       <button id="dmView" class="led" title="Hear this patch the way a Behringer DeepMind 6 / 12 could play it: two oscillators (saw + pulse), separate filter and amp envelopes, no sub oscillator">DEEPMIND VIEW</button>
     </div>
     <div class="tg">
@@ -2667,7 +2667,6 @@ function junoTranslate(p){
   const e=[['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']]; if(e.some(([f,a])=>!near(p[f]+.02,p[a]+.02)))gone.push('a separate filter envelope (the 106 has one ADSR for both)');
   Object.assign(q,{fA:p.aA,fD:p.aD,fS:p.aS,fR:p.aR});
   if(p.lfoW!=='triangle'&&(p.vib>0||p.lfoD>0||p.pwMod>0))gone.push('LFO shape (the 106 has a triangle)'); q.lfoW='triangle';
-  if(p.dMix>.02||p.rMix>.02)gone.push('delay / reverb (switched off; the sends are still on the panel)'); q.dMix=0; q.rMix=0;
   if(p.strum>0)gone.push('strum'); q.strum=0;
   Object.assign(q,{chMix:.7,chDepth:1,chRate:1});
   q.hpf=JUNO_HPF.reduce((a,b)=>Math.abs(Math.log(b/p.hpf))<Math.abs(Math.log(a/p.hpf))?b:a);
@@ -2679,7 +2678,7 @@ function junoApply(){
   JUNO_Q.forEach(k=>{ if(ctl[k]&&ctl[k].r)setNorm(k,Math.round(norm(k)*127)/127); });     // the 106's 7-bit steps
   [['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']].forEach(([f,x])=>setters[f](P[x]));      // one ADSR: the filter follows the amp, step for step
   junoSync();
-  junoNote.innerHTML='<b>Juno view.</b> One oscillator, one envelope for filter and amp, no delay or reverb.'+(r.gone.length?' <b>Not kept from this patch:</b> '+r.gone.join(' · ')+'.':' Nothing in this patch had to be dropped.');
+  junoNote.innerHTML='<b>Juno view.</b> One oscillator, one envelope for filter and amp (the 106 has no delay or reverb; yours stay as they are).'+(r.gone.length?' <b>Not kept from this patch:</b> '+r.gone.join(' · ')+'.':' Nothing in this patch had to be dropped.');
 }
 // The Juno panel: same engine, the controls in the 106's order. Sliders are second copies of the normal ones (their setters chain, so both stay in step);
 // switches write through the normal setters, and junoSync() re-reads P to light them.

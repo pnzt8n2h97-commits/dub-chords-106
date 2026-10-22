@@ -60,3 +60,4 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - **Sizing reverted:** the bigger-text / Fit / A- A+ experiment (commits 2fb0448, ca24cc2) was undone at the user's request; the page is scaled to the window width as before (natural width ~2776). Kept from that work: sequencer keyboard edit (Tab), Mac app full screen, no start tap on the Mac. The earlier HANDOFF lines about PANEL_W / text size levels no longer apply. Copy of the big-text version: not kept in git except in those two commits.
 - **Help text under the keyboard** is hidden by default; the ? button in the header (next to the title) toggles it (class showhelp on body). Phone unchanged.
 - **Phone keyboard:** one octave + top C (13 keys) when the phone is upright, two octaves (25) sideways; rebuilt on resize (`keysFor`, `buildKeys`). Desktop stays 37.
+- **Juno view no longer switches delay / reverb off** (your sends stay as they are); the note text says so.
