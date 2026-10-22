@@ -213,6 +213,8 @@
   .pickrow{display:flex;align-items:center;gap:6px}
   .pickbox{flex:1;min-width:0}
   .pbtn{flex:none;width:40px;height:40px;padding:0;font-size:14px;border-radius:4px}
+  #autoPrev{flex:none;height:26px;padding:0 7px;font-size:10px;letter-spacing:.08em;border-radius:4px;margin-left:6px;color:var(--dim)}
+  #autoPrev.on{color:var(--fg);background:#4a4f58;box-shadow:0 -2px 0 var(--orange) inset}
   #patchCount{flex:none;min-width:46px;text-align:center;font-size:11px;color:var(--dim);letter-spacing:.08em}
   #userPane2{margin-top:6px}
   #userPane2 .urow{display:flex;gap:3px;margin-top:3px}
@@ -405,7 +407,7 @@
         <div class="pickrow"><button id="patchPrev" class="pbtn" title="Previous patch ( ← or [ )">&#9664;</button>
         <div class="pickbox"><select id="preset"></select><select id="junoSel" style="display:none"></select><select id="dubSel" style="display:none"></select><select id="padSel" style="display:none"></select><select id="bassSel" style="display:none"></select><select id="keysSel" style="display:none"></select><select id="motSel" style="display:none"></select>
         <div id="userPane" style="display:none"><select id="userSel"></select></div></div>
-        <button id="patchNext" class="pbtn" title="Next patch ( → or ] )">&#9654;</button><span id="patchCount"></span></div>
+        <button id="patchNext" class="pbtn" title="Next patch ( → or ] )">&#9654;</button><span id="patchCount"></span><button id="autoPrev" type="button" title="Auto preview: play a note each time you step to another patch (◀ ▶, [ ], arrows, or a new tab). Off by default.">AUTO</button></div>
         <div id="userPane2" style="display:none">
           <div class="urow"><input id="userName" type="text" placeholder="patch name" maxlength="24"><button id="userSave">Save</button><button id="userLoad">Load</button><button id="userDel">Del</button><button id="userExp" title="Download a backup of everything: your patches, sequencer pattern and MIDI map">&#8681;</button><button id="userImp" title="Load patches from a file">&#8679;</button><input id="userFile" type="file" accept=".json,application/json" style="display:none"></div>
           <div id="userNote"></div></div></div>
@@ -1223,8 +1225,14 @@ function tabPick(which){
   const sel={pre:presetSel,juno:junoSel,user:userSel,dub:dubSel,pad:padSel,bass:bassSel,keys:keysSel,mot:motSel}[which];
   if(which==='user'){ patchCountUpd(); return; }     // the USER tab only opens: nothing is loaded, so the sound you just made (a randomized patch...) is still there to be saved
   if(sel.options.length&&sel.options[0].value!==''){ sel.selectedIndex=0; sel.onchange(); }
-  patchCountUpd(); auditionChord(which==='pad'?2.2:.9);
+  patchCountUpd(); if(autoPreview)auditionChord(which==='pad'?2.2:.9);
 }
+// Auto preview (the AUTO button next to the patch counter): off until switched on; remembered per browser.
+const AUTOPREV_KEY='dubChords106.autoPreview';
+let autoPreview=false; try{ autoPreview=localStorage.getItem(AUTOPREV_KEY)==='1'; }catch(e){}
+const autoPrevBtn=document.getElementById('autoPrev');
+autoPrevBtn.classList.toggle('on',autoPreview); autoPrevBtn.setAttribute('aria-pressed',autoPreview);
+autoPrevBtn.onclick=()=>{ autoPreview=!autoPreview; autoPrevBtn.classList.toggle('on',autoPreview); autoPrevBtn.setAttribute('aria-pressed',autoPreview); try{ localStorage.setItem(AUTOPREV_KEY,autoPreview?'1':'0'); }catch(e){} autoPrevBtn.blur(); };
 function auditionChord(len){      // the keyboard's root note (as a chord when Chords is on), straight to the voices
   ensureAudio(); const t=ctx.currentTime+.04, notes=getNotes(startMidi()), scale=.55/Math.sqrt(notes.length);
   noteVel=100; notes.forEach((m,idx)=>makeVoice(m,t+idx*P.strum/1000,scale,idx===0,null,0,t+len,null));
@@ -1242,7 +1250,7 @@ function patchStep(dir){
   sel.selectedIndex=(sel.selectedIndex+dir+n)%n;
   if(w==='user')loadSelected(); else sel.onchange();
   patchCountUpd();
-  if(!seq.on)auditionChord(w==='pad'?2.2:.9);
+  if(autoPreview&&!seq.on)auditionChord(w==='pad'?2.2:.9);
 }
 document.getElementById('patchPrev').onclick=function(){ patchStep(-1); this.blur(); };
 document.getElementById('patchNext').onclick=function(){ patchStep(1); this.blur(); };
