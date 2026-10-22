@@ -2712,7 +2712,7 @@ function jbtns(sec,label,items,cls){ const w=document.createElement('div'); w.cl
   jsync.push(()=>bs.forEach(({b,it})=>{ b.classList.toggle('on',!!it.on()); if(it.txt)b.textContent=it.txt(); })); sec.row.appendChild(w); return w; }
 function jsel(sec,label,k,opts){ const w=document.createElement('div'); w.className='sel'; w.innerHTML=`<span class="lab">${label}</span>`;
   const e=document.createElement('select'); opts.forEach(o=>{const x=document.createElement('option');x.value=o;x.textContent=o;e.appendChild(x)});
-  e.onchange=()=>{ setters[k](e.value); const d=DEFS[k]; d&&d.on&&d.on(); e.blur(); }; jsync.push(()=>{e.value=P[k]}); w.appendChild(e); sec.top.appendChild(w); }
+  e.onchange=()=>{ setters[k](e.value); const d=DEFS[k]; d&&d.on&&d.on(); junoSync(); e.blur(); }; jsync.push(()=>{e.value=P[k]}); w.appendChild(e); sec.top.appendChild(w); }
 const jstripe=document.createElement('div'); jstripe.className='jstripe'; const jmain=document.createElement('div'), jfx=document.createElement('div'); jmain.className='jpanel jj'; jfx.className='jfx';
 jrow.append(jstripe,jmain);
 { let c=jsec('Controller'); jsel(c,'Voice','vmode',['Poly 1','Poly 2','Unison']); jsl(c,'porta','tune','bendDco','bendVcf',['modVib','Mod DCO'],['modVcf','Mod VCF']);
@@ -2732,7 +2732,7 @@ function jfx_(c,k,label){ jbtns(c,'',[{t:label,txt:()=>label.toUpperCase()+(P[k]
 { let c=jsec('Delay',jmain); c.row.parentNode.classList.add('jx'); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
   jsl(c,['dFb','Feedbk'],['dTone','Tone'],['dMix','Send'],['dWidth','Width']); jfx_(c,'dMix','Delay');
   c=jsec('Reverb',jmain); c.row.parentNode.classList.add('jx'); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); jfx_(c,'rMix','Reverb'); }
-jrow.addEventListener('input',()=>junoSync());
+jrow.addEventListener('input',e=>{ if(e.target.tagName!=='SELECT')junoSync(); });   // not for a dropdown: its 'input' event comes BEFORE 'change', and re-reading P then put the old choice back (delay mode / times never changed)
 // ---------- SEND TO JUNO 106 (experimental, live control changes only: nothing is written to the synth's patch memory) ----------
 // Message layout is from the 106 MIDI implementation text: F0 41 32 0n cc vv F7, cc 0..15 the faders, 16 and 17 two bit-masked switch bytes.
 // The 0-127 mapping of our units is an ESTIMATE (never measured on a real 106), which is why the panel says so.
