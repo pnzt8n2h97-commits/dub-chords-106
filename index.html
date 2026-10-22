@@ -1215,7 +1215,8 @@ function tabPick(which){
   const tabs=TABS(); if(tabs[which].classList.contains('on'))return;
   showTab(which);
   const sel={pre:presetSel,juno:junoSel,user:userSel,dub:dubSel,pad:padSel,bass:bassSel}[which];
-  if(sel.options.length&&sel.options[0].value!==''){ sel.selectedIndex=0; if(which==='user')loadSelected(); else sel.onchange(); }
+  if(which==='user'){ patchCountUpd(); return; }     // the USER tab only opens: nothing is loaded, so the sound you just made (a randomized patch...) is still there to be saved
+  if(sel.options.length&&sel.options[0].value!==''){ sel.selectedIndex=0; sel.onchange(); }
   patchCountUpd(); auditionChord(which==='pad'?2.2:.9);
 }
 function auditionChord(len){      // the keyboard's root note (as a chord when Chords is on), straight to the voices
@@ -1400,7 +1401,9 @@ const DUB_BASSES={
   'Stepper Pulse':{o1w:'square',o2w:'sine',o3w:'triangle',o1o:-1,o2o:0,o3o:-2,o1d:0,o2d:0,o3d:0,o1l:0.65,o2l:0.406,o3l:0.0,pw:0.25,pwMod:0,lfoW:'sine',lfoR:0.4,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.0,hpf:20,fc:190,fq:1.4,fkey:0.4,famt:1.6,fA:0.004,fD:0.14,fS:0.2,fR:0.2,aA:0.004,aD:0.3,aS:0.8,aR:0.1,vcaMode:'Env',chMode:'Off',chMix:0.5,chDepth:1,chRate:1,dMode:'Stereo',div:'1/8',divR:'= L',dFb:0.4,dTone:1800,dMix:0,dWidth:0.6,rSize:1.5,rDamp:2500,rMix:0,strum:0},
   'Tape Roots':{o1w:'triangle',o2w:'square',o3w:'sine',o1o:-1,o2o:-1,o3o:-2,o1d:0,o2d:0,o3d:0,o1l:0.65,o2l:0.0,o3l:0.406,pw:0.5,pwMod:0,lfoW:'sine',lfoR:0.4,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.0,hpf:20,fc:150,fq:0.9,fkey:0.4,famt:0.8,fA:0.004,fD:0.25,fS:0.4,fR:0.2,aA:0.015,aD:0.6,aS:0.9,aR:0.25,vcaMode:'Env',chMode:'Off',chMix:0.5,chDepth:1,chRate:1,dMode:'Stereo',div:'1/8',divR:'= L',dFb:0.4,dTone:1800,dMix:0.04,dWidth:0.6,rSize:1.5,rDamp:2500,rMix:0,strum:0},
 };
-[[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel]].forEach(([bank,sel])=>Object.keys(bank).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
+// Dub Stabs list, newest first: the reggae / dub keyboard stabs, then the pluck-family additions (Moss Pluck...), then the rest in their old order (DUB_STABS itself keeps its order: its first entry is the start-up stab)
+const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'); return r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; })();
+[[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel]].forEach(([bank,sel])=>(bank===DUB_STABS?stabOrder:Object.keys(bank)).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
 dubSel.onchange=()=>{ applyParams(Object.assign({},JUNO_BASE,DUB_STABS[dubSel.value])); dubSel.blur(); };
 padSel.onchange=()=>{ applyParams(Object.assign({},JUNO_BASE,DUB_PADS[padSel.value])); padSel.blur(); };
 tabDub.onclick=()=>{ tabPick('dub'); tabDub.blur(); };

@@ -63,3 +63,5 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - **Juno view no longer switches delay / reverb off** (your sends stay as they are); the note text says so.
 - **Edit mode note names:** while keyboard edit is on (body.editing) the step note names are bigger, the cursor step's is biggest and blue, off steps dimmed.
 - **MIDI keyboard into the sequencer:** in keyboard edit mode (Tab) a MIDI note-on writes into the cursor step (`seqEditNote`, shared with the computer piano keys), velocity 110+ makes it an accent, then the cursor moves on. Outside edit mode MIDI plays live as before. VCI-400 pads go through the same path.
+- **Dub Stabs list order** is newest first (reggae stabs, then Moss..Haze Pluck, then the rest) via `stabOrder`; `DUB_STABS` key order unchanged so the start-up stab is still Dark Pluck.
+- **USER tab no longer loads the first saved patch when opened** (it used to wipe a just-randomized sound before it could be saved); picking from the list or Load still loads.
