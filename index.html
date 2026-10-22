@@ -25,6 +25,7 @@
   .phone header{gap:8px;margin-bottom:8px;justify-content:space-between;flex-wrap:wrap}
   .phone .logo{font-size:16px;letter-spacing:.08em}
   .phone .fsTop{padding:6px 10px;font-size:10px}
+  .phone #helpBtn{display:none}
   .phone .tools{display:flex;flex-wrap:wrap;gap:8px}
   .phone .tg{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
   .phone .sections{gap:6px;margin-bottom:10px}
@@ -193,6 +194,9 @@
   .key.black{position:absolute;top:0;height:98px;flex:none;background:linear-gradient(#383838,#000);z-index:2;margin:0;border-radius:0 0 4px 4px;padding-bottom:5px}
   .key.black b{color:#999}
   .key.black.act{background:linear-gradient(#f07a4a,#a8391a)}
+  .hint{display:none}
+  body.showhelp .hint{display:block}
+  .phone body.showhelp .hint{display:none}
   .hint{color:var(--dim);line-height:1.8;margin-top:8px;font-size:12px;white-space:normal;max-width:1150px}
   kbd{background:#3b3f47;border:1px solid #1a1c20;border-radius:3px;padding:0 5px;color:var(--fg)}
   .tabs{display:flex;gap:2px;margin-bottom:4px}
@@ -367,6 +371,7 @@
   <header>
     <div class="logo">DUB CHORDS 106<small>DUAL-CHORUS POLY SYNTHESIZER</small></div>
     <div class="stripe"></div>
+    <button id="helpBtn" class="fsTop" title="Show / hide the keyboard help text">?</button>
     <button id="viewBtn" class="fsTop" style="display:none"></button>
     <button id="fsBtn" class="fsTop" title="Hide the browser bars (Esc to leave)" style="display:none">Full screen</button>
     <div class="bpm" title="Tempo: drag the number, click to type, or use − / +  (Shift = 5)">
@@ -3040,6 +3045,7 @@ tapBtn.addEventListener('pointerdown',e=>{ e.preventDefault(); tapTempo(); });
 })();
 
 document.getElementById('start').onclick=function(){ensureAudio();this.remove()};
+document.getElementById('helpBtn').onclick=function(){ document.body.classList.toggle('showhelp'); this.blur(); fit(); };
 if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').style.display='none'; try{ ensureAudio(); }catch(e){} }   // the Mac app lets audio start without a click
 // Edgeless use: installed as an app (home screen / Chrome "Install") it opens without browser bars; in a plain desktop tab, Full screen does the same.
 { const fsBtn=document.getElementById('fsBtn'), de=document.documentElement;
