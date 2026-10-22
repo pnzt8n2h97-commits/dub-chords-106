@@ -1605,7 +1605,12 @@ function ensureAudio(){
   n.master=ctx.createGain(); n.master.gain.value=P.vol;
   n.comp=ctx.createDynamicsCompressor(); n.comp.threshold.value=-10; n.comp.ratio.value=6; n.comp.attack.value=.005; n.comp.release.value=.2;
   n.analyser=ctx.createAnalyser(); n.analyser.fftSize=1024;
-  n.duck=ctx.createGain(); n.master.connect(n.duck); n.duck.connect(n.comp); n.comp.connect(n.analyser); n.analyser.connect(ctx.destination);   // n.duck: sidechain, whole output
+  n.duck=ctx.createGain(); n.master.connect(n.duck); // Safety limiter after the compressor: below 0.9 the signal passes untouched; only peaks above it are rounded off toward 1.0 instead of hard-clipping at the output (that clipping is the crackle on loud sub / bass chords).
+  // Pre gain .5 / post gain 2 lets the shaper see peaks up to 2.0 (a shaper clamps at +-1 of its own input).
+  n.limPre=ctx.createGain(); n.limPre.gain.value=.5; n.limPost=ctx.createGain(); n.limPost.gain.value=2;
+  n.lim=ctx.createWaveShaper(); n.lim.oversample='2x';
+  { const N=4097, k=.45, top=.5, c=new Float32Array(N); for(let i=0;i<N;i++){ const x=i/(N-1)*2-1, a=Math.abs(x); c[i]=Math.sign(x)*(a<=k?a:k+(top-k)*Math.tanh((a-k)/(top-k))); } n.lim.curve=c; }
+  n.duck.connect(n.comp); n.comp.connect(n.limPre); n.limPre.connect(n.lim); n.lim.connect(n.limPost); n.limPost.connect(n.analyser); n.analyser.connect(ctx.destination);   // n.duck: sidechain, whole output
 
   n.synth=ctx.createGain(); n.bus=ctx.createGain(); n.bus.connect(n.master);
   loadVCF();
