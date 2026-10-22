@@ -3387,18 +3387,28 @@ document.getElementById('helpBtn').onclick=function(){ document.body.classList.t
 if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').style.display='none'; try{ ensureAudio(); }catch(e){} }   // the Mac app lets audio start without a click
 // Edgeless use: installed as an app (home screen / Chrome "Install") it opens without browser bars; in a plain desktop tab, Full screen does the same.
 { const fsBtn=document.getElementById('fsBtn'), de=document.documentElement;
-  const inApp=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
-  const can=de.requestFullscreen||de.webkitRequestFullscreen, isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  if(!inApp&&!/Electron/.test(navigator.userAgent)){      // the Mac app has its own full-screen button; an installed app is already edgeless
-    if(can){ fsBtn.style.display='';
+  const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const can=de.requestFullscreen||de.webkitRequestFullscreen;
+  // Decided again whenever the display mode changes and shortly after load: right after a view switch (a reload) a tab that was in full screen can still report "fullscreen" for a moment, which used to hide the button for good.
+  let fsWired=false;
+  const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone||(matchMedia('(display-mode: fullscreen)').matches&&!(document.fullscreenElement||document.webkitFullscreenElement));
+  function fsSetup(){
+    if(/Electron/.test(navigator.userAgent)||installed()){ if(!fsWired)fsBtn.style.display='none'; return; }     // the Mac app has its own full-screen button; an installed app is already edgeless
+    if(fsWired){ fsBtn.style.display=''; return; }
+    if(can){ fsBtn.style.display=''; fsWired=true;
       fsBtn.onclick=()=>{ const on=document.fullscreenElement||document.webkitFullscreenElement;
         try{ on?(document.exitFullscreen||document.webkitExitFullscreen).call(document):can.call(de); }catch(e){} fsBtn.blur(); };
       const sync=()=>{ fsBtn.textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'Exit full screen':'Full screen'; setTimeout(fit,100); };
-      document.addEventListener('fullscreenchange',sync); document.addEventListener('webkitfullscreenchange',sync); }
-    else if(isIOS){ fsBtn.style.display='';                // iPhone Safari has no full-screen API: installing is the way
+      document.addEventListener('fullscreenchange',sync); document.addEventListener('webkitfullscreenchange',sync); sync(); }
+    else if(isIOS){ fsBtn.style.display=''; fsWired=true;                // iPhone Safari has no full-screen API: installing is the way
       fsBtn.onclick=()=>{ if(document.getElementById('fsTip'))return; const t=document.createElement('div'); t.id='fsTip';
         t.innerHTML='For full screen: tap <b>Share</b>, then <b>Add to Home Screen</b>, and open it from the icon.'; document.body.appendChild(t);
-        setTimeout(()=>t.remove(),6000); t.onclick=()=>t.remove(); fsBtn.blur(); }; } }
+        setTimeout(()=>t.remove(),6000); t.onclick=()=>t.remove(); fsBtn.blur(); }; }
+  }
+  fsSetup();
+  setTimeout(fsSetup,800); setTimeout(fsSetup,2500);
+  try{ matchMedia('(display-mode: fullscreen)').addEventListener('change',()=>fsSetup()); }catch(e){}
+  addEventListener('pageshow',()=>fsSetup());
   const viewBtn=document.getElementById('viewBtn');   // phone <-> full panel; the sound you have now carries over the reload
   { viewBtn.style.display=''; viewBtn.textContent=PHONE?'Full view':DEVICE_PHONE?'Phone view':'Simple view'; viewBtn.title=PHONE?'Back to the full synth panel':'The phone layout: folded panels, a bigger keyboard, a pinned sequencer';
     viewBtn.onclick=()=>{ try{ sessionStorage.setItem(CARRY_KEY,JSON.stringify(snapshot())); localStorage.setItem(VIEW_KEY,PHONE?'full':'phone'); }catch(e){}
