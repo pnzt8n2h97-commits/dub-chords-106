@@ -368,7 +368,7 @@
       <button id="seqRnd" title="Random pattern and pitches">RANDOM</button>
       <button id="seqClr" title="Clear all steps">CLEAR</button>
       <button id="seqEdit" title="Keyboard step edit (Tab): arrows move, piano keys write notes, Enter = off / on / accent, Backspace clears, / = suggestions, Esc leaves">EDIT (TAB)</button>
-      <span class="seqhint">Click a step&rsquo;s bar for harmonic suggestions &middot; drag it for pitch &middot; pad: off / on / accent &middot; <b>Tab</b>: type steps from the keyboard</span>
+      <span class="seqhint">Click a step&rsquo;s bar for harmonic suggestions &middot; drag it for pitch &middot; pad: off / on / accent &middot; <b>Tab</b>: type steps from the keyboard or a MIDI keyboard</span>
     </div>
     <div class="seqgrid" id="seqGrid"></div>
   </div>
@@ -1990,7 +1990,8 @@ const modW=makeWheel(document.getElementById('modWheel'),false,setMod);
 
 // ---------- MIDI input ----------
 const midiStatus=document.getElementById('midiStatus'), midiBtn=document.getElementById('midiBtn');
-function midiNoteOn(n){ const i=n-startMidi(); press('m'+n,n,(i>=0&&i<NKEYS)?keyEls[i]:null); }
+function midiNoteOn(n,vel){ if(seq.edit&&seqEditNote(n,vel))return;      // keyboard step edit: the note is written into the cursor step, not played live
+  const i=n-startMidi(); press('m'+n,n,(i>=0&&i<NKEYS)?keyEls[i]:null); }
 // Vestax VCI-400: each deck has 8 pads (notes 7-14 on MIDI channels 3-6; hot cue / loop / roll / sampler only change the lights, the pads send the same notes).
 // They play the scale (left decks = degrees 1-8, right decks = the next 8, so two decks give two octaves). Its other buttons also send notes, which would sound as stray low notes, so those are dropped.
 const VCI_FREE=[0,2,4,5,7,9,11,12];
@@ -2003,7 +2004,7 @@ function vciNote(d){
   const right=ch===3||ch===5;
   const note=vciPadNote(pad,right);
   const on=cmd===0x90&&d[2]>0;
-  if(on){ ensureAudio(); midiNoteOn(note); } else release('m'+note);
+  if(on){ ensureAudio(); midiNoteOn(note,d[2]); } else release('m'+note);
   return true;      // the lights follow what is sounding (vciLights below)
 }
 // MIDI out to the VCI-400: an LED is lit by sending the same note on the same channel back, velocity 127 = on, 0 = off.
@@ -2039,7 +2040,7 @@ function onMidi(e){
   if(d.length<2)return;
   if(vciNote(d))return;
   const cmd=d[0]&0xF0, d1=d[1], d2=d.length>2?d[2]:0;
-  if(cmd===0x90&&d2>0){ ensureAudio(); midiNoteOn(d1); }
+  if(cmd===0x90&&d2>0){ ensureAudio(); midiNoteOn(d1,d2); }
   else if(cmd===0x80||(cmd===0x90&&d2===0)) release('m'+d1);
   else if(cmd===0xE0){ const v=clamp(((d2<<7)|d1)-8192,-8192,8191)/8192; bendW.set(v); setBend(v); }
   else if(cmd===0xB0){
@@ -2600,6 +2601,14 @@ seqEl.edit=document.getElementById('seqEdit');
 function seqEditSet(on){ seq.edit=on; document.body.classList.toggle('editing',on); seqEl.edit.classList.toggle('on',on); if(seq.cur>=seq.len)seq.cur=0; seqEl.edit.blur(); seqDraw(); }
 seqEl.edit.onclick=()=>seqEditSet(!seq.edit);
 function seqHear(i){ const st=seq.steps[i]; ensureAudio(); const t=ctx.currentTime+.02; seqVoices(t,st.d,st.s===2,t+.35); }
+// a note (computer key or MIDI keyboard) into the cursor step: it turns the step on (hard MIDI hit, velocity 110+, makes it an accent), sounds it, and moves on
+function seqEditNote(m,vel){
+  if(!seq.edit)return false;
+  const st=seq.steps[seq.cur], base=BASE+12*seq.oct;
+  st.d=clamp(isScaleMode()?degreeFor(m)-degreeFor(base):m-seqMidi(0),SEQ_MIN,SEQ_MAX); st.s=vel>=110?2:(st.s||1);
+  seqDraw(); seqSave(); if(seqPopStep>=0)seqPopRender();
+  seqHear(seq.cur); seq.cur=(seq.cur+1)%seq.len; seqDraw(); return true;
+}
 function seqEditKey(e){
   if(!seq.edit)return false;
   const st=seq.steps[seq.cur], n=seq.len, edited=()=>{ seqDraw(); seqSave(); if(seqPopStep>=0)seqPopRender(); };
@@ -2617,9 +2626,7 @@ function seqEditKey(e){
   const dg=/^Digit([1-9])$/.exec(e.code);
   if(dg&&seqPopStep>=0){ const b=seqPopEl.querySelectorAll('.sopt')[+dg[1]-1]; if(b)b.click(); return true; }
   if(e.code in KEYMAP){
-    const m=startMidi()+KEYMAP[e.code], base=BASE+12*seq.oct;
-    st.d=clamp(isScaleMode()?degreeFor(m)-degreeFor(base):m-seqMidi(0),SEQ_MIN,SEQ_MAX); if(!st.s)st.s=1;
-    edited(); seqHear(seq.cur); seq.cur=(seq.cur+1)%n; seqDraw(); return true;
+    seqEditNote(startMidi()+KEYMAP[e.code]); return true;
   }
   return false;
 }
