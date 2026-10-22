@@ -441,7 +441,7 @@
     <button id="packBtn" class="recdl" title="Make a sample pack of the sound you have now: one WAV per note (root note inside each file), plus an SFZ map, zipped. For MPC, Maschine, Kontakt auto-map, Sforzando and others.">PACK</button>
   </div>
   <div id="packRow" class="packrow" style="display:none">
-    <label>Range <select id="packRange"><option value="36-72" selected>C2 – C5</option><option value="24-60">C1 – C4 (bass)</option><option value="48-84">C3 – C6 (high)</option><option value="24-84">C1 – C6 (wide)</option></select></label>
+    <label>Range <select id="packRange" title="Note names follow the MPC: middle C is C3 here (the on-screen keyboard calls it C4)"><option value="36-72" selected>C1 – C4</option><option value="24-60">C0 – C3 (bass)</option><option value="48-84">C2 – C5 (high)</option><option value="24-84">C0 – C5 (wide)</option></select></label>
     <label>Sample every <select id="packStep" title="1 = a recording of every single key. Larger steps record fewer keys; the sampler stretches each sample up and down to fill the gaps."><option value="1">key (every note)</option><option value="2">2 keys</option><option value="3" selected>3 keys (default)</option><option value="4">4 keys</option><option value="6">6 keys</option><option value="12">octave</option></select></label>
     <label>Hold <select id="packLen"><option value="2">2 s</option><option value="4" selected>4 s</option><option value="6">6 s</option><option value="8">8 s</option></select></label>
     <label>Effects <select id="packFx"><option value="wet" selected>as heard</option><option value="dry">dry (no delay / reverb)</option></select></label>
