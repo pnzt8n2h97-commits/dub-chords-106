@@ -87,6 +87,10 @@
   .sstep.off{opacity:.38}
   .sstep.pop .spitch{outline:2px solid #f2b533}
   .sstep.cur .spitch{outline:3px solid #4fd0ff}
+  .editing .sstep:not(.off) .spitch span{font-size:15px;top:4px}
+  .editing .sstep.cur .spitch span{font-size:19px;color:#4fd0ff}
+  .editing .sstep[data-s="0"] .spitch span{opacity:.45}
+  .phone .editing .sstep:not(.off) .spitch span{font-size:10px}
   .sstep.cur em{color:#4fd0ff;font-weight:800}
   #seqEdit.on{background:#4fd0ff;color:#06222c;font-weight:800}
   .seq{position:relative}
@@ -2593,7 +2597,7 @@ document.addEventListener('pointerdown',e=>{ if(seqPopStep>=0&&!seqPopEl.contain
 document.addEventListener('keydown',e=>{ if(e.key==='Escape')seqPopClose(); });
 // ---- keyboard step edit (Tab): a cursor walks the steps, the piano keys write notes, the harmonic suggestions stay on the mouse (and on "/" then 1-9) ----
 seqEl.edit=document.getElementById('seqEdit');
-function seqEditSet(on){ seq.edit=on; seqEl.edit.classList.toggle('on',on); if(seq.cur>=seq.len)seq.cur=0; seqEl.edit.blur(); seqDraw(); }
+function seqEditSet(on){ seq.edit=on; document.body.classList.toggle('editing',on); seqEl.edit.classList.toggle('on',on); if(seq.cur>=seq.len)seq.cur=0; seqEl.edit.blur(); seqDraw(); }
 seqEl.edit.onclick=()=>seqEditSet(!seq.edit);
 function seqHear(i){ const st=seq.steps[i]; ensureAudio(); const t=ctx.currentTime+.02; seqVoices(t,st.d,st.s===2,t+.35); }
 function seqEditKey(e){

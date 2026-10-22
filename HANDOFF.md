@@ -61,3 +61,4 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - **Help text under the keyboard** is hidden by default; the ? button in the header (next to the title) toggles it (class showhelp on body). Phone unchanged.
 - **Phone keyboard:** one octave + top C (13 keys) when the phone is upright, two octaves (25) sideways; rebuilt on resize (`keysFor`, `buildKeys`). Desktop stays 37.
 - **Juno view no longer switches delay / reverb off** (your sends stay as they are); the note text says so.
+- **Edit mode note names:** while keyboard edit is on (body.editing) the step note names are bigger, the cursor step's is biggest and blue, off steps dimmed.
