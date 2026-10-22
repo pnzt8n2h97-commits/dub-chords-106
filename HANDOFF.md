@@ -98,3 +98,5 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - **TRANSPOSE in the step sequencer:** − / + next to OCT move every step (on or off) one scale degree up or down (one semitone in a chromatic mode), clamped to the sequencer range. REC records the sequencer output as usual.
 
 - **UNDO (everything):** the button sits in the sequencer bar beside EDIT (also in the compact phone bar), plus Ctrl/Cmd+Z on a computer (not while typing in a text box). Every change to the sound, the arp/groove or the sequencer is kept once it settles (500 ms without change, so one knob drag is one step), up to 30 steps. Built on snapshot() / loadSnapshot(); the snapshot is checked every 150 ms. Not in the undo: PACK options, AUTO, MIDI map, the view. Redo: none.
+
+- **Pinned phone sequencer under the notch (home screen app):** the sticky bar now sticks at env(safe-area-inset-top) instead of 0, so PLAY/EDIT/UNDO are not hidden under the status bar and notch when the app is opened from the home screen (black-translucent status bar). Tested with a simulated 59 px top inset.

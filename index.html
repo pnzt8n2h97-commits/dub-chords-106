@@ -117,7 +117,7 @@
   .sstep[data-s="2"] .spad{background:linear-gradient(#ffe29a,#f2b533);box-shadow:0 0 10px #f2b533aa}
   .sstep em{font-style:normal;text-align:center;font-size:9px;color:var(--dim)}
   .sstep.beat em{color:var(--fg);font-weight:700}
-  .phone .seq{padding:8px 8px 10px;position:sticky;top:0;z-index:7;background:#1d1f24;box-shadow:0 4px 10px #0009}   /* stays on top while the page scrolls, like the keyboard stays at the bottom */
+  .phone .seq{padding:8px 8px 10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:7;background:#1d1f24;box-shadow:0 4px 10px #0009}   /* stays on top while the page scrolls, like the keyboard stays at the bottom */
   .phone .seqhint{display:none}
   .phone .seq.compact{padding:6px 8px}
   .phone .seq.compact .seqtop>:not(#seqPlay){display:none}
