@@ -1,5 +1,7 @@
 const { app, BrowserWindow, session, dialog, shell, ipcMain } = require('electron');
 const path = require('path');
+const fs = require('fs');
+const os = require('os');
 
 // Only MIDI is needed from the page; everything else (camera, mic, notifications...) is refused.
 const ALLOWED_PERMISSIONS = new Set(['midi', 'midiSysex']);
@@ -19,6 +21,26 @@ function createWindow() {
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   return win;
 }
+
+// Backup of patches, sequencer pattern and MIDI map: ONE small file in iCloud Drive (folder "Dub Chords"), so every Mac signed in to the same iCloud has it.
+// Without iCloud Drive it goes to ~/Documents/Dub Chords. DUB_SYNC_DIR overrides the folder (used for tests).
+function syncFile() {
+  const icloud = path.join(os.homedir(), 'Library', 'Mobile Documents', 'com~apple~CloudDocs');
+  const dir = process.env.DUB_SYNC_DIR || (fs.existsSync(icloud) ? path.join(icloud, 'Dub Chords') : path.join(os.homedir(), 'Documents', 'Dub Chords'));
+  return { dir, file: path.join(dir, 'dub-chords-backup.json'), label: dir.includes('CloudDocs') ? 'iCloud Drive' : dir.replace(os.homedir(), '~') };
+}
+ipcMain.handle('dub-sync-load', () => {
+  try { const s = syncFile(); return fs.existsSync(s.file) ? { text: fs.readFileSync(s.file, 'utf8'), where: s.label } : null; } catch (e) { return null; }
+});
+ipcMain.handle('dub-sync-save', (_e, text) => {
+  try {
+    if (typeof text !== 'string' || text.length > 5e6) return null;
+    JSON.parse(text);
+    const s = syncFile(); fs.mkdirSync(s.dir, { recursive: true });
+    const tmp = s.file + '.tmp'; fs.writeFileSync(tmp, text); fs.renameSync(tmp, s.file);
+    return s.label;
+  } catch (e) { return null; }
+});
 
 // CPU and memory of the whole app (window, audio and helper processes together), for the little readout next to the level meter
 ipcMain.handle('dub-metrics', () => {

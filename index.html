@@ -407,7 +407,7 @@
         <div id="userPane" style="display:none"><select id="userSel"></select></div></div>
         <button id="patchNext" class="pbtn" title="Next patch ( → or ] )">&#9654;</button><span id="patchCount"></span></div>
         <div id="userPane2" style="display:none">
-          <div class="urow"><input id="userName" type="text" placeholder="patch name" maxlength="24"><button id="userSave">Save</button><button id="userLoad">Load</button><button id="userDel">Del</button><button id="userExp" title="Download all your patches as a file">&#8681;</button><button id="userImp" title="Load patches from a file">&#8679;</button><input id="userFile" type="file" accept=".json,application/json" style="display:none"></div>
+          <div class="urow"><input id="userName" type="text" placeholder="patch name" maxlength="24"><button id="userSave">Save</button><button id="userLoad">Load</button><button id="userDel">Del</button><button id="userExp" title="Download a backup of everything: your patches, sequencer pattern and MIDI map">&#8681;</button><button id="userImp" title="Load patches from a file">&#8679;</button><input id="userFile" type="file" accept=".json,application/json" style="display:none"></div>
           <div id="userNote"></div></div></div>
       <div><div class="lab0">Octave (Z/X)</div>
         <button id="octDn">−</button> <span id="octLbl" style="font-weight:700;font-size:13px;display:inline-block;min-width:18px;text-align:center">0</span> <button id="octUp">+</button></div>
@@ -2098,7 +2098,7 @@ let ccTpl='standard';
 const MAP_KEY='dubChords106.midiMap.v1';
 let midiMap={}, knobMode='abs', learnOn=false, learnTarget=null;
 const caught={}, lastSet={}, msb={};
-function saveMap(){ try{ localStorage.setItem(MAP_KEY,JSON.stringify({map:midiMap,mode:knobMode,tpl:ccTpl})); }catch(e){} }
+function saveMap(){ try{ localStorage.setItem(MAP_KEY,JSON.stringify({map:midiMap,mode:knobMode,tpl:ccTpl})); }catch(e){} syncSoon(); }
 function loadMap(){
   let saved=null; try{ saved=JSON.parse(localStorage.getItem(MAP_KEY)); }catch(e){}
   midiMap={}; const src=saved&&saved.map?saved.map:CC_DEFAULT;
@@ -2267,7 +2267,18 @@ try{
   if(raw){ const o=JSON.parse(raw); Object.keys(o||{}).forEach(k=>{ const nm=safeName(k), c=cleanPatch(o[k]); if(nm&&c)userPatches[nm]=c; }); }
 }catch(e){ canPersist=false; }
 function updNote(msg){ userNote.textContent=msg||(canPersist?'':'Storage is blocked here, so patches last only until you close the page. Use the download button to keep a copy.'); }
-function persistUser(){ try{ localStorage.setItem(USER_KEY,JSON.stringify(userPatches)); canPersist=true; }catch(e){ canPersist=false; } updNote(); }
+function persistUser(){ try{ localStorage.setItem(USER_KEY,JSON.stringify(userPatches)); canPersist=true; }catch(e){ canPersist=false; } updNote(); syncSoon(); }
+// ---- backup of everything (patches, sequencer pattern, MIDI map, recording length): one JSON file. The Mac app keeps it in iCloud Drive by itself; on the web / phone it is the download and import buttons ----
+var SYNC_STAMP='dubChords106.syncStamp', syncReady=false, syncTimer=null;
+const syncKeys=()=>[SEQ_KEY,MAP_KEY,REC_LEN_KEY];   // a function: these constants are defined further down the script
+function syncBundle(){
+  const extra={}; syncKeys().forEach(k=>{ try{ const v=localStorage.getItem(k); if(v!==null)extra[k]=v; }catch(e){} });
+  return {app:'dub-chords-106',version:2,saved:Date.now(),patches:userPatches,extra};
+}
+function syncMergePatches(src){ let n=0; Object.keys(src||{}).forEach(k=>{ const nm=safeName(k), c=cleanPatch(src[k]); if(nm&&c&&!userPatches[nm]){ userPatches[nm]=c; n++; } }); return n; }
+function syncExtraDiffers(extra){ return syncKeys().some(k=>{ try{ return typeof (extra||{})[k]==='string'&&(extra||{})[k]!==localStorage.getItem(k); }catch(e){ return false; } }); }
+function syncWriteExtra(extra){ syncKeys().forEach(k=>{ const v=(extra||{})[k]; if(typeof v==='string'&&v.length<200000){ try{ JSON.parse(v); localStorage.setItem(k,v); }catch(e){} } }); }
+function syncSoon(){ if(!syncReady||!window.dubSync)return; clearTimeout(syncTimer); syncTimer=setTimeout(async()=>{ try{ const b=syncBundle(); const where=await dubSync.save(JSON.stringify(b)); try{ localStorage.setItem(SYNC_STAMP,String(b.saved)); }catch(e){} if(where)updNote('Backed up to '+where+' at '+new Date(b.saved).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})); }catch(e){} },1500); }
 function fillUser(selectName){
   userSel.innerHTML=''; const names=Object.keys(userPatches).sort();
   if(!names.length){ const o=document.createElement('option'); o.value=''; o.textContent='(no saved patches yet)'; userSel.appendChild(o); }
@@ -2290,8 +2301,8 @@ document.getElementById('userDel').onclick=function(){
 };
 document.getElementById('userExp').onclick=function(){
   try{
-    const blob=new Blob([JSON.stringify({app:'dub-chords-106',patches:userPatches},null,1)],{type:'application/json'});
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='dub-chords-patches.json';
+    const blob=new Blob([JSON.stringify(syncBundle(),null,1)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='dub-chords-backup.json';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   }catch(err){ updNote('Download blocked here.'); }
   this.blur();
@@ -2303,10 +2314,20 @@ document.getElementById('userFile').onchange=async function(e){
     const o=JSON.parse(await f.text()), src=(o&&o.patches)||o; let n=0;
     Object.keys(src||{}).forEach(k=>{ const nm=safeName(k), c=cleanPatch(src[k]); if(nm&&c){ userPatches[nm]=c; n++; } });
     persistUser(); fillUser(); updNote(n+' patch'+(n===1?'':'es')+' imported');
+    if(o&&o.extra&&syncExtraDiffers(o.extra)&&confirm('This backup also has a sequencer pattern and MIDI settings. Replace yours with them? (The page reloads.)')){ syncWriteExtra(o.extra); location.reload(); }
   }catch(err){ updNote('Could not read that file.'); }
   e.target.value='';
 };
 fillUser(); updNote();
+// Mac app start-up: bring in what the backup file has (patches it lacks are added, nothing is overwritten or deleted); a newer sequencer pattern / MIDI map replaces this copy once (reload), then backing up begins
+if(window.dubSync){ (async()=>{ try{
+  const r=await dubSync.load(); let reload=false;
+  if(r&&r.text){ const o=JSON.parse(r.text); const n=syncMergePatches(o.patches); if(n){ persistUser(); fillUser(); }
+    let stamp=0; try{ stamp=+localStorage.getItem(SYNC_STAMP)||0; }catch(e){}
+    if(o.saved>stamp&&syncExtraDiffers(o.extra)){ syncWriteExtra(o.extra); try{ localStorage.setItem(SYNC_STAMP,String(o.saved)); }catch(e){} reload=true; } }
+  if(reload){ location.reload(); return; }
+  syncReady=true; syncSoon();
+}catch(e){ syncReady=true; } })(); }
 
 // ---------- big tempo control ----------
 const BPM_MIN=40, BPM_MAX=200;
@@ -2337,7 +2358,7 @@ const recBtn=document.getElementById('recBtn'), recWav=document.getElementById('
 const recLen=document.getElementById('recLen');
 try{ const v=+localStorage.getItem(REC_LEN_KEY); if(REC_LENS.includes(v))rec.want=v; }catch(e){}
 recLen.value=rec.want;
-recLen.onchange=()=>{ rec.want=+recLen.value; try{ localStorage.setItem(REC_LEN_KEY,rec.want); }catch(e){} recUI(); recLen.blur(); };
+recLen.onchange=()=>{ rec.want=+recLen.value; try{ localStorage.setItem(REC_LEN_KEY,rec.want); }catch(e){} syncSoon(); recUI(); recLen.blur(); };
 const recStatus=document.getElementById('recStatus'), recProg=document.querySelector('#recProg i');
 function recTempoNote(v){ if(ctx&&(rec.state==='recording'||rec.state==='tail'))rec.tempo.push({t:ctx.currentTime,bpm:v}); }
 function recBeatsAt(t){      // beats since bar 1, following every tempo change made during the take
@@ -2477,7 +2498,7 @@ try{ const o=JSON.parse(localStorage.getItem(SEQ_KEY)); if(o&&Array.isArray(o.st
   seq.gate=clamp(+o.gate||.55,.1,1); seq.swing=clamp(+o.swing||50,50,72); seq.oct=clamp(Math.round(+o.oct)||0,-2,2); } }catch(e){}
 seq.edit=false; seq.cur=0;
 const seqState=()=>({steps:seq.steps.map(x=>({s:x.s,d:x.d})),len:seq.len,rate:seq.rate,gate:seq.gate,swing:seq.swing,oct:seq.oct});
-function seqSave(){ try{ localStorage.setItem(SEQ_KEY,JSON.stringify(seqState())); }catch(e){} }
+function seqSave(){ try{ localStorage.setItem(SEQ_KEY,JSON.stringify(seqState())); }catch(e){} syncSoon(); }
 function seqClean(o){      // a sequencer pattern from a saved / imported preset, or null if it isn't one
   if(!o||typeof o!=='object'||!Array.isArray(o.steps)||o.steps.length!==16)return null;
   return {steps:o.steps.map(x=>({s:clamp(Math.round(+(x&&x.s))||0,0,2),d:clamp(Math.round(+(x&&x.d))||0,SEQ_MIN,SEQ_MAX)})),
