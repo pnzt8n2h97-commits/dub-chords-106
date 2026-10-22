@@ -25,6 +25,9 @@
   .phone header{gap:8px;margin-bottom:8px;justify-content:space-between;flex-wrap:wrap}
   .phone .logo{font-size:16px;letter-spacing:.08em}
   .phone .fsTop{padding:6px 10px;font-size:10px}
+  .phone #sizeCtl{display:none}
+  #sizeCtl{display:flex;align-items:center;gap:4px;flex:none}
+  #sizeCtl i{font-style:normal;font-size:12px;color:var(--dim);min-width:34px;text-align:center}
   .phone .tools{display:flex;flex-wrap:wrap;gap:8px}
   .phone .tg{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
   .phone .sections{gap:6px;margin-bottom:10px}
@@ -368,6 +371,7 @@
   <header>
     <div class="logo">DUB CHORDS 106<small>DUAL-CHORUS POLY SYNTHESIZER</small></div>
     <div class="stripe"></div>
+    <span id="sizeCtl" title="Text size: Fit shows the whole app at once, A+ makes everything bigger (the page then scrolls)"><button id="szDn" class="fsTop">A&minus;</button><button id="szUp" class="fsTop">A+</button><i id="szLbl">Fit</i></span>
     <button id="viewBtn" class="fsTop" style="display:none"></button>
     <button id="fsBtn" class="fsTop" title="Hide the browser bars (Esc to leave)" style="display:none">Full screen</button>
     <div class="bpm" title="Tempo: drag the number, click to type, or use − / +  (Shift = 5)">
@@ -1933,6 +1937,8 @@ document.getElementById('octUp').onclick=function(){shiftOct(1);this.blur()};
 addEventListener('keydown',e=>{
   const tn=e.target.tagName; if(tn==='SELECT'||(tn==='INPUT'&&e.target.type==='text')||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.code==='Space'){e.preventDefault(); if(!e.repeat){ if(tn==='BUTTON')e.target.blur(); ensureAudio(); seqEl.play.click(); } return}   // transport: always play / stop
+  if(e.code==='Minus'||e.code==='NumpadSubtract'){ e.preventDefault(); if(!e.repeat)setSize(sizeLvl-1); return }         // - / + : text size
+  if(e.code==='Equal'||e.code==='NumpadAdd'){ e.preventDefault(); if(!e.repeat)setSize(sizeLvl+1); return }
   if(e.code==='Tab'&&!e.shiftKey){ e.preventDefault(); if(!e.repeat)seqEditSet(!seq.edit); return }       // Tab: keyboard step edit on / off
   if(seqEditKey(e)){ e.preventDefault(); return }
   if(e.code==='KeyV'){ if(!e.repeat){ ensureAudio(); setThrow(true); } return }
@@ -2821,9 +2827,7 @@ function junoRecv(d){
 function junoSync(){ jsync.forEach(f=>f()); }
 function junoPanel(on){ document.body.classList.toggle('juno',on); if(on)junoSync(); fit(); if(PHONE&&on)setTimeout(()=>jrow.scrollIntoView({block:'start'}),50); }
 // Both views get the same natural width (the wider of the two), so switching never changes the scale or the space the page uses
-// Natural width of the panel: rows wrap to fit it, so the text stays large when the page is scaled to the window (it used to be ~2700 px wide and shrank to half size).
-const PANEL_W=1560;
-function lockWidth(){ if(PHONE)return; synthEl.style.width=PANEL_W+'px'; synthEl.style.minWidth=''; document.body.dataset.locked='1'; fit(); }   // a fixed width: later text changes can't move the scale
+function lockWidth(){ if(PHONE)return; if(!sizeLvl)autoFit(); document.body.dataset.locked='1'; fit(); }   // a fixed width: later text changes can't move the scale
 function junoSet(on){
   if(on===juno.on)return;
   if(on&&dm.on)dmSet(false);
@@ -3076,14 +3080,32 @@ refreshKeys();
 // scale the whole instrument to fit the window width (iPad etc.)
 const synthEl=document.getElementById('synth');
 const fitbox=document.getElementById('fitbox');
+// Text size: level 0 = Fit (the whole app on one screen), 1-4 = progressively bigger (the page then scrolls). Levels 1-4 use a fixed panel width, so the scale never jumps between views.
+const SIZE_W=[0,1900,1560,1300,1100], SIZE_NAME=['Fit','1','2','3','4'];
+let sizeLvl=0; try{ const v=+localStorage.getItem('dubChords106.size'); if(v>=0&&v<SIZE_W.length)sizeLvl=v; }catch(e){}
+let fitW=2600;          // level 0: the panel width that lets the biggest scale fit the window (worked out by autoFit)
+function autoFit(){
+  if(PHONE)return;
+  const cl=document.body.classList, wasJ=cl.contains('juno'), wasD=cl.contains('dm'); let best=0;
+  [1800,2000,2200,2400,2600,2800,3000,3200].forEach(w=>{
+    synthEl.style.width=w+'px'; let h=0;
+    [[0,0],[1,0],[1,1]].forEach(([j,d])=>{ cl.toggle('juno',!!j); cl.toggle('dm',!!d); h=Math.max(h,synthEl.offsetHeight); });
+    const sc=Math.min(1,(innerWidth-16)/w,(innerHeight-34)/h); if(sc>best){ best=sc; fitW=w; } });
+  cl.toggle('juno',wasJ); cl.toggle('dm',wasD);
+}
 function fit(){
   synthEl.style.transform='none';
   if(PHONE){ fitbox.style.width='100%'; fitbox.style.height='auto'; return; }   // phone: real size, panels fold instead
-  const w=synthEl.offsetWidth, h=synthEl.offsetHeight, sc=Math.min(1,(innerWidth-16)/w);
+  synthEl.style.width=(SIZE_W[sizeLvl]||fitW)+'px';
+  const w=synthEl.offsetWidth, h=synthEl.offsetHeight, sc=sizeLvl?(innerWidth-16)/w:Math.min(1,(innerWidth-16)/w,(innerHeight-34)/h);
   synthEl.style.transform='scale('+sc+')';
   fitbox.style.width=(w*sc)+'px'; fitbox.style.height=(h*sc)+'px';
 }
-addEventListener('resize',fit); addEventListener('orientationchange',()=>setTimeout(fit,250)); fit();
+function setSize(l){ sizeLvl=clamp(l,0,SIZE_W.length-1); try{ localStorage.setItem('dubChords106.size',sizeLvl); }catch(e){} document.getElementById('szLbl').textContent=SIZE_NAME[sizeLvl]; if(!sizeLvl)autoFit(); fit(); }
+document.getElementById('szDn').onclick=function(){ setSize(sizeLvl-1); this.blur(); };
+document.getElementById('szUp').onclick=function(){ setSize(sizeLvl+1); this.blur(); };
+document.getElementById('szLbl').textContent=SIZE_NAME[sizeLvl];
+addEventListener('resize',()=>{ if(!sizeLvl)autoFit(); fit(); }); addEventListener('orientationchange',()=>setTimeout(()=>{ if(!sizeLvl)autoFit(); fit(); },250)); fit();
 setTimeout(()=>{ try{lockWidth()}catch(e){} },0); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ if(!document.body.dataset.locked){ try{lockWidth()}catch(e){} } });
 
 // ---------- scope ----------
