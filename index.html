@@ -117,8 +117,13 @@
   .sstep[data-s="2"] .spad{background:linear-gradient(#ffe29a,#f2b533);box-shadow:0 0 10px #f2b533aa}
   .sstep em{font-style:normal;text-align:center;font-size:9px;color:var(--dim)}
   .sstep.beat em{color:var(--fg);font-weight:700}
-  .phone .seq{padding:8px 8px 10px}
+  .phone .seq{padding:8px 8px 10px;position:sticky;top:0;z-index:7;background:#1d1f24;box-shadow:0 4px 10px #0009}   /* stays on top while the page scrolls, like the keyboard stays at the bottom */
   .phone .seqhint{display:none}
+  html.simple body{display:flex;justify-content:center}
+  html.simple #fitbox{width:min(100%,520px)!important}
+  .phone .seq.compact{padding:6px 8px}
+  .phone .seq.compact .seqtop>:not(#seqPlay){display:none}
+  .phone .seq.compact .spitch{display:none}
   .phone .tabs{flex-wrap:wrap}
   .phone .tab{padding:9px 11px;font-size:11px;white-space:nowrap}
   .phone #preset,.phone #junoSel,.phone #dubSel,.phone #padSel,.phone #bassSel,.phone #keysSel,.phone #motSel,.phone #userSel{min-width:0;font-size:16px}
@@ -141,6 +146,11 @@
   #recProg i{display:block;height:100%;width:0;background:var(--orange)}
   .recdl{flex:none;padding:9px 14px}
   .recdl:disabled{opacity:.35;cursor:default}
+  .packrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:-6px 0 12px;padding:8px 12px;background:#00000030;border:1px solid #00000050;border-radius:5px;font-size:12px;color:var(--dim)}
+  .packrow label{display:flex;align-items:center;gap:6px}
+  .packrow select{padding:6px 6px}
+  #packInfo{flex:1 1 200px;min-width:0}
+  #packBtn.on{box-shadow:0 -2px 0 var(--orange) inset}
   .phone .recbar{flex-wrap:wrap;gap:8px}
   .phone .recmid{order:3;flex:1 0 100%}
   .phone #recStatus{white-space:normal}
@@ -428,6 +438,15 @@
     <div class="recmid"><div id="recStatus">Press REC, then play. It starts on the next bar line after a count-in.</div><div id="recProg"><i></i></div></div>
     <button id="recWav" class="recdl" disabled title="Download the audio loop">WAV</button>
     <button id="recMid" class="recdl" disabled title="Download the notes as a MIDI file">MIDI</button>
+    <button id="packBtn" class="recdl" title="Make a sample pack of the sound you have now: one WAV per note (root note inside each file), plus an SFZ map, zipped. For MPC, Maschine, Kontakt auto-map, Sforzando and others.">PACK</button>
+  </div>
+  <div id="packRow" class="packrow" style="display:none">
+    <label>Range <select id="packRange"><option value="36-72" selected>C2 – C5</option><option value="24-60">C1 – C4 (bass)</option><option value="48-84">C3 – C6 (high)</option><option value="24-84">C1 – C6 (wide)</option></select></label>
+    <label>Every <select id="packStep"><option value="3" selected>minor 3rd</option><option value="4">major 3rd</option><option value="6">tritone</option><option value="12">octave</option></select></label>
+    <label>Hold <select id="packLen"><option value="2">2 s</option><option value="4" selected>4 s</option><option value="6">6 s</option><option value="8">8 s</option></select></label>
+    <label>Effects <select id="packFx"><option value="wet" selected>as heard</option><option value="dry">dry (no delay / reverb)</option></select></label>
+    <button id="packGo" class="recb">MAKE PACK</button>
+    <span id="packInfo"></span>
   </div>
   <div class="kbrow">
     <div class="wheels">
@@ -454,8 +473,9 @@
 const VIEW_KEY='dubChords106.view', CARRY_KEY='dubChords106.carry';
 const DEVICE_PHONE=((matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0)&&Math.min(screen.width,screen.height)<600)||/iPhone|iPod/.test(navigator.userAgent);   // also true when the browser reports a desktop site
 const PHONE=(()=>{ const q=new URLSearchParams(location.search).get('phone'); if(q==='1')return true; if(q==='0')return false;
-  let v=null; try{ v=localStorage.getItem(VIEW_KEY); }catch(e){} return DEVICE_PHONE&&v!=='full'; })();
+  let v=null; try{ v=localStorage.getItem(VIEW_KEY); }catch(e){} return v==='phone'||(DEVICE_PHONE&&v!=='full'); })();   // v==='phone': the Simple view button on a computer
 document.documentElement.classList.toggle('phone',PHONE);
+document.documentElement.classList.toggle('simple',PHONE&&!DEVICE_PHONE);   // the phone layout on a big screen: kept narrow and centred
 "use strict";
 const P = {};
 const setters = {}, ctl = {};   // ctl: slider registry, used by MIDI CC control
@@ -1029,6 +1049,17 @@ if(PHONE){
   oct.innerHTML='<button type="button" id="pOctDn">OCT −</button><button type="button" id="pOctUp">OCT +</button>';
   document.querySelector('.kbrow').insertBefore(oct,document.querySelector('.kbrow .wheels'));
   oct.querySelector('#pOctUp').onclick=()=>document.getElementById('octUp').click(); oct.querySelector('#pOctDn').onclick=()=>document.getElementById('octDn').click();
+}
+// Phone: the sequencer stays pinned at the top while the page scrolls (CSS sticky). Once its own place in the page has scrolled out of view it shrinks to PLAY + the step pads, so it
+// doesn't cover the screen; a margin keeps the page from jumping when it shrinks or grows back.
+if(PHONE){
+  const q=document.getElementById('seq'), sent=document.createElement('div'); sent.style.cssText='height:0;margin:0;padding:0'; q.parentNode.insertBefore(sent,q);
+  let fullH=0, compact=false, queued=false;
+  const upd=()=>{ queued=false; if(!compact)fullH=q.offsetHeight; if(!fullH)return; const top=sent.getBoundingClientRect().top;
+    if(!compact&&top<=-(fullH-4)){ compact=true; q.classList.add('compact'); q.style.marginBottom=(14+fullH-q.offsetHeight)+'px'; }
+    else if(compact&&top>-(fullH-40)){ compact=false; q.classList.remove('compact'); q.style.marginBottom=''; } };
+  addEventListener('scroll',()=>{ if(!queued){ queued=true; requestAnimationFrame(upd); } },{passive:true});
+  addEventListener('resize',()=>{ if(!compact)fullH=0; });
 }
 const DEFAULTS=JSON.parse(JSON.stringify(P));
 // valid options / ranges per control (used to sanitise saved and imported patches)
@@ -2569,10 +2600,125 @@ function recDownload(blob,ext){
   a.download='dub-chords-'+Math.round(rec.bpm0)+'bpm-'+rec.bars+'bars.'+ext; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000);
 }
-recBtn.onclick=()=>{ if(rec.state==='idle')recStart(); else if(rec.state!=='tail')recCancel(); recBtn.blur(); };
+recBtn.onclick=()=>{ if(pack.busy){ recSay('A sample pack is being made. Wait for it, or press CANCEL on the pack.'); recBtn.blur(); return; } if(rec.state==='idle')recStart(); else if(rec.state!=='tail')recCancel(); recBtn.blur(); };
 recWav.onclick=()=>{ if(rec.wav)recDownload(rec.wav,'wav'); recWav.blur(); };
 recMid.onclick=()=>{ if(rec.mid)recDownload(rec.mid,'mid'); recMid.blur(); };
 recUI();
+
+// ---------- sample pack ----------
+// PACK: plays the sound you have now, one note at a time, straight to the voices (no keyboard, chords or arp), records each note from the same tap as REC (after the compressor and limiter:
+// what you hear), and zips the notes as 24-bit stereo WAVs with the root note written inside (a 'smpl' chunk: MPC, Maschine, Kontakt's auto-map, Sforzando... read it), named like Name_C3.wav
+// (C3 = MIDI 60, the Akai / Yamaha way), plus an SFZ map and a README. Real time: it takes about (hold + tail) seconds per note. All samples share ONE gain (peak -1 dB), so their levels stay matched.
+const pack={busy:false,cancel:false}, PACK_KEY='dubChords106.pack';
+const packEl={btn:document.getElementById('packBtn'),row:document.getElementById('packRow'),go:document.getElementById('packGo'),info:document.getElementById('packInfo'),
+  range:document.getElementById('packRange'),step:document.getElementById('packStep'),len:document.getElementById('packLen'),fx:document.getElementById('packFx')};
+try{ const o=JSON.parse(localStorage.getItem(PACK_KEY)||'{}'); ['range','step','len','fx'].forEach(k=>{ if(o[k]&&[...packEl[k].options].some(x=>x.value===o[k]))packEl[k].value=o[k]; }); }catch(e){}
+const packNotes=()=>{ const [lo,hi]=(packEl.range.value||'36-72').split('-').map(Number), st=+packEl.step.value||3, a=[]; for(let m=lo;m<=hi;m+=st)a.push(m); return a; };
+const packFileNote=m=>NAMES[m%12]+(Math.floor(m/12)-2);           // C3 = 60 here (the Akai / Yamaha naming); the real root note is inside the file as well
+const packSafe=t=>String(t||'Dub Chords sound').replace(/[^A-Za-z0-9 _+()-]/g,'_').trim().slice(0,40)||'Dub Chords sound';
+function packInfoUpd(){
+  const n=packNotes().length, len=+packEl.len.value, s=n*(len+(packEl.fx.value==='wet'?2.6:1.2));
+  packEl.info.textContent=n+' samples, about '+(s<90?Math.round(s)+' seconds':(s/60).toFixed(1)+' minutes')+' in real time. Keep this tab in front and don\'t play while it records.';
+}
+['range','step','len','fx'].forEach(k=>packEl[k].onchange=()=>{ try{ localStorage.setItem(PACK_KEY,JSON.stringify({range:packEl.range.value,step:packEl.step.value,len:packEl.len.value,fx:packEl.fx.value})); }catch(e){} packInfoUpd(); packEl[k].blur(); });
+packEl.btn.onclick=()=>{ const open=packEl.row.style.display==='none'; packEl.row.style.display=open?'flex':'none'; packEl.btn.classList.toggle('on',open); if(open)packInfoUpd(); packEl.btn.blur(); };
+const crcT=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+const crc32=b=>{ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
+function zipStore(files){         // a plain "stored" (uncompressed) zip: WAVs hardly compress, and this needs no library
+  const enc=new TextEncoder(), d=new Date(), dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF, dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+  const parts=[], cen=[]; let off=0;
+  files.forEach(f=>{
+    const nm=enc.encode(f.name), crc=crc32(f.data), h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true); h.setUint16(10,dt,true); h.setUint16(12,dd,true);
+    h.setUint32(14,crc,true); h.setUint32(18,f.data.length,true); h.setUint32(22,f.data.length,true); h.setUint16(26,nm.length,true); h.setUint16(28,0,true);
+    parts.push(h.buffer,nm,f.data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true); c.setUint16(12,dt,true); c.setUint16(14,dd,true);
+    c.setUint32(16,crc,true); c.setUint32(20,f.data.length,true); c.setUint32(24,f.data.length,true); c.setUint16(28,nm.length,true); c.setUint32(42,off,true);
+    cen.push(c.buffer,nm); off+=30+nm.length+f.data.length;
+  });
+  const cl=cen.reduce((a,b)=>a+b.byteLength,0), e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,cl,true); e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e.buffer],{type:'application/zip'});
+}
+function encodeWavRoot(L,R,sr,root){      // 24-bit stereo WAV + a 'smpl' chunk carrying the root note (no loop points)
+  const n=L.length, ds=n*6, v=new DataView(new ArrayBuffer(44+ds+44)); let p=0;
+  const str=t=>{ for(const ch of t)v.setUint8(p++,ch.charCodeAt(0)); }, u32=x=>{ v.setUint32(p,x,true); p+=4; }, u16=x=>{ v.setUint16(p,x,true); p+=2; };
+  str('RIFF'); u32(36+ds+44); str('WAVE'); str('fmt '); u32(16); u16(1); u16(2); u32(sr); u32(sr*6); u16(6); u16(24); str('data'); u32(ds);
+  for(let i=0;i<n;i++) for(const x of [L[i],R[i]]){ const q=Math.max(-8388608,Math.min(8388607,Math.round(x*8388607))); v.setUint8(p++,q&255); v.setUint8(p++,(q>>8)&255); v.setUint8(p++,(q>>16)&255); }
+  str('smpl'); u32(36); u32(0); u32(0); u32(Math.round(1e9/sr)); u32(root); u32(0); u32(0); u32(0); u32(0); u32(0);
+  return new Uint8Array(v.buffer);
+}
+const packQuiet=()=>{ const a=nodes.analyser, b=new Float32Array(a.fftSize); a.getFloatTimeDomainData(b); let e=0; for(const x of b)e+=x*x; return Math.sqrt(e/b.length)<3e-4; };
+const packWait=ms=>new Promise(r=>setTimeout(r,ms));
+async function packRun(){
+  if(pack.busy)return;
+  if(rec.state!=='idle'){ recSay('Finish or cancel the recording first.'); return; }
+  if(seq.on||arp.on){ packEl.info.textContent='Turn off the sequencer and the arpeggiator first: the pack plays the sound one note at a time.'; return; }
+  const notes=packNotes(), len=+packEl.len.value, dry=packEl.fx.value==='dry', TAIL=dry?2.5:5;
+  const tab=curTab(), sel=SELS()[tab], name=packSafe(sel&&sel.value), sr0=ctx&&ctx.sampleRate;
+  pack.busy=true; pack.cancel=false; packEl.go.textContent='CANCEL'; recBtn.disabled=true; recLen.disabled=true; packEl.btn.disabled=true;
+  const take=[];
+  try{
+    ensureAudio(); if(ctx.state==='suspended')await ctx.resume(); await ensureRecTap();
+    const sr=ctx.sampleRate; noteVel=100;
+    if(dry){ const t=ctx.currentTime; nodes.dSend.gain.cancelScheduledValues(t); nodes.dSend.gain.setValueAtTime(0,t); nodes.rSend.gain.setValueAtTime(0,t); }
+    for(let i=0;i<notes.length;i++){
+      if(pack.cancel)throw new Error('cancelled');
+      const m=notes[i]; recProg.style.width=(i/notes.length*100)+'%'; recSay('Pack '+(i+1)+' of '+notes.length+':  '+packFileNote(m)+'  (waiting for the last note to die away…)');
+      let t0=performance.now(); while(!packQuiet()&&performance.now()-t0<6000&&!pack.cancel)await packWait(40);
+      recSay('Pack '+(i+1)+' of '+notes.length+':  recording '+packFileNote(m));
+      const t=ctx.currentTime+.08, S=Math.round(t*sr);
+      rec.chunks=[]; rec.collect=true; rec.tap.port.postMessage(true);
+      makeVoice(m,t,.55,true,null,0,t+len,null);
+      let quiet=0; for(;;){ await packWait(30); const now=ctx.currentTime; if(pack.cancel)break; if(now>t+len+.25){ quiet=packQuiet()?quiet+1:0; if(quiet>=6||now>t+len+TAIL)break; } }
+      const E=Math.round(ctx.currentTime*sr); await packWait(60);
+      rec.collect=false; rec.tap.port.postMessage(false);
+      const N=Math.max(1,E-S+Math.round(sr*.1)), L=new Float32Array(N), R=new Float32Array(N);
+      rec.chunks.forEach(c=>{ const off=c.f-S; for(let k=0;k<c.l.length;k++){ const j=off+k; if(j>=0&&j<N){ L[j]=c.l[k]; R[j]=c.r[k]; } } }); rec.chunks=[];
+      let a=0,b=N-1; while(a<N&&Math.abs(L[a])<1e-4&&Math.abs(R[a])<1e-4)a++; while(b>a&&Math.abs(L[b])<3e-4&&Math.abs(R[b])<3e-4)b--;
+      a=Math.max(0,a-48); b=Math.min(N-1,b+Math.round(sr*.05));
+      const l=L.slice(a,b+1), r=R.slice(a,b+1), fade=Math.min(l.length,Math.round(sr*.04));
+      for(let k=0;k<fade;k++){ const g=k/fade, j=l.length-1-k; l[j]*=g; r[j]*=g; }     // short fade at the end: no click on the cut
+      take.push({m,l,r});
+    }
+    if(pack.cancel)throw new Error('cancelled');
+    let pk=0; take.forEach(x=>{ for(let k=0;k<x.l.length;k++)pk=Math.max(pk,Math.abs(x.l[k]),Math.abs(x.r[k])); });
+    if(pk<1e-4)throw new Error('silent');
+    const g=Math.pow(10,-1/20)/pk, files=[], enc=new TextEncoder(), dir=name+' sample pack/';
+    let sfz='// '+name+' (made with Dub Chords 106)\n<control>\ndefault_path=\n<group>\nloop_mode=no_loop\n';
+    take.forEach((x,i)=>{
+      for(let k=0;k<x.l.length;k++){ x.l[k]*=g; x.r[k]*=g; }
+      const fn=name+'_'+packFileNote(x.m)+'.wav'; files.push({name:dir+fn,data:encodeWavRoot(x.l,x.r,ctx.sampleRate,x.m)});
+      const lo=i?Math.floor((take[i-1].m+x.m)/2)+1:0, hi=i<take.length-1?Math.floor((x.m+take[i+1].m)/2):127;
+      sfz+='<region> sample='+fn+' lokey='+lo+' hikey='+hi+' pitch_keycenter='+x.m+'\n';
+    });
+    files.push({name:dir+name+'.sfz',data:enc.encode(sfz)});
+    files.push({name:dir+'README.txt',data:enc.encode(
+`${name}: a sample pack made with Dub Chords 106.
+
+${take.length} samples, ${packFileNote(take[0].m)} to ${packFileNote(take[take.length-1].m)}, one every ${packEl.step.selectedOptions[0].textContent}. 24-bit stereo, ${ctx.sampleRate} Hz, hold ${len} s, effects: ${dry?'dry (no delay or reverb)':'as heard (chorus, delay and reverb included)'}.
+All samples share one gain (loudest peak at -1 dB), so their levels stay matched.
+The root note is written inside every WAV, and in the name: C3 = MIDI note 60 (the Akai / Yamaha way; some programs call that C4).
+
+MPC: copy the folder to your drive or SD card, make a Keygroup program and drag the WAVs in (or use a keygroup builder that reads the note names).
+Maschine / Kontakt / other samplers: load the WAVs together; most read the root note from the file or the name.
+${name}.sfz: an open mapping for SFZ players (Sforzando, Decent Sampler's converter, and others).
+
+These are recordings of the sounds you made in Dub Chords 106.
+`)});
+    const blob=zipStore(files), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name+' sample pack.zip'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000);
+    recProg.style.width='100%'; recSay('Done: '+take.length+' samples, '+(blob.size/1048576).toFixed(1)+' MB. The zip is downloading.');
+  }catch(e){
+    rec.collect=false; try{ rec.tap&&rec.tap.port.postMessage(false); }catch(_){} rec.chunks=[]; recProg.style.width='0';
+    recSay(e&&e.message==='cancelled'?'Pack cancelled.':e&&e.message==='silent'?'Nothing was recorded. Make sure the sound is on.':'Pack failed: '+(e&&e.message||e));
+  }finally{
+    if(dry&&ctx){ try{ updDelay(); nodes.rSend.gain.value=P.rMix; }catch(_){} }
+    pack.busy=false; packEl.go.textContent='MAKE PACK'; recBtn.disabled=false; recLen.disabled=false; packEl.btn.disabled=false; recUI();
+  }
+}
+packEl.go.onclick=()=>{ if(pack.busy){ pack.cancel=true; } else packRun(); packEl.go.blur(); };
+packInfoUpd();
 
 // ---------- 16-step sequencer (BeatStep-style, simple) ----------
 // Every step has a pitch (a scale step, so it always stays in your Scale and Key) and a pad: off / on / accent. Steps play through the chord engine:
@@ -3201,11 +3347,11 @@ if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').sty
         t.innerHTML='For full screen: tap <b>Share</b>, then <b>Add to Home Screen</b>, and open it from the icon.'; document.body.appendChild(t);
         setTimeout(()=>t.remove(),6000); t.onclick=()=>t.remove(); fsBtn.blur(); }; } }
   const viewBtn=document.getElementById('viewBtn');   // phone <-> full panel; the sound you have now carries over the reload
-  if(DEVICE_PHONE||PHONE){ viewBtn.style.display=''; viewBtn.textContent=PHONE?'Full view':'Phone view';
+  { viewBtn.style.display=''; viewBtn.textContent=PHONE?'Full view':DEVICE_PHONE?'Phone view':'Simple view'; viewBtn.title=PHONE?'Back to the full synth panel':'The phone layout: folded panels, a bigger keyboard, a pinned sequencer';
     viewBtn.onclick=()=>{ try{ sessionStorage.setItem(CARRY_KEY,JSON.stringify(snapshot())); localStorage.setItem(VIEW_KEY,PHONE?'full':'phone'); }catch(e){}
       location.href=location.pathname; };
     // In the full panel a phone shows it shrunk, so the little header button is tiny: a big one floats on top (sized in vw so it reads the same at any zoom)
-    if(!PHONE){ viewBtn.style.display='none';
+    if(!PHONE&&DEVICE_PHONE){ viewBtn.style.display='none';
       const fb=document.createElement('div'); fb.id='phoneBtn';
       fb.style.cssText='position:absolute;right:1.5vw;top:1.5vw;z-index:60;display:flex;gap:.8vw;font:800 3vw/1 system-ui,sans-serif;letter-spacing:.06em';
       const go=document.createElement('button'), x=document.createElement('button'); go.textContent='PHONE VIEW'; x.textContent='×'; go.onclick=viewBtn.onclick; x.onclick=()=>fb.remove();
