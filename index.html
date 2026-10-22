@@ -398,6 +398,7 @@
       <label>Gate<input type="range" id="seqGate" min="10" max="100" value="55"></label>
       <label>Swing<input type="range" id="seqSwing" min="50" max="72" value="50"></label>
       <span class="seqoct"><button id="seqOctDn">&minus;</button><b id="seqOct">0</b><button id="seqOctUp">+</button><small>OCT</small></span>
+      <span class="seqoct" title="Transpose every step: in a scale mode one step is one scale degree, so the melody stays in key. Recorded by REC like anything else."><button id="seqTrDn">&minus;</button><small>TRANSPOSE</small><button id="seqTrUp">+</button></span>
       <button id="seqRnd" title="Random pattern and pitches">RANDOM</button>
       <button id="seqClr" title="Clear all steps">CLEAR</button>
       <button id="seqEdit" title="Keyboard step edit (Tab): arrows move, piano keys write notes, Enter = off / on / accent, Backspace clears, / = suggestions, Esc leaves">EDIT (TAB)</button>
@@ -2831,6 +2832,10 @@ seqEl.swing.oninput=()=>{ seq.swing=+seqEl.swing.value; seqSave(); };
 document.getElementById('seqOctUp').onclick=function(){ seq.oct=Math.min(2,seq.oct+1); seqSync(); seqSave(); this.blur(); };
 document.getElementById('seqOctDn').onclick=function(){ seq.oct=Math.max(-2,seq.oct-1); seqSync(); seqSave(); this.blur(); };
 document.getElementById('seqClr').onclick=function(){ seq.steps.forEach(x=>{ x.s=0; x.d=0; }); seqDraw(); seqSave(); this.blur(); };
+// Transpose: every step moves one scale degree (or one semitone in a chromatic mode) up or down, kept inside the sequencer's range. Off steps move too, so turning one on later fits the melody.
+function seqTranspose(k){ seq.steps.forEach(x=>{ x.d=clamp(x.d+k,SEQ_MIN,SEQ_MAX); }); seqDraw(); seqSave(); if(seqPopStep>=0)seqPopRender(); }
+document.getElementById('seqTrUp').onclick=function(){ seqTranspose(1); this.blur(); };
+document.getElementById('seqTrDn').onclick=function(){ seqTranspose(-1); this.blur(); };
 document.getElementById('seqRnd').onclick=function(){
   const hits=3+Math.floor(Math.random()*4);
   seq.steps.forEach(x=>{ x.s=0; x.d=0; });
