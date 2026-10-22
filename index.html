@@ -2858,7 +2858,8 @@ function junoSet(on){
   if(on===juno.on)return;
   if(on&&dm.on)dmSet(false);
   if(on){ juno.base=withoutKeys(Object.fromEntries(Object.keys(setters).map(k=>[k,P[k]])),[...PERF,'scale','rootKey','cSize','chType','vol']); juno.on=true; junoApply(); junoPanel(true); junoNote.style.display=''; }
-  else{ juno.on=false; applyParamsRaw(juno.base); juno.base=null; junoPanel(false); junoNote.style.display='none'; }
+  else{ juno.on=false; juno.base=null;      // leaving keeps every slider where it is now (switching Juno <-> DeepMind <-> normal never puts earlier values back)
+    junoPanel(false); junoNote.style.display='none'; }
   junoBtn.classList.toggle('on',on);
 }
 junoBtn.onclick=function(){ junoSet(!juno.on); this.blur(); };
@@ -2993,7 +2994,8 @@ function dmSet(on){
   if(on===dm.on)return;
   if(on&&juno.on)junoSet(false);
   if(on){ dm.base=withoutKeys(Object.fromEntries(Object.keys(setters).map(k=>[k,P[k]])),[...PERF,'scale','rootKey','cSize','chType','vol']); dm.on=true; dmApply(); dmPanel(true); junoNote.style.display=''; }
-  else{ dm.on=false; applyParamsRaw(dm.base); dm.base=null; dmPanel(false); junoNote.style.display='none'; }
+  else{ dm.on=false; dm.base=null;      // same: sliders stay as they are
+    dmPanel(false); junoNote.style.display='none'; }
   dmBtn.classList.toggle('on',on);
 }
 dmBtn.onclick=function(){ dmSet(!dm.on); this.blur(); };

@@ -66,3 +66,4 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - **Dub Stabs list order** is newest first (reggae stabs, then Moss..Haze Pluck, then the rest) via `stabOrder`; `DUB_STABS` key order unchanged so the start-up stab is still Dark Pluck.
 - **USER tab no longer loads the first saved patch when opened** (it used to wipe a just-randomized sound before it could be saved); picking from the list or Load still loads.
 - **Mac app CPU readout** next to the level meter: CPU (share of one core, whole app), MEM, VOICES. Page asks the app through `desktop/preload.js` (`window.dubMetrics.get()`, main.js `dub-metrics` handler; preload added to package.json files). Web / phone show nothing. Idea not built: glitch light for web / phone.
+- **Leaving Juno / DeepMind view keeps the sliders** (no more restoring the pre-view patch). Entering a view still snaps values to what that hardware can do (Juno 7-bit steps, 4-position HPF, one envelope).
