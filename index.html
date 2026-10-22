@@ -3428,7 +3428,19 @@ function fit(){
   synthEl.style.transform='scale('+sc+')';
   fitbox.style.width=(w*sc)+'px'; fitbox.style.height=(h*sc)+'px';
 }
-addEventListener('resize',()=>{ fit(); if(PHONE&&keyEls.length!==keysFor())refreshKeys(); }); addEventListener('orientationchange',()=>setTimeout(fit,250)); fit();
+// Simple view on a computer: scale the whole phone layout up (CSS zoom on the body) so it FILLS the window, as big as it can be while everything still fits without scrolling.
+// Panels that are opened make the page taller, so it zooms down to keep fitting (down to half size; below that it scrolls).
+function simpleFit(){
+  const de=document.documentElement; document.body.style.zoom='';
+  if(!de.classList.contains('simple'))return;
+  let lo=.5, hi=Math.max(1,innerWidth/760), set=z=>{ document.body.style.zoom=Math.abs(z-1)>.001?z.toFixed(3):''; };
+  const fits=z=>{ set(z); try{ junoFit(); }catch(e){} return de.scrollHeight<=innerHeight+1; };
+  if(!fits(hi)){ for(let i=0;i<10;i++){ const m=(lo+hi)/2; if(fits(m))lo=m; else hi=m; } fits(lo); }
+  if(PHONE&&keyEls.length!==keysFor())refreshKeys();
+}
+let simpleFitT=0; const simpleFitSoon=()=>{ clearTimeout(simpleFitT); simpleFitT=setTimeout(simpleFit,60); };
+addEventListener('resize',simpleFitSoon); document.addEventListener('click',simpleFitSoon,true); document.addEventListener('change',simpleFitSoon,true);
+addEventListener('resize',()=>{ fit(); if(PHONE&&keyEls.length!==keysFor())refreshKeys(); }); addEventListener('orientationchange',()=>setTimeout(fit,250)); fit(); simpleFit(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(simpleFit);
 setTimeout(()=>{ try{lockWidth()}catch(e){} },0); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ if(!document.body.dataset.locked){ try{lockWidth()}catch(e){} } });
 
 // ---------- scope ----------
