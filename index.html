@@ -364,6 +364,23 @@
   #beatLed{width:14px;height:14px;border-radius:50%;background:#3a1512;box-shadow:0 0 0 1px #000;transition:background .09s,box-shadow .09s;flex:none}
   #beatLed.on{background:#ff4a3c;box-shadow:0 0 10px #ff4a3c,0 0 0 1px #000}
   #beatLed.down.on{background:#ffd27a;box-shadow:0 0 12px #ffd27a,0 0 0 1px #000}
+  /* Simple view on a computer, Juno view: the whole panel on ONE line, set out like the Juno-106 front panel (computer only: phones keep their stacked layout). junoFit() zooms it down when the window is too narrow. */
+  html.simple body.juno #junoRow{gap:0}
+  html.simple #junoRow .jpanel{flex-wrap:nowrap;width:auto;min-width:0;row-gap:0;align-items:flex-start;padding:14px 8px 12px;background:linear-gradient(#37393d,#2a2c2f);box-shadow:inset 0 1px 0 #ffffff22,inset 0 0 0 1px #0006,0 2px 8px #0008}
+  html.simple #junoRow .jpanel .sec{padding:0 7px;flex:0 0 auto;max-width:none;border-left:1px solid #55585d}
+  html.simple #junoRow .jpanel .sec:first-child{border-left:0}
+  html.simple #junoRow .jpanel .sec h2{font-size:9.5px;letter-spacing:.22em;white-space:nowrap;margin-bottom:10px}
+  html.simple #junoRow .jhpfsec{flex:0 0 auto;border-top:0;padding-top:0}
+  html.simple #junoRow .jhpfsec .btns,html.simple #junoRow .jhpfsec .jhpf{width:34px;flex-direction:column;gap:4px;margin:0}
+  html.simple #junoRow .jhpfsec .jhpf button{flex:none;padding:6px 0;font-size:11px}
+  html.simple #junoRow .jpanel .sl{width:36px}
+  html.simple #junoRow .jpanel .sl .val{font-size:9.5px}
+  html.simple #junoRow .jpanel .sl .lab,html.simple #junoRow .jpanel .sel .lab,html.simple #junoRow .jpanel .btns .lab{font-size:9.5px;letter-spacing:.03em}
+  html.simple #junoRow .jpanel .btns{width:54px}
+  html.simple #junoRow .jpanel .btns button{padding:5px 4px;font-size:10px}
+  html.simple #junoRow .jpanel select{min-width:0;width:64px;padding:4px 3px;font-size:10.5px}
+  html.simple #junoRow .jpanel .jfxb{width:84px;flex:none;margin:0 4px 0 0}
+  html.simple #junoRow .jpanel .jfxb button{width:100%;min-height:0;padding:6px 6px;font-size:10px}
 </style>
 </head>
 <body>
@@ -474,7 +491,7 @@ const DEVICE_PHONE=((matchMedia('(pointer: coarse)').matches||navigator.maxTouch
 const PHONE=(()=>{ const q=new URLSearchParams(location.search).get('phone'); if(q==='1')return true; if(q==='0')return false;
   let v=null; try{ v=localStorage.getItem(VIEW_KEY); }catch(e){} return v==='phone'||(DEVICE_PHONE&&v!=='full'); })();   // v==='phone': the Simple view button on a computer
 document.documentElement.classList.toggle('phone',PHONE);
-document.documentElement.classList.toggle('simple',PHONE&&!DEVICE_PHONE);   // the phone layout on a big screen: kept narrow and centred
+document.documentElement.classList.toggle('simple',PHONE&&!DEVICE_PHONE);   // the phone layout on a big screen: fills the window, horizontal
 "use strict";
 const P = {};
 const setters = {}, ctl = {};   // ctl: slider registry, used by MIDI CC control
@@ -1060,6 +1077,12 @@ if(PHONE){
   addEventListener('scroll',()=>{ if(!queued){ queued=true; requestAnimationFrame(upd); } },{passive:true});
   addEventListener('resize',()=>{ if(!compact)fullH=0; });
 }
+// Simple view on a computer: the one-line Juno panel is zoomed down to the window width when it would not fit (Chrome, Safari and current Firefox support zoom).
+function junoFit(){
+  if(!document.documentElement.classList.contains('simple'))return;
+  document.querySelectorAll('#junoRow .jpanel').forEach(p=>{ p.style.zoom=''; if(!p.offsetWidth)return; const z=Math.min(1,(p.parentNode.clientWidth)/Math.max(1,p.scrollWidth)); if(z<.999)p.style.zoom=z.toFixed(3); });
+}
+addEventListener('resize',()=>junoFit());
 const DEFAULTS=JSON.parse(JSON.stringify(P));
 // valid options / ranges per control (used to sanitise saved and imported patches)
 const OPTMAP={}, RANGE={}, ALIAS={};
@@ -3002,7 +3025,7 @@ jrow.append(jstripe,jmain);
   jbtns(c,'Range',[[-1,"16'"],[0,"8'"],[1,"4'"]].map(([v,t])=>({t,set:()=>{setters.o1o(v);setters.o2o(v)},on:()=>P.o1o===v})));
   jbtns(c,'Wave',[{t:'Pulse',set:()=>setters.o2l(P.o2l>.02?0:.7),on:()=>P.o2l>.02},{t:'Saw',set:()=>setters.o1l(P.o1l>.02?0:.7),on:()=>P.o1l>.02}]);
   c=jsec('HPF'); jbtns(c,'',JUNO_HPF.map((f,i)=>({t:String(i),set:()=>{setters.hpf(f);updHPF()},on:()=>P.hpf===f})),'jhpf');
-  { const hs=c.top.parentElement; hs.classList.add('jhpfsec'); if(PHONE)hs.querySelector('h2').textContent='HPF · bass cut (0 = off)'; }
+  { const hs=c.top.parentElement; hs.classList.add('jhpfsec'); if(PHONE&&!document.documentElement.classList.contains('simple'))hs.querySelector('h2').textContent='HPF · bass cut (0 = off)'; }
   c=jsec('VCF'); jsl(c,['fc','Freq'],['fq','Res'],['famt','Env'],['lfoD','LFO'],['fkey','Kybd']);
   c=jsec('VCA'); jsl(c,['vol','Level']); jbtns(c,'',['Env','Gate'].map(v=>({t:v,set:()=>setters.vcaMode(v),on:()=>P.vcaMode===v})));
   c=jsec('Envelope'); jsl(c,['aA','A'],['aD','D'],['aS','S'],['aR','R']);
@@ -3144,6 +3167,7 @@ function junoSet(on){
   else{ juno.on=false; juno.base=null;      // leaving keeps every slider where it is now (switching Juno <-> DeepMind <-> normal never puts earlier values back)
     junoPanel(false); junoNote.style.display='none'; }
   junoBtn.classList.toggle('on',on);
+  requestAnimationFrame(()=>junoFit());
 }
 junoBtn.onclick=function(){ junoSet(!juno.on); this.blur(); };
 
@@ -3280,6 +3304,7 @@ function dmSet(on){
   else{ dm.on=false; dm.base=null;      // same: sliders stay as they are
     dmPanel(false); junoNote.style.display='none'; }
   dmBtn.classList.toggle('on',on);
+  requestAnimationFrame(()=>junoFit());
 }
 dmBtn.onclick=function(){ dmSet(!dm.on); this.blur(); };
 // Phones keep both views (the panels wrap into rows, see the .phone rules); only the MIDI link is left out, because iOS Safari has no Web MIDI
