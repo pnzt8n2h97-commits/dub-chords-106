@@ -19,6 +19,9 @@ function createWindow() {
     webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'preload.js'), autoplayPolicy: 'no-user-gesture-required' },
   });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  // The page has no links and opens no windows; if anything ever tried, refuse, so the backup bridge in the preload is only ever reachable from our own page.
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file://')) e.preventDefault(); });
   return win;
 }
 

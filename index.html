@@ -2179,13 +2179,13 @@ function saveMap(){ try{ localStorage.setItem(MAP_KEY,JSON.stringify({map:midiMa
 function loadMap(){
   let saved=null; try{ saved=JSON.parse(localStorage.getItem(MAP_KEY)); }catch(e){}
   midiMap={}; const src=saved&&saved.map?saved.map:CC_DEFAULT;
-  Object.entries(src).forEach(([cc,k])=>{ if(ctl[k]&&cc>=0&&cc<120&&cc!=64)midiMap[cc]=k; });
+  Object.entries(src).forEach(([cc,k])=>{ if(Object.prototype.hasOwnProperty.call(ctl,k)&&cc>=0&&cc<120&&cc!=64)midiMap[cc]=k; });   // own keys only: a stored '__proto__' or 'constructor' must not count as a control
   ccTpl=saved&&CC_TEMPLATES[saved.tpl]&&saved.tpl!=='juno106'&&saved.tpl!=='deepmind'?saved.tpl:(saved&&saved.map?'custom':'standard');
   knobMode=saved&&['abs','pickup','rel2','rel64'].includes(saved.mode)?saved.mode:'abs';
 }
 function markMapped(){
   Object.values(ctl).forEach(c=>{ c.w.removeAttribute('data-cc'); });
-  Object.entries(midiMap).forEach(([cc,k])=>{ if(ctl[k])ctl[k].w.dataset.cc=cc; });
+  Object.entries(midiMap).forEach(([cc,k])=>{ if(Object.prototype.hasOwnProperty.call(ctl,k))ctl[k].w.dataset.cc=cc; });
 }
 const norm=k=>{ const r=ctl[k].r; return (parseFloat(r.value)-parseFloat(r.min))/(parseFloat(r.max)-parseFloat(r.min)); };
 function setNorm(k,n){
@@ -3233,7 +3233,7 @@ function drawScope(){
 // Mac app only: real CPU / memory of the whole app (the page asks the app, see desktop/preload.js). The web and phone versions have no such number, so nothing shows there.
 if(window.dubMetrics){
   const el=document.getElementById('sysLoad'); el.style.display='';
-  setInterval(async()=>{ try{ const m=await dubMetrics.get(), v=Object.keys(active).length+Object.keys(tails).length;
+  setInterval(async()=>{ try{ const m=await dubMetrics.get(), v=allVoices.size;   // voices still sounding (tails[] keeps a finished note until its key is pressed again, so it is no count)
     el.classList.toggle('hot',m.cpu>m.cores*60);
     el.innerHTML='CPU <b class="c">'+m.cpu.toFixed(0)+'%</b><br>MEM <b>'+m.memMB.toFixed(0)+' MB</b><br>VOICES <b>'+v+'</b>'; }catch(e){} },1000);
 }
