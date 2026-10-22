@@ -1022,7 +1022,7 @@ if(PHONE){
   });
   grid.querySelectorAll('.srow:not(#junoRow)').forEach(r=>r.remove());   // #junoRow stays: the Juno / DeepMind panels are built into it later
   const oct=document.createElement('div'); oct.className='phoneOct';
-  oct.innerHTML='<button type="button" id="pOctUp">OCT +</button><button type="button" id="pOctDn">OCT −</button>';
+  oct.innerHTML='<button type="button" id="pOctDn">OCT −</button><button type="button" id="pOctUp">OCT +</button>';
   document.querySelector('.kbrow').insertBefore(oct,document.querySelector('.kbrow .wheels'));
   oct.querySelector('#pOctUp').onclick=()=>document.getElementById('octUp').click(); oct.querySelector('#pOctDn').onclick=()=>document.getElementById('octDn').click();
 }
