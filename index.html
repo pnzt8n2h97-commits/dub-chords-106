@@ -1054,7 +1054,7 @@ function applyParams(set){
 }
 const presetSel=document.getElementById('preset');
 Object.keys(PRESETS).forEach(n=>{const o=document.createElement('option');o.textContent=n;presetSel.appendChild(o)});
-presetSel.onchange=()=>{applyParams(Object.assign({},withoutKeys(DEFAULTS,PERF),PRESETS[presetSel.value]));presetSel.blur()};
+presetSel.onchange=()=>{fxFlush();applyParams(Object.assign({},withoutKeys(DEFAULTS,PERF),PRESETS[presetSel.value]));presetSel.blur()};
 
 // ---------- Juno-106 style patch bank (second tab) ----------
 // Inspired by the classic Juno categories; approximations mapped to this synth's engine, not a factory dump.
@@ -1202,7 +1202,7 @@ Object.entries(JUNO_BANK).forEach(([g,list])=>{
   Object.keys(list).forEach(n=>{const o=document.createElement('option');o.textContent=n;og.appendChild(o);JUNO_FLAT[n]=list[n]});
   junoSel.appendChild(og);
 });
-junoSel.onchange=()=>{applyParams(Object.assign({},JUNO_BASE,JUNO_FLAT[junoSel.value]));junoSel.blur()};
+junoSel.onchange=()=>{fxFlush();applyParams(Object.assign({},JUNO_BASE,JUNO_FLAT[junoSel.value]));junoSel.blur()};
 const tabUser=document.getElementById('tabUser'), userPane=document.getElementById('userPane'), userPane2=document.getElementById('userPane2');
 function showTab(which){   // 'pre' | 'juno' | 'user' | 'dub' | 'pad' | 'bass'
   tabPre.classList.toggle('on',which==='pre'); tabJuno.classList.toggle('on',which==='juno'); tabUser.classList.toggle('on',which==='user'); tabDub.classList.toggle('on',which==='dub'); tabPad.classList.toggle('on',which==='pad'); tabBass.classList.toggle('on',which==='bass'); tabKeys.classList.toggle('on',which==='keys');
@@ -1445,13 +1445,13 @@ const DUB_KEYS={
 // Dub Stabs list, newest first: the reggae / dub keyboard stabs, then the pluck-family additions (Moss Pluck...), then the rest in their old order (DUB_STABS itself keeps its order: its first entry is the start-up stab)
 const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'); return r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; })();
 [[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel],[DUB_KEYS,keysSel]].forEach(([bank,sel])=>(bank===DUB_STABS?stabOrder:Object.keys(bank)).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
-dubSel.onchange=()=>{ applyParams(Object.assign({},JUNO_BASE,DUB_STABS[dubSel.value])); dubSel.blur(); };
-padSel.onchange=()=>{ applyParams(Object.assign({},JUNO_BASE,DUB_PADS[padSel.value])); padSel.blur(); };
+dubSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_STABS[dubSel.value])); dubSel.blur(); };
+padSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_PADS[padSel.value])); padSel.blur(); };
 tabDub.onclick=()=>{ tabPick('dub'); tabDub.blur(); };
-bassSel.onchange=()=>{ applyParams(Object.assign({},JUNO_BASE,DUB_BASSES[bassSel.value])); bassSel.blur(); };
+bassSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_BASSES[bassSel.value])); bassSel.blur(); };
 tabPad.onclick=()=>{ tabPick('pad'); tabPad.blur(); };
 tabBass.onclick=()=>{ tabPick('bass'); tabBass.blur(); };
-keysSel.onchange=()=>{ applyParams(Object.assign({},JUNO_BASE,DUB_KEYS[keysSel.value])); keysSel.blur(); };
+keysSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_KEYS[keysSel.value])); keysSel.blur(); };
 tabKeys.onclick=()=>{ tabPick('keys'); tabKeys.blur(); };
 // the opening patch: first stab, also what the Presets tab's "Basic stab" gives
 const FIRST_STAB=DUB_STABS[Object.keys(DUB_STABS)[0]];
@@ -1660,12 +1660,24 @@ function updTune(){ if(ctx)nodes.tuneG.gain.setTargetAtTime(P.tune,ctx.currentTi
 function updBend(){ if(ctx){ nodes.bendPG.gain.setTargetAtTime(P.bendDco*100,ctx.currentTime,.02); nodes.bendFG.gain.setTargetAtTime(P.bendVcf*2400,ctx.currentTime,.02); } }
 function updHPF(){ if(ctx&&nodes.hpf)nodes.hpf.frequency.setTargetAtTime(P.hpf,ctx.currentTime,.02); }
 function updPW(){ if(ctx)livePW.forEach(src=>src.offset.setTargetAtTime(2*P.pw-1,ctx.currentTime,.02)); }
+// Changing patch cuts the previous patch's effect tails, so stepping through presets stays clean: the delay output is muted and its feedback stopped for one delay time (the old echoes leave
+// the lines and the new patch's own echoes only start after that anyway); the reverb is faded out, its tail dropped by swapping the impulse response, and faded back in.
+var fxCutUntil=0, fxFlushTimer=null, fxIRTimer=null;
+function fxFlush(){
+  if(!ctx||!nodes.dOut||!nodes.rOut)return;
+  const t=ctx.currentTime, [L,R]=nodes.dSide, hold=Math.min(clamp(Math.max(L.del.delayTime.value,R.del.delayTime.value),.05,5)+.1,2.5);
+  fxCutUntil=t+hold; updDelay(true);
+  const d=nodes.dOut.gain; d.cancelScheduledValues(t); d.setValueAtTime(d.value,t); d.linearRampToValueAtTime(0,t+.02); d.setValueAtTime(0,t+hold); d.linearRampToValueAtTime(1,t+hold+.04);
+  clearTimeout(fxFlushTimer); fxFlushTimer=setTimeout(()=>{ try{ updDelay(); }catch(e){} },hold*1000+60);       // feedback comes back
+  const r=nodes.rOut.gain; r.cancelScheduledValues(t); r.setValueAtTime(r.value,t); r.linearRampToValueAtTime(0,t+.02); r.setValueAtTime(0,t+.07); r.linearRampToValueAtTime(.8,t+.16);
+  clearTimeout(fxIRTimer); fxIRTimer=setTimeout(()=>{ try{ makeIR(); }catch(e){} },35);
+}
 function updDelay(instant){
   if(!ctx)return;
   const now=ctx.currentTime, tc=instant?0.001:.12, g=.02;
   const tl=clamp(60/P.bpm*DIVS[P.div],.01,4.9);
   const tr=clamp(60/P.bpm*DIVS[P.divR==='= L'?P.div:P.divR],.01,4.9);
-  const fb=throwing?Math.max(P.dFb,.88):P.dFb, mode=P.dMode, w=P.dWidth;
+  const fb=ctx.currentTime<fxCutUntil?0:throwing?Math.max(P.dFb,.88):P.dFb, mode=P.dMode, w=P.dWidth;      // fb is 0 while fxFlush() is letting the old echoes drain
   const [L,R]=nodes.dSide;
   // slow glide on time changes = tape-style pitch wobble
   L.del.delayTime.setTargetAtTime(tl,now,tc);
@@ -2325,7 +2337,7 @@ function fillUser(selectName){
 function snapshot(){ const o={}; Object.keys(setters).forEach(k=>o[k]=P[k]); o.chordOn=!!P.chordOn; o.groove=JSON.parse(JSON.stringify(arp.pat)); o.seq=seqState(); return o; }
 function loadSnapshot(o){ if(o.seq)seqApply(o.seq); const wasClassic=o.arpStyle==='Classic'; if(wasClassic)o=Object.assign({},o,{arpStyle:'Manual'}); applyParams(o); if(wasClassic){ allStepsOn(); delete o.groove; } if('chordOn' in o){ P.chordOn=!!o.chordOn; chordBtn.classList.toggle('on',P.chordOn); }
   if(o.groove){ const g=cleanGroove(o.groove); if(g){ arp.pat=g; drawSteps(); } } }
-function loadSelected(){ const n=userSel.value; if(n&&userPatches[n]){ loadSnapshot(userPatches[n]); userName.value=n; } }
+function loadSelected(){ const n=userSel.value; if(n&&userPatches[n]){ fxFlush(); loadSnapshot(userPatches[n]); userName.value=n; } }
 document.getElementById('userSave').onclick=function(){
   let name=safeName(userName.value);
   if(!name){ let n=1; while(userPatches['User '+n])n++; name='User '+n; }
