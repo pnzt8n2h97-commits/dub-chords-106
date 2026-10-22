@@ -12,8 +12,9 @@ function createWindow() {
     minHeight: 600,
     title: 'Dub Chords 106',
     backgroundColor: '#1b1b1b',
+    fullscreen: true,         // opens full screen
     acceptFirstMouse: true,   // macOS: the click that focuses the window also presses the button under it
-    webPreferences: { contextIsolation: true, sandbox: true },
+    webPreferences: { contextIsolation: true, sandbox: true, autoplayPolicy: 'no-user-gesture-required' },
   });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   return win;
