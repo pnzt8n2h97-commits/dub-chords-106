@@ -20,6 +20,9 @@
   html.phone body{display:block;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
   .phone #fitbox{width:100%!important;height:auto!important}
   .phone .synth{width:100%;display:block;border-radius:0;box-shadow:none;transform:none!important;overflow:visible}   /* visible: lets the keyboard stick */
+  #sysLoad{font-size:12px;line-height:1.5;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:92px}
+  #sysLoad b{color:#fff;font-weight:700}
+  #sysLoad.hot b.c{color:#ff6a4a}
   .phone .cheek,.phone .stripe,.phone .logo small,.phone .hint,.phone #scope,.phone #meter,.phone #rotateHint{display:none!important}
   .phone .body{padding:max(8px,env(safe-area-inset-top)) 8px 0}
   .phone header{gap:8px;margin-bottom:8px;justify-content:space-between;flex-wrap:wrap}
@@ -409,6 +412,7 @@
       <div><div class="lab0">Chord</div><div id="nowPlaying">–</div></div>
       <canvas id="scope" width="340" height="68"></canvas>
       <canvas id="meter" width="300" height="68" title="Output level: red = clipping"></canvas>
+      <div id="sysLoad" style="display:none" title="Mac app: CPU is the share of one core (100% = one full core); MEM is memory; VOICES is notes sounding now"></div>
     </div>
   </div>
 
@@ -3124,6 +3128,13 @@ function drawScope(){
   })();
 }
 // ---------- horizontal LED level meter (stereo, peak hold, red clip light) ----------
+// Mac app only: real CPU / memory of the whole app (the page asks the app, see desktop/preload.js). The web and phone versions have no such number, so nothing shows there.
+if(window.dubMetrics){
+  const el=document.getElementById('sysLoad'); el.style.display='';
+  setInterval(async()=>{ try{ const m=await dubMetrics.get(), v=Object.keys(active).length+Object.keys(tails).length;
+    el.classList.toggle('hot',m.cpu>m.cores*60);
+    el.innerHTML='CPU <b class="c">'+m.cpu.toFixed(0)+'%</b><br>MEM <b>'+m.memMB.toFixed(0)+' MB</b><br>VOICES <b>'+v+'</b>'; }catch(e){} },1000);
+}
 function drawMeter(){
   const c=document.getElementById('meter'),g=c.getContext('2d'), sp=ctx.createChannelSplitter(2), an=[0,1].map(()=>{ const a=ctx.createAnalyser(); a.fftSize=1024; return a; });
   nodes.analyser.connect(sp); an.forEach((a,i)=>sp.connect(a,i));

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, session, dialog, shell } = require('electron');
+const { app, BrowserWindow, session, dialog, shell, ipcMain } = require('electron');
 const path = require('path');
 
 // Only MIDI is needed from the page; everything else (camera, mic, notifications...) is refused.
@@ -14,11 +14,17 @@ function createWindow() {
     backgroundColor: '#1b1b1b',
     fullscreen: true,         // opens full screen
     acceptFirstMouse: true,   // macOS: the click that focuses the window also presses the button under it
-    webPreferences: { contextIsolation: true, sandbox: true, autoplayPolicy: 'no-user-gesture-required' },
+    webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'preload.js'), autoplayPolicy: 'no-user-gesture-required' },
   });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   return win;
 }
+
+// CPU and memory of the whole app (window, audio and helper processes together), for the little readout next to the level meter
+ipcMain.handle('dub-metrics', () => {
+  const m = app.getAppMetrics();
+  return { cpu: m.reduce((a, p) => a + p.cpu.percentCPUUsage, 0), memMB: m.reduce((a, p) => a + p.memory.workingSetSize, 0) / 1024, cores: require('os').cpus().length };
+});
 
 app.whenReady().then(() => {
   const ses = session.defaultSession;

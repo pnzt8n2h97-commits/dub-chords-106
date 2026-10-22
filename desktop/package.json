@@ -12,7 +12,7 @@
   "build": {
     "appId": "com.dubchords.dub-chords-106",
     "mac": { "category": "public.app-category.music-recording", "target": ["dmg"] },
-    "files": ["main.js", "app/**/*"]
+    "files": ["main.js", "preload.js", "app/**/*"]
   },
   "devDependencies": {
     "electron": "44.9.2",
