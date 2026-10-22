@@ -442,7 +442,7 @@
   </div>
   <div id="packRow" class="packrow" style="display:none">
     <label>Range <select id="packRange"><option value="36-72" selected>C2 – C5</option><option value="24-60">C1 – C4 (bass)</option><option value="48-84">C3 – C6 (high)</option><option value="24-84">C1 – C6 (wide)</option></select></label>
-    <label>Every <select id="packStep"><option value="3" selected>minor 3rd</option><option value="4">major 3rd</option><option value="6">tritone</option><option value="12">octave</option></select></label>
+    <label>Sample every <select id="packStep" title="1 = a recording of every single key. Larger steps record fewer keys; the sampler stretches each sample up and down to fill the gaps."><option value="1">key (every note)</option><option value="2">2 keys</option><option value="3" selected>3 keys (default)</option><option value="4">4 keys</option><option value="6">6 keys</option><option value="12">octave</option></select></label>
     <label>Hold <select id="packLen"><option value="2">2 s</option><option value="4" selected>4 s</option><option value="6">6 s</option><option value="8">8 s</option></select></label>
     <label>Effects <select id="packFx"><option value="wet" selected>as heard</option><option value="dry">dry (no delay / reverb)</option></select></label>
     <button id="packGo" class="recb">MAKE PACK</button>
@@ -2617,8 +2617,8 @@ const packNotes=()=>{ const [lo,hi]=(packEl.range.value||'36-72').split('-').map
 const packFileNote=m=>NAMES[m%12]+(Math.floor(m/12)-2);           // C3 = 60 here (the Akai / Yamaha naming); the real root note is inside the file as well
 const packSafe=t=>String(t||'Dub Chords sound').replace(/[^A-Za-z0-9 _+()-]/g,'_').trim().slice(0,40)||'Dub Chords sound';
 function packInfoUpd(){
-  const n=packNotes().length, len=+packEl.len.value, s=n*(len+(packEl.fx.value==='wet'?2.6:1.2));
-  packEl.info.textContent=n+' samples, about '+(s<90?Math.round(s)+' seconds':(s/60).toFixed(1)+' minutes')+' in real time. Keep this tab in front and don\'t play while it records.';
+  const n=packNotes().length, len=+packEl.len.value, per=len+(packEl.fx.value==='wet'?2.6:1.2), s=n*per, mb=n*per*(ctx?ctx.sampleRate:44100)*6/1048576;
+  packEl.info.textContent=n+' samples (one per '+(+packEl.step.value===1?'key':packEl.step.value+' keys')+'), about '+(s<90?Math.round(s)+' seconds':(s/60).toFixed(1)+' minutes')+' and ~'+Math.round(mb)+' MB. Keep this tab in front and don\'t play while it records.';
 }
 ['range','step','len','fx'].forEach(k=>packEl[k].onchange=()=>{ try{ localStorage.setItem(PACK_KEY,JSON.stringify({range:packEl.range.value,step:packEl.step.value,len:packEl.len.value,fx:packEl.fx.value})); }catch(e){} packInfoUpd(); packEl[k].blur(); });
 packEl.btn.onclick=()=>{ const open=packEl.row.style.display==='none'; packEl.row.style.display=open?'flex':'none'; packEl.btn.classList.toggle('on',open); if(open)packInfoUpd(); packEl.btn.blur(); };
