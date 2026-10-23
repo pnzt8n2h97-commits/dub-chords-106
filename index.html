@@ -3282,7 +3282,7 @@ function junoApply(){
   const r=junoTranslate(juno.base); applyParamsRaw(Object.assign({},juno.base,r.q));   // the whole patch, with the Juno changes on top (q alone left filter, LFO, PWM... at whatever was loaded before)
   JUNO_Q.forEach(k=>{ if(ctl[k]&&ctl[k].r)setNorm(k,Math.round(norm(k)*127)/127); });     // the 106's 7-bit steps
   [['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']].forEach(([f,x])=>setters[f](P[x]));      // one ADSR: the filter follows the amp, step for step
-  junoSync();
+  junoSync(); juno.applied=viewSnap(juno.base);
   junoNote.innerHTML='<b>Juno view.</b> One oscillator, one envelope for filter and amp (the 106 has no delay or reverb; yours stay as they are).'+(r.gone.length?' <b>Not kept from this patch:</b> '+r.gone.join(' · ')+'.':' Nothing in this patch had to be dropped.');
 }
 // The Juno panel: same engine, the controls in the 106's order. Sliders are second copies of the normal ones (their setters chain, so both stay in step);
@@ -3444,11 +3444,19 @@ function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.min
   if(wasL)de.classList.add('jline'); if(wasF)de.classList.add('jfold');
   synthEl.style.width=(w+80)+'px'; document.body.dataset.locked='1'; fit(); if(!wasL)mainFit(); }   // +80: headroom for text that grows later (chord name, status lines)
    // a fixed width: later text changes can't move the scale
+// Leaving Juno / DeepMind view puts the patch back: every control the view changed returns to the patch's own value, but a control you moved
+// yourself while in the view (it no longer matches what the view set) keeps your setting.
+function viewSnap(base){ return Object.fromEntries(Object.keys(base).map(k=>[k,P[k]])); }
+function viewRestore(V){
+  if(!V.base||!V.applied)return; const back={};
+  Object.keys(V.base).forEach(k=>{ const a=V.applied[k], c=P[k]; const same=typeof a==='number'&&typeof c==='number'?Math.abs(a-c)<=1e-6*Math.max(1,Math.abs(a)):a===c; if(same&&c!==V.base[k])back[k]=V.base[k]; });
+  if(Object.keys(back).length)applyParamsRaw(back);
+}
 function junoSet(on){
   if(on===juno.on)return;
   if(on&&dm.on)dmSet(false);
   if(on){ juno.base=withoutKeys(Object.fromEntries(Object.keys(setters).map(k=>[k,P[k]])),[...PERF,'scale','rootKey','cSize','chType','vol']); juno.on=true; junoApply(); junoPanel(true); junoNote.style.display=''; }
-  else{ juno.on=false; juno.base=null;      // leaving keeps every slider where it is now (switching Juno <-> DeepMind <-> normal never puts earlier values back)
+  else{ juno.on=false; viewRestore(juno); juno.base=juno.applied=null;      // the patch comes back (your own moves in the view stay)
     junoPanel(false); junoNote.style.display='none'; }
   junoBtn.classList.toggle('on',on);
   requestAnimationFrame(()=>junoFit());
@@ -3485,7 +3493,7 @@ function dmTranslate(p){
 }
 const dmBtn=document.getElementById('dmView');
 function dmApply(){
-  const r=dmTranslate(dm.base); applyParamsRaw(Object.assign({},dm.base,r.q)); junoSync();
+  const r=dmTranslate(dm.base); applyParamsRaw(Object.assign({},dm.base,r.q)); junoSync(); dm.applied=viewSnap(dm.base);
   junoNote.innerHTML='<b>DeepMind view.</b> Two oscillators (saw + pulse on OSC 1, OSC 2 a saw), no sub, separate filter and amp envelopes.'+(r.gone.length?' <b>Not kept from this patch:</b> '+[...new Set(r.gone)].join(' · ')+'.':' Nothing in this patch had to be dropped.');
 }
 // the panel: same engine, the DeepMind's layout of sections (second copies of the sliders, like the Juno panel)
@@ -3585,7 +3593,7 @@ function dmSet(on){
   if(on===dm.on)return;
   if(on&&juno.on)junoSet(false);
   if(on){ dm.base=withoutKeys(Object.fromEntries(Object.keys(setters).map(k=>[k,P[k]])),[...PERF,'scale','rootKey','cSize','chType','vol']); dm.on=true; dmApply(); dmPanel(true); junoNote.style.display=''; }
-  else{ dm.on=false; dm.base=null;      // same: sliders stay as they are
+  else{ dm.on=false; viewRestore(dm); dm.base=dm.applied=null;      // same: the patch comes back, your own moves stay
     dmPanel(false); junoNote.style.display='none'; }
   dmBtn.classList.toggle('on',on);
   requestAnimationFrame(()=>junoFit());
