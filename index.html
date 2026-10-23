@@ -159,6 +159,8 @@
   .tools{display:flex;gap:16px;align-items:flex-end;margin-bottom:18px;padding:10px 14px;background:#00000030;border:1px solid #00000050;border-radius:5px}
   .tg{display:flex;gap:10px;align-items:flex-end}
   .tg+.tg{padding-left:16px;border-left:1px solid #00000060}
+  .midipick{display:flex;gap:6px;margin:6px 0}
+  .midipick select{flex:1;min-width:0}
   .tg .lab0{font-size:9.5px;letter-spacing:.2em;color:var(--dim);margin-bottom:4px;text-transform:uppercase}
   button,select{background:#3b3f47;color:var(--fg);border:1px solid #1a1c20;border-bottom-color:#14151a;padding:8px 13px;font:inherit;font-size:12px;font-weight:600;letter-spacing:.06em;border-radius:3px;cursor:pointer;box-shadow:0 1px 0 #ffffff18 inset}
   button.on{background:#4a4f58}
@@ -1014,6 +1016,8 @@ SECTIONS.forEach(([title,cls,defs])=>{
 }
 { const m=document.createElement('div'); m.className='sec';
   m.innerHTML='<h2>MIDI</h2><div class="midi"><button id="midiBtn">Enable MIDI</button><div id="midiStatus">Not enabled</div>'
+    +'<div class="midipick"><select id="midiInSel" title="Which MIDI input plays the synth. The tempo clock and the Juno / DeepMind links always listen to every input."><option value="">All inputs</option></select>'
+    +'<select id="midiChSel" title="Which MIDI channel plays the synth (the Vestax VCI-400 setup always listens to all, its pads use channels 3-6)"><option value="0">Omni (all channels)</option>'+[...Array(16)].map((_,i)=>'<option value="'+(i+1)+'">Channel '+(i+1)+'</option>').join('')+'</select></div>'
     +'<select id="ccTemplate" title="CC layout for your controller"></select>'
     +'<button id="learnBtn" class="led" title="Click, then click a slider, then move a knob on your controller">MIDI Learn</button>'
     +'<select id="knobMode" title="How your knobs send values"><option value="abs">Knobs: absolute</option><option value="pickup">Absolute, pickup</option><option value="rel2">Endless: 2\'s complement</option><option value="rel64">Endless: offset 64</option></select>'
@@ -2309,6 +2313,7 @@ function onMidi(e){
   if(d[0]>=0xF8){ clockMsg(d[0],e.timeStamp); return; }     // real-time bytes: clock and transport (1 byte each)
   if(d[0]===0xF0){ if(typeof junoRecv==='function')junoRecv(d); return; }     // SysEx: a Juno-106's faders and buttons
   if(d.length<2)return;
+  if(!midiPass(e,d)){ if((d[0]&0xF0)===0xB0&&typeof dmRecvCC==='function')dmRecvCC(d); return; }   // another input / channel: ignored (a DeepMind's NRPN faders still get through)
   if(vciNote(d))return;
   const cmd=d[0]&0xF0, d1=d[1], d2=d.length>2?d[2]:0;
   if(cmd===0x90&&d2>0){ ensureAudio(); midiNoteOn(d1,d2); }
@@ -2451,12 +2456,34 @@ function detectController(inputs){
     if(hit[1]==='vci400')vciHello();
     ccManual=true; });
 }
+// MIDI input and channel choice: which device and channel play the synth. Both default to everything (All inputs / Omni) and are remembered.
+// The device is kept by name, so it still matches after unplugging or a restart.
+let midiInName='', midiCh=0;
+try{ midiInName=localStorage.getItem('dubChords106.midiIn')||''; midiCh=+localStorage.getItem('dubChords106.midiCh')||0; }catch(e){}
+function midiPass(e,d){
+  const inp=e.currentTarget||e.target;
+  if(midiInName&&inp&&inp.name!==midiInName)return false;
+  if(midiCh&&ccTpl!=='vci400'&&(d[0]&15)+1!==midiCh)return false;
+  return true;
+}
+const midiInSel=document.getElementById('midiInSel'), midiChSel=document.getElementById('midiChSel');
+function fillMidiIns(access){
+  const names=[]; if(access)access.inputs.forEach(i=>{ if(i.name&&!names.includes(i.name))names.push(i.name); });
+  midiInSel.innerHTML='<option value="">All inputs</option>'+names.map(n=>'<option></option>').join('');
+  names.forEach((n,i)=>{ const o=midiInSel.options[i+1]; o.value=n; o.textContent=n; });
+  if(midiInName&&!names.includes(midiInName)){ const o=document.createElement('option'); o.value=midiInName; o.textContent=midiInName+' (not connected)'; midiInSel.appendChild(o); }
+  midiInSel.value=midiInName;
+}
+function midiPickNote(){ return (midiInName?' · playing from '+midiInName:'')+(midiCh?' · channel '+midiCh:''); }
+midiChSel.value=String(midiCh); fillMidiIns(null);
+midiInSel.onchange=()=>{ midiInName=midiInSel.value; try{ localStorage.setItem('dubChords106.midiIn',midiInName); }catch(e){} releaseAll(); if(midiAccessMain)midiStatus.textContent=midiStatus.textContent.split(' · ')[0]+midiPickNote(); midiInSel.blur(); };
+midiChSel.onchange=()=>{ midiCh=+midiChSel.value||0; try{ localStorage.setItem('dubChords106.midiCh',String(midiCh)); }catch(e){} releaseAll(); if(midiAccessMain)midiStatus.textContent=midiStatus.textContent.split(' · ')[0]+midiPickNote(); midiChSel.blur(); };
 async function enableMidi(){
   try{
     if(!navigator.requestMIDIAccess){ midiStatus.textContent='MIDI not supported in this browser'; return; }
     const access=await navigator.requestMIDIAccess(); midiAccessMain=access;
     const hook=()=>{ let n=0; access.inputs.forEach(inp=>{ inp.onmidimessage=onMidi; n++; }); detectController(access.inputs);
-      midiStatus.textContent=n?('MIDI on: '+n+' input'+(n>1?'s':'')):'MIDI on: no devices found'; midiBtn.textContent='MIDI enabled'; };
+      fillMidiIns(access); midiStatus.textContent=(n?('MIDI on: '+n+' input'+(n>1?'s':'')):'MIDI on: no devices found')+midiPickNote(); midiBtn.textContent='MIDI enabled'; };
     access.onstatechange=hook; hook();
   }catch(err){ midiStatus.textContent='MIDI blocked here ('+((err&&err.name)||'error')+'). Try the page in its own tab or the downloaded file.'; }
 }
