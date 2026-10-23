@@ -3332,7 +3332,7 @@ function junoValues(){
   const sw1=(P.o1o<0?1:P.o1o>0?4:2)|(P.o2l>.02?8:0)|(P.o1l>.02?16:0)|(P.chMode==='Off'?32:0)|(P.chMode==='I'?64:0);     // chorus: bit5 set = off, bit6 set = level I (I+II is sent as II: the 106 has no both)
   const sw2=(lfoPwm?0:1)|(neg?2:0)|(P.vcaMode==='Gate'?4:0)|((3-hs)<<3);                                                  // PWM man/LFO, env polarity, VCA env/gate, HPF (inverted 2 bits)
   return [ 127*jlg(P.lfoR,.05,12), 127*P.lfoDel/3, 127*Math.min(1,P.vib/100),
-    lfoPwm?127*P.pwMod:127*(P.pw-.05)/.9, 127*Math.min(1,P.nzL), 127*jlg(P.fc,40,12000), 127*Math.sqrt(Math.min(1,P.fq/20)),
+    lfoPwm?127*P.pwMod:127*(P.pw-.05)/.9, 127*Math.min(1,P.nzL), 127*jlg(P.fc,40,16000), 127*Math.sqrt(Math.min(1,P.fq/20)),
     127*Math.min(1,Math.abs(P.famt)/6), 127*Math.min(1,P.lfoD/2400), 127*P.fkey, Math.min(110,127*P.vol),
     127*jlg(P.aA,.001,3), 127*jlg(P.aD,.002,12), 127*P.aS, 127*jlg(P.aR,.002,12), 127*P.subL ].map(j7).concat([sw1,sw2]);
 }
@@ -3404,7 +3404,7 @@ function junoApplyControl(cc,v){
     case 2: set('vib',100*v/127); break;
     case 3: jin.pwm=v; junoPwm(); on('pw'); on('pwMod'); break;
     case 4: set('nzL',v/127); break;
-    case 5: set('fc',jexp(v,40,12000)); break;
+    case 5: set('fc',jexp(v,40,16000)); break;
     case 6: set('fq',Math.max(.1,20*Math.pow(v/127,2))); break;
     case 7: set('famt',(jin.neg?-1:1)*6*v/127); break;
     case 8: set('lfoD',2400*v/127); break;
@@ -3539,7 +3539,7 @@ function dmValues(){
     [14,P.o1o<0?0:P.o1o>0?2:1,'OSC 1 range'],[15,P.o2o<0?0:P.o2o>0?2:1,'OSC 2 range'],[16,lfoPwm?1:0,'OSC 1 PWM source'],
     [18,P.o3l>.02?1:0,'OSC 1 pulse'],[19,P.o1l>.02?1:0,'OSC 1 saw'],[21,255*Math.min(1,P.vib/100),'OSC 1 pitch mod depth'],[22,0,'OSC 1 pitch mod: LFO 1'],
     [25,255*(lfoPwm?P.pwMod:(P.pw-.05)/.9),'OSC 1 PWM depth'],[26,255*P.o2l,'OSC 2 level'],[33,255*Math.min(1,P.nzL),'noise level'],
-    [39,lg(P.fc,40,12000),'VCF frequency'],[40,lg(P.hpf,20,1500),'HPF frequency'],[41,255*Math.sqrt(Math.min(1,P.fq/20)),'VCF resonance'],
+    [39,lg(P.fc,40,16000),'VCF frequency'],[40,lg(P.hpf,20,1500),'HPF frequency'],[41,255*Math.sqrt(Math.min(1,P.fq/20)),'VCF resonance'],
     [42,255*Math.min(1,Math.abs(P.famt)/6),'VCF env depth'],[45,255*Math.min(1,P.lfoD/2400),'VCF LFO depth'],[46,0,'VCF LFO: LFO 1'],[49,255*P.fkey,'VCF keyboard tracking'],
     [50,P.famt<0?0:1,'VCF env polarity'],
     [62,lg(P.fA,.001,3),'VCF env attack'],[63,lg(P.fD,.002,12),'VCF env decay'],[64,255*P.fS,'VCF env sustain'],[65,lg(P.fR,.002,12),'VCF env release'],
@@ -3572,7 +3572,7 @@ function dmApplyControl(n,v){
     case 16: dmin.pwmLfo=v===1||v===2; dmPwm(); updLFO(); break;
     case 18: setters.o3l(v?.7:0); break;  case 19: setters.o1l(v?.7:0); break;  case 21: set('vib',100*v/255); break;
     case 25: dmin.pwm=v; dmPwm(); on('pw'); on('pwMod'); break;  case 26: set('o2l',v/255); break;  case 33: set('nzL',v/255); break;
-    case 39: set('fc',dmx(v,40,12000)); break;  case 40: set('hpf',dmx(v,20,1500)); break;  case 41: set('fq',Math.max(.1,20*Math.pow(v/255,2))); break;
+    case 39: set('fc',dmx(v,40,16000)); break;  case 40: set('hpf',dmx(v,20,1500)); break;  case 41: set('fq',Math.max(.1,20*Math.pow(v/255,2))); break;
     case 42: set('famt',(P.famt<0?-1:1)*6*v/255); break;  case 45: set('lfoD',2400*v/255); break;  case 49: set('fkey',v/255); break;
     case 50: setters.famt((v?1:-1)*Math.abs(P.famt)); break;
     case 62: set('fA',dmx(v,.001,3)); break;  case 63: set('fD',dmx(v,.002,12)); break;  case 64: set('fS',v/255); break;  case 65: set('fR',dmx(v,.002,12)); break;
