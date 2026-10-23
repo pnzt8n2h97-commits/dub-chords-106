@@ -654,7 +654,18 @@ const PRESETS = {
   'Warm pad': {scale:'Natural minor',cSize:'9th',o1w:'sawtooth',o2w:'triangle',o3w:'sine',aA:.6,aD:1.2,aS:.7,aR:2,fc:300,famt:2,fA:1.2,fD:2,fS:.5,fR:2,lfoD:300,lfoR:.2,dFb:.6,rSize:6,rMix:.5,strum:30,chMode:'II'},
   'Pluck pulse': {cSize:'7th',o1w:'square',o2w:'sawtooth',o3w:'sawtooth',aA:.002,aD:.18,aS:0,aR:.25,fc:250,famt:4,fq:7,fA:.001,fD:.2,fS:0,fR:.2,dFb:.75,dMix:.5,chMode:'II'},
   'Deep sweep': {scale:'Phrygian',cSize:'9th',o1w:'sawtooth',o2w:'sawtooth',o3w:'square',aA:.15,aD:2,aS:.6,aR:1.5,fc:200,famt:-3,fq:9,fA:.01,fD:2.5,fS:.6,fR:1.5,lfoW:'triangle',lfoR:.12,lfoD:1200,rSize:5,rMix:.45,chMode:'II'},
-  'Fifths drone': {scale:FREE,chType:'Fifth',o1w:'sawtooth',o2w:'sawtooth',o3w:'triangle',aA:.3,aD:.5,aS:.9,aR:1.2,fc:500,famt:1.5,fA:.4,fD:1,fS:.7,lfoD:500,lfoR:.4,dFb:.8,chMode:'II'}
+  'Fifths drone': {scale:FREE,chType:'Fifth',o1w:'sawtooth',o2w:'sawtooth',o3w:'triangle',aA:.3,aD:.5,aS:.9,aR:1.2,fc:500,famt:1.5,fA:.4,fD:1,fS:.7,lfoD:500,lfoR:.4,dFb:.8,chMode:'II'},
+  // EXCLUSIVE: things this engine does that a Juno-106 can't (three oscillators at once, separate filter and amp envelopes, a reversed filter envelope)
+  'Exclusive · Supersaw Stack': {cSize:'7th',o1w:'sawtooth',o1o:0,o1d:-18,o1l:.7,o2w:'sawtooth',o2o:0,o2d:18,o2l:.7,o3w:'sawtooth',o3o:1,o3d:0,o3l:.45,subW:'square',subL:.25,nzL:0,
+    fc:900,fq:3,famt:2.2,fkey:.4,fA:.01,fD:.6,fS:.4,fR:.8,aA:.02,aD:.8,aS:.8,aR:1.2,lfoD:0,vib:0,pwMod:0,chMode:'II',dMix:.25,dFb:.45,rSize:4,rMix:.35},
+  'Exclusive · Split Envelopes': {cSize:'7th',o1w:'square',o1o:0,o1d:0,o1l:.55,o2w:'sawtooth',o2o:1,o2d:7,o2l:.4,o3w:'triangle',o3o:-1,o3d:0,o3l:.4,subL:0,nzL:0,pw:.35,
+    fc:260,fq:9,famt:4.5,fkey:.5,fA:.001,fD:.25,fS:0,fR:.2,aA:.005,aD:2,aS:.75,aR:1.5,lfoD:0,vib:0,pwMod:0,chMode:'I',dMix:.3,dFb:.55,rSize:3.5,rMix:.3},
+  'Exclusive · Octave Organ': {cSize:'Triad',o1w:'sine',o1o:0,o1d:0,o1l:.35,o2w:'triangle',o2o:1,o2d:2,o2l:.28,o3w:'square',o3o:2,o3d:-2,o3l:.11,subW:'sine',subL:.18,nzL:0,
+    fc:3500,fq:1,famt:.5,fkey:.6,fA:.005,fD:.2,fS:.9,fR:.15,aA:.005,aD:.1,aS:1,aR:.15,lfoW:'sine',lfoR:6,lfoD:0,vib:8,pwMod:0,chMode:'I+II',dMix:.12,dFb:.3,rSize:2.5,rMix:.3},
+  'Exclusive · Reverse Bloom': {cSize:'9th',o1w:'sawtooth',o1o:0,o1d:-9,o1l:.7,o2w:'sawtooth',o2o:0,o2d:9,o2l:.7,o3w:'square',o3o:-1,o3d:0,o3l:.35,pw:.3,subL:0,nzL:0,
+    fc:6000,fq:6,famt:-4,fkey:.3,fA:2.5,fD:3,fS:0,fR:3,aA:1.5,aD:2,aS:.8,aR:4,lfoW:'triangle',lfoR:.15,lfoD:300,vib:0,pwMod:0,chMode:'II',dMix:.2,dFb:.6,rSize:7,rMix:.5},
+  'Exclusive · Quake Bass': {cSize:'Triad',o1w:'sawtooth',o1o:-1,o1d:0,o1l:.56,o2w:'square',o2o:-1,o2d:5,o2l:.42,o3w:'sawtooth',o3o:0,o3d:-4,o3l:.21,subW:'sine',subL:.5,nzL:.06,pw:.5,
+    fc:180,fq:8,famt:3,fkey:.3,fA:.001,fD:.35,fS:.15,fR:.3,aA:.002,aD:.5,aS:.7,aR:.25,lfoD:0,vib:0,pwMod:0,chMode:'Off',dMix:.1,dFb:.3,rSize:2,rMix:.1}
 };
 
 // ---------- arpeggiator & smart groove maker ----------
