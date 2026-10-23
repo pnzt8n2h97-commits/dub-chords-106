@@ -372,6 +372,17 @@
   #beatLed.down.on{background:#ffd27a;box-shadow:0 0 12px #ffd27a,0 0 0 1px #000}
   /* Simple view on a computer, Juno view: the whole panel on ONE line, set out like the Juno-106 front panel (computer only: phones keep their stacked layout). junoFit() zooms it down when the window is too narrow. */
   html.jline body.juno #junoRow{gap:0}
+  /* Main full view (computer, Juno / DeepMind off): synth row and effects row as Juno-style panels, the same size, filling the width (mainFit);
+     the rest folds to click-to-open titles (the jfold rules below). */
+  html.jfold:not(.jline) #rowA,html.jfold:not(.jline) #rowB{flex-wrap:nowrap;justify-content:flex-start;gap:0;background:linear-gradient(#37393d,#2a2c2f);border:1px solid #000;border-radius:5px;padding:16px 10px 14px;box-shadow:inset 0 1px 0 #ffffff22,0 2px 8px #0008;margin-bottom:14px;position:relative}
+  html.jfold:not(.jline) #rowA::before{content:'';position:absolute;left:-1px;right:-1px;top:-7px;height:5px;border-radius:2px;background:linear-gradient(90deg,#e8672a 0 25%,#f2b632 25% 50%,#d6372f 50% 75%,#2f7fc1 75%)}
+  html.jfold:not(.jline) .srow+.srow{border-top:0;padding-top:16px}
+  html.jfold:not(.jline) #rowA .sec,html.jfold:not(.jline) #rowB .sec{border-left:1px solid #55585d;padding:0 12px;flex:0 0 auto;margin:0}
+  html.jfold:not(.jline) #rowA .sec:first-child,html.jfold:not(.jline) #rowB .sec:first-child{border-left:0}
+  html.jfold:not(.jline) #rowA .sec h2,html.jfold:not(.jline) #rowB .sec h2{letter-spacing:.24em;color:#f4f4ef;white-space:nowrap}
+  html.jfold:not(.jline) #rowC{background:linear-gradient(#37393d,#2a2c2f);border:1px solid #000;border-radius:5px;padding:12px 10px;justify-content:flex-start;gap:0;flex-wrap:wrap}
+  html.jfold:not(.jline) #rowC .sec{border-left:1px solid #55585d;padding:0 12px}
+  html.jfold:not(.jline) #rowC .sec:first-child{border-left:0}
   html.jline body.dm #junoRow .jpanel.jdm{flex-wrap:nowrap;width:auto;min-width:0;row-gap:0}   /* DeepMind on one line too */
   /* Full view with Juno / DeepMind on: everything below the panel folds to its title; click a title to open or close it. REC / PACK and the keyboard stay. */
   html.jfold #rowC .sec>h2,html.jfold #junoRow .jsend>h3{cursor:pointer;user-select:none;-webkit-user-select:none}
@@ -985,7 +996,7 @@ function addControl(target,d){
 const scaleGrp=document.getElementById('scaleGrp');
 TOPDEFS.forEach(d=>addControl({top:scaleGrp,row:scaleGrp},d));
 const rowA=document.getElementById('rowA'), rowB=document.getElementById('rowB'), rowC=document.getElementById('rowC');
-const ROWA=new Set(['LFO','PWM','DCO 1','DCO 2','DCO 3','Sub / Noise','Chorus']);
+const ROWA=new Set(['LFO','PWM','DCO 1','DCO 2','DCO 3','Sub / Noise','HPF','VCF','Filter env','VCA env']);   // row B: the effects
 const ROWC=new Set(['Voice','Tune','Bender','Mod wheel','Out','Sidechain']);
 SECTIONS.forEach(([title,cls,defs])=>{
   const s=document.createElement('div'); s.className='sec '+cls;
@@ -1116,8 +1127,26 @@ function junoFit(){
   if(full)fit();     // Full view: the page height changed
 }
 // Full view: the one-line look and the folding follow Juno / DeepMind view (Simple view always has the one-line look, and no folding)
-function updJline(on){ const de=document.documentElement; if(PHONE)return; de.classList.toggle('jline',on); de.classList.toggle('jfold',on); }
-document.addEventListener('click',e=>{ if(!document.documentElement.classList.contains('jfold'))return; const h=e.target.closest&&e.target.closest('#rowC .sec>h2, #junoRow .jsend>h3'); if(!h)return; h.parentElement.classList.toggle('open'); fit(); });
+function updJline(on){ const de=document.documentElement; if(PHONE)return; de.classList.toggle('jline',on); de.classList.add('jfold'); placeSections(on); }
+// Sidechain sits with the effects in the main view, and back in the lower row in Juno / DeepMind view (where the synth and effect rows are hidden)
+let scMark=null;
+function placeSections(jv){ if(PHONE)return; const sc=[...document.querySelectorAll('#grid .sec')].find(x=>x.dataset.t==='Sidechain'); if(!sc)return;
+  if(!scMark){ scMark=document.createComment('sidechain'); sc.parentNode.insertBefore(scMark,sc); }
+  if(jv){ if(sc.parentNode!==scMark.parentNode)scMark.parentNode.insertBefore(sc,scMark); } else if(sc.parentNode!==rowB)rowB.appendChild(sc); }
+// Main full view: both panel rows get ONE zoom, as big as fills the width while the page still fits the screen height; the effects spread out to the same width.
+function mainFit(){
+  const de=document.documentElement, rows=[rowA,rowB];
+  rows.forEach(r=>{ r.style.zoom=''; r.style.width=''; });
+  if(PHONE||!de.classList.contains('jfold')||de.classList.contains('jline')){ fit(); return; }
+  const gw=document.getElementById('grid').clientWidth;
+  rowA.style.width='max-content'; const natural=rowA.scrollWidth; rowA.style.width='';
+  const set=z=>{ rows.forEach(r=>{ r.style.zoom=Math.abs(z-1)>.001?z.toFixed(3):''; r.style.width=((gw-2)/z)+'px'; }); rowB.style.justifyContent='space-between'; fit(); };
+  const fits=z=>{ set(z); return de.scrollHeight<=innerHeight+1; };
+  let hi=Math.max(.5,Math.min(2,(gw-2)/Math.max(1,natural))), lo=.5;
+  if(fits(hi))return; for(let i=0;i<7;i++){ const m=(lo+hi)/2; if(fits(m))lo=m; else hi=m; } set(lo);
+}
+addEventListener('resize',()=>mainFit());
+document.addEventListener('click',e=>{ if(!document.documentElement.classList.contains('jfold'))return; const h=e.target.closest&&e.target.closest('#rowC .sec>h2, #junoRow .jsend>h3'); if(!h)return; h.parentElement.classList.toggle('open'); if(document.documentElement.classList.contains('jline'))fit(); else mainFit(); });
 addEventListener('resize',()=>junoFit());
 const DEFAULTS=JSON.parse(JSON.stringify(P));
 // valid options / ranges per control (used to sanitise saved and imported patches)
@@ -3394,14 +3423,15 @@ function junoRecv(d){
   midiStatus.textContent='Juno 106: '+jin.last;
 }
 function junoSync(){ jsync.forEach(f=>f()); }
-function junoPanel(on){ updJline(on||dm.on); document.body.classList.toggle('juno',on); if(on)junoSync(); fit(); if(PHONE&&on)setTimeout(()=>jrow.scrollIntoView({block:'start'}),50); }
+function junoPanel(on){ updJline(on||dm.on); document.body.classList.toggle('juno',on); if(on)junoSync(); if(on||dm.on)fit(); else mainFit(); if(PHONE&&on)setTimeout(()=>jrow.scrollIntoView({block:'start'}),50); }
 // Both views get the same natural width (the wider of the two), so switching never changes the scale or the space the page uses
 function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.minWidth=''; synthEl.style.transform='none';
   const cl=document.body.classList, wasJ=cl.contains('juno'), wasD=cl.contains('dm'); let w=0;
-  const de=document.documentElement, wasL=de.classList.contains('jline'); de.classList.remove('jline','jfold');   // measure the normal layout
+  const de=document.documentElement, wasL=de.classList.contains('jline'), wasF=de.classList.contains('jfold'); de.classList.remove('jline','jfold');   // measure the normal layout
+  [rowA,rowB].forEach(r=>{ r.style.zoom=''; r.style.width=''; });
   [[0,0],[1,0],[1,1]].forEach(([j,d])=>{ cl.toggle('juno',!!j); cl.toggle('dm',!!d); w=Math.max(w,synthEl.offsetWidth); }); cl.toggle('juno',wasJ); cl.toggle('dm',wasD);
-  if(wasL){ de.classList.add('jline','jfold'); }
-  synthEl.style.width=(w+80)+'px'; document.body.dataset.locked='1'; fit(); }   // +80: headroom for text that grows later (chord name, status lines)
+  if(wasL)de.classList.add('jline'); if(wasF)de.classList.add('jfold');
+  synthEl.style.width=(w+80)+'px'; document.body.dataset.locked='1'; fit(); if(!wasL)mainFit(); }   // +80: headroom for text that grows later (chord name, status lines)
    // a fixed width: later text changes can't move the scale
 function junoSet(on){
   if(on===juno.on)return;
@@ -3539,7 +3569,7 @@ function dmRecvCC(d){
   if(dmApplyControl(n,val)){ junoSync(); const t=DM_LABELS[n]+' = '+val+'  (channel '+((d[0]&15)+1)+')'; jui.recv.textContent='From the DeepMind: '+t; midiStatus.textContent='DeepMind: '+t; }
   return true;
 }
-function dmPanel(on){ updJline(on||juno.on); const cl=document.body.classList; cl.toggle('dm',on); cl.toggle('juno',on); if(on){ junoSync(); linkMode('dm'); } fit(); }
+function dmPanel(on){ updJline(on||juno.on); const cl=document.body.classList; cl.toggle('dm',on); cl.toggle('juno',on); if(on){ junoSync(); linkMode('dm'); } if(on||juno.on)fit(); else mainFit(); }
 function dmSet(on){
   if(on===dm.on)return;
   if(on&&juno.on)junoSet(false);
@@ -3729,6 +3759,7 @@ function simpleFit(){
 let simpleFitT=0; const simpleFitSoon=()=>{ clearTimeout(simpleFitT); simpleFitT=setTimeout(simpleFit,60); };
 addEventListener('resize',simpleFitSoon); document.addEventListener('click',simpleFitSoon,true); document.addEventListener('change',simpleFitSoon,true);
 addEventListener('resize',()=>{ fit(); if(PHONE&&keyEls.length!==keysFor())refreshKeys(); }); addEventListener('orientationchange',()=>setTimeout(fit,250)); fit(); simpleFit(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(simpleFit);
+if(!PHONE){ document.documentElement.classList.add('jfold'); placeSections(false); }
 setTimeout(()=>{ try{lockWidth()}catch(e){} },0); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ if(!document.body.dataset.locked){ try{lockWidth()}catch(e){} } });
 
 // ---------- scope ----------
