@@ -2463,8 +2463,7 @@ ccTemplateSel.onchange=()=>{
   ccTpl=ccTemplateSel.value; midiMap={}; Object.entries(t.map).forEach(([cc,k])=>{ if(ctl[k]&&cc!=64)midiMap[cc]=k; });
   saveMap(); markMapped(); learnNote.textContent=t.name.split(' (')[0]+' map loaded'; ccTemplateSel.blur();
   if(t.quick)learnNote.textContent=t.name.split(' (')[0]+' ready';
-  if(ccTpl==='vci400'&&!autoPick)vciGreet();      // picked by hand: light it up (auto-detect does its own)
-  if(ccTpl==='impulse'&&!autoPick)impulseHello();   // picked by hand: "DUB CHORDS" on its screen
+  if(!autoPick&&ccTpl!=='standard'&&ccTpl!=='custom')deviceGreet(ccTpl);      // picked by hand: its hello (auto-detect does its own)
 };
 // Choosing the Vestax lights its pads; MIDI is switched on first if needed. Choosing it again (it was already selected) lights it again too.
 // Novation Impulse: "DUB CHORDS" on its screen as a hello. Unofficial: the text-display SysEx (F0 00 20 29 67 08 <ascii> F7) comes from a reverse-engineered
@@ -2476,9 +2475,47 @@ async function impulseHello(){
     acc.outputs.forEach(o=>{ if(/impulse/i.test(o.name||'')){ try{ o.send(msg); }catch(e){} } });
   }catch(e){}
 }
-ccTemplateSel.addEventListener('reselect',()=>{ if(ccTpl==='impulse')impulseHello(); });
-function vciGreet(){ (midiAccessMain?Promise.resolve():enableMidi()).then(()=>{ if(midiAccessMain)vciHello(); }); }
-ccTemplateSel.addEventListener('reselect',()=>{ if(ccTpl==='vci400')vciGreet(); });
+function vciGreet(){ deviceGreet('vci400'); }
+// HELLO FOR EVERY CONTROLLER: the on-screen keyboard always sweeps; devices whose lights can be reached light up too. Only temporary light messages
+// are sent, never anything that is saved on the device. Experimental except the Vestax (the only one tested on hardware).
+function screenHello(){ keyEls.forEach((el,i)=>{ setTimeout(()=>el.classList.add('act'),i*28); setTimeout(()=>el.classList.remove('act'),i*28+260); }); }
+const outsNamed=re=>midiAccessMain?[...midiAccessMain.outputs.values()].filter(o=>re.test(o.name||'')):[];
+// Novation Launchkey MK3 / Mini MK3 (Novation programmer's reference): enter DAW mode (9F 0C 7F), light the Session pads (notes 96-103 and 112-119 on
+// channel 1, velocity = palette colour), then dark again and back out of DAW mode (9F 0C 00).
+function launchkeyHello(){
+  const outs=outsNamed(/launchkey/i); if(!outs.length)return; const tx=d=>outs.forEach(o=>{ try{ o.send(d); }catch(e){} });
+  const pads=[96,97,98,99,100,101,102,103,112,113,114,115,116,117,118,119], col=[5,9,13,21,37,45,53,3];
+  tx([0x9F,0x0C,0x7F]);
+  pads.forEach((n,i)=>setTimeout(()=>tx([0x90,n,col[i%8]]),60+(i%8)*45));
+  setTimeout(()=>{ pads.forEach(n=>tx([0x90,n,0])); tx([0x9F,0x0C,0x00]); },1100);
+}
+// Arturia MiniLab 3 (community-found SysEx): temporary pad colour F0 00 20 6B 7F 42 02 m 16 id R G B F7, pads 1-8 = id 04-0B. Sent for all three
+// modes (m = 00 user, 01 Arturia, 02 DAW); temporary colours clear on their own when the mode or bank changes.
+async function minilabHello(){
+  try{ const acc=(jmidi.access&&jmidi.access.sysexEnabled)?jmidi.access:await navigator.requestMIDIAccess({sysex:true});
+    const outs=[...acc.outputs.values()].filter(o=>/minilab/i.test(o.name||'')); if(!outs.length)return;
+    const tx=d=>outs.forEach(o=>{ try{ o.send(d); }catch(e){} }), rgb=[[127,0,0],[127,40,0],[127,100,0],[0,127,0],[0,127,127],[0,0,127],[80,0,127],[127,127,127]];
+    const set=(pad,c)=>[0,1,2].forEach(m=>tx([0xF0,0x00,0x20,0x6B,0x7F,0x42,0x02,m,0x16,0x04+pad,...c,0xF7]));
+    rgb.forEach((c,i)=>setTimeout(()=>set(i,c),i*60)); setTimeout(()=>{ for(let i=0;i<8;i++)set(i,[0,0,0]); },1100);
+  }catch(e){}
+}
+// Korg nanoKONTROL2: its buttons only follow the computer when LED Mode is "External" (Korg Kontrol Editor); then CC 127 / 0 on each button lights it.
+// In the factory LED mode these messages are simply ignored.
+function nanoHello(){
+  const outs=outsNamed(/nano\s*kontrol/i); if(!outs.length)return; const tx=d=>outs.forEach(o=>{ try{ o.send(d); }catch(e){} });
+  const cols=[0,1,2,3,4,5,6,7].map(i=>[32+i,48+i,64+i]);     // solo / mute / rec of each channel strip
+  cols.forEach((c,i)=>setTimeout(()=>c.forEach(cc=>tx([0xB0,cc,127])),i*70)); setTimeout(()=>cols.flat().forEach(cc=>tx([0xB0,cc,0])),1000);
+}
+function deviceHello(tpl){
+  screenHello();
+  if(tpl==='vci400'){ Object.keys(vciLit).forEach(k=>delete vciLit[k]); vciHello(); }
+  else if(tpl==='impulse')impulseHello();
+  else if(tpl==='lkmk3'||tpl==='lkmini3')launchkeyHello();
+  else if(tpl==='minilab3')minilabHello();
+  else if(tpl==='nano2')nanoHello();
+}
+function deviceGreet(tpl){ (midiAccessMain?Promise.resolve():enableMidi()).then(()=>deviceHello(tpl)); }
+ccTemplateSel.addEventListener('reselect',()=>deviceGreet(ccTpl));
 mapReset.onclick=()=>{ try{localStorage.removeItem(MAP_KEY)}catch(e){} loadMap(); knobModeSel.value=knobMode; ccTemplateSel.value=ccTpl; markMapped(); learnNote.textContent='CC map reset'; mapReset.blur(); };
 loadMap(); knobModeSel.value=knobMode; ccTemplateSel.value=ccTpl; markMapped();
 // Auto-detect: match the names the browser reports for the plugged-in inputs against the controllers in the list.
@@ -2487,7 +2524,7 @@ let ccManual=ccTpl!=='standard', autoPick=false; const seenIn=new Set();
 const CC_DETECT=[[/deepmind/i,'deepmind'],[/mpk\s*mini\s*(plus|\+)/i,'mpkplus'],[/mpk\s*mini/i,'mpkmini3'],[/mpk\s*249/i,'mpk249'],[/minilab\s*3/i,'minilab3'],
   [/beatstep/i,'beatstep'],[/impulse/i,'impulse'],[/\bmpc\b/i,'mpc'],[/\bfm[\s-]?1\b/i,'fm1'],[/vci[\s-]*400/i,'vci400'],[/keystep\s*pro/i,'keystepro'],[/keylab|essential/i,'keylab3'],[/launchkey\s*mini/i,'lkmini3'],[/launchkey/i,'lkmk3'],[/nano\s*kontrol\s*2/i,'nano2'],[/oxygen\s*pro/i,'oxygen'],[/oxygen\s*49|oxy\s*49/i,'oxy49'],
   [/kontrol\s*s\d/i,'nikk3'],[/\bvi\s*(49|61)\b/i,'vi49'],[/impact\s*lx/i,'lx49'],[/juno/i,'juno106']];
-function greetSoon(tpl){ setTimeout(()=>{ if(tpl==='vci400'){ Object.keys(vciLit).forEach(k=>delete vciLit[k]); vciHello(); } if(tpl==='impulse')impulseHello(); },400); }   // after a re-plug the lights start from dark
+function greetSoon(tpl){ setTimeout(()=>deviceHello(tpl),400); }   // the output port can appear a moment after the input
 function detectController(inputs){
   // A device that was unplugged is forgotten, so plugging it back in counts as new (and gets its hello again)
   const live=new Set(); inputs.forEach(inp=>{ if(!inp.state||inp.state==='connected')live.add(inp.id); });
