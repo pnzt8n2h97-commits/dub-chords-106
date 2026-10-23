@@ -597,13 +597,14 @@ const SECTIONS = [
     {k:'rDamp',label:'Damp',min:500,max:14000,log:true,v:4000,fmt:v=>Math.round(v)+'Hz',on:()=>queueIR()},
     {k:'rMix',label:'Send',min:0,max:1,step:.01,v:.35,on:()=>nodes.rSend&&(nodes.rSend.gain.value=P.rMix)},
     {t:'fxon',fk:'rMix',label:'Reverb',on:()=>nodes.rSend&&(nodes.rSend.gain.value=P.rMix)}]],
-  ['Flanger','d',[
+  ['Flanger / Phaser','d',[
+    {k:'flMode',label:'Type',t:'sel',opts:['Phaser','Flanger'],v:'Phaser',on:()=>updFlanger()},
     {k:'flSync',label:'Sync',t:'sel',opts:['Free','1/4','1/2','1 bar','2 bars','4 bars','8 bars'],v:'2 bars',on:()=>updFlanger()},
     {k:'flRate',label:'Rate',min:.02,max:5,log:true,v:.2,fmt:v=>v.toFixed(2)+'Hz',on:()=>updFlanger()},
     {k:'flDepth',label:'Depth',min:0,max:1,step:.01,v:.7,on:()=>updFlanger()},
     {k:'flFb',label:'Feedbk',min:-.9,max:.9,step:.01,v:.5,on:()=>updFlanger()},
     {k:'flMix',label:'Mix',min:0,max:1,step:.01,v:0,on:()=>updFlanger()},
-    {t:'fxon',fk:'flMix',label:'Flanger',on:()=>updFlanger()}]],
+    {t:'fxon',fk:'flMix',label:'Sweep',on:()=>updFlanger()}]],
   ['Voice','',[
     {k:'vmode',label:'Mode',t:'sel',opts:['Poly 1','Poly 2','Unison'],v:'Poly 1'},
     {k:'porta',label:'Porta',min:0,max:2,step:.01,v:0,fmt:v=>v.toFixed(2)+'s'}]],
@@ -1100,7 +1101,7 @@ const DEFAULTS=JSON.parse(JSON.stringify(P));
 const OPTMAP={}, RANGE={}, ALIAS={};
 [...TOPDEFS,...SECTIONS.flatMap(sec=>sec[2]),...ARPDEFS].filter(d=>d.k).forEach(d=>{ if(d.opts)OPTMAP[d.k]=d.opts; if(d.alias)ALIAS[d.k]=d.alias; if(d.min!==undefined)RANGE[d.k]=[d.min,d.max]; });
 // performance settings that patches/presets never overwrite
-const PERF=['vmode','porta','tune','bendDco','bendVcf','modVib','modVcf','bpm','flSync','flRate','flDepth','flFb','flMix','scOn','scPat','scTarget','scDepth','scAtk','scRel',...ARPDEFS.map(d=>d.k)];   // tempo + arp settings too
+const PERF=['vmode','porta','tune','bendDco','bendVcf','modVib','modVcf','bpm','flMode','flSync','flRate','flDepth','flFb','flMix','scOn','scPat','scTarget','scDepth','scAtk','scRel',...ARPDEFS.map(d=>d.k)];   // tempo + arp settings too
 const withoutKeys=(o,ks)=>{const c=Object.assign({},o);ks.forEach(k=>delete c[k]);return c};
 
 function applyParamsRaw(set){
@@ -1703,8 +1704,8 @@ function ensureAudio(){
   { const N=4097, k=.45, top=.5, c=new Float32Array(N); for(let i=0;i<N;i++){ const x=i/(N-1)*2-1, a=Math.abs(x); c[i]=Math.sign(x)*(a<=k?a:k+(top-k)*Math.tanh((a-k)/(top-k))); } n.lim.curve=c; }
   n.duck.connect(n.comp); n.comp.connect(n.limPre); n.limPre.connect(n.lim); n.lim.connect(n.limPost); n.limPost.connect(n.analyser); n.analyser.connect(ctx.destination);   // n.duck: sidechain, whole output
 
-  n.synth=ctx.createGain(); n.bus=ctx.createGain(); n.flDry=ctx.createGain(); n.bus.connect(n.flDry); n.flDry.connect(n.master);
-  n.flWet=ctx.createGain(); n.flWet.gain.value=0; n.flWet.connect(n.master); loadFlanger();   // flanger: wet path beside the dry one (see loadFlanger)
+  n.synth=ctx.createGain(); n.bus=ctx.createGain(); n.flDry=ctx.createGain(); n.bus.connect(n.flDry); n.post=ctx.createGain(); n.flDry.connect(n.post); n.post.connect(n.master);
+  n.flWet=ctx.createGain(); n.flWet.gain.value=0; n.flWet.connect(n.post); loadFlanger();   // flanger / phaser sits before the delay and reverb: n.post (dry + wet) feeds the master and both sends
   loadVCF();
   n.fcBus=ctx.createConstantSource(); n.fcBus.offset.value=1200*Math.log2(P.fc/VREF); n.fcBus.start();   // Freq slider, live
   // global high-pass (Juno HPF) sits between the voices and the chorus
@@ -1715,7 +1716,7 @@ function ensureAudio(){
   // stereo delay: two delay lines (L/R), each with tone filters, self-feedback and cross-feedback.
   // Mono = left line only, centred. Stereo = independent L/R times. Ping-pong = echoes bounce L -> R -> L.
   n.dSend=ctx.createGain(); n.dOut=ctx.createGain();
-  n.bus.connect(n.dSend);
+  n.post.connect(n.dSend);
   n.dSide=[0,1].map(()=>{
     const inG=ctx.createGain(), del=ctx.createDelay(5), lp=ctx.createBiquadFilter(), hp=ctx.createBiquadFilter();
     lp.type='lowpass'; hp.type='highpass'; hp.frequency.value=180;
@@ -1729,7 +1730,7 @@ function ensureAudio(){
 
   n.rSend=ctx.createGain(); n.rSend.gain.value=P.rMix; n.rIn=ctx.createGain(); n.conv=ctx.createConvolver(); n.rOut=ctx.createGain(); n.rOut.gain.value=.8;
   n.dToR=ctx.createGain(); n.dToR.gain.value=.5;
-  n.bus.connect(n.rSend); n.rSend.connect(n.rIn); n.dOut.connect(n.dToR); n.dToR.connect(n.rIn);
+  n.post.connect(n.rSend); n.rSend.connect(n.rIn); n.dOut.connect(n.dToR); n.dToR.connect(n.rIn);
   n.rIn.connect(n.conv); n.conv.connect(n.rOut); n.rOut.connect(n.master);
   makeIR();
 
@@ -1927,20 +1928,39 @@ function makeVCF(){
 function updRes(){ if(ctx){ const k=resK(P.fq); liveVCF.forEach(v=>v.setRes(k)); } }
 function updCut(){ if(ctx&&nodes.fcBus)nodes.fcBus.offset.setTargetAtTime(1200*Math.log2(P.fc/VREF),ctx.currentTime,.015); }
 
-// ---------- FLANGER (BPM aware) ----------
-// A short modulated delay with feedback, mixed with the dry sound: the classic jet sweep. It runs as an AudioWorklet so the feedback loop can be
+// ---------- FLANGER / PHASER (BPM aware) ----------
+// PHASER: six swept first-order all-pass stages per side with feedback, mixed with the dry sound: the smooth, watery dub swirl (the kind of sound
+// associated with the Mu-Tron Bi-Phase). The notches sweep between 150 Hz and up to about 5 kHz (Depth). FLANGER: a short modulated delay with feedback: the jet sweep.
+// Both sit BEFORE the delay and reverb, so echoes and the reverb tail swirl too. It runs as an AudioWorklet so the feedback loop can be
 // shorter than one render block (built-in delays in a loop can't go under ~3 ms). Synced, one sweep (up and back) lasts the chosen note length and
 // its phase is locked to the beat grid (beatAnchor), so it lines up with the bars. Free uses Rate in Hz. Off (Mix 0): the worklet outputs silence
 // and the dry gain is exactly 1, so the sound is unchanged.
 const FL_SRC = `
 class DubFlanger extends AudioWorkletProcessor{
   constructor(){ super(); this.N=Math.ceil(sampleRate*.02); this.b=[new Float32Array(this.N),new Float32Array(this.N)]; this.w=0;
-    this.on=false; this.rate=.2; this.depth=.7; this.fb=.5; this.anchor=0; this.port.onmessage=e=>{ if(e.data.on&&!this.on){ this.b[0].fill(0); this.b[1].fill(0); } Object.assign(this,e.data); }; }
+    this.on=false; this.mode='Phaser'; this.rate=.2; this.depth=.7; this.fb=.5; this.anchor=0;
+    this.ap=[new Float32Array(12),new Float32Array(12)]; this.last=[0,0]; this.a=[0,0];
+    this.port.onmessage=e=>{ if(e.data.on&&!this.on){ this.b[0].fill(0); this.b[1].fill(0); this.ap[0].fill(0); this.ap[1].fill(0); this.last=[0,0]; } Object.assign(this,e.data); }; }
   process(inputs,outputs){
     const o=outputs[0]; if(!o||!o[0])return true;
     if(!this.on){ for(const ch of o)ch.fill(0); return true; }
     const i0=inputs[0]||[], L=i0[0], R=i0[1]||i0[0], n=o[0].length, N=this.N, sr=sampleRate;
     const minD=.0003*sr, span=(.0002+.0068*this.depth)*sr, fb=this.fb;
+    if(this.mode==='Phaser'){
+      const fLo=150, oct=Math.log2(Math.min(5000,fLo*Math.pow(2,.5+5*this.depth))/fLo), k=Math.PI/sr, fbp=fb*.85;
+      for(let s=0;s<n;s++){
+        if((s&15)===0){ let ph=((currentTime+s/sr-this.anchor)*this.rate)%1; if(ph<0)ph+=1;
+          for(let c=0;c<2;c++){ let p=ph+(c?.12:0); p-=Math.floor(p); const tri=p<.5?p*2:2-p*2;
+            const t=Math.tan(k*fLo*Math.pow(2,oct*tri)); this.a[c]=(t-1)/(t+1); } }
+        for(let c=0;c<2;c++){
+          const x=c?(R?R[s]:0):(L?L[s]:0), a=this.a[c], st=this.ap[c];
+          let v=x+fbp*this.last[c]; v=v>1.5?1.5:v<-1.5?-1.5:v;
+          for(let j=0;j<6;j++){ const y=a*v+st[2*j]-a*st[2*j+1]; st[2*j]=v; st[2*j+1]=y; v=y; }    // first-order all-pass: y = a*x + x[n-1] - a*y[n-1]
+          this.last[c]=v; if(o[c])o[c][s]=v;
+        }
+      }
+      return true;
+    }
     for(let s=0;s<n;s++){
       let ph=((currentTime+s/sr-this.anchor)*this.rate)%1; if(ph<0)ph+=1;
       for(let c=0;c<2;c++){
@@ -1978,7 +1998,7 @@ function updFlanger(){
   nodes.flWet.gain.setTargetAtTime(on?.5*m:0,now,.03);
   if(!nodes.flNode)return;
   clearTimeout(flOffT);
-  const msg={rate:flRateHz(),depth:P.flDepth,fb:P.flFb,anchor:beatAnchor!=null?beatAnchor:0};
+  const msg={mode:P.flMode,rate:flRateHz(),depth:P.flDepth,fb:P.flFb,anchor:beatAnchor!=null?beatAnchor:0};
   if(on)nodes.flNode.port.postMessage(Object.assign(msg,{on:true}));
   else{ nodes.flNode.port.postMessage(msg); flOffT=setTimeout(()=>{ if(!(P.flMix>.001))nodes.flNode.port.postMessage({on:false}); },200); }   // wet fades first, then the worklet rests
 }
