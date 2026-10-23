@@ -2383,6 +2383,7 @@ const CC_TEMPLATES={
   impulse:{name:'Novation Impulse 25 / 49 / 61 (knobs: filter, envelope, LFO)',map:{},quick:true},
   mpc:{name:'Akai MPC Live / One / X / Key (MIDI Control Mode; knobs: filter, envelope, LFO)',map:{},quick:true},
   fm1:{name:'M-VAVE FM-1 (as a MIDI keyboard; knobs: filter, envelope, LFO)',map:{},quick:true},
+  maschine:{name:'Native Instruments Maschine (MIDI mode; knobs: filter, envelope, LFO)',map:{},quick:true},
   vci400:{name:'Vestax VCI-400 (DJ controller: EQ / filter / gain knobs, faders, FX knobs, master)',map:{16:'fc',14:'fq',13:'famt',15:'lfoR',12:'chMix',17:'aS',18:'aR',1:'dMix',2:'dFb',3:'rMix',4:'dTone',43:'vol'}},
   custom:{name:'Custom (learned)',map:null}
 };
@@ -2522,7 +2523,7 @@ loadMap(); knobModeSel.value=knobMode; ccTemplateSel.value=ccTpl; markMapped();
 // Only acts on inputs it has not seen yet, and never overrides a controller you picked (or saved) yourself.
 let ccManual=ccTpl!=='standard', autoPick=false; const seenIn=new Set();
 const CC_DETECT=[[/deepmind/i,'deepmind'],[/mpk\s*mini\s*(plus|\+)/i,'mpkplus'],[/mpk\s*mini/i,'mpkmini3'],[/mpk\s*249/i,'mpk249'],[/minilab\s*3/i,'minilab3'],
-  [/beatstep/i,'beatstep'],[/impulse/i,'impulse'],[/\bmpc\b/i,'mpc'],[/\bfm[\s-]?1\b/i,'fm1'],[/vci[\s-]*400/i,'vci400'],[/keystep\s*pro/i,'keystepro'],[/keylab|essential/i,'keylab3'],[/launchkey\s*mini/i,'lkmini3'],[/launchkey/i,'lkmk3'],[/nano\s*kontrol\s*2/i,'nano2'],[/oxygen\s*pro/i,'oxygen'],[/oxygen\s*49|oxy\s*49/i,'oxy49'],
+  [/beatstep/i,'beatstep'],[/impulse/i,'impulse'],[/\bmpc\b/i,'mpc'],[/\bfm[\s-]?1\b/i,'fm1'],[/maschine/i,'maschine'],[/vci[\s-]*400/i,'vci400'],[/keystep\s*pro/i,'keystepro'],[/keylab|essential/i,'keylab3'],[/launchkey\s*mini/i,'lkmini3'],[/launchkey/i,'lkmk3'],[/nano\s*kontrol\s*2/i,'nano2'],[/oxygen\s*pro/i,'oxygen'],[/oxygen\s*49|oxy\s*49/i,'oxy49'],
   [/kontrol\s*s\d/i,'nikk3'],[/\bvi\s*(49|61)\b/i,'vi49'],[/impact\s*lx/i,'lx49'],[/juno/i,'juno106']];
 function greetSoon(tpl){ setTimeout(()=>deviceHello(tpl),400); }   // the output port can appear a moment after the input
 function detectController(inputs){
