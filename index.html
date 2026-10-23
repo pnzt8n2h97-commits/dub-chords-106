@@ -3269,8 +3269,12 @@ function junoTranslate(p){
   if(layers||osc.filter(x=>x.o===main).length>(saw&&pulse?2:1))gone.push('extra oscillator layers');
   if(osc.some(x=>Math.abs(x.d)>2))gone.push('detune between oscillators');
   Object.assign(q,{o1w:'sawtooth',o1l:saw?.7:0,o2w:'square',o2l:pulse?.7:0,o3l:0,o1o:clamp(main,-1,1),o2o:clamp(main,-1,1),o3o:0,o1d:0,o2d:0,o3d:0,subL:sub});
-  const e=[['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']]; if(e.some(([f,a])=>!near(p[f]+.02,p[a]+.02)))gone.push('a separate filter envelope (the 106 has one ADSR for both)');
-  Object.assign(q,{fA:p.aA,fD:p.aD,fS:p.aS,fR:p.aR});
+  const e=[['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']], split=e.some(([f,a])=>!near(p[f]+.02,p[a]+.02));
+  // One ADSR for both. Normally it follows the amp. But when the filter envelope is the point of the patch (a real sweep that moves more than
+  // the held volume) the Juno trick is used instead: the ADSR goes to the filter and the VCA is set to Gate, so the pluck survives and the note holds.
+  const filterLed=split&&Math.abs(p.famt)>=1&&p.aA<=.05&&p.aS>=.6&&p.vcaMode!=='Gate'&&(p.fS<p.aS-.3||p.fD<p.aD*.5);   // only when the volume just opens and holds (a slow swell would be lost)
+  if(filterLed){ Object.assign(q,{aA:p.fA,aD:p.fD,aS:p.fS,aR:p.fR,fA:p.fA,fD:p.fD,fS:p.fS,fR:p.fR,vcaMode:'Gate'}); gone.push('the volume envelope (the 106 trick: the one ADSR shapes the filter, the VCA is on Gate)'); }
+  else{ if(split)gone.push('a separate filter envelope (the 106 has one ADSR for both)'); Object.assign(q,{fA:p.aA,fD:p.aD,fS:p.aS,fR:p.aR}); }
   if(p.lfoW!=='triangle'&&(p.vib>0||p.lfoD>0||p.pwMod>0))gone.push('LFO shape (the 106 has a triangle)'); q.lfoW='triangle';
   if(p.strum>0)gone.push('strum'); q.strum=0;
   Object.assign(q,{chMix:.7,chDepth:1,chRate:1});
