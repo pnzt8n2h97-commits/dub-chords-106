@@ -2487,16 +2487,19 @@ let ccManual=ccTpl!=='standard', autoPick=false; const seenIn=new Set();
 const CC_DETECT=[[/deepmind/i,'deepmind'],[/mpk\s*mini\s*(plus|\+)/i,'mpkplus'],[/mpk\s*mini/i,'mpkmini3'],[/mpk\s*249/i,'mpk249'],[/minilab\s*3/i,'minilab3'],
   [/beatstep/i,'beatstep'],[/impulse/i,'impulse'],[/\bmpc\b/i,'mpc'],[/\bfm[\s-]?1\b/i,'fm1'],[/vci[\s-]*400/i,'vci400'],[/keystep\s*pro/i,'keystepro'],[/keylab|essential/i,'keylab3'],[/launchkey\s*mini/i,'lkmini3'],[/launchkey/i,'lkmk3'],[/nano\s*kontrol\s*2/i,'nano2'],[/oxygen\s*pro/i,'oxygen'],[/oxygen\s*49|oxy\s*49/i,'oxy49'],
   [/kontrol\s*s\d/i,'nikk3'],[/\bvi\s*(49|61)\b/i,'vi49'],[/impact\s*lx/i,'lx49'],[/juno/i,'juno106']];
+function greetSoon(tpl){ setTimeout(()=>{ if(tpl==='vci400'){ Object.keys(vciLit).forEach(k=>delete vciLit[k]); vciHello(); } if(tpl==='impulse')impulseHello(); },400); }   // after a re-plug the lights start from dark
 function detectController(inputs){
-  inputs.forEach(inp=>{ if(seenIn.has(inp.id))return; seenIn.add(inp.id);
+  // A device that was unplugged is forgotten, so plugging it back in counts as new (and gets its hello again)
+  const live=new Set(); inputs.forEach(inp=>{ if(!inp.state||inp.state==='connected')live.add(inp.id); });
+  [...seenIn].forEach(id=>{ if(!live.has(id))seenIn.delete(id); });
+  inputs.forEach(inp=>{ if(!live.has(inp.id)||seenIn.has(inp.id))return; seenIn.add(inp.id);
     const hit=CC_DETECT.find(([re])=>re.test(inp.name||'')); if(!hit)return;
     if(ccManual){                                   // your own (saved) choice stays; if it's this device, it still gets its hello
-      if(hit[1]===ccTpl){ learnNote.textContent='"'+inp.name+'" connected'; if(ccTpl==='vci400')vciHello(); if(ccTpl==='impulse')impulseHello(); }
+      if(hit[1]===ccTpl){ learnNote.textContent='"'+inp.name+'" connected'; greetSoon(ccTpl); }
       return; }
     autoPick=true; try{ ccTemplateSel.value=hit[1]; ccTemplateSel.onchange(); ccTemplateSel.value=hit[1]; }finally{ autoPick=false; }
     if(!/^(juno106|deepmind)$/.test(hit[1]))learnNote.textContent='Detected "'+inp.name+'": '+CC_TEMPLATES[hit[1]].name+(CC_TEMPLATES[hit[1]].quick?' ready':'');
-    if(hit[1]==='vci400')vciHello();
-    if(hit[1]==='impulse')impulseHello();
+    greetSoon(hit[1]);
     ccManual=true; });
 }
 // MIDI input and channel choice: which device and channel play the synth. Both default to everything (All inputs / Omni) and are remembered.
