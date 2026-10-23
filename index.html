@@ -597,6 +597,13 @@ const SECTIONS = [
     {k:'rDamp',label:'Damp',min:500,max:14000,log:true,v:4000,fmt:v=>Math.round(v)+'Hz',on:()=>queueIR()},
     {k:'rMix',label:'Send',min:0,max:1,step:.01,v:.35,on:()=>nodes.rSend&&(nodes.rSend.gain.value=P.rMix)},
     {t:'fxon',fk:'rMix',label:'Reverb',on:()=>nodes.rSend&&(nodes.rSend.gain.value=P.rMix)}]],
+  ['Flanger','d',[
+    {k:'flSync',label:'Sync',t:'sel',opts:['Free','1/4','1/2','1 bar','2 bars','4 bars','8 bars'],v:'2 bars',on:()=>updFlanger()},
+    {k:'flRate',label:'Rate',min:.02,max:5,log:true,v:.2,fmt:v=>v.toFixed(2)+'Hz',on:()=>updFlanger()},
+    {k:'flDepth',label:'Depth',min:0,max:1,step:.01,v:.7,on:()=>updFlanger()},
+    {k:'flFb',label:'Feedbk',min:-.9,max:.9,step:.01,v:.5,on:()=>updFlanger()},
+    {k:'flMix',label:'Mix',min:0,max:1,step:.01,v:0,on:()=>updFlanger()},
+    {t:'fxon',fk:'flMix',label:'Flanger',on:()=>updFlanger()}]],
   ['Voice','',[
     {k:'vmode',label:'Mode',t:'sel',opts:['Poly 1','Poly 2','Unison'],v:'Poly 1'},
     {k:'porta',label:'Porta',min:0,max:2,step:.01,v:0,fmt:v=>v.toFixed(2)+'s'}]],
@@ -907,7 +914,7 @@ function setPlayhead(i){ if(i===arpHead)return; arpHead=i; arpCells.forEach((c,j
 })();
 
 // ---------- UI ----------
-const jfxMem={};
+const jfxMem={flMix:.6};
 function addControl(target,d){
   if(d.t!=='fxon')P[d.k]=d.v;
   if(d.t==='sel'){
@@ -1054,7 +1061,7 @@ const ccTemplateSel=document.getElementById('ccTemplate'), learnBtn=document.get
 // Phone: fold the panels into five cards (one open at a time) and put octave buttons next to the pinned keyboard.
 if(PHONE){
   const GROUPS=[['Oscillators',['lfo','pwm','dco 1','dco 2','dco 3','sub']],['Filter & envelopes',['hpf','vcf','filter env','vca env']],
-    ['Effects',['chorus','dub delay','reverb','sidechain']],['Arp / groove',['arp']],['Performance',['voice','tune','bender','mod wheel','out','midi','audio out']]];
+    ['Effects',['chorus','dub delay','reverb','flanger','sidechain']],['Arp / groove',['arp']],['Performance',['voice','tune','bender','mod wheel','out','midi','audio out']]];
   const secs=[...document.querySelectorAll('#grid .sec')], grid=document.getElementById('grid'), cards=[];
   GROUPS.forEach(([title,keys])=>{
     const card=document.createElement('div'); card.className='grp';
@@ -1093,7 +1100,7 @@ const DEFAULTS=JSON.parse(JSON.stringify(P));
 const OPTMAP={}, RANGE={}, ALIAS={};
 [...TOPDEFS,...SECTIONS.flatMap(sec=>sec[2]),...ARPDEFS].filter(d=>d.k).forEach(d=>{ if(d.opts)OPTMAP[d.k]=d.opts; if(d.alias)ALIAS[d.k]=d.alias; if(d.min!==undefined)RANGE[d.k]=[d.min,d.max]; });
 // performance settings that patches/presets never overwrite
-const PERF=['vmode','porta','tune','bendDco','bendVcf','modVib','modVcf','bpm','scOn','scPat','scTarget','scDepth','scAtk','scRel',...ARPDEFS.map(d=>d.k)];   // tempo + arp settings too
+const PERF=['vmode','porta','tune','bendDco','bendVcf','modVib','modVcf','bpm','flSync','flRate','flDepth','flFb','flMix','scOn','scPat','scTarget','scDepth','scAtk','scRel',...ARPDEFS.map(d=>d.k)];   // tempo + arp settings too
 const withoutKeys=(o,ks)=>{const c=Object.assign({},o);ks.forEach(k=>delete c[k]);return c};
 
 function applyParamsRaw(set){
@@ -1696,7 +1703,8 @@ function ensureAudio(){
   { const N=4097, k=.45, top=.5, c=new Float32Array(N); for(let i=0;i<N;i++){ const x=i/(N-1)*2-1, a=Math.abs(x); c[i]=Math.sign(x)*(a<=k?a:k+(top-k)*Math.tanh((a-k)/(top-k))); } n.lim.curve=c; }
   n.duck.connect(n.comp); n.comp.connect(n.limPre); n.limPre.connect(n.lim); n.lim.connect(n.limPost); n.limPost.connect(n.analyser); n.analyser.connect(ctx.destination);   // n.duck: sidechain, whole output
 
-  n.synth=ctx.createGain(); n.bus=ctx.createGain(); n.bus.connect(n.master);
+  n.synth=ctx.createGain(); n.bus=ctx.createGain(); n.flDry=ctx.createGain(); n.bus.connect(n.flDry); n.flDry.connect(n.master);
+  n.flWet=ctx.createGain(); n.flWet.gain.value=0; n.flWet.connect(n.master); loadFlanger();   // flanger: wet path beside the dry one (see loadFlanger)
   loadVCF();
   n.fcBus=ctx.createConstantSource(); n.fcBus.offset.value=1200*Math.log2(P.fc/VREF); n.fcBus.start();   // Freq slider, live
   // global high-pass (Juno HPF) sits between the voices and the chorus
@@ -1799,6 +1807,7 @@ function fxFlush(){
 }
 function updDelay(instant){
   if(!ctx)return;
+  updFlanger();
   const now=ctx.currentTime, tc=instant?0.001:.12, g=.02;
   const tl=clamp(60/P.bpm*DIVS[P.div],.01,4.9);
   const tr=clamp(60/P.bpm*DIVS[P.divR==='= L'?P.div:P.divR],.01,4.9);
@@ -1917,6 +1926,63 @@ function makeVCF(){
 }
 function updRes(){ if(ctx){ const k=resK(P.fq); liveVCF.forEach(v=>v.setRes(k)); } }
 function updCut(){ if(ctx&&nodes.fcBus)nodes.fcBus.offset.setTargetAtTime(1200*Math.log2(P.fc/VREF),ctx.currentTime,.015); }
+
+// ---------- FLANGER (BPM aware) ----------
+// A short modulated delay with feedback, mixed with the dry sound: the classic jet sweep. It runs as an AudioWorklet so the feedback loop can be
+// shorter than one render block (built-in delays in a loop can't go under ~3 ms). Synced, one sweep (up and back) lasts the chosen note length and
+// its phase is locked to the beat grid (beatAnchor), so it lines up with the bars. Free uses Rate in Hz. Off (Mix 0): the worklet outputs silence
+// and the dry gain is exactly 1, so the sound is unchanged.
+const FL_SRC = `
+class DubFlanger extends AudioWorkletProcessor{
+  constructor(){ super(); this.N=Math.ceil(sampleRate*.02); this.b=[new Float32Array(this.N),new Float32Array(this.N)]; this.w=0;
+    this.on=false; this.rate=.2; this.depth=.7; this.fb=.5; this.anchor=0; this.port.onmessage=e=>{ if(e.data.on&&!this.on){ this.b[0].fill(0); this.b[1].fill(0); } Object.assign(this,e.data); }; }
+  process(inputs,outputs){
+    const o=outputs[0]; if(!o||!o[0])return true;
+    if(!this.on){ for(const ch of o)ch.fill(0); return true; }
+    const i0=inputs[0]||[], L=i0[0], R=i0[1]||i0[0], n=o[0].length, N=this.N, sr=sampleRate;
+    const minD=.0003*sr, span=(.0002+.0068*this.depth)*sr, fb=this.fb;
+    for(let s=0;s<n;s++){
+      let ph=((currentTime+s/sr-this.anchor)*this.rate)%1; if(ph<0)ph+=1;
+      for(let c=0;c<2;c++){
+        let p=ph+(c?.12:0); p-=Math.floor(p); const tri=p<.5?p*2:2-p*2;
+        let rp=this.w-(minD+span*tri); if(rp<0)rp+=N;
+        const i=rp|0, f=rp-i, b=this.b[c], y=b[i]+(b[(i+1)%N]-b[i])*f;
+        const x=c?(R?R[s]:0):(L?L[s]:0), v=x+fb*y;
+        b[this.w]=v>1.5?1.5:v<-1.5?-1.5:v;                    // keeps strong feedback from running away
+        if(o[c])o[c][s]=y;
+      }
+      this.w=this.w+1<N?this.w+1:0;
+    }
+    return true;
+  }
+}
+registerProcessor('dub-flanger',DubFlanger);`;
+const FL_BEATS={'1/4':1,'1/2':2,'1 bar':4,'2 bars':8,'4 bars':16,'8 bars':32};
+let flOffT=null;
+function loadFlanger(){
+  if(!ctx.audioWorklet||typeof AudioWorkletNode==='undefined')return;
+  const make=()=>{ const f=new AudioWorkletNode(ctx,'dub-flanger',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
+    nodes.bus.connect(f); f.connect(nodes.flWet); nodes.flNode=f; updFlanger(); };
+  const tryUrl=url=>ctx.audioWorklet.addModule(url).then(make);
+  let blobUrl=null;
+  try{ blobUrl=URL.createObjectURL(new Blob([FL_SRC],{type:'application/javascript'})); }catch(e){}
+  (blobUrl?tryUrl(blobUrl):Promise.reject())
+    .catch(()=>tryUrl('data:application/javascript;charset=utf-8,'+encodeURIComponent(FL_SRC)))
+    .catch(e=>console.warn('Flanger worklet unavailable',e));
+}
+function flRateHz(){ return P.flSync==='Free'?P.flRate:P.bpm/60/(FL_BEATS[P.flSync]||8); }
+function updFlanger(){
+  if(!ctx||!nodes.flDry)return;
+  const m=P.flMix, on=m>.001&&!!nodes.flNode, now=ctx.currentTime;
+  nodes.flDry.gain.setTargetAtTime(on?1-.5*m:1,now,.03);       // dry and wet meet at equal level at Mix 1: deepest notches, about the same loudness
+  nodes.flWet.gain.setTargetAtTime(on?.5*m:0,now,.03);
+  if(!nodes.flNode)return;
+  clearTimeout(flOffT);
+  const msg={rate:flRateHz(),depth:P.flDepth,fb:P.flFb,anchor:beatAnchor!=null?beatAnchor:0};
+  if(on)nodes.flNode.port.postMessage(Object.assign(msg,{on:true}));
+  else{ nodes.flNode.port.postMessage(msg); flOffT=setTimeout(()=>{ if(!(P.flMix>.001))nodes.flNode.port.postMessage({on:false}); },200); }   // wet fades first, then the worklet rests
+}
+setInterval(()=>{ if(ctx&&nodes.flNode&&P.flMix>.001&&P.flSync!=='Free')updFlanger(); },500);   // keeps the sweep on the beat grid when transport or tempo re-anchors it
 
 // ---------- voices ----------
 // Square / pulse (Juno style): saw(t) - saw(t - d) is a band-limited pulse whose width is d*f.
