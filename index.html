@@ -915,7 +915,7 @@ function setPlayhead(i){ if(i===arpHead)return; arpHead=i; arpCells.forEach((c,j
 })();
 
 // ---------- UI ----------
-const jfxMem={flMix:.6};
+const jfxMem={flMix:.8};
 function addControl(target,d){
   if(d.t!=='fxon')P[d.k]=d.v;
   if(d.t==='sel'){
@@ -1994,8 +1994,9 @@ function flRateHz(){ return P.flSync==='Free'?P.flRate:P.bpm/60/(FL_BEATS[P.flSy
 function updFlanger(){
   if(!ctx||!nodes.flDry)return;
   const m=P.flMix, on=m>.001&&!!nodes.flNode, now=ctx.currentTime;
-  nodes.flDry.gain.setTargetAtTime(on?1-.5*m:1,now,.03);       // dry and wet meet at equal level at Mix 1: deepest notches, about the same loudness
-  nodes.flWet.gain.setTargetAtTime(on?.5*m:0,now,.03);
+  const e=Math.sqrt(m);                                         // square-root curve: the sweep is clearly audible well before Mix 1
+  nodes.flDry.gain.setTargetAtTime(on?1-.5*e:1,now,.03);       // dry and wet meet at equal level at Mix 1: deepest notches, about the same loudness
+  nodes.flWet.gain.setTargetAtTime(on?.5*e:0,now,.03);
   if(!nodes.flNode)return;
   clearTimeout(flOffT);
   const msg={mode:P.flMode,rate:flRateHz(),depth:P.flDepth,fb:P.flFb,anchor:beatAnchor!=null?beatAnchor:0};
