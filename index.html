@@ -2445,8 +2445,19 @@ ccTemplateSel.onchange=()=>{
   saveMap(); markMapped(); learnNote.textContent=t.name.split(' (')[0]+' map loaded'; ccTemplateSel.blur();
   if(t.quick)learnNote.textContent=t.name.split(' (')[0]+' ready';
   if(ccTpl==='vci400'&&!autoPick)vciGreet();      // picked by hand: light it up (auto-detect does its own)
+  if(ccTpl==='impulse'&&!autoPick)impulseHello();   // picked by hand: "DUB CHORDS" on its screen
 };
 // Choosing the Vestax lights its pads; MIDI is switched on first if needed. Choosing it again (it was already selected) lights it again too.
+// Novation Impulse: "DUB CHORDS" on its screen as a hello. Unofficial: the text-display SysEx (F0 00 20 29 67 08 <ascii> F7) comes from a reverse-engineered
+// Impulse driver (github.com/jkl1337/alsa-novation-impulse); it only shows text, nothing is saved. SysEx needs its own MIDI permission; if refused, nothing happens.
+async function impulseHello(){
+  try{
+    const acc=(jmidi.access&&jmidi.access.sysexEnabled)?jmidi.access:await navigator.requestMIDIAccess({sysex:true});
+    const msg=[0xF0,0x00,0x20,0x29,0x67,0x08,...[...'DUB CHORDS'].map(c=>c.charCodeAt(0)&127),0xF7];
+    acc.outputs.forEach(o=>{ if(/impulse/i.test(o.name||'')){ try{ o.send(msg); }catch(e){} } });
+  }catch(e){}
+}
+ccTemplateSel.addEventListener('reselect',()=>{ if(ccTpl==='impulse')impulseHello(); });
 function vciGreet(){ (midiAccessMain?Promise.resolve():enableMidi()).then(()=>{ if(midiAccessMain)vciHello(); }); }
 ccTemplateSel.addEventListener('reselect',()=>{ if(ccTpl==='vci400')vciGreet(); });
 mapReset.onclick=()=>{ try{localStorage.removeItem(MAP_KEY)}catch(e){} loadMap(); knobModeSel.value=knobMode; ccTemplateSel.value=ccTpl; markMapped(); learnNote.textContent='CC map reset'; mapReset.blur(); };
@@ -2463,6 +2474,7 @@ function detectController(inputs){
     autoPick=true; try{ ccTemplateSel.value=hit[1]; ccTemplateSel.onchange(); ccTemplateSel.value=hit[1]; }finally{ autoPick=false; }
     if(!/^(juno106|deepmind)$/.test(hit[1]))learnNote.textContent='Detected "'+inp.name+'": '+CC_TEMPLATES[hit[1]].name+(CC_TEMPLATES[hit[1]].quick?' ready':'');
     if(hit[1]==='vci400')vciHello();
+    if(hit[1]==='impulse')impulseHello();
     ccManual=true; });
 }
 // MIDI input and channel choice: which device and channel play the synth. Both default to everything (All inputs / Omni) and are remembered.
