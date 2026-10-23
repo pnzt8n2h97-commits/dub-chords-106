@@ -2430,7 +2430,11 @@ ccTemplateSel.onchange=()=>{
   const t=CC_TEMPLATES[ccTemplateSel.value]; if(!t||!t.map){ ccTemplateSel.value=ccTpl; return; }
   ccTpl=ccTemplateSel.value; midiMap={}; Object.entries(t.map).forEach(([cc,k])=>{ if(ctl[k]&&cc!=64)midiMap[cc]=k; });
   saveMap(); markMapped(); learnNote.textContent=t.name.split(' (')[0]+' map loaded'; ccTemplateSel.blur();
+  if(ccTpl==='vci400'&&!autoPick)vciGreet();      // picked by hand: light it up (auto-detect does its own)
 };
+// Choosing the Vestax lights its pads; MIDI is switched on first if needed. Choosing it again (it was already selected) lights it again too.
+function vciGreet(){ (midiAccessMain?Promise.resolve():enableMidi()).then(()=>{ if(midiAccessMain)vciHello(); }); }
+ccTemplateSel.addEventListener('reselect',()=>{ if(ccTpl==='vci400')vciGreet(); });
 mapReset.onclick=()=>{ try{localStorage.removeItem(MAP_KEY)}catch(e){} loadMap(); knobModeSel.value=knobMode; ccTemplateSel.value=ccTpl; markMapped(); learnNote.textContent='CC map reset'; mapReset.blur(); };
 loadMap(); knobModeSel.value=knobMode; ccTemplateSel.value=ccTpl; markMapped();
 // Auto-detect: match the names the browser reports for the plugged-in inputs against the controllers in the list.
@@ -3563,7 +3567,7 @@ if(!DEVICE_PHONE){
     let cur=null;
     [...sel.options].forEach(op=>{ if(op.hidden||op.disabled&&!op.value)return; const b=document.createElement('button'); b.type='button'; b.textContent=op.textContent;
       if(op.value===sel.value){ b.classList.add('on'); cur=b; }
-      b.onclick=()=>{ bigPickClose(); if(sel.value!==op.value){ sel.value=op.value; sel.dispatchEvent(new Event('input',{bubbles:true})); sel.dispatchEvent(new Event('change',{bubbles:true})); } };
+      b.onclick=()=>{ bigPickClose(); if(sel.value!==op.value){ sel.value=op.value; sel.dispatchEvent(new Event('input',{bubbles:true})); sel.dispatchEvent(new Event('change',{bubbles:true})); } else sel.dispatchEvent(new Event('reselect')); };   // same choice again: no change, but a 'reselect' for anyone who wants it
       box.appendChild(b); });
     o.addEventListener('mousedown',e=>{ if(e.target===o){ e.preventDefault(); bigPickClose(); } });
     o.addEventListener('keydown',e=>{ const bs=[...box.querySelectorAll('button')], i=bs.indexOf(document.activeElement);
