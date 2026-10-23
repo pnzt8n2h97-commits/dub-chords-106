@@ -371,22 +371,29 @@
   #beatLed.on{background:#ff4a3c;box-shadow:0 0 10px #ff4a3c,0 0 0 1px #000}
   #beatLed.down.on{background:#ffd27a;box-shadow:0 0 12px #ffd27a,0 0 0 1px #000}
   /* Simple view on a computer, Juno view: the whole panel on ONE line, set out like the Juno-106 front panel (computer only: phones keep their stacked layout). junoFit() zooms it down when the window is too narrow. */
-  html.simple body.juno #junoRow{gap:0}
-  html.simple #junoRow .jpanel{flex-wrap:nowrap;width:auto;min-width:0;row-gap:0;align-items:flex-start;padding:14px 8px 12px;background:linear-gradient(#37393d,#2a2c2f);box-shadow:inset 0 1px 0 #ffffff22,inset 0 0 0 1px #0006,0 2px 8px #0008}
-  html.simple #junoRow .jpanel .sec{padding:0 7px;flex:0 0 auto;max-width:none;border-left:1px solid #55585d}
-  html.simple #junoRow .jpanel .sec:first-child{border-left:0}
-  html.simple #junoRow .jpanel .sec h2{font-size:9.5px;letter-spacing:.22em;white-space:nowrap;margin-bottom:10px}
-  html.simple #junoRow .jhpfsec{flex:0 0 auto;border-top:0;padding-top:0}
-  html.simple #junoRow .jhpfsec .btns,html.simple #junoRow .jhpfsec .jhpf{width:34px;flex-direction:column;gap:4px;margin:0}
-  html.simple #junoRow .jhpfsec .jhpf button{flex:none;padding:6px 0;font-size:11px}
-  html.simple #junoRow .jpanel .sl{width:36px}
-  html.simple #junoRow .jpanel .sl .val{font-size:9.5px}
-  html.simple #junoRow .jpanel .sl .lab,html.simple #junoRow .jpanel .sel .lab,html.simple #junoRow .jpanel .btns .lab{font-size:9.5px;letter-spacing:.03em}
-  html.simple #junoRow .jpanel .btns{width:54px}
-  html.simple #junoRow .jpanel .btns button{padding:5px 4px;font-size:10px}
-  html.simple #junoRow .jpanel select{min-width:0;width:64px;padding:4px 3px;font-size:10.5px}
-  html.simple #junoRow .jpanel .jfxb{width:84px;flex:none;margin:0 4px 0 0}
-  html.simple #junoRow .jpanel .jfxb button{width:100%;min-height:0;padding:6px 6px;font-size:10px}
+  html.jline body.juno #junoRow{gap:0}
+  html.jline body.dm #junoRow .jpanel.jdm{flex-wrap:nowrap;width:auto;min-width:0;row-gap:0}   /* DeepMind on one line too */
+  /* Full view with Juno / DeepMind on: everything below the panel folds to its title; click a title to open or close it. REC / PACK and the keyboard stay. */
+  html.jfold #rowC .sec>h2,html.jfold #junoRow .jsend>h3{cursor:pointer;user-select:none;-webkit-user-select:none}
+  html.jfold #rowC .sec>h2::before,html.jfold #junoRow .jsend>h3::before{content:'\25B8\00a0';color:var(--orange)}
+  html.jfold #rowC .sec.open>h2::before,html.jfold #junoRow .jsend.open>h3::before{content:'\25BE\00a0'}
+  html.jfold #rowC .sec:not(.open)>:not(h2){display:none}
+  html.jfold #junoRow .jsend:not(.open)>:not(h3){display:none}
+  html.jline #junoRow .jpanel{flex-wrap:nowrap;width:auto;min-width:0;row-gap:0;align-items:flex-start;padding:14px 8px 12px;background:linear-gradient(#37393d,#2a2c2f);box-shadow:inset 0 1px 0 #ffffff22,inset 0 0 0 1px #0006,0 2px 8px #0008}
+  html.jline #junoRow .jpanel .sec{padding:0 7px;flex:0 0 auto;max-width:none;border-left:1px solid #55585d}
+  html.jline #junoRow .jpanel .sec:first-child{border-left:0}
+  html.jline #junoRow .jpanel .sec h2{font-size:9.5px;letter-spacing:.22em;white-space:nowrap;margin-bottom:10px}
+  html.jline #junoRow .jhpfsec{flex:0 0 auto;border-top:0;padding-top:0}
+  html.jline #junoRow .jhpfsec .btns,html.jline #junoRow .jhpfsec .jhpf{width:34px;flex-direction:column;gap:4px;margin:0}
+  html.jline #junoRow .jhpfsec .jhpf button{flex:none;padding:6px 0;font-size:11px}
+  html.jline #junoRow .jpanel .sl{width:36px}
+  html.jline #junoRow .jpanel .sl .val{font-size:9.5px}
+  html.jline #junoRow .jpanel .sl .lab,html.jline #junoRow .jpanel .sel .lab,html.jline #junoRow .jpanel .btns .lab{font-size:9.5px;letter-spacing:.03em}
+  html.jline #junoRow .jpanel .btns{width:54px}
+  html.jline #junoRow .jpanel .btns button{padding:5px 4px;font-size:10px}
+  html.jline #junoRow .jpanel select{min-width:0;width:64px;padding:4px 3px;font-size:10.5px}
+  html.jline #junoRow .jpanel .jfxb{width:84px;flex:none;margin:0 4px 0 0}
+  html.jline #junoRow .jpanel .jfxb button{width:100%;min-height:0;padding:6px 6px;font-size:10px}
 </style>
 </head>
 <body>
@@ -499,7 +506,7 @@ const DEVICE_PHONE=((matchMedia('(pointer: coarse)').matches||navigator.maxTouch
 const PHONE=(()=>{ const q=new URLSearchParams(location.search).get('phone'); if(q==='1')return true; if(q==='0')return false;
   let v=null; try{ v=localStorage.getItem(VIEW_KEY); }catch(e){} return v==='phone'||(DEVICE_PHONE&&v!=='full'); })();   // v==='phone': the Simple view button on a computer
 document.documentElement.classList.toggle('phone',PHONE);
-document.documentElement.classList.toggle('simple',PHONE&&!DEVICE_PHONE);   // the phone layout on a big screen: fills the window, horizontal
+document.documentElement.classList.toggle('simple',PHONE&&!DEVICE_PHONE); document.documentElement.classList.toggle('jline',PHONE&&!DEVICE_PHONE);   // the phone layout on a big screen: fills the window, horizontal
 "use strict";
 const P = {};
 const setters = {}, ctl = {};   // ctl: slider registry, used by MIDI CC control
@@ -1097,9 +1104,20 @@ if(PHONE){
 }
 // Simple view on a computer: the one-line Juno panel is zoomed down to the window width when it would not fit (Chrome, Safari and current Firefox support zoom).
 function junoFit(){
-  if(!document.documentElement.classList.contains('simple'))return;
-  document.querySelectorAll('#junoRow .jpanel').forEach(p=>{ p.style.zoom=''; if(!p.offsetWidth)return; const z=Math.min(1,(p.parentNode.clientWidth)/Math.max(1,p.scrollWidth)); if(z<.999)p.style.zoom=z.toFixed(3); });
+  const de=document.documentElement;
+  if(!de.classList.contains('jline')){ document.querySelectorAll('#junoRow .jpanel').forEach(p=>{ p.style.zoom=''; p.style.width=''; }); return; }
+  const full=!de.classList.contains('simple');
+  document.querySelectorAll('#junoRow .jpanel').forEach(p=>{ p.style.zoom=''; p.style.width=full?'max-content':''; if(!p.offsetWidth)return;   // full view: measure the content, not the stretched box
+    const zw=(p.parentNode.clientWidth)/Math.max(1,p.scrollWidth);
+    if(!full){ const z=Math.min(1,zw); if(z<.999)p.style.zoom=z.toFixed(3); return; }
+    // Full view: the panel grows (up to 1.8x) to fill the width, as long as the page still fits the screen height
+    let lo=Math.min(1,zw), hi=Math.max(lo,Math.min(1.8,zw)); const set=z=>{ p.style.zoom=Math.abs(z-1)>.001?z.toFixed(3):''; fit(); }, fits=z=>{ set(z); return document.documentElement.scrollHeight<=innerHeight+1; };
+    if(fits(hi))return; for(let i=0;i<7;i++){ const m=(lo+hi)/2; if(fits(m))lo=m; else hi=m; } set(lo); });
+  if(full)fit();     // Full view: the page height changed
 }
+// Full view: the one-line look and the folding follow Juno / DeepMind view (Simple view always has the one-line look, and no folding)
+function updJline(on){ const de=document.documentElement; if(PHONE)return; de.classList.toggle('jline',on); de.classList.toggle('jfold',on); }
+document.addEventListener('click',e=>{ if(!document.documentElement.classList.contains('jfold'))return; const h=e.target.closest&&e.target.closest('#rowC .sec>h2, #junoRow .jsend>h3'); if(!h)return; h.parentElement.classList.toggle('open'); fit(); });
 addEventListener('resize',()=>junoFit());
 const DEFAULTS=JSON.parse(JSON.stringify(P));
 // valid options / ranges per control (used to sanitise saved and imported patches)
@@ -3327,11 +3345,13 @@ function junoRecv(d){
   midiStatus.textContent='Juno 106: '+jin.last;
 }
 function junoSync(){ jsync.forEach(f=>f()); }
-function junoPanel(on){ document.body.classList.toggle('juno',on); if(on)junoSync(); fit(); if(PHONE&&on)setTimeout(()=>jrow.scrollIntoView({block:'start'}),50); }
+function junoPanel(on){ updJline(on||dm.on); document.body.classList.toggle('juno',on); if(on)junoSync(); fit(); if(PHONE&&on)setTimeout(()=>jrow.scrollIntoView({block:'start'}),50); }
 // Both views get the same natural width (the wider of the two), so switching never changes the scale or the space the page uses
 function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.minWidth=''; synthEl.style.transform='none';
   const cl=document.body.classList, wasJ=cl.contains('juno'), wasD=cl.contains('dm'); let w=0;
+  const de=document.documentElement, wasL=de.classList.contains('jline'); de.classList.remove('jline','jfold');   // measure the normal layout
   [[0,0],[1,0],[1,1]].forEach(([j,d])=>{ cl.toggle('juno',!!j); cl.toggle('dm',!!d); w=Math.max(w,synthEl.offsetWidth); }); cl.toggle('juno',wasJ); cl.toggle('dm',wasD);
+  if(wasL){ de.classList.add('jline','jfold'); }
   synthEl.style.width=(w+80)+'px'; document.body.dataset.locked='1'; fit(); }   // +80: headroom for text that grows later (chord name, status lines)
    // a fixed width: later text changes can't move the scale
 function junoSet(on){
@@ -3470,7 +3490,7 @@ function dmRecvCC(d){
   if(dmApplyControl(n,val)){ junoSync(); const t=DM_LABELS[n]+' = '+val+'  (channel '+((d[0]&15)+1)+')'; jui.recv.textContent='From the DeepMind: '+t; midiStatus.textContent='DeepMind: '+t; }
   return true;
 }
-function dmPanel(on){ const cl=document.body.classList; cl.toggle('dm',on); cl.toggle('juno',on); if(on){ junoSync(); linkMode('dm'); } fit(); }
+function dmPanel(on){ updJline(on||juno.on); const cl=document.body.classList; cl.toggle('dm',on); cl.toggle('juno',on); if(on){ junoSync(); linkMode('dm'); } fit(); }
 function dmSet(on){
   if(on===dm.on)return;
   if(on&&juno.on)junoSet(false);
@@ -3642,7 +3662,7 @@ function fit(){
   const de=document.documentElement; de.style.removeProperty('--kbH');
   const bs=getComputedStyle(document.body), H=innerHeight-(parseFloat(bs.paddingTop)||0)-(parseFloat(bs.paddingBottom)||0)-12;
   const w=synthEl.offsetWidth, sc=Math.min(1,(innerWidth-16)/w); let h=synthEl.offsetHeight;
-  const extra=Math.min(260,Math.floor(H/sc-h));
+  const extra=Math.min(560,Math.floor(H/sc-h));
   if(extra>6){ de.style.setProperty('--kbH',(160+extra)+'px'); h=synthEl.offsetHeight; }
   synthEl.style.transform='scale('+sc+')';
   fitbox.style.width=(w*sc)+'px'; fitbox.style.height=(h*sc)+'px';
