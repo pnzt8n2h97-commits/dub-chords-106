@@ -583,7 +583,7 @@ const SECTIONS = [
   ['HPF','',[
     {k:'hpf',label:'Freq',min:20,max:1500,log:true,v:20,fmt:v=>Math.round(v)+'Hz',on:()=>updHPF()}]],
   ['VCF','f',[
-    {k:'fc',label:'Freq',min:40,max:12000,log:true,v:380,fmt:v=>Math.round(v)+'Hz',on:()=>updCut()},
+    {k:'fc',label:'Freq',min:40,max:16000,log:true,v:380,fmt:v=>Math.round(v)+'Hz',on:()=>updCut()},
     {k:'fq',label:'Res',min:.1,max:20,step:.1,v:4,fmt:v=>v.toFixed(1),on:()=>updRes()},
     {k:'fkey',label:'Kybd',min:0,max:1,step:.01,v:.4},
     {k:'famt',label:'Env',min:-6,max:6,step:.1,v:3,fmt:v=>(v>0?'+':'')+v.toFixed(1)+'oct'}]],
