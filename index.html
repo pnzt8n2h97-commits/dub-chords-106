@@ -2489,7 +2489,10 @@ const CC_DETECT=[[/deepmind/i,'deepmind'],[/mpk\s*mini\s*(plus|\+)/i,'mpkplus'],
   [/kontrol\s*s\d/i,'nikk3'],[/\bvi\s*(49|61)\b/i,'vi49'],[/impact\s*lx/i,'lx49'],[/juno/i,'juno106']];
 function detectController(inputs){
   inputs.forEach(inp=>{ if(seenIn.has(inp.id))return; seenIn.add(inp.id);
-    if(ccManual)return; const hit=CC_DETECT.find(([re])=>re.test(inp.name||'')); if(!hit)return;
+    const hit=CC_DETECT.find(([re])=>re.test(inp.name||'')); if(!hit)return;
+    if(ccManual){                                   // your own (saved) choice stays; if it's this device, it still gets its hello
+      if(hit[1]===ccTpl){ learnNote.textContent='"'+inp.name+'" connected'; if(ccTpl==='vci400')vciHello(); if(ccTpl==='impulse')impulseHello(); }
+      return; }
     autoPick=true; try{ ccTemplateSel.value=hit[1]; ccTemplateSel.onchange(); ccTemplateSel.value=hit[1]; }finally{ autoPick=false; }
     if(!/^(juno106|deepmind)$/.test(hit[1]))learnNote.textContent='Detected "'+inp.name+'": '+CC_TEMPLATES[hit[1]].name+(CC_TEMPLATES[hit[1]].quick?' ready':'');
     if(hit[1]==='vci400')vciHello();
@@ -2528,6 +2531,11 @@ async function enableMidi(){
   }catch(err){ midiStatus.textContent='MIDI blocked here ('+((err&&err.name)||'error')+'). Try the page in its own tab or the downloaded file.'; }
 }
 midiBtn.onclick=()=>{ensureAudio(); enableMidi(); midiBtn.blur()};
+// MIDI switches on by itself: always in the Mac app (it allows MIDI), and on the web when this browser already allowed it before (so no surprise permission popup).
+(async()=>{ try{
+  if(/Electron\//.test(navigator.userAgent)){ enableMidi(); return; }
+  if(navigator.permissions&&navigator.requestMIDIAccess){ const st=await navigator.permissions.query({name:'midi'}); if(st.state==='granted')enableMidi(); }
+}catch(e){} })();
 
 // ---------- MIDI clock sync (DAW tempo, transport, delay, arp) ----------
 // 24 clock ticks per quarter note. Tempo = mean tick spacing over one beat. The arp steps on ticks: every ARP_RATES value
