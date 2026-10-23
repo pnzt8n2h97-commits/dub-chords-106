@@ -2338,10 +2338,8 @@ const CC_DEFAULT={74:'fc',71:'fq',73:'aA',75:'aD',72:'aR',7:'vol',5:'porta',76:'
 // QUICK AUTO-MAP (controllers whose knob numbers aren't fixed, like the Novation Impulse or an MPC in MIDI Control Mode): the first knobs you turn
 // are assigned, in this order, to the basics. Already-mapped knobs, the mod wheel and the sustain pedal are left alone; MIDI Learn changes any of them later.
 const QUICK_LIST=['fc','fq','famt','aA','aD','aS','aR','lfoR'];
-const QUICK_LABEL={fc:'Cutoff',fq:'Resonance',famt:'Filter envelope amount',aA:'Attack',aD:'Decay',aS:'Sustain',aR:'Release',lfoR:'LFO rate'};
 function quickNext(){ const t=CC_TEMPLATES[ccTpl]; if(!t||!t.quick)return null; const used=new Set(Object.values(midiMap)); return QUICK_LIST.find(k=>!used.has(k)&&ctl[k])||null; }
-function quickAssign(cc){ const k=quickNext(); if(!k)return; midiMap[cc]=k; saveMap(); markMapped(); const n=quickNext();
-  learnNote.textContent='Knob (CC '+cc+') is now '+QUICK_LABEL[k]+'. '+(n?'Next knob: '+QUICK_LABEL[n]+'.':'All set: filter, envelope and LFO are mapped. MIDI Learn changes any of them.'); quickHold=performance.now()+2500; }
+function quickAssign(cc){ const k=quickNext(); if(!k)return; midiMap[cc]=k; saveMap(); markMapped(); }   // silent: the knob's readout ("Cutoff 64%") shows what it now controls
 const CC_TEMPLATES={
   standard:{name:'Standard CCs (any controller)',map:CC_DEFAULT},
   mpkmini3:{name:'Akai MPK Mini MK3 (Program 1)',map:{70:'fc',71:'fq',72:'famt',73:'aA',74:'aD',75:'aS',76:'aR',77:'dMix'}},
@@ -2364,8 +2362,8 @@ const CC_TEMPLATES={
   oxy49:{name:'M-Audio Oxygen 49 MK5 (Preset 01)',map:{44:'fc',45:'fq',46:'famt',47:'aA',62:'aD',63:'aS',75:'aR',76:'dMix'}},
   beatstep:{name:'Arturia BeatStep / BeatStep Pro (Control mode; check with Learn)',map:{74:'fc',71:'fq',76:'famt',77:'lfoR',93:'chMix',73:'aA',75:'aD',79:'aS',72:'aR',18:'dMix',19:'rMix',16:'porta'}},
   keystepro:{name:'Arturia KeyStep Pro (Control mode, 5 knobs; check with Learn)',map:{74:'fc',75:'fq',76:'famt',77:'aA',78:'aR'}},
-  impulse:{name:'Novation Impulse 25 / 49 / 61 (turn knobs to map them: filter, envelope, LFO)',map:{},quick:true},
-  mpc:{name:'Akai MPC Live / One / X / Key (MIDI Control Mode; turn knobs to map them)',map:{},quick:true},
+  impulse:{name:'Novation Impulse 25 / 49 / 61 (knobs: filter, envelope, LFO)',map:{},quick:true},
+  mpc:{name:'Akai MPC Live / One / X / Key (MIDI Control Mode; knobs: filter, envelope, LFO)',map:{},quick:true},
   vci400:{name:'Vestax VCI-400 (DJ controller: EQ / filter / gain knobs, faders, FX knobs, master)',map:{16:'fc',14:'fq',13:'famt',15:'lfoR',12:'chMix',17:'aS',18:'aR',1:'dMix',2:'dFb',3:'rMix',4:'dTone',43:'vol'}},
   custom:{name:'Custom (learned)',map:null}
 };
@@ -2410,8 +2408,7 @@ function midiCC(cc,v,ms){
   }
   setNorm(k,n); status(k,n);
 }
-let quickHold=0;   // while a quick auto-map message is showing, knob readouts don't cover it
-function status(k,n){ if(performance.now()<quickHold)return; learnNote.textContent=ctl[k].label+' '+Math.round(n*100)+'%'; }
+function status(k,n){ learnNote.textContent=ctl[k].label+' '+Math.round(n*100)+'%'; }
 function bindCC(cc,k){
   if(cc===64||cc>=120)return;
   Object.keys(midiMap).forEach(c=>{ if(midiMap[c]===k||c==cc)delete midiMap[c]; });   // one knob per control, one control per knob
@@ -2446,7 +2443,7 @@ ccTemplateSel.onchange=()=>{
   const t=CC_TEMPLATES[ccTemplateSel.value]; if(!t||!t.map){ ccTemplateSel.value=ccTpl; return; }
   ccTpl=ccTemplateSel.value; midiMap={}; Object.entries(t.map).forEach(([cc,k])=>{ if(ctl[k]&&cc!=64)midiMap[cc]=k; });
   saveMap(); markMapped(); learnNote.textContent=t.name.split(' (')[0]+' map loaded'; ccTemplateSel.blur();
-  if(t.quick)learnNote.textContent=t.name.split(' (')[0]+': turn your knobs one at a time. The first becomes '+QUICK_LABEL[QUICK_LIST[0]]+', then '+QUICK_LIST.slice(1).map(k=>QUICK_LABEL[k]).join(', ')+'.';
+  if(t.quick)learnNote.textContent=t.name.split(' (')[0]+' ready';
   if(ccTpl==='vci400'&&!autoPick)vciGreet();      // picked by hand: light it up (auto-detect does its own)
 };
 // Choosing the Vestax lights its pads; MIDI is switched on first if needed. Choosing it again (it was already selected) lights it again too.
@@ -2464,7 +2461,7 @@ function detectController(inputs){
   inputs.forEach(inp=>{ if(seenIn.has(inp.id))return; seenIn.add(inp.id);
     if(ccManual)return; const hit=CC_DETECT.find(([re])=>re.test(inp.name||'')); if(!hit)return;
     autoPick=true; try{ ccTemplateSel.value=hit[1]; ccTemplateSel.onchange(); ccTemplateSel.value=hit[1]; }finally{ autoPick=false; }
-    if(!/^(juno106|deepmind)$/.test(hit[1]))learnNote.textContent='Detected "'+inp.name+'": '+CC_TEMPLATES[hit[1]].name+(CC_TEMPLATES[hit[1]].quick?'. Turn your knobs one at a time: the first becomes Cutoff, then Resonance, Filter envelope amount, Attack, Decay, Sustain, Release, LFO rate.':'');
+    if(!/^(juno106|deepmind)$/.test(hit[1]))learnNote.textContent='Detected "'+inp.name+'": '+CC_TEMPLATES[hit[1]].name+(CC_TEMPLATES[hit[1]].quick?' ready':'');
     if(hit[1]==='vci400')vciHello();
     ccManual=true; });
 }
