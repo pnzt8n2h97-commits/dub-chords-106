@@ -3879,12 +3879,12 @@ if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').sty
   function fsSetup(){
     if(/Electron/.test(navigator.userAgent)||installed()){ if(!fsWired)fsBtn.style.display='none'; return; }     // the Mac app has its own full-screen button; an installed app is already edgeless
     if(fsWired){ fsBtn.style.display=''; return; }
-    if(can){ fsBtn.style.display=''; fsWired=true;
+    if(can&&!isIOS){ fsBtn.style.display=''; fsWired=true;      // not on iPad / iPhone: Safari's own full screen keeps asking "stay in full screen?" whenever a key is pressed
       fsBtn.onclick=()=>{ const on=document.fullscreenElement||document.webkitFullscreenElement;
         try{ on?(document.exitFullscreen||document.webkitExitFullscreen).call(document):can.call(de); }catch(e){} fsBtn.blur(); };
       const sync=()=>{ fsBtn.textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'Exit full screen':'Full screen'; setTimeout(fit,100); };
       document.addEventListener('fullscreenchange',sync); document.addEventListener('webkitfullscreenchange',sync); sync(); }
-    else if(isIOS){ fsBtn.style.display=''; fsWired=true;                // iPhone Safari has no full-screen API: installing is the way
+    else if(isIOS){ fsBtn.style.display=''; fsWired=true;                // iPad and iPhone: installing is the way (no Safari full-screen prompts)
       fsBtn.onclick=()=>{ if(document.getElementById('fsTip'))return; const t=document.createElement('div'); t.id='fsTip';
         t.innerHTML='For full screen: tap <b>Share</b>, then <b>Add to Home Screen</b>, and open it from the icon.'; document.body.appendChild(t);
         setTimeout(()=>t.remove(),6000); t.onclick=()=>t.remove(); fsBtn.blur(); }; }
