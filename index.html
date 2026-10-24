@@ -1676,10 +1676,12 @@ function randomizeSound(){
   const o={};
   o.o1w=pick(['sawtooth','sawtooth','square','square','triangle']); o.o2w=pick(['sawtooth','square','triangle']); o.o3w=pick(WAVES);
   o.o1o=pick([-1,0,0,0,1]); o.o2o=pick([-1,0,0,1]); o.o3o=pick([-2,-1,-1,0]);
-  [1,2,3].forEach(i=>o['o'+i+'d']=Math.round(rnd(-18,18)));
+  [1,2,3].forEach(i=>o['o'+i+'d']=Math.round(rnd(-14,14)));
   o.o1l=rnd(.55,1); o.o2l=rnd(.2,.9); o.o3l=Math.random()<.35?0:rnd(.1,.6);
   o.aA=Math.random()<.7?lrnd(.002,.05):lrnd(.1,1.2); o.aD=lrnd(.12,1.8); o.aS=rnd(0,.8); o.aR=lrnd(.15,2.5);
-  o.fc=lrnd(120,2200); o.fq=rnd(.5,11); o.fkey=rnd(0,.9); o.famt=rnd(-2.5,5);
+  o.fc=lrnd(120,2200); o.fq=rnd(.5,7);      // resonance tops out at 7: above that the filter peak is so sharp that a small change in the sound shifts the level by tens of dB
+  if(o.fq>5&&o.fc<250)o.fc=lrnd(250,900);      // and a very resonant filter is not set right at the bottom
+  o.fkey=rnd(0,.9); o.famt=rnd(-2.5,5);
   o.fA=Math.random()<.7?lrnd(.002,.04):lrnd(.1,1.5); o.fD=lrnd(.12,2.5); o.fS=rnd(0,.7); o.fR=lrnd(.15,2.5);
   o.lfoW=pick(['sine','triangle','square','sawtooth']); o.lfoR=lrnd(.06,6); o.lfoD=Math.random()<.45?0:Math.round(rnd(100,1600)/10)*10;
   o.chMode=pick(['I','II','I+II','I+II']); o.chMix=rnd(.5,1); o.chDepth=rnd(.7,1.5); o.chRate=rnd(.7,1.4);
