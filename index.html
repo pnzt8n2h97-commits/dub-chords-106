@@ -144,8 +144,8 @@
   .recsel{flex:none;padding:9px 8px}
   .recmid{flex:1;min-width:0}
   #recStatus{font-size:11px;color:var(--dim);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #recProg{height:6px;background:#00000060;border-radius:3px;overflow:hidden}
-  #recProg i{display:block;height:100%;width:0;background:var(--orange)}
+  #recProg,#loopProg{height:6px;background:#00000060;border-radius:3px;overflow:hidden}
+  #recProg i,#loopProg i{display:block;height:100%;width:0;background:var(--orange)}
   .recdl{flex:none;padding:9px 14px}
   .recdl:disabled{opacity:.35;cursor:default}
   .packrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:-6px 0 12px;padding:8px 12px;background:#00000030;border:1px solid #00000050;border-radius:5px;font-size:12px;color:var(--dim)}
@@ -480,6 +480,16 @@
     <button id="recWav" class="recdl" disabled title="Download the audio loop">WAV</button>
     <button id="recMid" class="recdl" disabled title="Download the notes as a MIDI file">MIDI</button>
     <button id="packBtn" class="recdl" title="Make a sample pack of the sound you have now: one WAV per note (root note inside each file), plus an SFZ map, zipped. For MPC, Maschine, Kontakt auto-map, Sforzando and others.">PACK</button>
+  </div>
+  <div class="recbar" id="loopBarBox">
+    <button id="loopBtn" class="recb" title="Record a loop from the next bar line, then it repeats. Use + LAYER to record more on top.">&#9679; LOOP</button>
+    <button id="loopAdd" class="recdl" disabled title="Record another layer on top of the loop, starting at the top of the loop">+ LAYER</button>
+    <select id="loopLen" class="recsel" title="How many bars the loop is. The first recording sets it; every layer after that matches it."><option value="1">1 bar</option><option value="2">2 bars</option><option value="4" selected>4 bars</option><option value="8">8 bars</option></select>
+    <div class="recmid"><div id="loopStatus">Press LOOP, then play. It records from the next bar line, then repeats; press + LAYER to add more.</div><div id="loopProg"><i></i></div></div>
+    <button id="loopPlay" class="recdl" disabled title="Stop or restart the loop">&#9632; STOP</button>
+    <button id="loopUndo" class="recdl" disabled title="Remove the last layer">UNDO</button>
+    <button id="loopClear" class="recdl" disabled title="Remove the whole loop">CLEAR</button>
+    <button id="loopWav" class="recdl" disabled title="Download all layers mixed together as a WAV">WAV</button>
   </div>
   <div id="packRow" class="packrow" style="display:none">
     <label>Range <select id="packRange" title="Note names follow the MPC: middle C is C3 here (the on-screen keyboard calls it C4)"><option value="36-72" selected>C1 – C4</option><option value="24-60">C0 – C3 (bass)</option><option value="48-84">C2 – C5 (high)</option><option value="24-84">C0 – C5 (wide)</option></select></label>
@@ -2821,7 +2831,7 @@ async function ensureRecTap(){
   let blobUrl=null; try{ blobUrl=URL.createObjectURL(new Blob([REC_SRC],{type:'application/javascript'})); }catch(e){}
   await (blobUrl?load(blobUrl):Promise.reject()).catch(()=>load('data:application/javascript;charset=utf-8,'+encodeURIComponent(REC_SRC)));
   const n=new AudioWorkletNode(ctx,'rec-tap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
-  n.port.onmessage=e=>{ if(rec.collect)rec.chunks.push(e.data); };
+  n.port.onmessage=e=>{ if(rec.collect)rec.chunks.push(e.data); if(lp.collect)lp.chunks.push(e.data); };
   const mute=ctx.createGain(); mute.gain.value=0;           // keeps the tap in the graph; it makes no sound itself
   nodes.analyser.connect(n); n.connect(mute); mute.connect(ctx.destination);
   return rec.tap=n;
@@ -2922,10 +2932,119 @@ function recDownload(blob,ext){
   a.download='dub-chords-'+Math.round(rec.bpm0)+'bpm-'+rec.bars+'bars.'+ext; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000);
 }
-recBtn.onclick=()=>{ if(pack.busy){ recSay('A sample pack is being made. Wait for it, or press CANCEL on the pack.'); recBtn.blur(); return; } if(rec.state==='idle')recStart(); else if(rec.state!=='tail')recCancel(); recBtn.blur(); };
+recBtn.onclick=()=>{ if(lp.state!=='idle'){ recSay('The looper is recording. Wait for it, or press CANCEL there.'); recBtn.blur(); return; } if(pack.busy){ recSay('A sample pack is being made. Wait for it, or press CANCEL on the pack.'); recBtn.blur(); return; } if(rec.state==='idle')recStart(); else if(rec.state!=='tail')recCancel(); recBtn.blur(); };
 recWav.onclick=()=>{ if(rec.wav)recDownload(rec.wav,'wav'); recWav.blur(); };
 recMid.onclick=()=>{ if(rec.mid)recDownload(rec.mid,'mid'); recMid.blur(); };
 recUI();
+
+// ---------- looper ----------
+// LOOP records a few bars of what you hear (the same tap as REC), then repeats it. + LAYER records another pass on top while the loop plays.
+// Layers play straight to the speakers, not through the tap, so a new layer never re-records the old ones. Each layer is audio, so changing the patch afterwards leaves old layers alone.
+const LOOP_KEY='dubChords106.loopBars', LOOP_LENS=[1,2,4,8], LOOP_TAIL=1.0;
+const lp={state:'idle',kind:'first',collect:false,chunks:[],layers:[],want:4,bars:4,t0:0,start:0,period:0,bpm0:120,timer:null,playing:false,out:null};
+const loopBtn=document.getElementById('loopBtn'), loopAdd=document.getElementById('loopAdd'), loopLen=document.getElementById('loopLen'), loopPlay=document.getElementById('loopPlay');
+const loopUndo=document.getElementById('loopUndo'), loopClear=document.getElementById('loopClear'), loopWav=document.getElementById('loopWav');
+const loopStatus=document.getElementById('loopStatus'), loopProg=document.querySelector('#loopProg i');
+try{ const v=+localStorage.getItem(LOOP_KEY); if(LOOP_LENS.includes(v))lp.want=v; }catch(e){}
+loopLen.value=lp.want;
+loopLen.onchange=()=>{ lp.want=+loopLen.value; try{ localStorage.setItem(LOOP_KEY,lp.want); }catch(e){} loopLen.blur(); };
+function lpSay(t){ loopStatus.textContent=t; }
+function lpUI(){
+  const st=lp.state, has=lp.layers.length>0, busy=st!=='idle', first=lp.kind==='first', lay=!first;
+  loopBtn.classList.toggle('armed',st==='armed'&&first); loopBtn.classList.toggle('live',st==='recording'&&first);
+  loopAdd.classList.toggle('armed',st==='armed'&&lay); loopAdd.classList.toggle('live',st==='recording'&&lay);
+  loopBtn.innerHTML=busy&&first?(st==='tail'?'FINISHING…':'&#9632; CANCEL'):'&#9679; LOOP';
+  loopBtn.disabled=busy?(!first||st==='tail'):has;
+  loopAdd.innerHTML=busy&&lay?(st==='tail'?'FINISHING…':'&#9632; CANCEL'):'+ LAYER';
+  loopAdd.disabled=busy?(first||st==='tail'):!(has&&lp.playing);
+  loopLen.disabled=busy||has;
+  loopPlay.disabled=busy||!has; loopPlay.innerHTML=lp.playing?'&#9632; STOP':'&#9654; PLAY';
+  loopUndo.disabled=loopClear.disabled=loopWav.disabled=busy||!has;
+}
+function lpOut(){ if(!lp.out){ lp.out=ctx.createGain(); lp.out.connect(ctx.destination); } return lp.out; }
+function lpPlayLayer(l){      // join the loop at the right place in it
+  const s=ctx.createBufferSource(); s.buffer=l.buf; s.loop=true; s.connect(lpOut());
+  const when=ctx.currentTime+.05, ph=(((when-lp.t0)%lp.period)+lp.period)%lp.period;
+  s.start(when,ph); l.src=s;
+}
+function lpStopLayer(l){ if(l.src){ try{l.src.stop()}catch(e){} try{l.src.disconnect()}catch(e){} l.src=null; } }
+async function lpStart(kind){
+  if(lp.state!=='idle')return;
+  if(rec.state!=='idle'||pack.busy){ lpSay('Wait for the other recording to finish first.'); return; }
+  try{ ensureAudio(); if(ctx.state==='suspended')await ctx.resume(); await ensureRecTap(); }
+  catch(e){ lpSay('Looping needs a browser with AudioWorklet (current Chrome, Safari or Edge).'); return; }
+  const now=ctx.currentTime;
+  if(kind==='first'){
+    const bpm=P.bpm; if(beatAnchor==null)beatAnchor=now;
+    const Bt=Math.ceil(((now-beatAnchor)*bpm/60+1.5)/4)*4;      // first bar line at least 1.5 beats away, as REC does
+    lp.start=lp.t0=beatAnchor+Bt*60/bpm;
+    for(let k=4;k>=1;k--){ const tt=beatAnchor+(Bt-k)*60/bpm; if(tt>now+.02)recClick(tt,k===4?1500:1000); }
+    Object.assign(lp,{bpm0:bpm,bars:lp.want,period:lp.want*4*60/bpm});
+  } else {
+    lp.start=lp.t0+Math.ceil((now+.4-lp.t0)/lp.period)*lp.period;      // the next time the loop comes round
+  }
+  Object.assign(lp,{kind,state:'armed',collect:false,chunks:[]}); rec.tap.port.postMessage(false);
+  lpUI(); loopProg.style.width='0'; lpTick(); lp.timer=setInterval(lpTick,25);
+}
+function lpCancel(msg){
+  clearInterval(lp.timer); lp.timer=null; lp.collect=false; lp.chunks=[]; if(rec.tap)rec.tap.port.postMessage(false);
+  lp.state='idle'; loopProg.style.width='0'; lpUI(); lpSay(msg||'Cancelled.');
+}
+function lpTick(){
+  if(!ctx)return; const now=ctx.currentTime, n=lp.layers.length+1, what=lp.kind==='first'?'loop':'layer '+n;
+  if(lp.state==='armed'){
+    if(lp.start-now<.2){ lp.collect=true; rec.tap.port.postMessage(true); lp.state='recording'; lpUI(); }
+    else lpSay(lp.kind==='first'?'Count-in…  recording starts on the next bar line. Play now.':'Layer '+n+' starts when the loop comes round. Play now.');
+  } else if(lp.state==='recording'){
+    const el=now-lp.start, bar=Math.min(lp.bars,Math.max(0,Math.floor(el/(lp.period/lp.bars)))+1);
+    loopProg.style.width=Math.max(0,Math.min(100,el/lp.period*100))+'%';
+    lpSay(now<lp.start?'Get ready…':'Recording '+what+'  ·  bar '+bar+' of '+lp.bars);
+    if(el>=lp.period){ lp.state='tail'; lpUI(); lpSay('Catching the delay and reverb tail…'); }
+  } else if(lp.state==='tail'){
+    loopProg.style.width='100%';
+    if(now>=lp.start+lp.period+LOOP_TAIL+.1)lpFinish();
+  }
+}
+function lpFinish(){
+  clearInterval(lp.timer); lp.timer=null; lp.collect=false; rec.tap.port.postMessage(false);
+  const sr=ctx.sampleRate, S=Math.round(lp.start*sr), N=Math.round(lp.period*sr), T=Math.round(LOOP_TAIL*sr);
+  const L=new Float32Array(N+T), R=new Float32Array(N+T);
+  lp.chunks.forEach(c=>{ const off=c.f-S; for(let i=0;i<c.l.length;i++){ const j=off+i; if(j>=0&&j<L.length){ L[j]=c.l[i]; R[j]=c.r[i]; } } });
+  lp.chunks=[];
+  for(let j=N;j<N+T&&j-N<N;j++){ L[j-N]+=L[j]; R[j-N]+=R[j]; }      // the tail rings into the start of the loop, so the join is seamless
+  let pk=0; for(let i=0;i<N;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));
+  lp.state='idle';
+  if(pk<1e-3){ lpUI(); loopProg.style.width='0'; lpSay('Nothing was recorded. Play something while it records, and make sure the sound is on.'); return; }
+  const buf=ctx.createBuffer(2,N,sr); buf.copyToChannel(L.subarray(0,N),0); buf.copyToChannel(R.subarray(0,N),1);
+  const layer={buf,src:null}; lp.layers.push(layer); lp.playing=true; lpPlayLayer(layer);
+  lpUI(); loopProg.style.width='0';
+  lpSay('Layer '+lp.layers.length+' is looping  ·  '+lp.bars+' bar'+(lp.bars>1?'s':'')+' at '+bpmFmt(lp.bpm0)+' BPM. Press + LAYER to add another.');
+}
+function lpClear(msg){
+  lp.layers.forEach(lpStopLayer); lp.layers=[]; lp.playing=false; lpUI(); loopProg.style.width='0';
+  lpSay(msg||'Cleared. Press LOOP, then play.');
+}
+function lpMix(){
+  const sr=lp.layers[0].buf.sampleRate, N=lp.layers[0].buf.length, L=new Float32Array(N), R=new Float32Array(N);
+  lp.layers.forEach(l=>{ const a=l.buf.getChannelData(0), b=l.buf.getChannelData(1); for(let i=0;i<N;i++){ L[i]+=a[i]; R[i]+=b[i]; } });
+  let pk=0; for(let i=0;i<N;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));
+  const g=pk>0?Math.pow(10,-1/20)/pk:1; for(let i=0;i<N;i++){ L[i]*=g; R[i]*=g; }      // peak at -1 dBFS
+  return encodeWav24(L,R,sr);
+}
+loopBtn.onclick=()=>{ if(lp.state==='idle')lpStart('first'); else if(lp.kind==='first'&&lp.state!=='tail')lpCancel(); loopBtn.blur(); };
+loopAdd.onclick=()=>{ if(lp.state==='idle')lpStart('layer'); else if(lp.kind==='layer'&&lp.state!=='tail')lpCancel('Cancelled. The loop keeps playing.'); loopAdd.blur(); };
+loopPlay.onclick=()=>{
+  if(lp.playing){ lp.layers.forEach(lpStopLayer); lp.playing=false; lpSay('Loop stopped.'); }
+  else if(lp.layers.length){ ensureAudio(); lp.layers.forEach(lpPlayLayer); lp.playing=true; lpSay('Looping  ·  '+lp.layers.length+' layer'+(lp.layers.length>1?'s':'')+'.'); }
+  lpUI(); loopPlay.blur();
+};
+loopUndo.onclick=()=>{ const l=lp.layers.pop(); if(l)lpStopLayer(l); if(!lp.layers.length)lpClear('Removed the last layer. Press LOOP to start again.'); else{ lpUI(); lpSay('Removed the last layer  ·  '+lp.layers.length+' left.'); } loopUndo.blur(); };
+loopClear.onclick=()=>{ lpClear(); loopClear.blur(); };
+loopWav.onclick=()=>{
+  if(lp.layers.length){ const a=document.createElement('a'); a.href=URL.createObjectURL(lpMix()); a.download='dub-chords-loop-'+Math.round(lp.bpm0)+'bpm-'+lp.bars+'bars.wav'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); }
+  loopWav.blur();
+};
+lpUI();
 
 // ---------- sample pack ----------
 // PACK: plays the sound you have now, one note at a time, straight to the voices (no keyboard, chords or arp), records each note from the same tap as REC (after the compressor and limiter:
@@ -2975,7 +3094,7 @@ const packQuiet=()=>{ const a=nodes.analyser, b=new Float32Array(a.fftSize); a.g
 const packWait=ms=>new Promise(r=>setTimeout(r,ms));
 async function packRun(){
   if(pack.busy)return;
-  if(rec.state!=='idle'){ recSay('Finish or cancel the recording first.'); return; }
+  if(rec.state!=='idle'||lp.state!=='idle'){ recSay('Finish or cancel the recording first.'); return; }
   if(seq.on||arp.on){ packEl.info.textContent='Turn off the sequencer and the arpeggiator first: the pack plays the sound one note at a time.'; return; }
   const notes=packNotes(), len=+packEl.len.value, dry=packEl.fx.value==='dry', TAIL=dry?2.5:5;
   const chords=packEl.mode.value==='chord', tab=curTab(), sel=SELS()[tab], name=packSafe(sel&&sel.value)+(chords?' chords':'');
