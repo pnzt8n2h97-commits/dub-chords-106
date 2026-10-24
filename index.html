@@ -1773,16 +1773,9 @@ function ensureAudio(){
   loadVCF();
   n.fcBus=ctx.createConstantSource(); n.fcBus.offset.value=1200*Math.log2(P.fc/VREF); n.fcBus.start();   // Freq slider, live
   // global high-pass (Juno HPF) sits between the voices and the chorus
-  n.hpf=ctx.createBiquadFilter(); n.hpf.type='highpass'; n.hpf.Q.value=.707; n.hpf.frequency.value=P.hpf;
-  n.duckPre=ctx.createGain(); n.synth.connect(n.duckPre);                                                              // n.duckPre: sidechain, before the effects
-  // The 106's 4-position HPF as parallel branches (only one passes): bass boost (low shelf), flat, and 1-pole high-passes at 240 and 720 Hz.
-  // Mode 'Std' keeps the smooth Freq filter below exactly as before; the four positions leave that filter at 20 Hz.
-  n.hpStd=ctx.createGain(); n.hpBoost=ctx.createGain(); n.hp240=ctx.createGain(); n.hp720=ctx.createGain(); n.hpSum=ctx.createGain();
-  const hp1=fc=>{ const w=Math.tan(Math.PI*fc/ctx.sampleRate), b=1/(1+w); return ctx.createIIRFilter([b,-b],[1,(w-1)/(1+w)]); };
-  const shelf=ctx.createBiquadFilter(); shelf.type='lowshelf'; shelf.frequency.value=150; shelf.gain.value=10;
-  n.duckPre.connect(n.hpStd); n.duckPre.connect(shelf); shelf.connect(n.hpBoost);
-  [[240,n.hp240],[720,n.hp720]].forEach(([f,g])=>{ const iir=hp1(f); n.duckPre.connect(iir); iir.connect(g); });
-  [n.hpStd,n.hpBoost,n.hp240,n.hp720].forEach(g=>g.connect(n.hpSum)); n.hpSum.connect(n.hpf); hpApply(n,.001);
+  // The 106's HPF now sits in each voice, in front of its filter (voiceHPF). This shared 20 Hz high-pass only blocks DC.
+  n.hpf=ctx.createBiquadFilter(); n.hpf.type='highpass'; n.hpf.Q.value=.707; n.hpf.frequency.value=20;
+  n.duckPre=ctx.createGain(); n.synth.connect(n.duckPre); n.duckPre.connect(n.hpf);                                    // n.duckPre: sidechain, before the effects
   buildChorus();
 
   // stereo delay: two delay lines (L/R), each with tone filters, self-feedback and cross-feedback.
@@ -1864,11 +1857,20 @@ function updLFO(){
 }
 function updTune(){ if(ctx)nodes.tuneG.gain.setTargetAtTime(P.tune,ctx.currentTime,.02); }
 function updBend(){ if(ctx){ nodes.bendPG.gain.setTargetAtTime(P.bendDco*100,ctx.currentTime,.02); nodes.bendFG.gain.setTargetAtTime(P.bendVcf*2400,ctx.currentTime,.02); } }
-function hpApply(nn,tc){ const t=ctx.currentTime, m=P.hpfM, std=m==='Std' || !m;
-  nn.hpf.frequency.setTargetAtTime(std?P.hpf:20,t,tc);
-  nn.hpStd.gain.setTargetAtTime(std||m==='Flat'?1:0,t,tc); nn.hpBoost.gain.setTargetAtTime(m==='Boost'?1:0,t,tc);
-  nn.hp240.gain.setTargetAtTime(m==='240 Hz'?1:0,t,tc); nn.hp720.gain.setTargetAtTime(m==='720 Hz'?1:0,t,tc); }
-function updHPF(){ if(ctx&&nodes.hpf)hpApply(nodes,.02); }
+// The 106's HPF, one per voice, between the oscillator / sub / noise mix and that voice's low-pass filter: 'Std' is the smooth Freq filter, then bass boost (low shelf), flat,
+// and 1-pole high-passes at 240 and 720 Hz. Changing the mode or Freq re-tunes the notes that are already sounding.
+const liveHP=new Set();
+const hp1=fc=>{ const w=Math.tan(Math.PI*fc/ctx.sampleRate), b=1/(1+w); return ctx.createIIRFilter([b,-b],[1,(w-1)/(1+w)]); };
+function voiceHPF(out){
+  const h={inp:ctx.createGain(),node:null,mode:null};
+  h.set=()=>{ const m=P.hpfM||'Std'; try{h.inp.disconnect()}catch(e){} if(h.node){ try{h.node.disconnect()}catch(e){} } let n=null;
+    if(m==='Boost'){ n=ctx.createBiquadFilter(); n.type='lowshelf'; n.frequency.value=150; n.gain.value=10; }
+    else if(m==='240 Hz'||m==='720 Hz')n=hp1(m==='240 Hz'?240:720);
+    else if(m!=='Flat'){ n=ctx.createBiquadFilter(); n.type='highpass'; n.Q.value=.707; n.frequency.value=P.hpf; }
+    if(n){ h.inp.connect(n); n.connect(out); } else h.inp.connect(out);
+    h.node=n; h.mode=m; };
+  h.set(); liveHP.add(h); return h; }
+function updHPF(){ if(!ctx)return; liveHP.forEach(h=>{ if((P.hpfM||'Std')!==h.mode)h.set(); else if(h.mode==='Std'&&h.node)h.node.frequency.setTargetAtTime(P.hpf,ctx.currentTime,.02); }); }
 function updPW(){ if(ctx)livePW.forEach(src=>src.offset.setTargetAtTime(2*P.pw-1,ctx.currentTime,.02)); }
 // Changing patch cuts the previous patch's effect tails, so stepping through presets stays clean: the delay output is muted and its feedback stopped for one delay time (the old echoes leave
 // the lines and the new patch's own echoes only start after that anyway); the reverb is faded out, its tail dropped by swapping the impulse response, and faded back in.
@@ -2098,6 +2100,7 @@ const recHook={onNote:null};
 function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
   if(ccTpl==='vci400'&&midiAccessMain)vciEv.push({m:midi,t0,t1:gateAt?gateAt+.04:t0+.12});     // the VCI-400 light show follows every note the engine starts
   const f=makeVCF();
+  const hp=voiceHPF(f.input);                 // the 106's HPF, before this voice's filter
   const amp=ctx.createGain(); amp.gain.value=0;     // closed until the note starts
   f.output.connect(amp); amp.connect(nodes.synth);
   nodes.fcBus.connect(f.detune);           // Freq slider moves held notes too
@@ -2164,20 +2167,20 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
       o.connect(g); o.connect(dl); dl.connect(inv); inv.connect(g);
       g.gain.value=lvl/3*0.8;
     } else { o.type=wave; o.connect(g); g.gain.value=lvl/3; }
-    g.connect(f.input); o.start(t0); oscs.push(o);
+    g.connect(hp.inp); o.start(t0); oscs.push(o);
   }
   // sub oscillator: one octave under the chord root only (keeps the low end tight)
   if(P.subL>0 && isRoot){
     const so=ctx.createOscillator(), sg=ctx.createGain();
     so.type=P.subW; glide(so.frequency, fromMidi!=null?mtof(fromMidi-12):null, mtof(midi-12));
     nodes.pitchBus.connect(so.detune); vfV.connect(so.detune); pitched.push(so);
-    sg.gain.value=P.subL*0.4; so.connect(sg); sg.connect(f.input); so.start(t0); oscs.push(so);
+    sg.gain.value=P.subL*0.4; so.connect(sg); sg.connect(hp.inp); so.start(t0); oscs.push(so);
   }
   // noise generator (white), mixed in before the filter
   if(P.nzL>0){
     const ns=ctx.createBufferSource(), ng=ctx.createGain();
     ns.buffer=nodes.noiseBuf; ns.loop=true; ng.gain.value=P.nzL*0.3;
-    ns.connect(ng); ng.connect(f.input); ns.start(t0,Math.random()*1.9); oscs.push(ns);
+    ns.connect(ng); ng.connect(hp.inp); ns.start(t0,Math.random()*1.9); oscs.push(ns);
   }
 
   const nr={midi,t0,vel:noteVel,off:gateAt!=null?tR:null}; liveNotes.add(nr); if(recHook.onNote)recHook.onNote(nr);
@@ -2192,6 +2195,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     pitched.forEach(o=>{try{nodes.pitchBus.disconnect(o.detune)}catch(e){}});
     if(pwSrc)livePW.delete(pwSrc);
     try{nodes.fcBus.disconnect(f.detune)}catch(e){}
+    liveHP.delete(hp); try{hp.inp.disconnect()}catch(e){} if(hp.node){try{hp.node.disconnect()}catch(e){}}
     try{amp.disconnect()}catch(e){} f.end(); liveVCF.delete(f);
   };
   const schedStop=tEnd=>{
