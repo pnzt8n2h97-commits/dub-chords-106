@@ -581,7 +581,8 @@ const SECTIONS = [
     {k:'subL',label:'Sub',min:0,max:1,step:.01,v:0},
     {k:'nzL',label:'Noise',min:0,max:1,step:.01,v:0}]],
   ['HPF','',[
-    {k:'hpf',label:'Freq',min:20,max:1500,log:true,v:20,fmt:v=>Math.round(v)+'Hz',on:()=>updHPF()}]],
+    {k:'hpf',label:'Freq',min:20,max:1500,log:true,v:20,fmt:v=>Math.round(v)+'Hz',on:()=>updHPF()},
+    {k:'hpfM',label:'Mode',t:'sel',opts:['Std','Boost','Flat','240 Hz','720 Hz'],v:'Std',on:()=>updHPF()}]],
   ['VCF','f',[
     {k:'fc',label:'Freq',min:40,max:16000,log:true,v:380,fmt:v=>Math.round(v)+'Hz',on:()=>updCut()},
     {k:'fq',label:'Res',min:.1,max:20,step:.1,v:4,fmt:v=>v.toFixed(1),on:()=>updRes()},
@@ -1773,7 +1774,15 @@ function ensureAudio(){
   n.fcBus=ctx.createConstantSource(); n.fcBus.offset.value=1200*Math.log2(P.fc/VREF); n.fcBus.start();   // Freq slider, live
   // global high-pass (Juno HPF) sits between the voices and the chorus
   n.hpf=ctx.createBiquadFilter(); n.hpf.type='highpass'; n.hpf.Q.value=.707; n.hpf.frequency.value=P.hpf;
-  n.duckPre=ctx.createGain(); n.synth.connect(n.duckPre); n.duckPre.connect(n.hpf);                                  // n.duckPre: sidechain, before the effects
+  n.duckPre=ctx.createGain(); n.synth.connect(n.duckPre);                                                              // n.duckPre: sidechain, before the effects
+  // The 106's 4-position HPF as parallel branches (only one passes): bass boost (low shelf), flat, and 1-pole high-passes at 240 and 720 Hz.
+  // Mode 'Std' keeps the smooth Freq filter below exactly as before; the four positions leave that filter at 20 Hz.
+  n.hpStd=ctx.createGain(); n.hpBoost=ctx.createGain(); n.hp240=ctx.createGain(); n.hp720=ctx.createGain(); n.hpSum=ctx.createGain();
+  const hp1=fc=>{ const w=Math.tan(Math.PI*fc/ctx.sampleRate), b=1/(1+w); return ctx.createIIRFilter([b,-b],[1,(w-1)/(1+w)]); };
+  const shelf=ctx.createBiquadFilter(); shelf.type='lowshelf'; shelf.frequency.value=150; shelf.gain.value=10;
+  n.duckPre.connect(n.hpStd); n.duckPre.connect(shelf); shelf.connect(n.hpBoost);
+  [[240,n.hp240],[720,n.hp720]].forEach(([f,g])=>{ const iir=hp1(f); n.duckPre.connect(iir); iir.connect(g); });
+  [n.hpStd,n.hpBoost,n.hp240,n.hp720].forEach(g=>g.connect(n.hpSum)); n.hpSum.connect(n.hpf); hpApply(n,.001);
   buildChorus();
 
   // stereo delay: two delay lines (L/R), each with tone filters, self-feedback and cross-feedback.
@@ -1855,7 +1864,11 @@ function updLFO(){
 }
 function updTune(){ if(ctx)nodes.tuneG.gain.setTargetAtTime(P.tune,ctx.currentTime,.02); }
 function updBend(){ if(ctx){ nodes.bendPG.gain.setTargetAtTime(P.bendDco*100,ctx.currentTime,.02); nodes.bendFG.gain.setTargetAtTime(P.bendVcf*2400,ctx.currentTime,.02); } }
-function updHPF(){ if(ctx&&nodes.hpf)nodes.hpf.frequency.setTargetAtTime(P.hpf,ctx.currentTime,.02); }
+function hpApply(nn,tc){ const t=ctx.currentTime, m=P.hpfM, std=m==='Std' || !m;
+  nn.hpf.frequency.setTargetAtTime(std?P.hpf:20,t,tc);
+  nn.hpStd.gain.setTargetAtTime(std||m==='Flat'?1:0,t,tc); nn.hpBoost.gain.setTargetAtTime(m==='Boost'?1:0,t,tc);
+  nn.hp240.gain.setTargetAtTime(m==='240 Hz'?1:0,t,tc); nn.hp720.gain.setTargetAtTime(m==='720 Hz'?1:0,t,tc); }
+function updHPF(){ if(ctx&&nodes.hpf)hpApply(nodes,.02); }
 function updPW(){ if(ctx)livePW.forEach(src=>src.offset.setTargetAtTime(2*P.pw-1,ctx.currentTime,.02)); }
 // Changing patch cuts the previous patch's effect tails, so stepping through presets stays clean: the delay output is muted and its feedback stopped for one delay time (the old echoes leave
 // the lines and the new patch's own echoes only start after that anyway); the reverb is faded out, its tail dropped by swapping the impulse response, and faded back in.
@@ -1960,7 +1973,7 @@ function loadVCF(){
     .catch(e=>console.warn('Juno VCF worklet unavailable, using built-in 24 dB filters',e));
 }
 const VREF=1000;                                       // voices run relative to 1 kHz; the Freq slider rides on top (live)
-const resK=fq=>4.1*Math.sqrt(clamp(fq,0,20)/20);      // Res slider -> ladder feedback (4 = self-oscillation)
+const resK=fq=>{ const x=clamp(fq,0,20)/20; return 4.1*Math.sqrt(x)+.4*Math.pow(x,8); };      // Res slider -> ladder feedback (4 = self-oscillation)
 const liveVCF=new Set();
 function makeVCF(){
   let v;
@@ -2163,7 +2176,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
   // noise generator (white), mixed in before the filter
   if(P.nzL>0){
     const ns=ctx.createBufferSource(), ng=ctx.createGain();
-    ns.buffer=nodes.noiseBuf; ns.loop=true; ng.gain.value=P.nzL*0.3;
+    ns.buffer=nodes.noiseBuf; ns.loop=true; ng.gain.value=P.nzL*0.67;
     ns.connect(ng); ng.connect(f.input); ns.start(t0,Math.random()*1.9); oscs.push(ns);
   }
 
@@ -3254,7 +3267,8 @@ seqSync(); window.__seqReady=true;      // refreshKeys() (run on every Scale / K
 // drives both filter and amp, a triangle LFO, a fixed chorus (I / II / I+II), a 4-position high-pass, no delay or reverb, and every control snapped to
 // the 106's 0-127 steps (as far as each slider's own step allows). What it cannot keep is listed under the buttons. The exact HPF frequencies and the 7-bit mapping of our units are estimates until a real
 // 106 is measured. Nothing else is touched: tempo, scale, key, chord, volume and the sequencer stay yours, and turning it off puts the patch back exactly.
-const JUNO_Q=['fc','fq','famt','fkey','aA','aD','aS','aR','lfoR','lfoDel','lfoD','vib','pwMod','pw','nzL','subL'], JUNO_HPF=[20,120,300,700];
+const JUNO_Q=['fc','fq','famt','fkey','aA','aD','aS','aR','lfoR','lfoDel','lfoD','vib','pwMod','pw','nzL','subL'], JUNO_HPFM=['Boost','Flat','240 Hz','720 Hz'];
+const junoHpfPos=p=>{ const i=JUNO_HPFM.indexOf(p.hpfM); return i>=0?i:(p.hpf<=60?1:p.hpf<=420?2:3); };   // the 106's HPF switch: 0 bass boost, 1 flat, 2 = 240 Hz, 3 = 720 Hz
 function junoTranslate(p){
   const q={}, gone=[], near=(a,b)=>Math.max(a,b)/Math.max(.001,Math.min(a,b))<1.6;
   const osc=[1,2,3].map(i=>({w:p['o'+i+'w'],o:p['o'+i+'o'],l:p['o'+i+'l'],d:p['o'+i+'d']})).filter(x=>x.l>.02).sort((a,b)=>b.l-a.l);
@@ -3278,7 +3292,7 @@ function junoTranslate(p){
   if(p.lfoW!=='triangle'&&(p.vib>0||p.lfoD>0||p.pwMod>0))gone.push('LFO shape (the 106 has a triangle)'); q.lfoW='triangle';
   if(p.strum>0)gone.push('strum'); q.strum=0;
   Object.assign(q,{chMix:.7,chDepth:1,chRate:1});
-  q.hpf=JUNO_HPF.reduce((a,b)=>Math.abs(Math.log(b/p.hpf))<Math.abs(Math.log(a/p.hpf))?b:a);
+  q.hpfM=JUNO_HPFM[junoHpfPos(p)]; q.hpf=20;
   return {q,gone};
 }
 const junoBtn=document.getElementById('junoView'), junoNote=document.getElementById('junoNote');
@@ -3309,8 +3323,8 @@ jrow.append(jstripe,jmain);
   c=jsec('DCO'); jsl(c,['vib','LFO'],['pw','PWM'],['pwMod','PWM LFO'],'subL','nzL');
   jbtns(c,'Range',[[-1,"16'"],[0,"8'"],[1,"4'"]].map(([v,t])=>({t,set:()=>{setters.o1o(v);setters.o2o(v)},on:()=>P.o1o===v})));
   jbtns(c,'Wave',[{t:'Pulse',set:()=>setters.o2l(P.o2l>.02?0:.7),on:()=>P.o2l>.02},{t:'Saw',set:()=>setters.o1l(P.o1l>.02?0:.7),on:()=>P.o1l>.02}]);
-  c=jsec('HPF'); jbtns(c,'',JUNO_HPF.map((f,i)=>({t:String(i),set:()=>{setters.hpf(f);updHPF()},on:()=>P.hpf===f})),'jhpf');
-  { const hs=c.top.parentElement; hs.classList.add('jhpfsec'); if(PHONE&&!document.documentElement.classList.contains('simple'))hs.querySelector('h2').textContent='HPF · bass cut (0 = off)'; }
+  c=jsec('HPF'); jbtns(c,'',JUNO_HPFM.map((m,i)=>({t:String(i),set:()=>{setters.hpfM(m);setters.hpf(20);updHPF()},on:()=>junoHpfPos(P)===i})),'jhpf');
+  { const hs=c.top.parentElement; hs.classList.add('jhpfsec'); if(PHONE&&!document.documentElement.classList.contains('simple'))hs.querySelector('h2').textContent='HPF · 0 boost · 1 flat · 2-3 bass cut'; }
   c=jsec('VCF'); jsl(c,['fc','Freq'],['fq','Res'],['famt','Env'],['lfoD','LFO'],['fkey','Kybd']);
   c=jsec('VCA'); jsl(c,['vol','Level']); jbtns(c,'',['Env','Gate'].map(v=>({t:v,set:()=>setters.vcaMode(v),on:()=>P.vcaMode===v})));
   c=jsec('Envelope'); jsl(c,['aA','A'],['aD','D'],['aS','S'],['aR','R']);
@@ -3328,14 +3342,18 @@ jrow.addEventListener('input',e=>{ if(e.target.tagName!=='SELECT')junoSync(); })
 const JNAMES=['LFO rate','LFO delay','DCO LFO','DCO PWM','DCO noise','VCF freq','VCF res','VCF env','VCF LFO','VCF kybd','VCA level','ENV A','ENV D','ENV S','ENV R','DCO sub','Switches 1','Switches 2'];
 const j7=x=>Math.max(0,Math.min(127,Math.round(x))), jlg=(v,a,b)=>Math.log(Math.max(v,a)/a)/Math.log(b/a);
 function junoValues(){
-  const lfoPwm=P.pwMod>.02, neg=P.famt<0, hs=Math.max(0,JUNO_HPF.indexOf(P.hpf));
+  const lfoPwm=P.pwMod>.02, neg=P.famt<0, hs=junoHpfPos(P);
   const sw1=(P.o1o<0?1:P.o1o>0?4:2)|(P.o2l>.02?8:0)|(P.o1l>.02?16:0)|(P.chMode==='Off'?32:0)|(P.chMode==='I'?64:0);     // chorus: bit5 set = off, bit6 set = level I (I+II is sent as II: the 106 has no both)
   const sw2=(lfoPwm?0:1)|(neg?2:0)|(P.vcaMode==='Gate'?4:0)|((3-hs)<<3);                                                  // PWM man/LFO, env polarity, VCA env/gate, HPF (inverted 2 bits)
   return [ 127*jlg(P.lfoR,.05,12), 127*P.lfoDel/3, 127*Math.min(1,P.vib/100),
-    lfoPwm?127*P.pwMod:127*(P.pw-.05)/.9, 127*Math.min(1,P.nzL), 127*jlg(P.fc,40,16000), 127*Math.sqrt(Math.min(1,P.fq/20)),
+    lfoPwm?127*P.pwMod:127*(P.pw-.05)/.9, 127*Math.min(1,P.nzL), fcTo7(P.fc), 127*Math.sqrt(Math.min(1,P.fq/20)),
     127*Math.min(1,Math.abs(P.famt)/6), 127*Math.min(1,P.lfoD/2400), 127*P.fkey, Math.min(110,127*P.vol),
     127*jlg(P.aA,.001,3), 127*jlg(P.aD,.002,12), 127*P.aS, 127*jlg(P.aR,.002,12), 127*P.subL ].map(j7).concat([sw1,sw2]);
 }
+// The 106's cutoff slider (7-bit) -> Hz, anchors read from a published measurement of a real Juno-106 voice card (KR-106 project, 6 points, log-interpolated).
+const J_FC=[[0,5.7],[32,67.2],[64,796.3],[96,9297],[112,27875],[127,50792]];
+function fcFrom7(v){ v=Math.max(0,Math.min(127,v)); for(let i=1;i<J_FC.length;i++)if(v<=J_FC[i][0]){ const [a,fa]=J_FC[i-1],[b,fb]=J_FC[i]; return fa*Math.pow(fb/fa,(v-a)/(b-a)); } return J_FC[J_FC.length-1][1]; }
+function fcTo7(hz){ hz=Math.max(J_FC[0][1],hz); for(let i=1;i<J_FC.length;i++)if(hz<=J_FC[i][1]){ const [a,fa]=J_FC[i-1],[b,fb]=J_FC[i]; return a+(b-a)*Math.log(hz/fa)/Math.log(fb/fa); } return 127; }
 const jmidi={out:null,access:null}, jui={};
 const jmsg=(ch,cc,v)=>[0xF0,0x41,0x32,ch&15,cc,v&127,0xF7];
 const jwait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -3404,7 +3422,7 @@ function junoApplyControl(cc,v){
     case 2: set('vib',100*v/127); break;
     case 3: jin.pwm=v; junoPwm(); on('pw'); on('pwMod'); break;
     case 4: set('nzL',v/127); break;
-    case 5: set('fc',jexp(v,40,16000)); break;
+    case 5: set('fc',clamp(fcFrom7(v),40,16000)); break;
     case 6: set('fq',Math.max(.1,20*Math.pow(v/127,2))); break;
     case 7: set('famt',(jin.neg?-1:1)*6*v/127); break;
     case 8: set('lfoD',2400*v/127); break;
@@ -3419,7 +3437,7 @@ function junoApplyControl(cc,v){
       setters.o2l(v&8?.7:0); setters.o1l(v&16?.7:0);
       setters.chMode(v&32?'Off':v&64?'I':'II'); updChorus(); break; }
     case 17: { jin.pwmLfo=!(v&1); jin.neg=!!(v&2); setters.famt((jin.neg?-1:1)*Math.abs(P.famt)); setters.vcaMode(v&4?'Gate':'Env');
-      setters.hpf(JUNO_HPF[3-((v>>3)&3)]); updHPF(); junoPwm(); updLFO(); break; }
+      setters.hpfM(JUNO_HPFM[3-((v>>3)&3)]); setters.hpf(20); updHPF(); junoPwm(); updLFO(); break; }
   }
   updCut(); updRes(); updLFO(); updPW(); updHPF();
 }
