@@ -1175,7 +1175,9 @@ function applyParamsRaw(set){
   if(nodes.rSend)nodes.rSend.gain.value=P.rMix;
 }
 // While JUNO VIEW is on, every patch that is loaded is translated first (see junoTranslate), so you can browse patches and hear each one as a Juno.
-const juno={on:false,base:null};
+const J6_KEY='dubChords106.juno6voices';
+const juno={on:false,base:null,six:true};      // six: Juno view limited to the 106's 6 voices (the button in the Controller section)
+try{ if(localStorage.getItem(J6_KEY)==='0')juno.six=false; }catch(e){}
 const JUNO_ENV={aA:'fA',aD:'fD',aS:'fS',aR:'fR'};
 const dm={on:false,base:null};     // DEEPMIND VIEW: same idea as the Juno view, with the DeepMind's rules (see dmTranslate)
 function applyParams(set){
@@ -2228,7 +2230,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     schedStop(tR+R*2+.1);
   }
   allVoices.add(voice);
-  const cap=(typeof juno!=='undefined'&&juno.on)?JUNO_VOICES:VOICE_CAP;   // Juno view: the 106's 6 voices; a new note steals the oldest, a ringing release tail included
+  const cap=(typeof juno!=='undefined'&&juno.on&&juno.six)?JUNO_VOICES:VOICE_CAP;   // Juno view: the 106's 6 voices; a new note steals the oldest, a ringing release tail included
   while(allVoices.size>cap){ let v=null; for(const x of allVoices){ if(x.isReleased()){ v=x; break; } } (v||allVoices.values().next().value).kill(); }   // steal a voice that is already fading out first, else the oldest
   return voice;
 }
@@ -3338,6 +3340,7 @@ function jsel(sec,label,k,opts){ const w=document.createElement('div'); w.classN
 const jstripe=document.createElement('div'); jstripe.className='jstripe'; const jmain=document.createElement('div'), jfx=document.createElement('div'); jmain.className='jpanel jj'; jfx.className='jfx';
 jrow.append(jstripe,jmain);
 { let c=jsec('Controller'); jsel(c,'Voice','vmode',['Poly 1','Poly 2','Unison']); jsl(c,'porta','tune','bendDco','bendVcf',['modVib','Mod DCO'],['modVcf','Mod VCF']);
+  jbtns(c,'',[{t:'6 voices',set:()=>{ juno.six=!juno.six; try{localStorage.setItem(J6_KEY,juno.six?'1':'0')}catch(e){} },on:()=>juno.six}],'j6');
   c=jsec('LFO'); jsl(c,['lfoR','Rate'],['lfoDel','Delay']);
   c=jsec('DCO'); jsl(c,['vib','LFO'],['pw','PWM'],['pwMod','PWM LFO'],'subL','nzL');
   jbtns(c,'Range',[[-1,"16'"],[0,"8'"],[1,"4'"]].map(([v,t])=>({t,set:()=>{setters.o1o(v);setters.o2o(v)},on:()=>P.o1o===v})));
