@@ -150,6 +150,10 @@
   .recdl:disabled{opacity:.35;cursor:default}
   .packrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:-6px 0 12px;padding:8px 12px;background:#00000030;border:1px solid #00000050;border-radius:5px;font-size:12px;color:var(--dim)}
   .packrow label{display:flex;align-items:center;gap:6px}
+  .lmix{display:flex;align-items:center;gap:8px;padding:2px 10px 2px 0;border-right:1px solid #00000050}
+  .lmix input[type=range]{width:110px}
+  .lmix button{padding:3px 8px}
+  .lmix button.on{background:var(--orange);color:#1a0d05}
   .packrow select{padding:6px 6px}
   #packInfo{flex:1 1 200px;min-width:0}
   #packBtn.on{box-shadow:0 -2px 0 var(--orange) inset}
@@ -489,8 +493,10 @@
     <button id="loopPlay" class="recdl" disabled title="Stop or restart the loop">&#9632; STOP</button>
     <button id="loopUndo" class="recdl" disabled title="Remove the last layer">UNDO</button>
     <button id="loopClear" class="recdl" disabled title="Remove the whole loop">CLEAR</button>
-    <button id="loopWav" class="recdl" disabled title="Download all layers mixed together as a WAV">WAV</button>
+    <button id="loopWav" class="recdl" disabled title="Download all layers mixed together (at the mixer levels) as one WAV">WAV</button>
+    <button id="loopStems" class="recdl" disabled title="Download every layer as its own WAV, in one zip, at the level it was recorded">STEMS</button>
   </div>
+  <div id="loopMix" class="packrow" style="display:none"></div>
   <div id="packRow" class="packrow" style="display:none">
     <label>Range <select id="packRange" title="Note names follow the MPC: middle C is C3 here (the on-screen keyboard calls it C4)"><option value="36-72" selected>C1 – C4</option><option value="24-60">C0 – C3 (bass)</option><option value="48-84">C2 – C5 (high)</option><option value="24-84">C0 – C5 (wide)</option></select></label>
     <label>Sample every <select id="packStep" title="1 = a recording of every single key. Larger steps record fewer keys; the sampler stretches each sample up and down to fill the gaps."><option value="1">key (every note)</option><option value="2">2 keys</option><option value="3" selected>3 keys (default)</option><option value="4">4 keys</option><option value="6">6 keys</option><option value="12">octave</option></select></label>
@@ -2940,10 +2946,10 @@ recUI();
 // ---------- looper ----------
 // LOOP records a few bars of what you hear (the same tap as REC), then repeats it. + LAYER records another pass on top while the loop plays.
 // Layers play straight to the speakers, not through the tap, so a new layer never re-records the old ones. Each layer is audio, so changing the patch afterwards leaves old layers alone.
-const LOOP_KEY='dubChords106.loopBars', LOOP_LENS=[1,2,4,8], LOOP_TAIL=1.0;
+const LOOP_KEY='dubChords106.loopBars', LOOP_LENS=[1,2,4,8], LOOP_TAIL=1.0, LOOP_MAX=4;      // at most 4 layers, each with its own level and mute
 const lp={state:'idle',kind:'first',collect:false,chunks:[],layers:[],want:4,bars:4,t0:0,start:0,period:0,bpm0:120,timer:null,playing:false,out:null};
 const loopBtn=document.getElementById('loopBtn'), loopAdd=document.getElementById('loopAdd'), loopLen=document.getElementById('loopLen'), loopPlay=document.getElementById('loopPlay');
-const loopUndo=document.getElementById('loopUndo'), loopClear=document.getElementById('loopClear'), loopWav=document.getElementById('loopWav');
+const loopUndo=document.getElementById('loopUndo'), loopClear=document.getElementById('loopClear'), loopWav=document.getElementById('loopWav'), loopStems=document.getElementById('loopStems'), loopMix=document.getElementById('loopMix');
 const loopStatus=document.getElementById('loopStatus'), loopProg=document.querySelector('#loopProg i');
 try{ const v=+localStorage.getItem(LOOP_KEY); if(LOOP_LENS.includes(v))lp.want=v; }catch(e){}
 loopLen.value=lp.want;
@@ -2956,18 +2962,36 @@ function lpUI(){
   loopBtn.innerHTML=busy&&first?(st==='tail'?'FINISHING…':'&#9632; CANCEL'):'&#9679; LOOP';
   loopBtn.disabled=busy?(!first||st==='tail'):has;
   loopAdd.innerHTML=busy&&lay?(st==='tail'?'FINISHING…':'&#9632; CANCEL'):'+ LAYER';
-  loopAdd.disabled=busy?(first||st==='tail'):!(has&&lp.playing);
+  loopAdd.disabled=busy?(first||st==='tail'):!(has&&lp.playing&&lp.layers.length<LOOP_MAX);
+  loopAdd.title=lp.layers.length>=LOOP_MAX?'The loop is full: '+LOOP_MAX+' layers. Use UNDO to remove one.':'Record another layer on top of the loop, starting at the top of the loop';
   loopLen.disabled=busy||has;
   loopPlay.disabled=busy||!has; loopPlay.innerHTML=lp.playing?'&#9632; STOP':'&#9654; PLAY';
-  loopUndo.disabled=loopClear.disabled=loopWav.disabled=busy||!has;
+  loopUndo.disabled=loopClear.disabled=loopWav.disabled=loopStems.disabled=busy||!has;
+  lpMixUI();
+}
+function lpApplyGain(l){ if(l.gain)l.gain.gain.value=l.mute?0:l.vol; }
+function lpMixUI(){      // one strip per layer: level slider and mute
+  loopMix.innerHTML=''; loopMix.style.display=lp.layers.length?'flex':'none';
+  lp.layers.forEach((l,i)=>{
+    const w=document.createElement('div'); w.className='lmix';
+    const sl=document.createElement('input'); sl.type='range'; sl.min=0; sl.max=125; sl.value=Math.round(l.vol*100); sl.title='Layer '+(i+1)+' level';
+    const val=document.createElement('span'); val.textContent=Math.round(l.vol*100)+'%'; val.style.minWidth='34px';
+    sl.oninput=()=>{ l.vol=sl.value/100; val.textContent=sl.value+'%'; lpApplyGain(l); };
+    const m=document.createElement('button'); m.textContent='M'; m.title='Mute layer '+(i+1); m.classList.toggle('on',!!l.mute);
+    m.onclick=()=>{ l.mute=!l.mute; m.classList.toggle('on',l.mute); lpApplyGain(l); m.blur(); };
+    const lab=document.createElement('span'); lab.textContent='Layer '+(i+1);
+    w.append(lab,sl,val,m); loopMix.appendChild(w);
+  });
 }
 function lpOut(){ if(!lp.out){ lp.out=ctx.createGain(); lp.out.connect(ctx.destination); } return lp.out; }
 function lpPlayLayer(l){      // join the loop at the right place in it
-  const s=ctx.createBufferSource(); s.buffer=l.buf; s.loop=true; s.connect(lpOut());
+  if(!l.gain){ l.gain=ctx.createGain(); l.gain.connect(lpOut()); } lpApplyGain(l);
+  const s=ctx.createBufferSource(); s.buffer=l.buf; s.loop=true; s.connect(l.gain);
   const when=ctx.currentTime+.05, ph=(((when-lp.t0)%lp.period)+lp.period)%lp.period;
   s.start(when,ph); l.src=s;
 }
 function lpStopLayer(l){ if(l.src){ try{l.src.stop()}catch(e){} try{l.src.disconnect()}catch(e){} l.src=null; } }
+function lpDropLayer(l){ lpStopLayer(l); if(l.gain){ try{l.gain.disconnect()}catch(e){} l.gain=null; } }
 async function lpStart(kind){
   if(lp.state!=='idle')return;
   if(rec.state!=='idle'||pack.busy){ lpSay('Wait for the other recording to finish first.'); return; }
@@ -3016,17 +3040,19 @@ function lpFinish(){
   lp.state='idle';
   if(pk<1e-3){ lpUI(); loopProg.style.width='0'; lpSay('Nothing was recorded. Play something while it records, and make sure the sound is on.'); return; }
   const buf=ctx.createBuffer(2,N,sr); buf.copyToChannel(L.subarray(0,N),0); buf.copyToChannel(R.subarray(0,N),1);
-  const layer={buf,src:null}; lp.layers.push(layer); lp.playing=true; lpPlayLayer(layer);
+  const layer={buf,src:null,gain:null,vol:1,mute:false}; lp.layers.push(layer); lp.playing=true; lpPlayLayer(layer);
   lpUI(); loopProg.style.width='0';
   lpSay('Layer '+lp.layers.length+' is looping  ·  '+lp.bars+' bar'+(lp.bars>1?'s':'')+' at '+bpmFmt(lp.bpm0)+' BPM. Press + LAYER to add another.');
 }
 function lpClear(msg){
-  lp.layers.forEach(lpStopLayer); lp.layers=[]; lp.playing=false; lpUI(); loopProg.style.width='0';
+  lp.layers.forEach(lpDropLayer); lp.layers=[]; lp.playing=false; lpUI(); loopProg.style.width='0';
   lpSay(msg||'Cleared. Press LOOP, then play.');
 }
+function lpName(x){ return 'dub-chords-loop-'+Math.round(lp.bpm0)+'bpm-'+lp.bars+'bars'+x; }
+function lpSave(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); }
 function lpMix(){
   const sr=lp.layers[0].buf.sampleRate, N=lp.layers[0].buf.length, L=new Float32Array(N), R=new Float32Array(N);
-  lp.layers.forEach(l=>{ const a=l.buf.getChannelData(0), b=l.buf.getChannelData(1); for(let i=0;i<N;i++){ L[i]+=a[i]; R[i]+=b[i]; } });
+  lp.layers.forEach(l=>{ if(l.mute)return; const a=l.buf.getChannelData(0), b=l.buf.getChannelData(1), v=l.vol; for(let i=0;i<N;i++){ L[i]+=a[i]*v; R[i]+=b[i]*v; } });
   let pk=0; for(let i=0;i<N;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));
   const g=pk>0?Math.pow(10,-1/20)/pk:1; for(let i=0;i<N;i++){ L[i]*=g; R[i]*=g; }      // peak at -1 dBFS
   return encodeWav24(L,R,sr);
@@ -3038,11 +3064,18 @@ loopPlay.onclick=()=>{
   else if(lp.layers.length){ ensureAudio(); lp.layers.forEach(lpPlayLayer); lp.playing=true; lpSay('Looping  ·  '+lp.layers.length+' layer'+(lp.layers.length>1?'s':'')+'.'); }
   lpUI(); loopPlay.blur();
 };
-loopUndo.onclick=()=>{ const l=lp.layers.pop(); if(l)lpStopLayer(l); if(!lp.layers.length)lpClear('Removed the last layer. Press LOOP to start again.'); else{ lpUI(); lpSay('Removed the last layer  ·  '+lp.layers.length+' left.'); } loopUndo.blur(); };
+loopUndo.onclick=()=>{ const l=lp.layers.pop(); if(l)lpDropLayer(l); if(!lp.layers.length)lpClear('Removed the last layer. Press LOOP to start again.'); else{ lpUI(); lpSay('Removed the last layer  ·  '+lp.layers.length+' left.'); } loopUndo.blur(); };
 loopClear.onclick=()=>{ lpClear(); loopClear.blur(); };
 loopWav.onclick=()=>{
-  if(lp.layers.length){ const a=document.createElement('a'); a.href=URL.createObjectURL(lpMix()); a.download='dub-chords-loop-'+Math.round(lp.bpm0)+'bpm-'+lp.bars+'bars.wav'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); }
+  if(lp.layers.length){ if(lp.layers.every(l=>l.mute))lpSay('Every layer is muted, so the mix would be silent.'); else lpSave(lpMix(),lpName('.wav')); }
   loopWav.blur();
+};
+loopStems.onclick=async()=>{      // every layer as its own WAV in one zip, at the level it was recorded (the mixer does not change a stem)
+  if(lp.layers.length){
+    const files=[]; for(let i=0;i<lp.layers.length;i++){ const b=lp.layers[i].buf, w=encodeWav24(b.getChannelData(0),b.getChannelData(1),b.sampleRate); files.push({name:lpName('-layer'+(i+1)+'.wav'),data:new Uint8Array(await w.arrayBuffer())}); }
+    lpSave(zipStore(files),lpName('-stems.zip')); lpSay('Saved '+files.length+' stem'+(files.length>1?'s':'')+' as a zip.');
+  }
+  loopStems.blur();
 };
 lpUI();
 
