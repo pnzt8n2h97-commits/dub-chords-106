@@ -2716,6 +2716,7 @@ function cleanPatch(o){
     else if(OPTMAP[k]){ const vv=(ALIAS[k]&&ALIAS[k][v])||v; if(OPTMAP[k].includes(vv)) c[k]=vv; }
   });
   if('chordOn' in o)c.chordOn=!!o.chordOn;
+  if(o.view==='normal'||o.view==='juno'||o.view==='deepmind')c.view=o.view;      // which view the patch was saved in
   if(o.arpStyle==='Classic'){ const g=cleanGroove({steps:Array.from({length:16},()=>({on:true,vel:.8,len:1,oct:0})),motif:[0,1,2,3]}); if(g)c.groove=g; }   // old Classic = Manual, every step on, auto notes
   else if(o.groove){ const g=cleanGroove(o.groove); if(g)c.groove=g; }
   const sq=seqClean(o.seq); if(sq)c.seq=sq;
@@ -2749,11 +2750,17 @@ function fillUser(selectName){
 function snapshot(){ const o={}; Object.keys(setters).forEach(k=>o[k]=P[k]); o.chordOn=!!P.chordOn; o.groove=JSON.parse(JSON.stringify(arp.pat)); o.seq=seqState(); return o; }
 function loadSnapshot(o){ if(o.seq)seqApply(o.seq); const wasClassic=o.arpStyle==='Classic'; if(wasClassic)o=Object.assign({},o,{arpStyle:'Manual'}); applyParams(o); if(wasClassic){ allStepsOn(); delete o.groove; } if('chordOn' in o){ P.chordOn=!!o.chordOn; chordBtn.classList.toggle('on',P.chordOn); }
   if(o.groove){ const g=cleanGroove(o.groove); if(g){ arp.pat=g; drawSteps(); } } }
-function loadSelected(){ const n=userSel.value; if(n&&userPatches[n]){ fxFlush(); loadSnapshot(userPatches[n]); userName.value=n; } }
+function loadSelected(){      // a saved patch also brings back the view it was saved in (older ones have none: the view stays as it is)
+  const n=userSel.value; if(!n||!userPatches[n])return; const p=userPatches[n], v=p.view; fxFlush();
+  if(v){ if(v!=='juno'&&juno.on)junoSet(false); if(v!=='deepmind'&&dm.on)dmSet(false); }      // leave the other view first, so the patch loads as it is
+  loadSnapshot(p);
+  if(v==='juno'&&!juno.on)junoSet(true); else if(v==='deepmind'&&!dm.on)dmSet(true);
+  userName.value=n;
+}
 document.getElementById('userSave').onclick=function(){
   let name=safeName(userName.value);
   if(!name){ let n=1; while(userPatches['User '+n])n++; name='User '+n; }
-  userPatches[name]=snapshot(); persistUser(); fillUser(name); userName.value=name; this.blur();
+  userPatches[name]=Object.assign(snapshot(),{view:juno.on?'juno':dm.on?'deepmind':'normal'}); persistUser(); fillUser(name); userName.value=name; this.blur();
 };
 document.getElementById('userLoad').onclick=function(){ loadSelected(); this.blur(); };
 userSel.onchange=()=>{ loadSelected(); userSel.blur(); };
