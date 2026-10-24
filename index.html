@@ -3268,8 +3268,8 @@ seqSync(); window.__seqReady=true;      // refreshKeys() (run on every Scale / K
 // the 106's 0-127 steps (as far as each slider's own step allows). What it cannot keep is listed under the buttons. The exact HPF frequencies and the 7-bit mapping of our units are estimates until a real
 // 106 is measured. Nothing else is touched: tempo, scale, key, chord, volume and the sequencer stay yours, and turning it off puts the patch back exactly.
 const JUNO_Q=['fc','fq','famt','fkey','aA','aD','aS','aR','lfoR','lfoDel','lfoD','vib','pwMod','pw','nzL','subL'], JUNO_HPFM=['Boost','Flat','240 Hz','720 Hz'];
-const JUNO_SOFT_K=.5, JUNO_ENV_C=.6;
-const junoHpfPos=p=>{ const i=JUNO_HPFM.indexOf(p.hpfM); return i>=0?i:(p.hpf<=82?1:p.hpf<=222?2:3); };   // the 106's HPF switch: 0 bass boost, 1 flat, 2 = 240 Hz, 3 = 720 Hz
+const JUNO_SOFT_K=.5, JUNO_ENV_G=.75, JUNO_LED_R=.3;
+const junoHpfPos=p=>{ const i=JUNO_HPFM.indexOf(p.hpfM); return i>=0?i:(p.hpf<=150?1:p.hpf<=330?2:3); };   // the 106's HPF switch: 0 bass boost, 1 flat, 2 = 240 Hz, 3 = 720 Hz
 function junoTranslate(p){
   const q={}, gone=[], near=(a,b)=>Math.max(a,b)/Math.max(.001,Math.min(a,b))<1.6;
   const osc=[1,2,3].map(i=>({w:p['o'+i+'w'],o:p['o'+i+'o'],l:p['o'+i+'l'],d:p['o'+i+'d']})).filter(x=>x.l>.02).sort((a,b)=>b.l-a.l);
@@ -3292,10 +3292,11 @@ function junoTranslate(p){
   const e=[['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']], split=e.some(([f,a])=>!near(p[f]+.02,p[a]+.02));
   // One ADSR for both. Normally it follows the amp. But when the filter envelope is the point of the patch (a real sweep that moves more than
   // the held volume) the Juno trick is used instead: the ADSR goes to the filter and the VCA is set to Gate, so the pluck survives and the note holds.
-  const filterLed=split&&Math.abs(p.famt)>=1&&p.aA<=.05&&p.aS>=.6&&p.vcaMode!=='Gate'&&(p.fS<p.aS-.3||p.fD<p.aD*.5);   // only when the volume just opens and holds (a slow swell would be lost)
+  const filterLed=split&&Math.abs(p.famt)>=1&&p.aA<=.05&&p.aS>=.6&&p.vcaMode!=='Gate'&&p.aR<=JUNO_LED_R&&(p.fS<p.aS-.3||p.fD<p.aD*.5);   // only when the volume just opens and holds (a slow swell would be lost)
   if(filterLed){ Object.assign(q,{aA:p.fA,aD:p.fD,aS:p.fS,aR:p.fR,fA:p.fA,fD:p.fD,fS:p.fS,fR:p.fR,vcaMode:'Gate'}); gone.push('the volume envelope (the 106 trick: the one ADSR shapes the filter, the VCA is on Gate)'); }
   else{ if(split)gone.push('a separate filter envelope (the 106 has one ADSR for both)'); Object.assign(q,{fA:p.aA,fD:p.aD,fS:p.aS,fR:p.aR});
-    if(split)q.famt=clamp(p.famt*clamp((p.fS+JUNO_ENV_C)/(p.aS+JUNO_ENV_C),.25,2.5),-6,6); }     // the filter now sits at the amp's sustain, so the amount is rescaled to open it as far as the patch's own held note did
+    if(split){ const T=clamp(p.aD,.25,2), open=(S,D)=>S+(1-S)*Math.min(1,D/T);       // how open the filter is on average over the audible note, for the patch's own filter envelope vs the amp envelope it now follows
+      q.famt=clamp(p.famt*clamp(Math.pow(open(p.fS,p.fD)/open(p.aS,p.aD),JUNO_ENV_G),.2,2.5),-6,6); } }     // the filter now sits at the amp's sustain, so the amount is rescaled to open it as far as the patch's own held note did
   if(p.lfoW!=='triangle'&&(p.vib>0||p.lfoD>0||p.pwMod>0))gone.push('LFO shape (the 106 has a triangle)'); q.lfoW='triangle';
   if(p.strum>0)gone.push('strum'); q.strum=0;
   Object.assign(q,{chMix:.7,chDepth:1,chRate:1});
