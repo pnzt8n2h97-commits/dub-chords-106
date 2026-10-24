@@ -3904,6 +3904,7 @@ tapBtn.addEventListener('pointerdown',e=>{ e.preventDefault(); tapTempo(); });
 })();
 
 document.getElementById('start').onclick=function(){ensureAudio();this.remove()};
+if(PHONE)document.getElementById('start').innerHTML='<div style="text-align:center">CLICK / TAP TO START<div style="margin-top:18px;font-size:13px;letter-spacing:.14em;color:var(--orange)">HINT: HIT PLAY ON THE UPPER LEFT</div></div>';      // on a phone the sequencer's PLAY is the way to hear something
 document.getElementById('helpBtn').onclick=function(){ document.body.classList.toggle('showhelp'); this.blur(); fit(); };
 if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').style.display='none'; try{ ensureAudio(); }catch(e){} }   // the Mac app lets audio start without a click
 // Edgeless use: installed as an app (home screen / Chrome "Install") it opens without browser bars; in a plain desktop tab, Full screen does the same.
