@@ -3289,7 +3289,11 @@ function junoTranslate(p){
   const lvlIn=Math.sqrt(osc.reduce((a,x)=>a+x.l*x.l,0)+p.subL*p.subL), lvlOut=Math.sqrt((saw?.49:0)+(pulse?.49:0)+sub*sub), lvlK=lvlOut?clamp(lvlIn/lvlOut,.35,1.4):1;
   const softL=osc.filter(x=>x.w==='triangle'||x.w==='sine').reduce((a,x)=>a+x.l,0), allL=osc.reduce((a,x)=>a+x.l,0)||1;
   q.fc=clamp(p.fc*Math.pow(JUNO_SOFT_K,softL/allL),40,16000);
-  Object.assign(q,{o1w:'sawtooth',o1l:saw?.7*lvlK:0,o2w:'square',o2l:pulse?.7*lvlK:0,o3l:0,o1o:clamp(main,-1,1),o2o:clamp(main,-1,1),o3o:0,o1d:0,o2d:0,o3d:0,subL:sub});
+  // An organ-like patch (mostly sine / triangle, filter wide open): the oscillators are the tone, and a pulse would add buzzy 3rd / 5th harmonics. A saw keeps the octave partials, and the cutoff follows the
+  // pitch at about 3x the note, which leaves the fundamental and its octave.
+  const organ=softL/allL>=.6&&p.fc>=2000;
+  if(organ){ saw=Math.max(saw,pulse); pulse=0; q.fc=850; q.fkey=1; }
+  Object.assign(q,{o1w:'sawtooth',o1l:saw?clamp(.7*lvlK*(organ?1.4:1),0,1):0,o2w:'square',o2l:pulse?.7*lvlK:0,o3l:0,o1o:clamp(main,-1,1),o2o:clamp(main,-1,1),o3o:0,o1d:0,o2d:0,o3d:0,subL:sub});
   const e=[['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']], split=e.some(([f,a])=>!near(p[f]+.02,p[a]+.02));
   // One ADSR for both. Normally it follows the amp. But when the filter envelope is the point of the patch (a real sweep that moves more than
   // the held volume) the Juno trick is used instead: the ADSR goes to the filter and the VCA is set to Gate, so the pluck survives and the note holds.
