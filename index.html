@@ -3431,8 +3431,35 @@ seqSync(); window.__seqReady=true;      // refreshKeys() (run on every Scale / K
 // the 106's 0-127 steps (as far as each slider's own step allows). What it cannot keep is listed under the buttons. The exact HPF frequencies and the 7-bit mapping of our units are estimates until a real
 // 106 is measured. Nothing else is touched: tempo, scale, key, chord, volume and the sequencer stay yours, and turning it off puts the patch back exactly.
 const JUNO_Q=['fc','fq','famt','fkey','aA','aD','aS','aR','lfoR','lfoDel','lfoD','vib','pwMod','pw','nzL','subL'], JUNO_HPFM=['Boost','Flat','240 Hz','720 Hz'];
-const JUNO_SOFT_K=.5, JUNO_ENV_G=.75, JUNO_LED_R=.3;
+const JUNO_SOFT_K=.5, JUNO_ENV_G=.75, JUNO_LED_R=.3, JUNO_PICK=2, JUNO_MARGIN=1.5;      // JUNO_PICK: 0 = the old fixed rule for which envelope the 106's one ADSR follows, 1 = the loudness-curve estimate only, 2 = either
 const junoHpfPos=p=>{ const i=JUNO_HPFM.indexOf(p.hpfM); return i>=0?i:(p.hpf<=150?1:p.hpf<=330?2:3); };   // the 106's HPF switch: 0 bass boost, 1 flat, 2 = 240 Hz, 3 = 720 Hz
+// Which envelope should the 106's single ADSR follow? A rough estimate of how loud the patch is over time (volume envelope x how much of a saw's harmonics the filter lets through,
+// from the synth's own envelope shapes), worked out for the patch itself and for each choice, then the choice that stays closest to the patch is used. No audio is rendered.
+function junoCurve(c){      // c: aA aD aS aR gate | fc famt fkey fA fD fS fR   -> loudness in dB every 40 ms over a 1.5 s held note and its release
+  const out=[], HOLD=1.5, END=2.5, dt=.04, f0=130.8, kf=Math.pow(2,-c.fkey);      // a C3 chord root; the filter follows the key by fkey
+  const pk=Math.pow(2,c.famt), sus=Math.pow(2,c.famt*c.fS), fA=Math.max(c.fA,.002), aA=Math.max(c.aA,.002), fT=Math.max(c.fD,.01)/3, aT=Math.max(c.aD,.01)/3;
+  const mh=t=>t<fA?Math.pow(pk,t/fA):sus+(pk-sus)*Math.exp(-(t-fA)/fT);
+  const ah=t=>c.gate?1:t<aA?t/aA:c.aS+(1-c.aS)*Math.exp(-(t-aA)/aT);
+  const aR=(c.gate?.03:Math.max(c.aR,.01))/3, fR=Math.max(c.fR,.01)/3, ah0=ah(HOLD), mh0=mh(HOLD);
+  for(let t=0;t<=END+1e-9;t+=dt){
+    const a=t<=HOLD?ah(t):ah0*Math.exp(-(t-HOLD)/aR), m=t<=HOLD?mh(t):1+(mh0-1)*Math.exp(-(t-HOLD)/fR), fc=c.fc*m*kf;
+    let e=0; for(let k=1;k<=40;k++){ const r=k*f0/fc, r2=r*r, r4=r2*r2; e+=1/(k*k)/(1+r4*r4); }      // 4-pole low-pass on a 1/k saw
+    out.push(Math.max(-50,20*Math.log10(a*Math.sqrt(e)+1e-6)));
+  }
+  return out;
+}
+function junoCurveGap(T,C){      // how differently the two curves move, ignoring one overall level offset (that is a loudness matter, handled elsewhere)
+  const d=[]; for(let i=0;i<T.length;i++)if(T[i]>-50||C[i]>-50)d.push(C[i]-T[i]);
+  if(!d.length)return 0; const med=d.slice().sort((a,b)=>a-b)[d.length>>1];
+  return d.reduce((a,x)=>a+Math.abs(x-med),0)/d.length;
+}
+function junoLedByModel(p,fcJ){      // true when the filter's envelope is the one to keep (the filter takes the ADSR, the VCA goes on Gate)
+  const T=junoCurve({aA:p.aA,aD:p.aD,aS:p.aS,aR:p.aR,gate:p.vcaMode==='Gate',fc:p.fc,famt:p.famt,fkey:p.fkey,fA:p.fA,fD:p.fD,fS:p.fS,fR:p.fR});
+  const Tw=clamp(p.aD,.25,2), open=(S,D)=>S+(1-S)*Math.min(1,D/Tw), famtA=clamp(p.famt*clamp(Math.pow(open(p.fS,p.fD)/open(p.aS,p.aD),JUNO_ENV_G),.2,2.5),-6,6);
+  const amp=junoCurve({aA:p.aA,aD:p.aD,aS:p.aS,aR:p.aR,gate:p.vcaMode==='Gate',fc:fcJ,famt:famtA,fkey:p.fkey,fA:p.aA,fD:p.aD,fS:p.aS,fR:p.aR});
+  const fil=junoCurve({aA:p.fA,aD:p.fD,aS:p.fS,aR:p.fR,gate:true,fc:fcJ,famt:p.famt,fkey:p.fkey,fA:p.fA,fD:p.fD,fS:p.fS,fR:p.fR});
+  return junoCurveGap(T,fil)+JUNO_MARGIN<junoCurveGap(T,amp);
+}
 function junoTranslate(p){
   const q={}, gone=[], near=(a,b)=>Math.max(a,b)/Math.max(.001,Math.min(a,b))<1.6;
   const osc=[1,2,3].map(i=>({w:p['o'+i+'w'],o:p['o'+i+'o'],l:p['o'+i+'l'],d:p['o'+i+'d']})).filter(x=>x.l>.02).sort((a,b)=>b.l-a.l);
@@ -3459,7 +3486,8 @@ function junoTranslate(p){
   const e=[['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']], split=e.some(([f,a])=>!near(p[f]+.02,p[a]+.02));
   // One ADSR for both. Normally it follows the amp. But when the filter envelope is the point of the patch (a real sweep that moves more than
   // the held volume) the Juno trick is used instead: the ADSR goes to the filter and the VCA is set to Gate, so the pluck survives and the note holds.
-  const filterLed=split&&Math.abs(p.famt)>=1&&p.aA<=.05&&p.aS>=.6&&p.vcaMode!=='Gate'&&(p.aR<=JUNO_LED_R||(Math.abs(p.famt)>=3&&p.fD<=.5))&&(p.fS<p.aS-.3||p.fD<p.aD*.5);   // a long release only blocks it when the filter sweep is not the point of the patch   // only when the volume just opens and holds (a slow swell would be lost)
+  const oldLed=split&&Math.abs(p.famt)>=1&&p.aA<=.05&&p.aS>=.6&&p.vcaMode!=='Gate'&&(p.aR<=JUNO_LED_R||(Math.abs(p.famt)>=3&&p.fD<=.5))&&(p.fS<p.aS-.3||p.fD<p.aD*.5);   // a long release only blocks it when the filter sweep is not the point of the patch   // only when the volume just opens and holds (a slow swell would be lost)
+  const modelLed=split&&JUNO_PICK>0&&p.vcaMode!=='Gate'&&junoLedByModel(p,q.fc), filterLed=JUNO_PICK===0?oldLed:JUNO_PICK===1?modelLed:(oldLed||modelLed);
   if(filterLed){ Object.assign(q,{aA:p.fA,aD:p.fD,aS:p.fS,aR:p.fR,fA:p.fA,fD:p.fD,fS:p.fS,fR:p.fR,vcaMode:'Gate'}); gone.push('the volume envelope (the 106 trick: the one ADSR shapes the filter, the VCA is on Gate)'); }
   else{ if(split)gone.push('a separate filter envelope (the 106 has one ADSR for both)'); Object.assign(q,{fA:p.aA,fD:p.aD,fS:p.aS,fR:p.aR});
     if(split){ const T=clamp(p.aD,.25,2), open=(S,D)=>S+(1-S)*Math.min(1,D/T);       // how open the filter is on average over the audible note, for the patch's own filter envelope vs the amp envelope it now follows
