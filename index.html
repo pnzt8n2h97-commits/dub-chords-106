@@ -3293,7 +3293,7 @@ function junoTranslate(p){
   const e=[['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']], split=e.some(([f,a])=>!near(p[f]+.02,p[a]+.02));
   // One ADSR for both. Normally it follows the amp. But when the filter envelope is the point of the patch (a real sweep that moves more than
   // the held volume) the Juno trick is used instead: the ADSR goes to the filter and the VCA is set to Gate, so the pluck survives and the note holds.
-  const filterLed=split&&Math.abs(p.famt)>=1&&p.aA<=.05&&p.aS>=.6&&p.vcaMode!=='Gate'&&p.aR<=JUNO_LED_R&&(p.fS<p.aS-.3||p.fD<p.aD*.5);   // only when the volume just opens and holds (a slow swell would be lost)
+  const filterLed=split&&Math.abs(p.famt)>=1&&p.aA<=.05&&p.aS>=.6&&p.vcaMode!=='Gate'&&(p.aR<=JUNO_LED_R||(Math.abs(p.famt)>=3&&p.fD<=.5))&&(p.fS<p.aS-.3||p.fD<p.aD*.5);   // a long release only blocks it when the filter sweep is not the point of the patch   // only when the volume just opens and holds (a slow swell would be lost)
   if(filterLed){ Object.assign(q,{aA:p.fA,aD:p.fD,aS:p.fS,aR:p.fR,fA:p.fA,fD:p.fD,fS:p.fS,fR:p.fR,vcaMode:'Gate'}); gone.push('the volume envelope (the 106 trick: the one ADSR shapes the filter, the VCA is on Gate)'); }
   else{ if(split)gone.push('a separate filter envelope (the 106 has one ADSR for both)'); Object.assign(q,{fA:p.aA,fD:p.aD,fS:p.aS,fR:p.aR});
     if(split){ const T=clamp(p.aD,.25,2), open=(S,D)=>S+(1-S)*Math.min(1,D/T);       // how open the filter is on average over the audible note, for the patch's own filter envelope vs the amp envelope it now follows
