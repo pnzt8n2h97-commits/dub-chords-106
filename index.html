@@ -3219,21 +3219,23 @@ packInfoUpd();
 // Every step has a pitch (a scale step, so it always stays in your Scale and Key) and a pad: off / on / accent. Steps play through the chord engine:
 // with Chords on, each step is a chord stab; with Chords off, single notes. It runs on the same bar-locked beat grid as the sidechain and the recorder,
 // so it follows the tempo and a Link / MIDI clock, and starts on the next bar line.
-const SEQ_KEY='dubChords106.seq.v1', SEQ_MIN=-7, SEQ_MAX=14;
+const SEQ_KEY='dubChords106.seq.v2', SEQ_MIN=-7, SEQ_MAX=14;
 const seq={on:false,len:16,rate:'1/16',gate:.5,swing:50,oct:0,startN:null,lastT:-1,marks:[],
   steps:Array.from({length:16},()=>({s:0,d:0}))};
-// The opening pattern: five sparse chord stabs with room between them, so the delay echoes fill the gaps instead of piling up. [step, scale step, 1 = on / 2 = accent]
-[[0,0,2],[3,0,1],[6,4,1],[10,2,2],[12,0,1]].forEach(([i,d,st])=>{ seq.steps[i]={s:st,d}; });
+// A step can also hold an exact chord (n: MIDI notes) instead of a scale step; it then plays those notes as written and rings until the next sounding step.
+const seqNotes=x=>Array.isArray(x)&&x.length?x.slice(0,8).map(m=>clamp(Math.round(+m)||0,0,127)):null;
+// The opening pattern: three held chords, Eb on step 1, Dm7 on step 9, Bb/D on step 13. [step, MIDI notes]
+[[0,[51,55,58]],[8,[50,53,57,60]],[12,[50,53,58]]].forEach(([i,n])=>{ seq.steps[i]={s:1,d:0,n}; });
 try{ const o=JSON.parse(localStorage.getItem(SEQ_KEY)); if(o&&Array.isArray(o.steps)&&o.steps.length===16){
-  seq.steps=o.steps.map(x=>({s:clamp(Math.round(+x.s)||0,0,2),d:clamp(Math.round(+x.d)||0,SEQ_MIN,SEQ_MAX)}));
+  seq.steps=o.steps.map(x=>{ const st={s:clamp(Math.round(+x.s)||0,0,2),d:clamp(Math.round(+x.d)||0,SEQ_MIN,SEQ_MAX)}, n=seqNotes(x.n); if(n)st.n=n; return st; });
   seq.len=clamp(Math.round(+o.len)||16,1,16); if(ARP_RATES[o.rate])seq.rate=o.rate;
   seq.gate=clamp(+o.gate||.55,.1,1); seq.swing=clamp(+o.swing||50,50,72); seq.oct=clamp(Math.round(+o.oct)||0,-2,2); } }catch(e){}
 seq.edit=false; seq.cur=0;
-const seqState=()=>({steps:seq.steps.map(x=>({s:x.s,d:x.d})),len:seq.len,rate:seq.rate,gate:seq.gate,swing:seq.swing,oct:seq.oct});
+const seqState=()=>({steps:seq.steps.map(x=>x.n?{s:x.s,d:x.d,n:x.n.slice()}:{s:x.s,d:x.d}),len:seq.len,rate:seq.rate,gate:seq.gate,swing:seq.swing,oct:seq.oct});
 function seqSave(){ try{ localStorage.setItem(SEQ_KEY,JSON.stringify(seqState())); }catch(e){} syncSoon(); }
 function seqClean(o){      // a sequencer pattern from a saved / imported preset, or null if it isn't one
   if(!o||typeof o!=='object'||!Array.isArray(o.steps)||o.steps.length!==16)return null;
-  return {steps:o.steps.map(x=>({s:clamp(Math.round(+(x&&x.s))||0,0,2),d:clamp(Math.round(+(x&&x.d))||0,SEQ_MIN,SEQ_MAX)})),
+  return {steps:o.steps.map(x=>{ const st={s:clamp(Math.round(+(x&&x.s))||0,0,2),d:clamp(Math.round(+(x&&x.d))||0,SEQ_MIN,SEQ_MAX)}, n=seqNotes(x&&x.n); if(n)st.n=n; return st; }),
     len:clamp(Math.round(+o.len)||16,1,16), rate:ARP_RATES[o.rate]?o.rate:'1/16', gate:clamp(+o.gate||.55,.1,1), swing:clamp(+o.swing||50,50,72), oct:clamp(Math.round(+o.oct)||0,-2,2)};
 }
 function seqApply(o){ const c=seqClean(o); if(!c)return; Object.assign(seq,c); seqSync(); seqSave(); }   // keeps playing, if it was
@@ -3248,7 +3250,8 @@ const midiName=m=>NAMES[m%12]+(Math.floor(m/12)-1);
 function seqDraw(){
   seqEl.cells.forEach((c,i)=>{
     const st=seq.steps[i]; c.el.dataset.s=st.s; c.el.classList.toggle('off',i>=seq.len); c.el.classList.toggle('cur',seq.edit&&i===seq.cur);
-    c.bar.style.height=((st.d-SEQ_MIN)/(SEQ_MAX-SEQ_MIN)*100)+'%'; c.name.textContent=midiName(seqMidi(st.d));
+    if(st.n){ c.bar.style.height=clamp((st.n[0]-BASE+7)/(SEQ_MAX-SEQ_MIN)*100,4,100)+'%'; c.name.textContent=chordName(st.n); }
+    else{ c.bar.style.height=((st.d-SEQ_MIN)/(SEQ_MAX-SEQ_MIN)*100)+'%'; c.name.textContent=midiName(seqMidi(st.d)); }
   });
 }
 seqEl.cells=[];
@@ -3263,7 +3266,7 @@ for(let i=0;i<16;i++){
     if(Math.abs(e.clientY-y0)>4){ moved=true; seqPopClose(); }
     const per=pitch.getBoundingClientRect().height/(SEQ_MAX-SEQ_MIN+1);
     const d=clamp(d0+Math.round((y0-e.clientY)/per),SEQ_MIN,SEQ_MAX);
-    if(d!==seq.steps[i].d){ seq.steps[i].d=d; seqDraw(); seqSave(); } });
+    if(d!==seq.steps[i].d||seq.steps[i].n){ seq.steps[i].d=d; delete seq.steps[i].n; seqDraw(); seqSave(); } });
   pad.addEventListener('click',()=>{ seq.cur=i; seq.steps[i].s=(seq.steps[i].s+1)%3; seqDraw(); seqSave(); pad.blur(); });
   seqEl.grid.appendChild(el); seqEl.cells.push({el,bar,name});
 }
@@ -3315,8 +3318,8 @@ seqEl.play.onclick=function(){
   else{ ensureAudio(); seq.on=true; seq.startN=null; seq.lastT=-1; seqEl.play.classList.add('on'); }
   this.blur();
 };
-function seqVoices(t,d,accent,gateAt){
-  const notes=getNotes(seqMidi(d)), col=stepColour(accent?1.2:.8);
+function seqVoices(t,d,accent,gateAt,fixed){
+  const notes=fixed?fixed.map(m=>m+12*seq.oct):getNotes(seqMidi(d)), col=stepColour(accent?1.2:.8);
   noteVel=accent?118:100;
   const scale=.55/Math.sqrt(notes.length)*col.amp;
   notes.forEach((m,idx)=>makeVoice(m,t+idx*P.strum/1000,scale,idx===0,null,col.oct,gateAt,null));
@@ -3324,6 +3327,8 @@ function seqVoices(t,d,accent,gateAt){
 }
 function seqFire(t,i,stepDur){
   const st=seq.steps[i]; if(!st.s)return;
+  if(st.n){ let k=1; while(k<seq.len&&!seq.steps[(i+k)%seq.len].s)k++;      // hold until the next sounding step
+    seqVoices(t,st.d,st.s===2,t+stepDur*(k-.05),st.n); return; }
   seqVoices(t,st.d,st.s===2,t+stepDur*seq.gate);
 }
 // ---- harmonic suggestions: click a step's pitch bar ----
@@ -3369,7 +3374,7 @@ function seqPopRender(){
   r.items.forEach(x=>{
     const b=document.createElement('button'); b.type='button'; b.className='sopt'+(x.star?' star':'')+(st.s&&st.d===x.d?' cur':'');
     b.innerHTML='<b>'+x.name+'</b><span>'+x.role+'<small>'+x.why+'</small></span><em>'+(x.star?'&#9733;':'')+'</em>';
-    b.onclick=()=>{ st.d=x.d; if(!st.s)st.s=1; seqDraw(); seqSave(); ensureAudio(); const t=ctx.currentTime+.02; seqVoices(t,x.d,st.s===2,t+.6); seqPopRender(); b.blur(); };
+    b.onclick=()=>{ st.d=x.d; delete st.n; if(!st.s)st.s=1; seqDraw(); seqSave(); ensureAudio(); const t=ctx.currentTime+.02; seqVoices(t,x.d,st.s===2,t+.6); seqPopRender(); b.blur(); };
     seqPopEl.appendChild(b);
   });
 }
@@ -3388,7 +3393,7 @@ seqEl.edit=document.getElementById('seqEdit');
 function seqEditSet(on){ seq.edit=on; document.body.classList.toggle('editing',on); seqEl.edit.classList.toggle('on',on); if(seq.cur>=seq.len)seq.cur=0; seqEl.edit.blur(); seqDraw(); }
 seqEl.edit.onclick=()=>seqEditSet(!seq.edit);
 if(PHONE){ seqEl.edit.textContent='EDIT'; seqEl.edit.title='Step edit: tap EDIT, then play the on-screen keys to write notes into the steps (the blue step is where the next note goes; tap a step to move there)'; }
-function seqHear(i){ const st=seq.steps[i]; ensureAudio(); const t=ctx.currentTime+.02; seqVoices(t,st.d,st.s===2,t+.35); }
+function seqHear(i){ const st=seq.steps[i]; ensureAudio(); const t=ctx.currentTime+.02; seqVoices(t,st.d,st.s===2,t+.35,st.n); }
 // a note (computer key or MIDI keyboard) into the cursor step: it turns the step on (hard MIDI hit, velocity 110+, makes it an accent), sounds it, and moves on
 function seqEditNote(m,vel){
   if(!seq.edit)return false;
