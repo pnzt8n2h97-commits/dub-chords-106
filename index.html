@@ -240,6 +240,11 @@
   #userPane2 button{padding:7px 9px;font-size:11px}
   #userNote{font-size:10px;color:var(--dim);margin-top:2px;max-width:250px;min-height:11px}
   #rowC{justify-content:flex-start}
+  html.big:not(.phone):not(.jline) #rowA,html.big:not(.phone):not(.jline) #rowB{flex-wrap:wrap!important;row-gap:26px!important}
+  html.big:not(.phone):not(.jline) #junoRow .jpanel{flex-wrap:wrap;width:0;min-width:100%;row-gap:16px}
+  html.big:not(.phone) .tools{flex-wrap:wrap}
+  .phone #bigBtn{display:none}
+  html.big #bigBtn{background:#4a4f58;box-shadow:0 -2px 0 var(--orange) inset}
   /* JUNO VIEW: the panel laid out like a Juno-106 (left to right: controller, LFO, DCO, HPF, VCF, VCA, envelope, chorus), charcoal with white print */
   #junoRow{display:none}
   body.juno #rowA,body.juno #rowB{display:none}
@@ -438,6 +443,7 @@
     <div class="logo">DUB CHORDS 106<small>DUAL-CHORUS POLY SYNTHESIZER</small></div>
     <div class="stripe"></div>
     <button id="helpBtn" class="fsTop" title="Show / hide the keyboard help text">?</button>
+    <button id="bigBtn" class="fsTop" title="Big view: everything at full size, the rows wrap and the page scrolls">Big view</button>
     <button id="viewBtn" class="fsTop" style="display:none"></button>
     <button id="fsBtn" class="fsTop" title="Hide the browser bars (Esc to leave)" style="display:none">Full screen</button>
     <div class="bpm" title="Tempo: drag the number, click to type, or use − / +  (Shift = 5)">
@@ -533,6 +539,10 @@ const DEVICE_PHONE=((matchMedia('(pointer: coarse)').matches||navigator.maxTouch
 const PHONE=(()=>{ const q=new URLSearchParams(location.search).get('phone'); if(q==='1')return true; if(q==='0')return false;
   let v=null; try{ v=localStorage.getItem(VIEW_KEY); }catch(e){} return v==='phone'||(DEVICE_PHONE&&v!=='full'); })();   // v==='phone': the Simple view button on a computer
 document.documentElement.classList.toggle('phone',PHONE);
+// Big view: 'auto' (default) turns it on by itself when the normal panel would be shrunk too small to use (laptops); the button pins it on or off.
+let BIG_PREF='auto'; try{ const v=localStorage.getItem('dubChords106.big'); if(v==='1'||v==='0')BIG_PREF=v; }catch(e){}
+let BIG=BIG_PREF==='1'; document.documentElement.classList.toggle('big',BIG);
+const BIG_AUTO_BELOW=.8;   // auto: Big view when the normal panel would be scaled below 80%
 document.documentElement.classList.toggle('simple',PHONE&&!DEVICE_PHONE); document.documentElement.classList.toggle('jline',PHONE&&!DEVICE_PHONE);   // the phone layout on a big screen: fills the window, horizontal
 "use strict";
 const P = {};
@@ -1166,6 +1176,7 @@ function mainFit(){
   const de=document.documentElement, rows=[rowA,rowB];
   rows.forEach(r=>{ r.style.zoom=''; r.style.width=''; });
   if(PHONE||!de.classList.contains('jfold')||de.classList.contains('jline')){ fit(); return; }
+  if(BIG){ fit(); return; }   // Big view: rows wrap at full size and the page scrolls (no zoom-out to fit the height)
   const gw=document.getElementById('grid').clientWidth;
   rowA.style.width='max-content'; const natural=rowA.scrollWidth; rowA.style.width='';
   const set=z=>{ rows.forEach(r=>{ r.style.zoom=Math.abs(z-1)>.001?z.toFixed(3):''; r.style.width=((gw-2)/z)+'px'; }); rowB.style.justifyContent='space-between'; fit(); };
@@ -3669,13 +3680,19 @@ function junoRecv(d){
 function junoSync(){ jsync.forEach(f=>f()); }
 function junoPanel(on){ updJline(on||dm.on); document.body.classList.toggle('juno',on); if(on)junoSync(); if(on||dm.on)fit(); else mainFit(); if(PHONE&&on)setTimeout(()=>jrow.scrollIntoView({block:'start'}),50); }
 // Both views get the same natural width (the wider of the two), so switching never changes the scale or the space the page uses
+// Desktop panel width cap: the rows wrap inside it, so on a laptop the page is ~full size and scrolls down (it used to be ~1800-2700 px wide and shrank to about half).
+const PANEL_W=1280;
+function bigSet(on){ BIG_PREF=on?'1':'0'; try{ localStorage.setItem('dubChords106.big',BIG_PREF); }catch(e){} lockWidth(); }
+let bigAutoT=0; addEventListener('resize',()=>{ if(PHONE||BIG_PREF!=='auto')return; clearTimeout(bigAutoT); bigAutoT=setTimeout(()=>{ try{ lockWidth(); }catch(e){} },150); });   // auto: re-decide when the window changes size
+document.getElementById('bigBtn').onclick=function(){ bigSet(!BIG); this.blur(); };
 function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.minWidth=''; synthEl.style.transform='none';
   const cl=document.body.classList, wasJ=cl.contains('juno'), wasD=cl.contains('dm'); let w=0;
-  const de=document.documentElement, wasL=de.classList.contains('jline'), wasF=de.classList.contains('jfold'); de.classList.remove('jline','jfold');   // measure the normal layout
+  const de=document.documentElement, wasL=de.classList.contains('jline'), wasF=de.classList.contains('jfold'); de.classList.remove('jline','jfold','big');   // measure the normal layout
   [rowA,rowB].forEach(r=>{ r.style.zoom=''; r.style.width=''; });
-  [[0,0],[1,0],[1,1]].forEach(([j,d])=>{ cl.toggle('juno',!!j); cl.toggle('dm',!!d); w=Math.max(w,synthEl.offsetWidth); }); cl.toggle('juno',wasJ); cl.toggle('dm',wasD);
+  let w0=0; [[0,0],[1,0],[1,1]].forEach(([j,d])=>{ cl.toggle('juno',!!j); cl.toggle('dm',!!d); w=Math.max(w,synthEl.offsetWidth); if(!j&&!d)w0=synthEl.offsetWidth; }); cl.toggle('juno',wasJ); cl.toggle('dm',wasD);
   if(wasL)de.classList.add('jline'); if(wasF)de.classList.add('jfold');
-  synthEl.style.width=(w+80)+'px'; document.body.dataset.locked='1'; fit(); if(!wasL)mainFit(); }   // +80: headroom for text that grows later (chord name, status lines)
+  BIG=BIG_PREF==='1'||(BIG_PREF==='auto'&&(innerWidth-16)/(w0+80)<BIG_AUTO_BELOW); de.classList.toggle('big',BIG);
+  synthEl.style.width=(BIG?Math.min(w+80,PANEL_W):w+80)+'px'; document.body.dataset.locked='1'; fit(); if(!wasL)mainFit(); }   // +80: headroom for text that grows later (chord name, status lines)
    // a fixed width: later text changes can't move the scale
 // Leaving Juno / DeepMind view puts the patch back: every control the view changed returns to the patch's own value, but a control you moved
 // yourself while in the view (it no longer matches what the view set) keeps your setting.
@@ -3993,7 +4010,7 @@ function fit(){
   // Computer: scaled to fit the width, as before. If that leaves room below (full screen on a 16:10 MacBook leaves a strip), the keyboard grows to fill it.
   const de=document.documentElement; de.style.removeProperty('--kbH');
   const bs=getComputedStyle(document.body), H=innerHeight-(parseFloat(bs.paddingTop)||0)-(parseFloat(bs.paddingBottom)||0)-12;
-  const w=synthEl.offsetWidth, sc=Math.min(1,(innerWidth-16)/w); let h=synthEl.offsetHeight;
+  const w=synthEl.offsetWidth, sc=Math.min(BIG?1.25:1,(innerWidth-16)/w); let h=synthEl.offsetHeight;
   const extra=Math.min(560,Math.floor(H/sc-h));
   if(extra>6){ de.style.setProperty('--kbH',(160+extra)+'px'); h=synthEl.offsetHeight; }
   synthEl.style.transform='scale('+sc+')';
