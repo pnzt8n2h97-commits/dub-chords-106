@@ -637,6 +637,7 @@ const SECTIONS = [
     {k:'divR',label:'Time R',t:'sel',opts:['= L',...Object.keys(DIVS)],v:'= L',on:()=>updDelay()},
     {k:'bpm',label:'Tempo',min:40,max:200,step:1,v:124,fmt:v=>Math.round(v)+'bpm',on:()=>updDelay()},
     {k:'dFb',label:'Feedbk',min:0,max:.95,step:.01,v:.68,on:()=>updDelay()},
+    {k:'dHp',label:'Lo cut',min:20,max:1000,log:true,v:180,fmt:v=>Math.round(v)+'Hz',on:()=>updDelay()},
     {k:'dTone',label:'Tone',min:300,max:9000,log:true,v:2200,fmt:v=>Math.round(v)+'Hz',on:()=>updDelay()},
     {k:'dMix',label:'Send',min:0,max:1,step:.01,v:.4,on:()=>updDelay()},
     {k:'dWidth',label:'Width',min:0,max:1,step:.01,v:.85,on:()=>updDelay()},
@@ -685,7 +686,7 @@ const PRESETS = {
   // Tone variation: raise DCO 2 Level (a pulse, off here) to add a hollow edge. Muddy? set HPF Mode to 240 Hz.
   'Spacious Chord Stab': {o1w:'sawtooth',o1o:0,o1d:0,o1l:.7,o2w:'square',o2o:0,o2d:0,o2l:0,o3w:'sawtooth',o3o:0,o3d:0,o3l:0,subL:0,nzL:0,pw:.5,pwMod:0,vib:0,lfoD:0,
     fc:440,fq:3.1,famt:2.7,fkey:.5,hpf:20,hpfM:'Flat',fA:.003,fD:.45,fS:0,fR:.18,aA:.003,aD:.45,aS:0,aR:.18,vcaMode:'Env',
-    chMode:'I',chMix:.75,chDepth:.9,chRate:1,dMode:'Mono',div:'Dotted 1/8',divR:'= L',bpm:124,dFb:.35,dTone:5000,dMix:.25,dWidth:0,
+    chMode:'I',chMix:.75,chDepth:.9,chRate:1,dMode:'Mono',div:'Dotted 1/8',divR:'= L',bpm:124,dFb:.35,dHp:200,dTone:5000,dMix:.25,dWidth:0,
     rSize:3,rDamp:6000,rPre:.02,rMix:.15,strum:0,vmode:'Poly 1',porta:0},
   'Warm pad': {scale:'Natural minor',cSize:'9th',o1w:'sawtooth',o2w:'triangle',o3w:'sine',aA:.6,aD:1.2,aS:.7,aR:2,fc:300,famt:2,fA:1.2,fD:2,fS:.5,fR:2,lfoD:300,lfoR:.2,dFb:.6,rSize:6,rMix:.5,strum:30,chMode:'II'},
   'Pluck pulse': {cSize:'7th',o1w:'square',o2w:'sawtooth',o3w:'sawtooth',aA:.002,aD:.18,aS:0,aR:.25,fc:250,famt:4,fq:7,fA:.001,fD:.2,fS:0,fR:.2,dFb:.75,dMix:.5,chMode:'II'},
@@ -1682,10 +1683,10 @@ keysSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_KEY
 tabKeys.onclick=()=>{ tabPick('keys'); tabKeys.blur(); };
 motSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_MOTION[motSel.value])); motSel.blur(); };
 tabMotion.onclick=()=>{ tabPick('mot'); tabMotion.blur(); };
-// the opening patch: first stab, also what the Presets tab's "Basic stab" gives
+// "Basic stab" in the Presets tab is the first dub stab
 const FIRST_STAB=DUB_STABS[Object.keys(DUB_STABS)[0]];
 PRESETS['Basic stab']=Object.assign({},FIRST_STAB);
-Object.keys(FIRST_STAB).forEach(k=>setters[k]&&setters[k](FIRST_STAB[k]));
+
 
 
 
@@ -1949,7 +1950,7 @@ function updDelay(instant){
     set(L.out,.9); set(R.out,.9); L.pan.pan.setTargetAtTime(-w,now,g); R.pan.pan.setTargetAtTime(w,now,g);
   }
   nodes.dSend.gain.setTargetAtTime(throwing?1:P.dMix,now,g);
-  nodes.dSide.forEach(sd=>sd.lp.frequency.setTargetAtTime(P.dTone,now,g));
+  nodes.dSide.forEach(sd=>{ sd.lp.frequency.setTargetAtTime(P.dTone,now,g); sd.hp.frequency.setTargetAtTime(P.dHp,now,g); });
 }
 let irTimer;
 function queueIR(){ if(!ctx)return; clearTimeout(irTimer); irTimer=setTimeout(makeIR,200); }
@@ -3975,6 +3976,8 @@ if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').sty
       go.style.cssText=st; x.style.cssText=st+';background:#3a3c40;padding:1.6vw 2.2vw';
       fb.append(go,x);
       document.body.appendChild(fb); } }
+  // the opening patch: Spacious Chord Stab, delay and reverb included. Applied after after every panel is built (building a panel resets its controls to defaults).
+  applyParams(Object.assign({},withoutKeys(DEFAULTS,PERF),PRESETS['Spacious Chord Stab'])); presetSel.value='Spacious Chord Stab';
   try{ const c=sessionStorage.getItem(CARRY_KEY); if(c){ sessionStorage.removeItem(CARRY_KEY); const o=cleanPatch(JSON.parse(c)); if(o)loadSnapshot(o); } }catch(e){}
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 document.getElementById('rotateHint').onclick=function(){this.remove()};
