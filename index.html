@@ -552,6 +552,7 @@ let bendVal=0, modVal=0, sustainOn=false;
 
 const WAVES = ['sawtooth','square','triangle','sine'];   // square = Juno pulse: follows the PWM width + LFO
 const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const KEY_FLAT = {'C#':'Db','D#':'Eb','F#':'Gb','G#':'Ab','A#':'Bb'};   // key menu shows both spellings, e.g. A# / Bb
 const FREE = 'Free (fixed chord)';
 const SCALES = {
   [FREE]: null,
@@ -981,7 +982,7 @@ function addControl(target,d){
     const w=document.createElement('div'); w.className='sel';
     w.innerHTML=`<span class="lab">${d.label}</span>`; w.dataset.k=d.k;
     const s=document.createElement('select');
-    d.opts.forEach(o=>{const e=document.createElement('option');e.value=o;e.textContent=o;s.appendChild(e)});
+    d.opts.forEach(o=>{const e=document.createElement('option');e.value=o;e.textContent=d.k==='rootKey'&&KEY_FLAT[o]?o+' / '+KEY_FLAT[o]:o;s.appendChild(e)});
     s.value=d.v;
     s.onchange=()=>{P[d.k]=s.value;d.on&&d.on();s.blur()};
     setters[d.k]=v=>{if(d.alias&&d.alias[v])v=d.alias[v];s.value=v;P[d.k]=v};
@@ -3219,8 +3220,8 @@ packInfoUpd();
 // Every step has a pitch (a scale step, so it always stays in your Scale and Key) and a pad: off / on / accent. Steps play through the chord engine:
 // with Chords on, each step is a chord stab; with Chords off, single notes. It runs on the same bar-locked beat grid as the sidechain and the recorder,
 // so it follows the tempo and a Link / MIDI clock, and starts on the next bar line.
-const SEQ_KEY='dubChords106.seq.v2', SEQ_MIN=-7, SEQ_MAX=14;
-const seq={on:false,len:16,rate:'1/16',gate:.5,swing:50,oct:0,startN:null,lastT:-1,marks:[],
+const SEQ_KEY='dubChords106.seq.v3', SEQ_MIN=-7, SEQ_MAX=14;
+const seq={on:false,len:16,rate:'1/4',gate:.5,swing:50,oct:0,startN:null,lastT:-1,marks:[],
   steps:Array.from({length:16},()=>({s:0,d:0}))};
 // A step can also hold an exact chord (n: MIDI notes) instead of a scale step; it then plays those notes as written and rings until the next sounding step.
 const seqNotes=x=>Array.isArray(x)&&x.length?x.slice(0,8).map(m=>clamp(Math.round(+m)||0,0,127)):null;
