@@ -3222,8 +3222,8 @@ packInfoUpd();
 const SEQ_KEY='dubChords106.seq.v1', SEQ_MIN=-7, SEQ_MAX=14;
 const seq={on:false,len:16,rate:'1/16',gate:.5,swing:50,oct:0,startN:null,lastT:-1,marks:[],
   steps:Array.from({length:16},()=>({s:0,d:0}))};
-// The opening pattern: a driving trance-style 16th pulse on the tonic (the chords supply the pitch), accents grouped 3+3+3+3+2+2 so it rolls and pushes, a few gaps to breathe. [step, scale step, 1 = on / 2 = accent]
-[[0,0,2],[1,0,1],[3,0,2],[4,0,1],[6,0,2],[7,0,1],[9,0,2],[10,0,1],[12,0,2],[13,0,1],[14,0,2],[15,0,1]].forEach(([i,d,st])=>{ seq.steps[i]={s:st,d}; });
+// The opening pattern: an original rolling 16th line that climbs to the octave mid-bar and winds back down, accents off the beat so it pushes, three gaps to breathe. [step, scale step, 1 = on / 2 = accent]
+[[0,0,2],[1,0,1],[3,4,1],[4,2,2],[6,0,1],[7,7,2],[8,5,1],[9,4,1],[11,2,2],[12,0,1],[13,-1,1],[14,4,2],[15,2,1]].forEach(([i,d,st])=>{ seq.steps[i]={s:st,d}; });
 try{ const o=JSON.parse(localStorage.getItem(SEQ_KEY)); if(o&&Array.isArray(o.steps)&&o.steps.length===16){
   seq.steps=o.steps.map(x=>({s:clamp(Math.round(+x.s)||0,0,2),d:clamp(Math.round(+x.d)||0,SEQ_MIN,SEQ_MAX)}));
   seq.len=clamp(Math.round(+o.len)||16,1,16); if(ARP_RATES[o.rate])seq.rate=o.rate;
