@@ -3240,10 +3240,8 @@ const seq={on:false,len:16,rate:'1/4',gate:.83,swing:50,oct:0,startN:null,lastT:
 const seqNotes=x=>Array.isArray(x)&&x.length?x.slice(0,8).map(m=>clamp(Math.round(+m)||0,0,127)):null;
 // The opening pattern: three held chords, Eb on step 1, Dm7 on step 9, Bb/D on step 13. [step, MIDI notes]
 [[0,[51,55,58]],[8,[50,53,57,60]],[12,[50,53,58]]].forEach(([i,n])=>{ seq.steps[i]={s:1,d:0,n}; });
-try{ const o=JSON.parse(localStorage.getItem(SEQ_KEY)); if(o&&Array.isArray(o.steps)&&o.steps.length===16){
-  seq.steps=o.steps.map(x=>{ const st={s:clamp(Math.round(+x.s)||0,0,2),d:clamp(Math.round(+x.d)||0,SEQ_MIN,SEQ_MAX)}, n=seqNotes(x.n); if(n)st.n=n; return st; });
-  seq.len=clamp(Math.round(+o.len)||16,1,16); if(ARP_RATES[o.rate])seq.rate=o.rate;
-  seq.gate=clamp(+o.gate||.55,.1,1); seq.swing=clamp(+o.swing||50,50,72); seq.oct=clamp(Math.round(+o.oct)||0,-2,2); } }catch(e){}
+// Every visit opens on the opening pattern above (also in in-app browsers like Instagram's); edits are still saved for backup/sync, but not loaded at startup.
+
 seq.edit=false; seq.cur=0;
 const seqState=()=>({steps:seq.steps.map(x=>x.n?{s:x.s,d:x.d,n:x.n.slice()}:{s:x.s,d:x.d}),len:seq.len,rate:seq.rate,gate:seq.gate,swing:seq.swing,oct:seq.oct});
 function seqSave(){ try{ localStorage.setItem(SEQ_KEY,JSON.stringify(seqState())); }catch(e){} syncSoon(); }
