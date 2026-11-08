@@ -682,12 +682,12 @@ const SECTIONS = [
 const PRESETS = {
   'Basic stab': {},
   // Spacious Chord Stab: one sawtooth through the 24 dB VCF, 3 ms / 450 ms / 0 / 180 ms on both envelopes so each chord is a short bright-to-dark stab;
-  // chorus I for width (II is the wider option), a centred dotted-1/8 echo (362.9 ms at 124 BPM, repeats filtered about 180 Hz to 5 kHz), then a 3 s hall with 20 ms pre-delay.
+  // chorus I for width (II is the wider option), a long-feedback stereo dotted-1/8 echo (362.9 ms at 124 BPM, repeats filtered about 180 Hz to 5 kHz), then a long 6 s hall with 40 ms pre-delay for an ethereal tail.
   // Tone variation: raise DCO 2 Level (a pulse, off here) to add a hollow edge. Muddy? set HPF Mode to 240 Hz.
   'Spacious Chord Stab': {o1w:'sawtooth',o1o:0,o1d:0,o1l:.7,o2w:'square',o2o:0,o2d:0,o2l:0,o3w:'sawtooth',o3o:0,o3d:0,o3l:0,subL:0,nzL:0,pw:.5,pwMod:0,vib:0,lfoD:0,
     fc:440,fq:3.1,famt:2.7,fkey:.5,hpf:20,hpfM:'Flat',fA:.003,fD:.45,fS:0,fR:.18,aA:.003,aD:.45,aS:0,aR:.18,vcaMode:'Env',
-    chMode:'I',chMix:.75,chDepth:.9,chRate:1,dMode:'Mono',div:'Dotted 1/8',divR:'= L',bpm:124,dFb:.35,dHp:200,dTone:5000,dMix:.25,dWidth:0,
-    rSize:3,rDamp:6000,rPre:.02,rMix:.15,strum:0,vmode:'Poly 1',porta:0},
+    chMode:'I',chMix:.75,chDepth:.9,chRate:1,dMode:'Stereo',div:'Dotted 1/8',divR:'= L',bpm:124,dFb:.73,dHp:200,dTone:5000,dMix:.25,dWidth:0,
+    rSize:6,rDamp:7000,rPre:.04,rMix:.35,strum:0,vmode:'Poly 1',porta:0},
   'Warm pad': {scale:'Natural minor',cSize:'9th',o1w:'sawtooth',o2w:'triangle',o3w:'sine',aA:.6,aD:1.2,aS:.7,aR:2,fc:300,famt:2,fA:1.2,fD:2,fS:.5,fR:2,lfoD:300,lfoR:.2,dFb:.6,rSize:6,rMix:.5,strum:30,chMode:'II'},
   'Pluck pulse': {cSize:'7th',o1w:'square',o2w:'sawtooth',o3w:'sawtooth',aA:.002,aD:.18,aS:0,aR:.25,fc:250,famt:4,fq:7,fA:.001,fD:.2,fS:0,fR:.2,dFb:.75,dMix:.5,chMode:'II'},
   'Deep sweep': {scale:'Phrygian',cSize:'9th',o1w:'sawtooth',o2w:'sawtooth',o3w:'square',aA:.15,aD:2,aS:.6,aR:1.5,fc:200,famt:-3,fq:9,fA:.01,fD:2.5,fS:.6,fR:1.5,lfoW:'triangle',lfoR:.12,lfoD:1200,rSize:5,rMix:.45,chMode:'II'},
