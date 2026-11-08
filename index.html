@@ -120,6 +120,11 @@
   .sstep.beat em{color:var(--fg);font-weight:700}
   .phone .seq{padding:8px 8px 10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:7;background:#1d1f24;box-shadow:0 4px 10px #0009}   /* stays on top while the page scrolls, like the keyboard stays at the bottom */
   .phone .seqhint{display:none}
+  .fun{display:none}
+  .phone .fun{display:block;margin:10px 0 12px;padding:10px 6px 6px;border:1px solid var(--line);border-radius:8px;background:#23262b}
+  .phone .funrow{display:flex;justify-content:space-around;gap:4px}
+  .phone .fun .sl .lab{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--fg)}
+  .phone .fun .sl .val{font-size:11px}
   .phone .seq.compact{padding:6px 8px}
   .phone .seq.compact .seqtop>:not(#seqPlay){display:none}
   .phone .seq.compact .spitch{display:none}
@@ -1152,6 +1157,12 @@ if(PHONE){
   oct.innerHTML='<button type="button" id="pOctDn">OCT −</button><button type="button" id="pOctUp">OCT +</button>';
   document.querySelector('.kbrow').insertBefore(oct,document.querySelector('.kbrow .wheels'));
   oct.querySelector('#pOctUp').onclick=()=>document.getElementById('octUp').click(); oct.querySelector('#pOctDn').onclick=()=>document.getElementById('octDn').click();
+  // FUN: four big sliders right under the sequencer, linked to the real controls (moving one moves the other)
+  const fun=document.createElement('div'); fun.className='fun'; fun.innerHTML='<div class="funrow"></div>';
+  const row=fun.querySelector('.funrow'), defOf=k=>SECTIONS.flatMap(([,,d])=>d).find(d=>d.k===k);
+  [['fc','Filter'],['dMix','Delay'],['dFb','Echoes'],['rMix','Space']].forEach(([k,label])=>{
+    const keep=ctl[k]; addControl({top:row,row},Object.assign({},defOf(k),{label,v:P[k]})); ctl[k]=keep; });   // ctl: MIDI learn keeps pointing at the main panel's slider
+  const sq=document.getElementById('seq'); sq.parentNode.insertBefore(fun,sq.nextSibling);
 }
 // Phone: the sequencer stays pinned at the top while the page scrolls (CSS sticky). Once its own place in the page has scrolled out of view it shrinks to PLAY + the step pads, so it
 // doesn't cover the screen; a margin keeps the page from jumping when it shrinks or grows back.
