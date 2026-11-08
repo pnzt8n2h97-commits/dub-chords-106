@@ -123,8 +123,17 @@
   .fun{display:none}
   .phone .fun{display:block;margin:10px 0 12px;padding:10px 6px 6px;border:1px solid var(--line);border-radius:8px;background:#23262b}
   .phone .funrow{display:flex;justify-content:space-around;gap:4px}
-  .phone .fun .sl .lab{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--fg)}
-  .phone .fun .sl .val{font-size:11px}
+  .knob{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0}
+  .kval{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;height:14px}
+  .kdial{position:relative;width:68px;height:68px;touch-action:none;cursor:ns-resize}
+  .kdial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .ktrack,.karc{fill:none;stroke-width:7;stroke-linecap:round}
+  .ktrack{stroke:#00000070}
+  .karc{stroke:var(--orange);filter:drop-shadow(0 0 4px #e8672a88)}
+  .kcap{position:absolute;inset:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a5f69,#2a2d33 70%);box-shadow:0 3px 6px #000a,inset 0 1px 0 #ffffff22}
+  .kcap b{position:absolute;left:50%;top:5px;width:3px;height:13px;margin-left:-1.5px;border-radius:2px;background:#f0efe8}
+  .knob.on .kcap{box-shadow:0 0 0 2px var(--orange),0 3px 6px #000a}
+  .klab{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--fg);text-transform:uppercase}
   .phone .seq.compact{padding:6px 8px}
   .phone .seq.compact .seqtop>:not(#seqPlay){display:none}
   .phone .seq.compact .spitch{display:none}
@@ -1160,8 +1169,26 @@ if(PHONE){
   // FUN: four big sliders right under the sequencer, linked to the real controls (moving one moves the other)
   const fun=document.createElement('div'); fun.className='fun'; fun.innerHTML='<div class="funrow"></div>';
   const row=fun.querySelector('.funrow'), defOf=k=>SECTIONS.flatMap(([,,d])=>d).find(d=>d.k===k);
+  // KNOBS: drag up / down (or left / right) to turn; double-tap goes back to the opening preset's value
   [['fc','Filter'],['dMix','Delay'],['dFb','Echoes'],['rMix','Space']].forEach(([k,label])=>{
-    const keep=ctl[k]; addControl({top:row,row},Object.assign({},defOf(k),{label,v:P[k]})); ctl[k]=keep; });   // ctl: MIDI learn keeps pointing at the main panel's slider
+    const d=defOf(k), fmt=d.fmt||(v=>String(Math.round(v*100)/100));
+    const toN=v=>d.log?Math.log(v/d.min)/Math.log(d.max/d.min):(v-d.min)/(d.max-d.min), fromN=n=>{ n=clamp(n,0,1); const v=d.log?d.min*Math.pow(d.max/d.min,n):d.min+n*(d.max-d.min); return d.step?Math.round(v/d.step)*d.step:v; };
+    const w=document.createElement('div'); w.className='knob';
+    w.innerHTML='<div class="kval"></div><div class="kdial"><svg viewBox="0 0 100 100"><path class="ktrack" d="M22.4 77.6 A39 39 0 1 1 77.6 77.6"/><path class="karc" d=""/></svg><i class="kcap"><b></b></i></div><div class="klab">'+label+'</div>';
+    const val=w.querySelector('.kval'), arc=w.querySelector('.karc'), cap=w.querySelector('.kcap');
+    const draw=()=>{ const n=clamp(toN(P[k]),0,1), a0=-135, a=a0+270*n;
+      const pt=deg=>{ const r=(deg-90)*Math.PI/180; return [50+39*Math.cos(r),50+39*Math.sin(r)]; }, [x0,y0]=pt(a0), [x1,y1]=pt(a);
+      arc.setAttribute('d',n<.002?'':`M${x0.toFixed(1)} ${y0.toFixed(1)} A39 39 0 ${270*n>180?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`);
+      cap.style.transform='rotate('+a+'deg)'; val.textContent=fmt(P[k]); };
+    const prev=setters[k]; setters[k]=prev?(v=>{prev(v);draw()}):(v=>{P[k]=v;draw()});
+    const dial=w.querySelector('.kdial'); let y0=0,x0=0,n0=0,lastTap=0;
+    dial.addEventListener('pointerdown',e=>{ e.preventDefault(); dial.setPointerCapture(e.pointerId); y0=e.clientY; x0=e.clientX; n0=toN(P[k]); w.classList.add('on');
+      const now=Date.now(); if(now-lastTap<300){ setters[k](PRESETS['Spacious Chord Stab'][k]??d.v); d.on&&d.on(); } lastTap=now; });
+    dial.addEventListener('pointermove',e=>{ if(!dial.hasPointerCapture(e.pointerId))return;
+      const n=n0+((y0-e.clientY)+(e.clientX-x0))/180;      // about 180 px of drag = full turn
+      setters[k](fromN(n)); d.on&&d.on(); });
+    const up=()=>w.classList.remove('on'); dial.addEventListener('pointerup',up); dial.addEventListener('pointercancel',up);
+    draw(); row.appendChild(w); });
   const sq=document.getElementById('seq'); sq.parentNode.insertBefore(fun,sq.nextSibling);
 }
 // Phone: the sequencer stays pinned at the top while the page scrolls (CSS sticky). Once its own place in the page has scrolled out of view it shrinks to PLAY + the step pads, so it
