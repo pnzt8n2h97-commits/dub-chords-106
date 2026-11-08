@@ -580,8 +580,8 @@ const mtof=m=>440*Math.pow(2,(m-69)/12);
 
 // ---------- parameter definitions ----------
 const TOPDEFS = [
-  {k:'scale',label:'Scale',t:'sel',opts:Object.keys(SCALES),v:'Dorian',on:()=>refreshKeys()},
-  {k:'rootKey',label:'Key',t:'sel',opts:NAMES,v:'C',on:()=>refreshKeys()},
+  {k:'scale',label:'Scale',t:'sel',opts:Object.keys(SCALES),v:'Major',on:()=>refreshKeys()},
+  {k:'rootKey',label:'Key',t:'sel',opts:NAMES,v:'A#',on:()=>refreshKeys()},
   {k:'cSize',label:'Size',t:'sel',opts:Object.keys(SIZES),v:'7th'},
   {k:'chType',label:'Free chord',t:'sel',opts:Object.keys(CHORDS),v:'Minor 9'}
 ];
