@@ -3339,7 +3339,20 @@ document.getElementById('seqOctUp').onclick=function(){ seq.oct=Math.min(2,seq.o
 document.getElementById('seqOctDn').onclick=function(){ seq.oct=Math.max(-2,seq.oct-1); seqSync(); seqSave(); this.blur(); };
 document.getElementById('seqClr').onclick=function(){ seq.steps.forEach(x=>{ x.s=0; x.d=0; }); seqDraw(); seqSave(); this.blur(); };
 // Transpose: every step moves one scale degree (or one semitone in a chromatic mode) up or down, kept inside the sequencer's range. Off steps move too, so turning one on later fits the melody.
-function seqTranspose(k){ seq.steps.forEach(x=>{ x.d=clamp(x.d+k,SEQ_MIN,SEQ_MAX); }); seqDraw(); seqSave(); if(seqPopStep>=0)seqPopRender(); }
+// Move one MIDI note k steps: in a scale mode by scale degrees (so chords stay in key), otherwise by semitones. A note outside the scale snaps to the nearest scale note below first.
+function shiftNote(m,k){
+  if(!isScaleMode())return m+k;
+  const sc=SCALES[P.scale], root=NAMES.indexOf(P.rootKey), rel=m-root, oct=Math.floor(rel/12), pc=((rel%12)+12)%12;
+  let deg=0; for(let i=0;i<sc.length;i++) if(sc[i]<=pc) deg=i;
+  let nd=deg+k, no=oct+Math.floor(nd/sc.length); nd=((nd%sc.length)+sc.length)%sc.length;
+  return root+no*12+sc[nd]+(pc-sc[deg]);     // keeps an out-of-scale note's offset
+}
+function seqTranspose(k){
+  // exact chords move with the rest: every note shifts by the same number of steps
+  if(seq.steps.some(x=>x.n&&x.n.some(m=>{ const v=shiftNote(m,k); return v<0||v>127; })))return;
+  seq.steps.forEach(x=>{ x.d=clamp(x.d+k,SEQ_MIN,SEQ_MAX); if(x.n)x.n=x.n.map(m=>shiftNote(m,k)); });
+  seqDraw(); seqSave(); if(seqPopStep>=0)seqPopRender();
+}
 document.getElementById('seqTrUp').onclick=function(){ seqTranspose(1); this.blur(); };
 document.getElementById('seqTrDn').onclick=function(){ seqTranspose(-1); this.blur(); };
 // UNDO: every change to the sound or the sequencer (a knob, a patch, a step, CLEAR, TRANSPOSE...) is kept once it has settled (500 ms without change, so one drag = one step), up to 30 steps back.
