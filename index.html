@@ -81,6 +81,9 @@
   .seqtop select{padding:6px 8px}
   .seqtop input[type=range]{width:78px;accent-color:var(--orange)}
   .seqplay{padding:9px 18px;letter-spacing:.12em}
+  .seqrec{padding:9px 14px;letter-spacing:.12em}
+  .seqrec.on{color:#fff;background:#b8322a;border-color:#e0453a}
+  .seqrec.on::before{background:#ff5a4a;box-shadow:0 0 8px #ff5a4a}
   .seqoct{display:flex;align-items:center;gap:6px}
   .seqoct b{min-width:18px;text-align:center;font-size:13px}
   .seqoct small{font-size:9.5px;letter-spacing:.18em;color:var(--dim)}
@@ -444,6 +447,7 @@
   <div class="seq" id="seq">
     <div class="seqtop">
       <button id="seqPlay" class="led seqplay" title="Start / stop the sequence (starts on the next bar line)">PLAY</button>
+      <button id="seqRec" class="led seqrec" title="Record into the sequencer: while it plays, notes and chords you play on the keyboard are written into the nearest step. Press again to stop recording.">REC</button>
       <label>Rate<select id="seqRate"></select></label>
       <label>Steps<select id="seqLen"></select></label>
       <label>Gate<input type="range" id="seqGate" min="10" max="100" value="83"></label>
@@ -2339,6 +2343,7 @@ function trigger(id,midi,el){
 function press(id,midi,el){
   if(active[id])return;
   ensureAudio();
+  if(seq.rec)seqRecNote(midi);      // REC: also write it into the sequencer
   if(arp.on){ arpPress(id,midi,el); return; }
   if(P.vmode==='Unison'){            // mono, last note wins
     heldStack.push({id,midi,el});
@@ -3383,7 +3388,27 @@ document.getElementById('seqRnd').onclick=function(){
   for(let k=1;k<hits;k++){ const i=Math.floor(Math.random()*seq.len); if(!seq.steps[i].s)seq.steps[i]={s:Math.random()<.25?2:1,d:pick([0,0,0,2,4,-1,-3,5])}; }
   seqDraw(); seqSave(); this.blur();
 };
-function seqStop(){ seq.on=false; seq.startN=null; seq.marks.length=0; seqEl.cells.forEach(c=>c.el.classList.remove('now')); seqEl.play.classList.remove('on'); }
+function seqStop(){ if(seq.rec){ seq.rec=false; document.getElementById('seqRec').classList.remove('on'); } seq.on=false; seq.startN=null; seq.marks.length=0; seqEl.cells.forEach(c=>c.el.classList.remove('now')); seqEl.play.classList.remove('on'); }
+// REC into the sequencer: each note played is snapped to the nearest step (swing ignored) and written there as an exact note.
+// Notes landing on the same step in the same pass build a chord; the first note on a step in a new pass replaces what was there.
+// A step that hasn't sounded yet in this pass is muted once, so the note you just played isn't heard twice.
+seq.rec=false; seq.recPass=new Map(); seq.recSkip=new Set();
+function seqRecNote(midi){
+  if(!seq.on||!ctx||beatAnchor==null||seq.startN==null)return;
+  const rb=ARP_RATES[seq.rate], stepDur=60/P.bpm*rb, n=Math.round((ctx.currentTime-beatAnchor)/stepDur);
+  if(n<seq.startN)return;
+  const i=((n-seq.startN)%seq.len+seq.len)%seq.len, m=clamp(midi-12*seq.oct,0,127), st=seq.steps[i];
+  if(seq.recPass.get(i)===n&&st.n){ if(!st.n.includes(m)&&st.n.length<8){ st.n.push(m); st.n.sort((a,b)=>a-b); } }
+  else{ seq.steps[i]={s:1,d:st.d,n:[m]}; seq.recPass.set(i,n); }
+  if(beatAnchor+n*stepDur>seq.lastT+.001)seq.recSkip.add(n);
+  seqDraw(); clearTimeout(seqRecNote.t); seqRecNote.t=setTimeout(seqSave,400);
+}
+const seqRecBtn=document.getElementById('seqRec');
+seqRecBtn.onclick=function(){
+  seq.rec=!seq.rec; this.classList.toggle('on',seq.rec); seq.recPass.clear(); seq.recSkip.clear();
+  if(seq.rec&&!seq.on)seqEl.play.click();      // REC also starts the loop
+  this.blur();
+};
 seqEl.play.onclick=function(){
   if(seq.on){ seqStop(); }
   else{ ensureAudio(); seq.on=true; seq.startN=null; seq.lastT=-1; seqEl.play.classList.add('on'); }
@@ -3504,7 +3529,7 @@ function seqTick(){
     const t0=beatAnchor+n*stepDur; if(t0>now+.12)break;
     if(n<seq.startN||t0<=seq.lastT+.001)continue;
     const i=((n-seq.startN)%seq.len+seq.len)%seq.len, sw=straight&&n%2!==0?(seq.swing/100-.5)*2*stepDur:0, t=Math.max(t0+sw,now+.002);
-    seqFire(t,i,stepDur); seq.marks.push({t:t0,i}); seq.lastT=t0;
+    if(seq.recSkip.delete(n)){}else seqFire(t,i,stepDur); seq.marks.push({t:t0,i}); seq.lastT=t0;
   }
 }
 (function seqAnim(){
