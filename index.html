@@ -606,7 +606,7 @@ const osc = n => [
   {k:`o${n}d`,label:'Detune',min:-50,max:50,step:1,v:n===1?-6:n===2?7:0,fmt:v=>Math.round(v)+'c'},
   {k:`o${n}l`,label:'Level',min:0,max:1,step:.01,v:n===3?.25:.7}
 ];
-const masterGain=()=>P.vol*Math.pow(10,(P.boost||0)/20);   // Volume x Boost; the soft limiter after it catches the peaks
+const masterGain=()=>P.vol*Math.pow(10,(P.boost||0)/20);   // Volume x Boost; a gentle compressor then the soft limiter after it
 const SECTIONS = [
   ['LFO','',[
     {k:'lfoW',label:'Wave',t:'sel',opts:['sine','triangle','square','sawtooth'],v:'sine',on:()=>updLFO()},
@@ -704,7 +704,7 @@ const PRESETS = {
   'Spacious Chord Stab': {o1w:'sawtooth',o1o:0,o1d:0,o1l:1,o2w:'square',o2o:0,o2d:0,o2l:0,o3w:'sawtooth',o3o:0,o3d:0,o3l:0,subL:0,nzL:0,pw:.5,pwMod:0,vib:0,lfoD:0,
     fc:440,fq:3.1,famt:2.7,fkey:.5,hpf:20,hpfM:'Flat',fA:.003,fD:.45,fS:0,fR:.18,aA:.003,aD:.45,aS:0,aR:.18,vcaMode:'Env',
     chMode:'I',chMix:.75,chDepth:.9,chRate:1,dMode:'Ping-pong',div:'Dotted 1/8',divR:'= L',bpm:124,dFb:.73,dHp:200,dTone:5000,dMix:.25,dSpread:11,dWidth:.8,
-    rSize:6,rDamp:7000,rPre:.04,rMix:.35,strum:0,vol:1,boost:13,vmode:'Poly 1',porta:0},
+    rSize:6,rDamp:7000,rPre:.04,rMix:.35,strum:0,vol:1,boost:9,vmode:'Poly 1',porta:0},
   'Warm pad': {scale:'Natural minor',cSize:'9th',o1w:'sawtooth',o2w:'triangle',o3w:'sine',aA:.6,aD:1.2,aS:.7,aR:2,fc:300,famt:2,fA:1.2,fD:2,fS:.5,fR:2,lfoD:300,lfoR:.2,dFb:.6,rSize:6,rMix:.5,strum:30,chMode:'II'},
   'Pluck pulse': {cSize:'7th',o1w:'square',o2w:'sawtooth',o3w:'sawtooth',aA:.002,aD:.18,aS:0,aR:.25,fc:250,famt:4,fq:7,fA:.001,fD:.2,fS:0,fR:.2,dFb:.75,dMix:.5,chMode:'II'},
   'Deep sweep': {scale:'Phrygian',cSize:'9th',o1w:'sawtooth',o2w:'sawtooth',o3w:'square',aA:.15,aD:2,aS:.6,aR:1.5,fc:200,famt:-3,fq:9,fA:.01,fD:2.5,fS:.6,fR:1.5,lfoW:'triangle',lfoR:.12,lfoD:1200,rSize:5,rMix:.45,chMode:'II'},
@@ -1171,7 +1171,7 @@ if(PHONE){
   const row=fun.querySelector('.funrow'), defOf=k=>SECTIONS.flatMap(([,,d])=>d).find(d=>d.k===k);
   // KNOBS: drag up / down (or left / right) to turn; double-tap goes back to the opening preset's value
   [['fc','Filter'],['dMix','Delay'],['dFb','Echoes'],['rMix','Space']].forEach(([k,label])=>{
-    const d=defOf(k), fmt=d.fmt||(v=>String(Math.round(v*100)/100));
+    const d=Object.assign({},defOf(k),k==='dFb'?{max:.85}:{}), fmt=d.fmt||(v=>String(Math.round(v*100)/100));   // phone Echoes stops at 0.85, short of runaway feedback
     const toN=v=>d.log?Math.log(v/d.min)/Math.log(d.max/d.min):(v-d.min)/(d.max-d.min), fromN=n=>{ n=clamp(n,0,1); const v=d.log?d.min*Math.pow(d.max/d.min,n):d.min+n*(d.max-d.min); return d.step?Math.round(v/d.step)*d.step:v; };
     const w=document.createElement('div'); w.className='knob';
     w.innerHTML='<div class="kval"></div><div class="kdial"><svg viewBox="0 0 100 100"><path class="ktrack" d="M22.4 77.6 A39 39 0 1 1 77.6 77.6"/><path class="karc" d=""/></svg><i class="kcap"><b></b></i></div><div class="klab">'+label+'</div>';
@@ -1843,12 +1843,13 @@ function ensureAudio(){
   const n=nodes;
   n.master=ctx.createGain(); n.master.gain.value=masterGain();
   n.analyser=ctx.createAnalyser(); n.analyser.fftSize=1024;
-  n.duck=ctx.createGain(); n.master.connect(n.duck); // Safety limiter (the only thing on the output now): below 0.9 the signal passes untouched; only peaks above it are rounded off toward 1.0 instead of hard-clipping at the output (that clipping is the crackle on loud sub / bass chords).
+  n.duck=ctx.createGain(); n.master.connect(n.duck); // Safety limiter (after a gentle compressor): below 0.9 the signal passes untouched; only peaks above it are rounded off toward 1.0 instead of hard-clipping at the output (that clipping is the crackle on loud sub / bass chords).
   // Pre gain .5 / post gain 2 lets the shaper see peaks up to 2.0 (a shaper clamps at +-1 of its own input).
   n.limPre=ctx.createGain(); n.limPre.gain.value=.5; n.limPost=ctx.createGain(); n.limPost.gain.value=2;
   n.lim=ctx.createWaveShaper(); n.lim.oversample='2x';
   { const N=4097, k=.45, top=.5, c=new Float32Array(N); for(let i=0;i<N;i++){ const x=i/(N-1)*2-1, a=Math.abs(x); c[i]=Math.sign(x)*(a<=k?a:k+(top-k)*Math.tanh((a-k)/(top-k))); } n.lim.curve=c; }
-  n.duck.connect(n.limPre);   /* no compressor: the soft limiter alone catches the peaks */ n.limPre.connect(n.lim); n.lim.connect(n.limPost); n.limPost.connect(n.analyser); n.analyser.connect(ctx.destination);   // n.duck: sidechain, whole output
+  n.comp=ctx.createDynamicsCompressor(); n.comp.threshold.value=-8; n.comp.knee.value=8; n.comp.ratio.value=2.5; n.comp.attack.value=.008; n.comp.release.value=.25;   /* gentle: only the loudest hits are pulled down a few dB */
+  n.duck.connect(n.comp); n.comp.connect(n.limPre); n.limPre.connect(n.lim);   /* then the soft limiter catches whatever is left */ n.lim.connect(n.limPost); n.limPost.connect(n.analyser); n.analyser.connect(ctx.destination);   // n.duck: sidechain, whole output
 
   n.synth=ctx.createGain(); n.bus=ctx.createGain(); n.flDry=ctx.createGain(); n.bus.connect(n.flDry); n.post=ctx.createGain(); n.flDry.connect(n.post); n.post.connect(n.master);
   n.flWet=ctx.createGain(); n.flWet.gain.value=0; n.flWet.connect(n.post); loadFlanger();   // flanger / phaser sits before the delay and reverb: n.post (dry + wet) feeds the master and both sends
