@@ -3085,7 +3085,12 @@ async function lpStart(kind){
   const now=ctx.currentTime;
   if(kind==='first'){
     const bpm=P.bpm; if(beatAnchor==null)beatAnchor=now;
-    const Bt=Math.ceil(((now-beatAnchor)*bpm/60+1.5)/4)*4;      // first bar line at least 1.5 beats away, as REC does
+    const minBeat=(now-beatAnchor)*bpm/60+1.5;                    // at least 1.5 beats away, as REC does
+    let Bt;
+    if(seq.on&&seq.startN!=null){          // the sequencer is playing: start on its step 1, so the loop and the pattern begin together
+      const rb=ARP_RATES[seq.rate], patBeats=seq.len*rb, startBeat=seq.startN*rb;
+      Bt=startBeat+Math.ceil((minBeat-startBeat)/patBeats)*patBeats;
+    } else Bt=Math.ceil(minBeat/4)*4;      // no pattern playing: the next bar line
     lp.start=lp.t0=beatAnchor+Bt*60/bpm;
     for(let k=4;k>=1;k--){ const tt=beatAnchor+(Bt-k)*60/bpm; if(tt>now+.02)recClick(tt,k===4?1500:1000); }
     Object.assign(lp,{bpm0:bpm,bars:lp.want,period:lp.want*4*60/bpm});
