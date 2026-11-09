@@ -227,6 +227,11 @@
   .key{background:linear-gradient(#f7f7f2,#d8d8d0);border:1px solid #000;border-top:0;border-radius:0 0 6px 6px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:8px;color:#444;cursor:pointer;margin-right:-1px;flex:1;font-weight:700;font-size:11px;gap:2px}
   .key small{font-size:11px;color:#e8672a;font-weight:800;min-height:12px}
   .key b{font-size:11px;color:#777;font-weight:600;min-height:12px}
+  .key b.kc{color:#f0efe8;font-weight:800}
+  .key.black b{color:#aaa;font-size:9px}
+  .phone .key b{font-size:13px;color:#555}
+  .phone .key b.kc{color:#e8672a}
+  .phone .key.black b{font-size:10px;color:#bbb}
   .key i{width:7px;height:7px;border-radius:50%;background:transparent;margin-bottom:3px}
   .key.in i{background:#e8672a}
   .key.act{background:linear-gradient(#ffc7b0,#f08a62)}
@@ -1828,9 +1833,11 @@ function refreshKeys(){
     const m=st+i;
     const inScale=sc&&sc.includes(((m-kpc)%12+12)%12);
     el.classList.toggle('in',!!inScale);
-    const letter=i<=15?LETTER[i]:'';
-    const name=m%12===0?'C'+(Math.floor(m/12)-1):'';
-    el.innerHTML=`<i></i><small>${letter}</small><b>${name}</b>`;
+    const letter=i<=15&&!PHONE?LETTER[i]:'';      // computer-key letter: only where there's a computer keyboard
+    const flats=['F','A#','D#','G#','C#','F#'].includes(P.rootKey)&&!/Lydian/.test(P.scale);   // flat keys (like Bb) spell black keys as flats
+    const pc=m%12, nm=(flats&&KEY_FLAT[NAMES[pc]])?KEY_FLAT[NAMES[pc]]:NAMES[pc];
+    const name=pc===0?'C'+(Math.floor(m/12)-1):nm;  // every key shows its note; C also shows the octave
+    el.innerHTML=`<i></i><small>${letter}</small><b class="${pc===0?'kc':''}">${name}</b>`;
   });
 }
 
