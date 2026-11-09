@@ -454,7 +454,7 @@
       <label>Swing<input type="range" id="seqSwing" min="50" max="72" value="50"></label>
       <span class="seqoct"><button id="seqOctDn">&minus;</button><b id="seqOct">0</b><button id="seqOctUp">+</button><small>OCT</small></span>
       <span class="seqoct" title="Transpose every step: in a scale mode one step is one scale degree, so the melody stays in key. Recorded by REC like anything else."><button id="seqTrDn">&minus;</button><small>TRANSPOSE</small><button id="seqTrUp">+</button></span>
-      <button id="seqRnd" title="Random pattern and pitches">RANDOM</button>
+      <button id="seqRnd" title="A new pattern that follows music theory: a chord progression in the current scale on an even, syncopated rhythm. With Chord mode off it writes a melody.">RANDOM</button>
       <button id="seqClr" title="Clear all steps">CLEAR</button>
       <button id="seqUndo" disabled title="Undo the last change (Ctrl/Cmd+Z)">UNDO</button>
       <button id="seqEdit" title="Keyboard step edit (Tab): arrows move, piano keys write notes, Enter = off / on / accent, Backspace clears, / = suggestions, Esc leaves">EDIT (TAB)</button>
@@ -3386,13 +3386,58 @@ addEventListener('keydown',e=>{
   const tn=e.target.tagName; if(tn==='INPUT'||tn==='TEXTAREA'||tn==='SELECT')return;     // typing keeps its own undo
   e.preventDefault(); undoDo();
 });
-document.getElementById('seqRnd').onclick=function(){
-  const hits=3+Math.floor(Math.random()*4);
-  seq.steps.forEach(x=>{ x.s=0; x.d=0; });
-  seq.steps[0]={s:1,d:0};
-  for(let k=1;k<hits;k++){ const i=Math.floor(Math.random()*seq.len); if(!seq.steps[i].s)seq.steps[i]={s:Math.random()<.25?2:1,d:pick([0,0,0,2,4,-1,-3,5])}; }
-  seqDraw(); seqSave(); this.blur();
-};
+// RANDOM, by the book. Harmony: a chord progression that starts on the tonic and uses only the scale's major and minor chords (no diminished or augmented ones),
+// taken from common progressions for major-type and minor-type scales; each chord sits in the octave nearest the one before (smooth voice leading).
+// Rhythm: a Euclidean cell (hits spread as evenly as possible, the tresillo family) repeated for each chord, with an answer cell and a pickup into the loop point.
+// With Chord mode off it writes a melody instead: chord tones on the strong steps, stepwise motion between them, a leap is followed by a step back, and the last note leads home.
+const RND_MAJ=[[0,4,5,3],[0,5,3,4],[0,3,5,4],[0,2,3,4],[0,5,1,4],[0,3,1,4],[0,3,0,4]], RND_MIN=[[0,5,2,6],[0,6,5,6],[0,3,6,2],[0,5,3,4],[0,2,3,4],[0,3,5,4],[0,6,5,4],[0,3,0,4],[0,2,6,3],[0,3,0,6]];
+const RND_ALT=[[0,1,0,6],[0,1,6,1],[0,6,3,0],[0,3,6,3],[0,3,0,3]], RND_FREE4=[[0,3,5,3],[0,-2,3,5],[0,5,3,-2],[0,7,5,3],[0,-2,0,3],[0,5,7,5]], RND_FREE2=[[0,-2],[0,3],[0,5],[0,-5],[0,7]];
+const euclid=(k,n)=>Array.from({length:n},(_,i)=>(i*k)%n<k);
+function seqRandomPattern(){
+  const len=seq.len, rb=ARP_RATES[seq.rate], barSteps=Math.max(1,Math.round(4/rb)), beatSteps=Math.max(1,Math.round(1/rb)), bars=len/barSteps;
+  const sc=SCALES[P.scale], n=sc?sc.length:12, mod=(a,b)=>((a%b)+b)%b;
+  // a step's pitch 0 is the scale note at C3, not always the key note: find the key note nearest to it (Bb major: one step down)
+  let off=0; if(sc){ const root=NAMES.indexOf(P.rootKey); for(const d of [0,-1,1,-2,2,-3,3,-4,4,-5,5,-6,6]) if(mod(seqMidi(d)-root,12)===0){ off=d; break; } }
+  // --- harmony: one chord per segment ---
+  let nCh=bars>=4?4:bars>=2?pick([2,4]):pick([1,2,2]); if(len<8)nCh=Math.min(nCh,2); if(len<4)nCh=1;
+  let prog;
+  if(!sc) prog=nCh===4?pick(RND_FREE4):nCh===2?pick(RND_FREE2):[0];
+  else if(n===7){
+    const good=g=>{ const r=sc[g], th=mod(sc[(g+2)%7]-r,12), fi=mod(sc[(g+4)%7]-r,12); return fi===7&&(th===3||th===4); }, ok=a=>a.every(good), major=sc[2]===4;
+    if(nCh===4){ let c=(major?RND_MAJ:RND_MIN).filter(ok); if(c.length<3)c=c.concat((major?RND_MIN:RND_MAJ).filter(ok),RND_ALT.filter(ok)); prog=c.length?pick(c):[0,0,0,0]; }
+    else if(nCh===2){ const c=(major?[3,4,5,3,4,1]:[5,6,3,6,3,4,2]).filter(good); prog=[0,c.length?pick(c):0]; }
+    else prog=[0];
+  } else { prog=[0]; for(let k=1;k<nCh;k++)prog.push(prog[k-1]+pick([-2,-1,1,2])); if(nCh>1&&mod(prog[nCh-1],n)===0)prog[nCh-1]+=1; }
+  const lo=sc?-4:-7, hi=sc?n-1:10, reg=[0];
+  for(let k=1;k<prog.length;k++){ const c=[prog[k]-n,prog[k],prog[k]+n].filter(v=>v>=lo&&v<=hi), near=Math.min(...c.map(v=>Math.abs(v-reg[k-1]))); reg.push(pick(c.filter(v=>Math.abs(v-reg[k-1])===near))); }
+  // --- rhythm: a Euclidean cell per chord ---
+  const segLen=Math.ceil(len/nCh), kA=clamp(Math.round(segLen*(.28+Math.random()*.22)),1,Math.max(1,segLen-1)), A=euclid(kA,segLen);
+  const B=Math.random()<.35?euclid(clamp(kA+pick([-1,1]),1,Math.max(1,segLen-1)),segLen):A;
+  const hit=Array.from({length:len},(_,i)=>(Math.floor(i/segLen)%2?B:A)[i%segLen]); hit[0]=true;
+  if(len>=8&&Math.random()<.5)hit[len-1]=true;      // pickup into the loop point
+  // --- pitches ---
+  const steps=seq.steps.map(()=>({s:0,d:0})), hits=[]; for(let i=0;i<len;i++)if(hit[i])hits.push(i);
+  if(P.chordOn){
+    hits.forEach(i=>{ const g=Math.min(nCh-1,Math.floor(i/segLen)), first=i%segLen===0; let d=reg[g];
+      if(!first&&d<=2&&Math.random()<.12)d+=n;      // now and then the same chord an octave up
+      steps[i]={s:i===0||(first&&Math.random()<.5)||(!first&&Math.random()<.1)?2:1,d:clamp(d+off,SEQ_MIN,SEQ_MAX)}; });
+  } else {
+    const L=sc?Array.from({length:14},(_,k)=>k-4):[-7,-5,-2,0,3,5,7,10,12], near=v=>L.reduce((b,x,k)=>Math.abs(x-v)<Math.abs(L[b]-v)?k:b,0);
+    const tones=g=>{ const c=prog[g]; let T=L.filter(v=>!sc?[0,7].includes(mod(v-c,12)):n===7?[0,2,4].includes(mod(v-c,7)):[0,2].includes(mod(v-c,n))); return T.length?T:[L[near(reg[g])]]; };
+    let ci=near(0), dir=pick([-1,1]), leap=0;
+    hits.forEach((i,h)=>{ const g=Math.min(nCh-1,Math.floor(i/segLen)), first=i%segLen===0, strong=first||i%Math.max(2,beatSteps)===0; let ni=ci;
+      if(h===0)ni=near(0);
+      else if(h===hits.length-1&&hits.length>2){      // last note leads back to the tonic
+        const lead=L.filter(v=>!sc?[10,3,7].includes(mod(v,12)):n===7?[1,6,4].includes(mod(v,7)):[1,n-1].includes(mod(v,n))); ni=near((lead.length?lead:L).reduce((b,v)=>Math.abs(v-L[ci])<Math.abs(b-L[ci])?v:b)); }
+      else if(strong){ const T=tones(g).filter(v=>v!==L[ci]).sort((a,b)=>Math.abs(a-L[ci])-Math.abs(b-L[ci])); ni=T.length?near(pick(T.slice(0,2))):ci; }
+      else if(Math.abs(leap)>=3)ni=ci-Math.sign(leap);      // after a leap, step back the other way
+      else{ if(Math.random()<.35)dir=-dir; ni=ci+dir*pick([1,1,1,2,0]); if(ni<0||ni>=L.length){ dir=-dir; ni=clamp(ci+dir,0,L.length-1); } }
+      leap=ni-ci; if(leap)dir=Math.sign(leap); ci=ni;
+      steps[i]={s:i===0||(first&&Math.random()<.5)?2:1,d:clamp(L[ci]+off,SEQ_MIN,SEQ_MAX)}; });
+  }
+  seq.steps=steps;
+}
+document.getElementById('seqRnd').onclick=function(){ seqRandomPattern(); seqDraw(); seqSave(); if(seqPopStep>=0)seqPopRender(); this.blur(); };
 function seqStop(){ if(seq.rec){ seq.rec=false; document.getElementById('seqRec').classList.remove('on'); } seq.on=false; seq.startN=null; seq.marks.length=0; seqEl.cells.forEach(c=>c.el.classList.remove('now')); seqEl.play.classList.remove('on'); }
 // REC into the sequencer: each note played is snapped to the nearest step (swing ignored) and written there as an exact note.
 // Notes landing on the same step in the same pass build a chord; the first note on a step in a new pass replaces what was there.
