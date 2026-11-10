@@ -90,8 +90,17 @@
   .seqhint{margin-left:auto;font-size:10px;color:var(--dim);letter-spacing:.04em;display:none}
   body.showhelp .seqhint{display:inline}   /* how-to text for the steps: shown with the ? help */
   .seqgrid{display:grid;grid-template-columns:repeat(16,1fr);gap:5px}
+  .seqpages{display:none;gap:4px;align-items:center}
+  .seqpages.show{display:inline-flex}
+  .seqpages button{padding:6px 9px;font-size:10px;letter-spacing:.1em}
+  .seqpages button.on{color:#fff;background:var(--orange);border-color:var(--orange)}
+  .seqpages button.play{box-shadow:inset 0 -3px 0 #fff8}
+  .phone .seq.compact .seqtop>.seqdemo{display:flex}
+  .phone .seq.compact .seqtop>.seqpages.show{display:inline-flex}
   .sstep{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0}
   .sstep.off{opacity:.38}
+  .sstep.held .spad{background:repeating-linear-gradient(90deg,#e8672a88 0 6px,transparent 6px 9px);border-color:#e8672a88}
+  .sstep.hold .spad{box-shadow:inset -4px 0 0 #fff8}
   .sstep.pop .spitch{outline:2px solid #f2b533}
   .sstep.cur .spitch{outline:3px solid #4fd0ff}
   .editing .sstep:not(.off) .spitch span{font-size:15px;top:4px}
@@ -446,10 +455,12 @@
  <div class="body">
   <div class="seq" id="seq">
     <div class="seqtop">
+      <label class="seqdemo" title="Demos: each one loads its own pattern, tempo, sound and effects. Edits are live only; the demos themselves never change.">Demo<select id="demoSel"></select></label>
       <button id="seqPlay" class="led seqplay" title="Start / stop the sequence (starts on the next bar line)">PLAY</button>
       <button id="seqRec" class="led seqrec" title="Record into the sequencer: while it plays, notes and chords you play on the keyboard are written into the nearest step. Press again to stop recording.">REC</button>
       <label>Rate<select id="seqRate"></select></label>
       <label>Steps<select id="seqLen"></select></label>
+      <span class="seqpages" id="seqPages" title="Patterns longer than 16 steps: choose which bar the pads show. While it plays, the view follows the playhead."></span>
       <label>Gate<input type="range" id="seqGate" min="10" max="100" value="83"></label>
       <label>Swing<input type="range" id="seqSwing" min="50" max="72" value="50"></label>
       <span class="seqoct"><button id="seqOctDn">&minus;</button><b id="seqOct">0</b><button id="seqOctUp">+</button><small>OCT</small></span>
@@ -3292,7 +3303,8 @@ packInfoUpd();
 // so it follows the tempo and a Link / MIDI clock, and starts on the next bar line.
 const SEQ_KEY='dubChords106.seq.v4', SEQ_MIN=-7, SEQ_MAX=14;
 const seq={on:false,len:16,rate:'1/4',gate:.83,swing:50,oct:0,startN:null,lastT:-1,marks:[],
-  steps:Array.from({length:16},()=>({s:0,d:0}))};
+  steps:Array.from({length:64},()=>({s:0,d:0})), page:0};      // up to 64 steps (four bars of 16ths); the pads show one 16-step page at a time
+const SEQ_STEPS=64;
 // A step can also hold an exact chord (n: MIDI notes) instead of a scale step; it then plays those notes as written and rings until the next sounding step.
 const seqNotes=x=>Array.isArray(x)&&x.length?x.slice(0,8).map(m=>clamp(Math.round(+m)||0,0,127)):null;
 // The opening pattern: three held chords, Eb on step 1, Dm7 on step 9, Bb/D on step 13. [step, MIDI notes]
@@ -3300,14 +3312,17 @@ const seqNotes=x=>Array.isArray(x)&&x.length?x.slice(0,8).map(m=>clamp(Math.roun
 // Every visit opens on the opening pattern above (also in in-app browsers like Instagram's); edits are still saved for backup/sync, but not loaded at startup.
 
 seq.edit=false; seq.cur=0;
-const seqState=()=>({steps:seq.steps.map(x=>x.n?{s:x.s,d:x.d,n:x.n.slice()}:{s:x.s,d:x.d}),len:seq.len,rate:seq.rate,gate:seq.gate,swing:seq.swing,oct:seq.oct});
+const seqStep=x=>{ const o={s:x.s,d:x.d}; if(x.n)o.n=x.n.slice(); if(x.l>1)o.l=x.l; return o; };
+const seqState=()=>({steps:seq.steps.map(seqStep),len:seq.len,rate:seq.rate,gate:seq.gate,swing:seq.swing,oct:seq.oct});
+const DEMO01_SEQ=seqState();      // Demo 01: the opening pattern, exactly as defined above (never changed by edits)
 function seqSave(){ try{ localStorage.setItem(SEQ_KEY,JSON.stringify(seqState())); }catch(e){} syncSoon(); }
 function seqClean(o){      // a sequencer pattern from a saved / imported preset, or null if it isn't one
-  if(!o||typeof o!=='object'||!Array.isArray(o.steps)||o.steps.length!==16)return null;
-  return {steps:o.steps.map(x=>{ const st={s:clamp(Math.round(+(x&&x.s))||0,0,2),d:clamp(Math.round(+(x&&x.d))||0,SEQ_MIN,SEQ_MAX)}, n=seqNotes(x&&x.n); if(n)st.n=n; return st; }),
-    len:clamp(Math.round(+o.len)||16,1,16), rate:ARP_RATES[o.rate]?o.rate:'1/16', gate:clamp(+o.gate||.55,.1,1), swing:clamp(+o.swing||50,50,72), oct:clamp(Math.round(+o.oct)||0,-2,2)};
+  if(!o||typeof o!=='object'||!Array.isArray(o.steps)||!o.steps.length||o.steps.length>SEQ_STEPS)return null;
+  const raw=o.steps.concat(Array.from({length:SEQ_STEPS-o.steps.length},()=>({s:0,d:0})));      // older 16-step patterns are padded with empty steps
+  return {steps:raw.map(x=>{ const st={s:clamp(Math.round(+(x&&x.s))||0,0,2),d:clamp(Math.round(+(x&&x.d))||0,SEQ_MIN,SEQ_MAX)}, n=seqNotes(x&&x.n); if(n)st.n=n; const l=clamp(Math.round(+(x&&x.l))||1,1,16); if(l>1)st.l=l; return st; }),
+    len:clamp(Math.round(+o.len)||16,1,SEQ_STEPS), rate:ARP_RATES[o.rate]?o.rate:'1/16', gate:clamp(+o.gate||.55,.1,1), swing:clamp(+o.swing||50,50,72), oct:clamp(Math.round(+o.oct)||0,-2,2)};
 }
-function seqApply(o){ const c=seqClean(o); if(!c)return; Object.assign(seq,c); seqSync(); seqSave(); }   // keeps playing, if it was
+function seqApply(o){ const c=seqClean(o); if(!c)return; Object.assign(seq,c); if(seq.page*16>=seq.len)seq.page=0; seqSync(); seqSave(); }   // keeps playing, if it was
 const seqEl={grid:document.getElementById('seqGrid'),play:document.getElementById('seqPlay'),rate:document.getElementById('seqRate'),len:document.getElementById('seqLen'),
   gate:document.getElementById('seqGate'),swing:document.getElementById('seqSwing'),oct:document.getElementById('seqOct'),cells:[]};
 function seqMidi(d){      // a step's pitch: scale steps from the tonic, around C3 (+ the sequencer's own octave)
@@ -3317,8 +3332,11 @@ function seqMidi(d){      // a step's pitch: scale steps from the tonic, around 
 }
 const midiName=m=>NAMES[m%12]+(Math.floor(m/12)-1);
 function seqDraw(){
-  seqEl.cells.forEach((c,i)=>{
-    const st=seq.steps[i]; c.el.dataset.s=st.s; c.el.classList.toggle('off',i>=seq.len); c.el.classList.toggle('cur',seq.edit&&i===seq.cur);
+  const pages=Math.ceil(seq.len/16); if(seq.edit)seq.page=Math.floor(seq.cur/16); if(seq.page>=pages)seq.page=0;
+  seqPagesDraw(pages);
+  const held=new Set(); seq.steps.forEach((x,j)=>{ if(x.s&&x.l>1&&j<seq.len) for(let k=1;k<x.l&&j+k<seq.len;k++)held.add(j+k); });
+  seqEl.cells.forEach((c,ci)=>{
+    const i=seq.page*16+ci, st=seq.steps[i]; c.el.classList.toggle('held',held.has(i)); c.el.classList.toggle('hold',!!(st.s&&st.l>1)); c.el.dataset.s=st.s; c.num.textContent=i+1; c.el.classList.toggle('off',i>=seq.len); c.el.classList.toggle('cur',seq.edit&&i===seq.cur);
     if(st.n){ c.bar.style.height=clamp((st.n[0]-BASE+7)/(SEQ_MAX-SEQ_MIN)*100,4,100)+'%'; c.name.textContent=chordName(st.n); }
     else{ c.bar.style.height=((st.d-SEQ_MIN)/(SEQ_MAX-SEQ_MIN)*100)+'%'; c.name.textContent=midiName(seqMidi(st.d)); }
   });
@@ -3327,20 +3345,28 @@ seqEl.cells=[];
 for(let i=0;i<16;i++){
   const el=document.createElement('div'); el.className='sstep'+(i%4===0?' beat':''); el.dataset.s=0;
   el.innerHTML='<i class="sled"></i><div class="spitch" title="Click: harmonic suggestions. Drag up / down: pitch."><b></b><span></span></div><button class="spad" type="button" title="Off / on / accent"></button><em>'+(i+1)+'</em>';
-  const pitch=el.querySelector('.spitch'), bar=el.querySelector('b'), name=el.querySelector('span'), pad=el.querySelector('.spad');
+  const pitch=el.querySelector('.spitch'), bar=el.querySelector('b'), name=el.querySelector('span'), pad=el.querySelector('.spad'), num=el.querySelector('em'), ci=i;
   let y0=0,d0=0,moved=false;
-  pitch.addEventListener('pointerdown',e=>{ e.preventDefault(); seq.cur=i; if(seq.edit)seqDraw(); pitch.setPointerCapture(e.pointerId); y0=e.clientY; d0=seq.steps[i].d; moved=false; ensureAudio(); });
-  pitch.addEventListener('pointerup',()=>{ if(!moved)seqPop(i); });
-  pitch.addEventListener('pointermove',e=>{ if(!pitch.hasPointerCapture(e.pointerId))return;
+  pitch.addEventListener('pointerdown',e=>{ e.preventDefault(); const i=seq.page*16+ci; seq.cur=i; if(seq.edit)seqDraw(); pitch.setPointerCapture(e.pointerId); y0=e.clientY; d0=seq.steps[i].d; moved=false; ensureAudio(); });
+  pitch.addEventListener('pointerup',()=>{ if(!moved)seqPop(seq.page*16+ci); });
+  pitch.addEventListener('pointermove',e=>{ if(!pitch.hasPointerCapture(e.pointerId))return; const i=seq.page*16+ci;
     if(Math.abs(e.clientY-y0)>4){ moved=true; seqPopClose(); }
     const per=pitch.getBoundingClientRect().height/(SEQ_MAX-SEQ_MIN+1);
     const d=clamp(d0+Math.round((y0-e.clientY)/per),SEQ_MIN,SEQ_MAX);
     if(d!==seq.steps[i].d||seq.steps[i].n){ seq.steps[i].d=d; delete seq.steps[i].n; seqDraw(); seqSave(); } });
-  pad.addEventListener('click',()=>{ seq.cur=i; seq.steps[i].s=(seq.steps[i].s+1)%3; seqDraw(); seqSave(); pad.blur(); });
-  seqEl.grid.appendChild(el); seqEl.cells.push({el,bar,name});
+  pad.addEventListener('click',()=>{ const i=seq.page*16+ci; seq.cur=i; seq.steps[i].s=(seq.steps[i].s+1)%3; seqDraw(); seqSave(); pad.blur(); });
+  seqEl.grid.appendChild(el); seqEl.cells.push({el,bar,name,num});
 }
+// BAR pages: shown when the pattern is longer than 16 steps
+function seqPagesDraw(pages){
+  const box=document.getElementById('seqPages'); box.classList.toggle('show',pages>1);
+  if(box.children.length!==pages){ box.innerHTML='';
+    for(let p=0;p<pages;p++){ const b=document.createElement('button'); b.type='button'; b.textContent='BAR '+(p+1); b.onclick=()=>{ seqPopClose(); seq.page=p; seq.follow=false; seqDraw(); b.blur(); }; box.appendChild(b); } }
+  [...box.children].forEach((b,p)=>b.classList.toggle('on',p===seq.page));
+}
+const seqCell=i=>Math.floor(i/16)===seq.page?seqEl.cells[i%16]:null;      // the pad showing step i, if its page is in view
 Object.keys(ARP_RATES).forEach(r=>{ const o=document.createElement('option'); o.textContent=r; seqEl.rate.appendChild(o); });
-for(let n=1;n<=16;n++){ const o=document.createElement('option'); o.textContent=n; seqEl.len.appendChild(o); }
+[...Array.from({length:16},(_,k)=>k+1),24,32,48,64].forEach(n=>{ const o=document.createElement('option'); o.textContent=n; seqEl.len.appendChild(o); });
 function seqSync(){ seqEl.rate.value=seq.rate; seqEl.len.value=seq.len; seqEl.gate.value=Math.round(seq.gate*100); seqEl.swing.value=seq.swing; seqEl.oct.textContent=seq.oct; seqEl.play.classList.toggle('on',seq.on); seqDraw(); }
 seqEl.rate.onchange=()=>{ seq.rate=seqEl.rate.value; seqSave(); seqEl.rate.blur(); };
 seqEl.len.onchange=()=>{ seq.len=+seqEl.len.value; seqDraw(); seqSave(); seqEl.len.blur(); };
@@ -3482,7 +3508,7 @@ function seqVoices(t,d,accent,gateAt,fixed){
 }
 function seqFire(t,i,stepDur){
   const st=seq.steps[i]; if(!st.s)return;
-  seqVoices(t,st.d,st.s===2,t+stepDur*seq.gate,st.n);      // the Gate slider sets how long each step's notes are held
+  seqVoices(t,st.d,st.s===2,t+stepDur*((st.l||1)-1+seq.gate),st.n);      // the Gate slider sets how long each step's notes are held; HOLD adds whole steps (one note, no retrigger)
 }
 // ---- harmonic suggestions: click a step's pitch bar ----
 // Candidates are the degrees of the current Scale (placed in the octave nearest the step, so the line stays close), ranked by how well they move on from the
@@ -3520,7 +3546,7 @@ function seqSuggest(i){
 }
 const seqPopEl=document.createElement('div'); seqPopEl.className='seqpop'; seqPopEl.style.display='none'; document.getElementById('seq').appendChild(seqPopEl);
 let seqPopStep=-1;
-function seqPopClose(){ seqPopEl.style.display='none'; if(seqPopStep>=0)seqEl.cells[seqPopStep].el.classList.remove('pop'); seqPopStep=-1; }
+function seqPopClose(){ seqPopEl.style.display='none'; seqEl.cells.forEach(c=>c.el.classList.remove('pop')); seqPopStep=-1; }
 function seqPopRender(){
   const i=seqPopStep, r=seqSuggest(i), st=seq.steps[i];
   seqPopEl.innerHTML='<h4>Step '+(i+1)+(r.curName?' &middot; now '+r.curName:' &middot; off')+'</h4><p>'+(r.prevName?'After '+r.prevName+'. ':'')+'&#9733; = the strongest moves from the previous step (the loop wraps). Tap one to hear it and set the step.</p>';
@@ -3530,6 +3556,13 @@ function seqPopRender(){
     b.onclick=()=>{ st.d=x.d; delete st.n; if(!st.s)st.s=1; seqDraw(); seqSave(); ensureAudio(); const t=ctx.currentTime+.02; seqVoices(t,x.d,st.s===2,t+.6); seqPopRender(); b.blur(); };
     seqPopEl.appendChild(b);
   });
+  if(st.s){      // HOLD: this note keeps sounding through the next steps, as one note
+    const row=document.createElement('div'); row.className='sopt'; const L=st.l||1;
+    row.innerHTML='<b>HOLD</b><span>'+L+' step'+(L>1?'s':'')+'<small>Keep this note sounding through the next steps (no retrigger)</small></span><em></em>';
+    const mk=(txt,dl)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=txt; b.style.cssText='padding:2px 8px;margin-left:4px';
+      b.onclick=ev=>{ ev.stopPropagation(); const n=clamp((st.l||1)+dl,1,16); if(n>1)st.l=n; else delete st.l; seqDraw(); seqSave(); seqPopRender(); }; return b; };
+    row.querySelector('b').append(mk('\u2212',-1),mk('+',1)); seqPopEl.appendChild(row);
+  }
   if(i>0&&i<seq.len){      // make this step the start of the pattern
     const b=document.createElement('button'); b.type='button'; b.className='sopt';
     b.innerHTML='<b>&#9664;&#9664;</b><span>START HERE<small>Move the pattern so this step becomes step 1</small></span><em></em>';
@@ -3538,9 +3571,10 @@ function seqPopRender(){
 }
 function seqPop(i){
   if(seqPopStep===i){ seqPopClose(); return; }
-  seqPopClose(); seqPopStep=i; seqEl.cells[i].el.classList.add('pop'); seqPopRender();
+  if(Math.floor(i/16)!==seq.page){ seq.page=Math.floor(i/16); seqDraw(); }
+  seqPopClose(); seqPopStep=i; seqCell(i).el.classList.add('pop'); seqPopRender();
   seqPopEl.style.display='block';
-  const box=document.getElementById('seq').getBoundingClientRect(), g=seqEl.grid.getBoundingClientRect(), c=seqEl.cells[i].el.getBoundingClientRect();
+  const box=document.getElementById('seq').getBoundingClientRect(), g=seqEl.grid.getBoundingClientRect(), c=seqCell(i).el.getBoundingClientRect();
   seqPopEl.style.top=(g.bottom-box.top+6)+'px';
   seqPopEl.style.left=Math.max(8,Math.min(box.width-seqPopEl.offsetWidth-8,c.left-box.left-20))+'px';
 }
@@ -3601,7 +3635,12 @@ function seqTick(){
   if(!ctx||!seq.on)return;
   const now=ctx.currentTime; let cur=null;
   while(seq.marks.length&&seq.marks[0].t<=now)cur=seq.marks.shift().i;
-  if(cur!=null)seqEl.cells.forEach((c,j)=>c.el.classList.toggle('now',j===cur));
+  if(cur!=null){
+    const pg=Math.floor(cur/16);
+    if(pg!==seq.page&&seq.follow!==false&&!seq.edit&&seqPopStep<0){ seq.page=pg; seqDraw(); }
+    seqEl.cells.forEach((c,j)=>c.el.classList.toggle('now',seq.page*16+j===cur));
+    [...document.getElementById('seqPages').children].forEach((b,p)=>b.classList.toggle('play',p===pg));
+  }
 })();
 setInterval(seqTick,25);
 seqSync(); window.__seqReady=true;      // refreshKeys() (run on every Scale / Key / patch change) redraws the note names under the pitch bars
@@ -4128,6 +4167,47 @@ if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').sty
   applyParams(Object.assign({},withoutKeys(DEFAULTS,PERF),PRESETS['Spacious Chord Stab'])); presetSel.value='Spacious Chord Stab';
   try{ const c=sessionStorage.getItem(CARRY_KEY); if(c){ sessionStorage.removeItem(CARRY_KEY); const o=cleanPatch(JSON.parse(c)); if(o)loadSnapshot(o); } }catch(e){}
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
+// ---- DEMOS: each demo is a complete, fixed state (tempo, pattern, gate, accents, patch, chorus, delay, reverb, key). Switching loads one whole;
+// edits after that are live only and never overwrite a demo. The app always opens on Demo 01.
+var ACID_BOOST=4;      // Acid 02 output level
+const DEMOS={
+  'Demo 01':{preset:'Spacious Chord Stab',params:()=>Object.assign({},PRESETS['Spacious Chord Stab']),seq:()=>DEMO01_SEQ},
+  // Acid 02: an original four-bar acid-style line in G minor at 128 BPM, on the normal Juno engine (no extra oscillator or engine).
+  // Single notes, G3 / Bb3 register with drops to G2; some notes HOLD over the next step (one note, no retrigger). Saw only, resonant low-pass, fast shared envelope.
+  'Acid 02':{preset:null,chords:false,params:()=>Object.assign({rootKey:'G',scale:'Natural minor',bpm:128,vmode:'Poly 1',porta:0,strum:0,
+      o1w:'sawtooth',o1o:0,o1d:0,o1l:1,o2l:0,o3l:0,subL:0,nzL:0,pw:.5,pwMod:0,vib:0,lfoD:0,modVcf:0,modVib:0,
+      hpf:20,hpfM:'Flat',fc:500,fq:12.5,famt:3.5,fkey:.35,fA:.002,fD:.18,fS:0,fR:.04,aA:.002,aD:.18,aS:0,aR:.04,vcaMode:'Env',
+      chMode:'Off',flMix:0,dMix:0,rMix:0,vol:1,boost:0},ACID_TONE),
+    seq:()=>{ const steps=Array.from({length:64},()=>({s:0,d:0}));
+      // [step (1-16), MIDI note, accent, hold length in steps]
+      const A=[[1,43,1,1],[3,55,0,1],[4,43,0,1],[5,46,0,2],[7,55,0,1],[9,50,1,1],[10,55,0,1],[11,53,0,2],[13,43,0,1],[14,58,0,1],[15,55,0,1]],
+        B=A.slice(0,8).concat([[13,60,1,1],[14,58,0,1],[15,55,0,2]]),
+        C=A.slice(0,5).concat([[9,51,1,1],[10,55,0,1],[11,50,0,2],[13,43,0,1],[14,58,0,1],[15,55,0,1]]),
+        D=[[1,43,1,1],[3,55,0,1],[4,53,0,1],[5,50,0,2],[7,46,0,1],[9,48,1,1],[10,60,0,1],[11,58,0,2],[13,55,0,1],[14,53,0,1],[15,50,0,1],[16,46,0,1]];
+      [A,B,C,D].forEach((bar,b)=>bar.forEach(([k,m,acc,l])=>{ const st={s:acc?2:1,d:0,n:[m]}; if(l>1)st.l=l; steps[b*16+k-1]=st; }));
+      return {steps,len:64,rate:'1/16',gate:.65,swing:50,oct:0}; }}
+};
+// Tuned tone: cutoff and envelope set for a bright attack that closes quickly; a slow triangle LFO sweeps the cutoff from about 430 Hz up to about 1.9 kHz
+// and back over 20 seconds (the notes don't change); no chorus or delay, a little short reverb; level set by peak measurement.
+var ACID_TONE={fc:900,famt:4,fq:13,lfoW:'triangle',lfoR:.05,lfoD:1300,lfoDel:0,rSize:1.2,rDamp:5000,rPre:.01,rMix:.06,boost:ACID_BOOST};
+function demoLoad(name){
+  const d=DEMOS[name]; if(!d)return;
+  document.getElementById('demoSel').value=name;
+  const wasOn=seq.on;
+  seqStop(); releaseAll(); seqPopClose(); fxFlush();
+  applyParams(Object.assign({},DEFAULTS,d.params()));
+  if(!!P.chordOn!==(d.chords!==false))toggleChords();      // Demo 01 plays chords, Acid 02 single notes
+  if(d.preset){ presetSel.value=d.preset; } else presetSel.selectedIndex=-1;
+  seq.page=0; seq.follow=true; seq.cur=0; seqApply(d.seq());
+  if(wasOn){ seq.on=true; seq.startN=null; seq.lastT=-1; seqEl.play.classList.add('on'); }
+}
+function demoInit(){
+  const sel=document.getElementById('demoSel'); sel.innerHTML='';
+  Object.keys(DEMOS).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); });
+  sel.value='Demo 01';
+  sel.onchange=()=>{ demoLoad(sel.value); sel.blur(); };
+}
+demoInit();
 document.getElementById('rotateHint').onclick=function(){this.remove()};
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&ctx&&ctx.state!=='running'&&ctx.state!=='closed'){ try{ctx.resume()}catch(e){} } });
 // BIG DROPDOWNS (computers): the browser's own dropdown list uses the control's small type (and in Full view the whole panel is shrunk to fit),
