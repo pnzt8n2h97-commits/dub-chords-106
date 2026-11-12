@@ -19,7 +19,7 @@ Squares are band-limited pulses: saw minus a delayed copy (delay = width / frequ
 - Playing: `press`/`release`/`trigger`; voice modes Poly 1 / Poly 2 / Unison; sustain pedal; `VOICE_CAP=48`.
 - Arp: `arp` state, `arpRun` (25 ms timer, schedules 120 ms ahead on the audio clock), `arpFire`, `makeGroove` (house/techno templates + syncopation + motif), `mutateGroove`.
 - Tempo: big BPM control in the header (`setBpm`, drag/click-to-type/tap/hold +/-), range 40-200, shared with delay and arp.
-- MIDI in: `onMidi` (notes, bend, CC1, CC64). No MIDI clock yet.
+- MIDI in: `onMidi` (notes, bend, CC1, CC64). MIDI clock in is handled by `clockMsg`/`clockTick` (tempo, Start/Stop, arp and delay follow it).
 
 ## Known approximations / caveats
 - Unison = mono last-note priority with widened detune, not a 6-voice stack. Poly 2 = re-press cuts own tail, not exact Juno allocation.
@@ -130,3 +130,15 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - **Presets tab: 5 'Exclusive' patches** showing what this engine does beyond a Juno-106: Supersaw Stack (3 saws, detuned + octave, sub), Split Envelopes (filter pluck, ringing amp), Octave Organ (sine / triangle / square in octaves, vibrato, chorus I+II), Reverse Bloom (negative filter env, slow amp swell), Quake Bass (two osc an octave down, sine sub, noise). Levelled to about -18 to -20 dB RMS on a chord, like the other presets.
 - **Leaving Juno / DeepMind view puts the patch back:** junoApply / dmApply record what the view set (V.applied = viewSnap(V.base)); on leaving, viewRestore() returns every control that still matches what the view set to the patch's own value, while controls the player moved in the view keep their setting. Changing patch inside a view updates base and applied. Checked on all 319 patches in every bank (Juno, DeepMind, Juno -> DeepMind): all identical afterwards.
 - **Juno view Gate trick:** junoTranslate gives the single ADSR to the FILTER and sets VCA = Gate when the patch's filter envelope is the point (split envelopes, |famt| >= 1, filter sustain well below amp or much faster decay) and the volume just opens and holds (aA <= 0.05, aS >= 0.6). Otherwise the ADSR follows the amp as before. 38 of 319 patches use it (incl. Split Envelopes, Supersaw Stack, Quake Bass); Reverse Bloom (slow swell) does not. The note line says what was dropped.
+
+## Using it with a DAW (state 2026-11-06)
+- Audio: Audio out panel -> BlackHole 2ch (works in the Mac app and Chrome via setSinkId); verified signal arrives, not yet tested into Logic / GarageBand / Ableton.
+- Notes / CC in: DAW MIDI track -> IAC Driver -> synth MIDI input. Tempo + Start/Stop in: DAW MIDI clock, or Ableton Link through `desktop/bridge/link_clock.py` (aalink -> virtual port "Dub Chords Link Clock"). The synth itself has no Link code. GarageBand sends neither clock nor Link.
+- No general MIDI note out yet (only VCI-400 / controller LEDs and Juno / DeepMind SysEx). Planned: output picker + channel, hook in `makeVoice`, timestamped sends, panic, block same port as input; optional clock out. Also planned: Sync source setting (Off / MIDI clock / Link), Link in the Mac app.
+- AU / VST3 plugin: not planned for now; it would be a C++ (JUCE) rewrite of the DSP.
+
+## Deploying the web app (2026-11-12)
+- `git push` does NOT deploy. `vercel --prod` from the repo root fails: `desktop/` (Electron build) is over Vercel's 100 MB file limit.
+- Deploy from a temp folder holding only `index.html`, `sw.js`, `manifest.webmanifest`, `icons/`. For now deploy to BOTH Vercel projects: `dub-chords` (the repo's `.vercel` link, dub-chords.vercel.app) and `dub-chords-106` (`vercel link --yes --project dub-chords-106`, dub-chords-106.vercel.app).
+- After a deploy the iPhone may show an old copy until the app/tab is fully closed and reopened.
+- Phone layout: only the shrunk (.compact) sequencer bar is sticky. The full sequencer used to be sticky too, and with the sticky keyboard it covered the whole iPhone screen, so the Scale row could not be reached (fixed 97228ee, live on both).
