@@ -1241,7 +1241,7 @@ if(PHONE){
   const upd=()=>{ queued=false; if(!compact)fullH=q.offsetHeight; if(!fullH)return; const top=sent.getBoundingClientRect().top;
     const fh=(q.querySelector('.fun')||{}).offsetHeight||0;   // the knobs ride along in the compact bar, so shrink once the rest has scrolled away
     if(!compact&&top<=-(fullH-fh-4)){ compact=true; q.classList.add('compact'); q.style.marginBottom=(14+fullH-q.offsetHeight)+'px'; }
-    else if(compact&&top>-(fullH-40)){ compact=false; q.classList.remove('compact'); q.style.marginBottom=''; } };
+    else if(compact&&top>-(fullH-fh-4)+120){ compact=false;   /* wide dead zone (120px): the bar only grows back after a clear scroll up; a narrow one made it flicker at the threshold on iPhone */ q.classList.remove('compact'); q.style.marginBottom=''; } };
   addEventListener('scroll',()=>{ if(!queued){ queued=true; requestAnimationFrame(upd); } },{passive:true});
   addEventListener('resize',()=>{ if(!compact)fullH=0; });
 }
