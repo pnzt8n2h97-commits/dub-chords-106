@@ -719,6 +719,11 @@ const SECTIONS = [
 
 const PRESETS = {
   'Basic stab': {},
+  // Electro Pluck: saw + narrow pulse (35%), no sub or noise, HPF at the 240 Hz step, cutoff ~450 Hz (panel 4 of 10), resonance ~8.5 (4.25 of 10),
+  // envelope +4.3 oct (7.25 of 10), keyboard tracking 60%, instant attack, ~0.14 s decay (3 of 10), no sustain, ~0.05 s release (2 of 10), VCA on the envelope, chorus I, no LFO, no glide.
+  'Electro Pluck': {o1w:'sawtooth',o1o:0,o1d:0,o1l:.8,o2w:'square',o2o:0,o2d:0,o2l:.7,pw:.35,pwMod:0,o3l:0,subL:0,nzL:0,
+    hpf:20,hpfM:'240 Hz',fc:450,fq:8.5,famt:4.3,fkey:.6,fA:.001,fD:.14,fS:0,fR:.05,aA:.001,aD:.14,aS:0,aR:.05,vcaMode:'Env',
+    chMode:'I',chMix:.6,chDepth:.8,chRate:1,lfoR:1,lfoDel:0,vib:0,lfoD:0,porta:0},
   // Spacious Chord Stab: one sawtooth through the 24 dB VCF, 3 ms / 450 ms / 0 / 180 ms on both envelopes so each chord is a short bright-to-dark stab;
   // chorus I for width (II is the wider option), a long-feedback stereo dotted-1/8 echo (362.9 ms at 124 BPM, repeats filtered about 180 Hz to 5 kHz), then a long 6 s hall with 40 ms pre-delay for an ethereal tail.
   // Tone variation: raise DCO 2 Level (a pulse, off here) to add a hollow edge. Muddy? set HPF Mode to 240 Hz.
@@ -4170,7 +4175,8 @@ if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').sty
 // ---- DEMOS: each demo is a complete, fixed state (tempo, pattern, gate, accents, patch, chorus, delay, reverb, key). Switching loads one whole;
 // edits after that are live only and never overwrite a demo. The app always opens on Demo 01.
 var ACID_BOOST=4;
-var ROLL_BOOST=4;      // Roll 03 output level      // Acid 02 output level
+var ROLL_BOOST=4;
+var GROOVE_BOOST=4;      // Groove 04 output level (as saved)      // Roll 03 output level      // Acid 02 output level
 const DEMOS={
   'Demo 01':{preset:'Spacious Chord Stab',params:()=>Object.assign({},PRESETS['Spacious Chord Stab']),seq:()=>DEMO01_SEQ},
   // Acid 02: an original four-bar acid-style line in G minor at 128 BPM, on the normal Juno engine (no extra oscillator or engine).
@@ -4188,15 +4194,18 @@ const DEMOS={
       [A,B,C,D].forEach((bar,b)=>bar.forEach(([k,m,acc,l])=>{ const st={s:acc?2:1,d:0,n:[m]}; if(l>1)st.l=l; steps[b*16+k-1]=st; }));
       return {steps,len:64,rate:'1/16',gate:.65,swing:50,oct:0}; }},
   // Roll 03: a one-bar rolling line, the A minor pentatonic scale up and back down twice (A C D E G E D C), 16ths at 124 BPM. Single notes, no chords.
-  'Roll 03':{preset:null,chords:false,params:()=>Object.assign({rootKey:'A',scale:'Minor pentatonic',bpm:124,vmode:'Poly 1',porta:0,strum:0,
+  'Roll 03':{preset:'Electro Pluck',chords:false,params:()=>Object.assign({rootKey:'A',scale:'Minor pentatonic',bpm:124,vmode:'Poly 1',porta:0,strum:0,
       o1w:'sawtooth',o1o:0,o1d:0,o1l:.9,o2w:'square',o2o:0,o2d:0,o2l:.25,o3l:0,subL:.15,nzL:0,pw:.45,pwMod:0,vib:0,lfoD:0,modVcf:0,modVib:0,
       hpf:20,hpfM:'Flat',fc:1100,fq:3.5,famt:2.2,fkey:.5,fA:.002,fD:.2,fS:.15,fR:.06,aA:.002,aD:.25,aS:.45,aR:.06,vcaMode:'Env',
       chMode:'I',chMix:.6,chDepth:.8,chRate:1,flMix:0,
       dMode:'Ping-pong',div:'Dotted 1/8',divR:'= L',dFb:.18,dHp:300,dTone:4000,dMix:.1,dSpread:0,dWidth:.5,
-      rSize:1.8,rDamp:5000,rPre:.02,rMix:.1,vol:1},{boost:ROLL_BOOST}),
+      rSize:1.8,rDamp:5000,rPre:.02,rMix:.1,vol:1},PRESETS['Electro Pluck'],{boost:ROLL_BOOST}),      // sound: the Electro Pluck preset
     seq:()=>{ const notes=[57,60,62,64,67,64,62,60,57,60,62,64,67,64,62,60];
       const steps=Array.from({length:64},()=>({s:0,d:0})); notes.forEach((m,k)=>{ steps[k]={s:(k===0||k===8)?2:1,d:0,n:[m]}; });
-      return {steps,len:16,rate:'1/16',gate:.8,swing:50,oct:0}; }}
+      return {steps,len:16,rate:'1/16',gate:.8,swing:50,oct:0}; }},
+  // Groove 04: a saved user patch and its 16-step pattern (1/8 steps, C major), loaded exactly as saved.
+  'Groove 04':{preset:null,chords:false,params:()=>Object.assign({"scale":"Major","rootKey":"C","cSize":"7th","chType":"Minor 7","lfoW":"sine","lfoR":0.3,"lfoDel":0,"vib":0,"lfoD":0,"pw":0.45,"pwMod":0,"o1w":"sawtooth","o1o":0,"o1d":0,"o1l":0.9,"o2w":"square","o2o":0,"o2d":0,"o2l":0.25,"o3w":"square","o3o":-1,"o3d":0,"o3l":0,"subW":"square","subL":0.15,"nzL":0,"hpf":20,"hpfM":"Flat","fc":1828.3656339877798,"fq":7.4,"fkey":0.5,"famt":2.2,"fA":0.002,"fD":0.2,"fS":0.15,"fR":0.06,"aA":0.002,"aD":0.25,"aS":0.45,"aR":0.06,"vcaMode":"Env","chMode":"I","chMix":0.6,"chDepth":0.8,"chRate":1,"dMode":"Ping-pong","div":"Dotted 1/8","divR":"= L","bpm":124,"dFb":0.37,"dHp":300,"dTone":4000,"dMix":0.63,"dSpread":0,"dWidth":0.5,"rSize":4.8,"rDamp":5000,"rPre":0.02,"rMix":1,"flMode":"Phaser","flSync":"1 bar","flRate":0.3,"flDepth":0.8,"flFb":0.45,"flMix":0,"vmode":"Poly 1","porta":0,"tune":0,"bendDco":2,"bendVcf":0,"modVib":0,"modVcf":0,"strum":0,"vol":1,"boost":4,"scOn":"Off","scPat":"Four on floor","scTarget":"Everything","scDepth":0.7,"scAtk":0.004,"scRel":0.25,"arpDir":"Up","arpRate":"1/16","arpRange":"1 oct","arpOn":"Off","arpHold":"Off","arpPlay":"Arp","arpStyle":"Smart","arpGate":0.5,"arpSwing":50,"arpDens":0.5,"chordOn":false},{boost:GROOVE_BOOST}),
+    seq:()=>({"steps":[{"s":1,"d":9},{"s":1,"d":5,"n":[60]},{"s":1,"d":5,"n":[62]},{"s":1,"d":7},{"s":1,"d":3},{"s":1,"d":3},{"s":1,"d":5},{"s":1,"d":3},{"s":1,"d":4},{"s":1,"d":4},{"s":1,"d":6},{"s":1,"d":4},{"s":1,"d":5},{"s":1,"d":5},{"s":1,"d":7},{"s":1,"d":5}],"len":16,"rate":"1/8","gate":0.28,"swing":51,"oct":0})}
 };
 // Tuned tone: cutoff and envelope set for a bright attack that closes quickly; a slow triangle LFO sweeps the cutoff from about 430 Hz up to about 1.9 kHz
 // and back over 20 seconds (the notes don't change); no chorus or delay, a little short reverb; level set by peak measurement.
