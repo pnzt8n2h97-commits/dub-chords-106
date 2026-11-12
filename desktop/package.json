@@ -5,7 +5,7 @@
   "description": "Juno-106 style dub-techno synth with arpeggiator and groove maker",
   "main": "main.js",
   "scripts": {
-    "sync": "cp ../index.html app/index.html",
+    "sync": "cp ../index.html ../drum-samples.js app/",
     "start": "npm run sync && electron .",
     "dist": "npm run sync && electron-builder --mac --dir"
   },
