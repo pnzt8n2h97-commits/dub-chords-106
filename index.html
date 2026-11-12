@@ -894,8 +894,7 @@ const arp={on:false,held:new Map(),pool:new Map(),sus:new Set(),ord:0,running:fa
 let arpGridEl=null, arpHead=-1; const arpCells=[], arpNoteEls=[];
 const arpStepDur=()=>60/P.bpm*ARP_RATES[P.arpRate];
 function arpNotes(){   // every note the held keys ask for (chords included), in the order the keys went down
-  const out=[]; const solo=P.arpPlay!=='Chord';      // Arp: the keys you press, one line (chord mode is off for this). Chord: each key's full chord
-  [...arp.pool.values()].sort((a,b)=>a.ord-b.ord).forEach(k=>(solo?[k.midi]:getNotes(k.midi)).forEach(n=>{ if(!out.includes(n))out.push(n); }));
+  const out=[]; [...arp.pool.values()].sort((a,b)=>a.ord-b.ord).forEach(k=>getNotes(k.midi).forEach(n=>{ if(!out.includes(n))out.push(n); }));   // every chord note of every held key
   return out;
 }
 function classicNote(played){
@@ -913,6 +912,8 @@ function stepColour(vel){
   if(vel>=1)return {amp:1.15,oct:.35};
   return {amp:clamp(vel/.6,.4,1)*.85,oct:-(.6-vel)*1.5};
 }
+// up and back down through L notes: 0 1 2 3 2 1 (L=4), so a chord is played as a line that never jumps
+function upDownIdx(h,L){ if(L<=1)return 0; const c=2*L-2, k=((h%c)+c)%c; return k<L?k:c-k; }
 function arpFire(t,si,sd){
   const played=arpNotes(); if(!played.length)return;
   const manual=P.arpStyle==='Manual', chordMode=P.arpPlay==='Chord', x=arp.pat.steps[si];
@@ -922,7 +923,7 @@ function arpFire(t,si,sd){
   let notes;
   if(chordMode) notes=sorted;
   else if(manual&&x.n===undefined) notes=[classicNote(played)+12*oct];   // auto: Direction and Range pick the note
-  else { const L=sorted.length, m=arp.pat.motif, i=manual?x.n:m[arp.hit%m.length]; notes=[sorted[((i%L)+L)%L]+12*Math.floor(i/L)+12*oct]; }
+  else { const L=sorted.length, i=manual?x.n:upDownIdx(arp.hit,L); notes=[sorted[((i%L)+L)%L]+12*Math.floor(i/L)+12*oct]; }   // the groove sets the rhythm; the notes go up and back down through the chord
   arp.hit++;
   const col=stepColour(vel), from=arp.prev, gateAt=t+sd*(len-1+P.arpGate);
   noteVel=vel>=1?118:vel!=null&&vel<.6?56:100;
