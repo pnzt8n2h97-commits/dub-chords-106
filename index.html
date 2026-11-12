@@ -3683,7 +3683,14 @@ function seqTick(){
   const straight=rb===.5||rb===.25||rb===.125;
   if(seq.startN==null){     // begin on the next bar line of the beat grid
     let n=Math.ceil((now+.05-beatAnchor)/stepDur); while(((n%barSteps)+barSteps)%barSteps!==0)n++;
+    let redo=false;
+    if(lp.state==='armed'&&lp.kind==='first'&&lp.start){      // a loop is waiting for this start: take its bar line so pattern and loop begin together
+      const ln=Math.round((lp.start-beatAnchor)/stepDur);
+      if(lp.start>now+.05&&ln%barSteps===0)n=ln;
+      else redo=true;
+    }
     seq.startN=n; seq.lastT=-1;
+    if(redo){ lpCancel('Loop restarted to line up with the pattern.'); lpStart('first'); }   // now re-arms on the pattern's step 1
   }
   for(let n=Math.ceil((now+.003-beatAnchor)/stepDur);;n++){
     const t0=beatAnchor+n*stepDur; if(t0>now+.12)break;
