@@ -858,7 +858,6 @@ function makeGroove(){
   const R=Math.random, chord=P.arpPlay==='Chord', d=P.arpDens;
   const tpl=(chord!==(R()<.25))?GROOVE_STABS:GROOVE_RIFFS;      // usually suits the play mode, sometimes borrows
   let st=parseGroove(tpl[Math.floor(R()*tpl.length)]);
-  if(R()<.2){ const k=[1,2,3,14,15][Math.floor(R()*5)]; st=st.map((_,i)=>({...st[(i+k)%16]})); }   // rotate = new syncopation
   for(let i=4;i<16;i+=4) if(st[i].on&&!st[i-1].on&&R()<.2){ st[i-1]={...st[i]}; st[i]=OFF(); }      // push a beat a 16th early
   fixTies(st); spaceOut(st,chord?2:3);                                                              // room for the delay echoes
   const cnt=()=>st.filter(x=>x.on).length, target=clamp(Math.round((chord?2+d*6:3+d*8)+(R()-.5)*2.4),2,13); let guard=0;   // density +/- a little
@@ -878,12 +877,10 @@ function makeGroove(){
     if(x.vel>=1&&R()<.25)x.vel=.8;
     if(i%4===2&&R()<.3)x.vel=1;                                   // accent the "and"
     if(i%2===1&&x.vel<1&&R()<.4)x.vel=.42+R()*.15;                // ghost notes on the off-16ths
-    if(!chord&&x.vel>=1&&R()<.3)x.oct=1; else if(!chord&&R()<.05)x.oct=-1;   // octave jumps in riffs
   });
-  // riff motif: a short line that cycles against the rhythm (e.g. 5 notes over 9 hits), so the riff keeps shifting
-  const L=[3,3,4,4,4,5,5,6,7,8][Math.floor(R()*10)], motif=[0]; let cur=0;
-  for(let k=1;k<L;k++){ const r=R(); cur=r<.1?0:r<.2?(cur>=3?0:cur+3):clamp(cur+[-2,-1,1,1,2,2,0,3][Math.floor(R()*8)],-1,6); motif.push(cur); }
-  if(new Set(motif).size<3&&L>=3) motif[L-1]=motif.includes(2)?(motif.includes(4)?3:4):2;   // at least three different notes
+  // the line: one note per hit, going up and back down through the chord (0 1 2 3 2 1), so it reads as a melody instead of random jumps.
+  // The motif is as long as the hits in the bar, so it lines up with the rhythm every time round.
+  const H=Math.max(2,st.filter(x=>x.on).length), cyc=[0,1,2,3,2,1], motif=Array.from({length:H},(_,k)=>cyc[k%cyc.length]);
   return {steps:st,motif};
 }
 function cleanGroove(g){
@@ -893,11 +890,12 @@ function cleanGroove(g){
   fixTies(steps); return {steps,motif};
 }
 const arp={on:false,held:new Map(),pool:new Map(),sus:new Set(),ord:0,running:false,step:0,grid:0,timer:null,hit:0,idle:null,prev:null,marks:[],log:null,
-  pat:{steps:parseGroove('X.xx.x.xX.x..xx.'),motif:[0,2,1,3,1]}};
+  pat:{steps:parseGroove('X.xx.x.xX.x..xx.'),motif:[0,1,2,3,2,1,0,1,2]}};   // default line: up and back down through the chord (9 hits = the default pattern)
 let arpGridEl=null, arpHead=-1; const arpCells=[], arpNoteEls=[];
 const arpStepDur=()=>60/P.bpm*ARP_RATES[P.arpRate];
 function arpNotes(){   // every note the held keys ask for (chords included), in the order the keys went down
-  const out=[]; [...arp.pool.values()].sort((a,b)=>a.ord-b.ord).forEach(k=>getNotes(k.midi).forEach(n=>{ if(!out.includes(n))out.push(n); }));
+  const out=[]; const solo=P.arpPlay!=='Chord';      // Arp: the keys you press, one line (chord mode is off for this). Chord: each key's full chord
+  [...arp.pool.values()].sort((a,b)=>a.ord-b.ord).forEach(k=>(solo?[k.midi]:getNotes(k.midi)).forEach(n=>{ if(!out.includes(n))out.push(n); }));
   return out;
 }
 function classicNote(played){
