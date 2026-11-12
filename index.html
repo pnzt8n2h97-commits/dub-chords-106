@@ -38,6 +38,11 @@
   .phone .grp.open .gh span{transform:rotate(180deg)}
   .phone .gb{display:none;flex-wrap:wrap;gap:14px 4px;padding:4px 4px 12px}
   .phone .grp.open .gb{display:flex}
+  /* phone delay: Mode on its own row, Time L and Time R side by side and the same width (they were sized to their text, so they didn't line up) */
+  .phone .gb .sec.d .stop{flex-wrap:wrap}      /* the delay dropdowns sit in one no-wrap row and ran off the right edge; let that row wrap */
+  .phone .gb .sel[data-k="dMode"]{width:100%;flex:none;box-sizing:border-box}
+  .phone .gb .sel[data-k="div"],.phone .gb .sel[data-k="divR"]{width:calc(50% - 2px);flex:none;box-sizing:border-box}
+  .phone .gb .sel[data-k="dMode"] select,.phone .gb .sel[data-k="div"] select,.phone .gb .sel[data-k="divR"] select{width:100%;max-width:100%}
   .phone .sec{padding:0 4px;border-left:0;max-width:100%}
   .phone .bpm{padding:6px 8px;gap:6px;min-width:0}
   .phone #bpmNum{width:70px;height:38px;font-size:28px}
