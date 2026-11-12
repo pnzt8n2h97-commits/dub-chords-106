@@ -878,9 +878,9 @@ function makeGroove(){
     if(i%4===2&&R()<.3)x.vel=1;                                   // accent the "and"
     if(i%2===1&&x.vel<1&&R()<.4)x.vel=.42+R()*.15;                // ghost notes on the off-16ths
   });
-  // the line: one note per hit, going up and back down through the chord (0 1 2 3 2 1), so it reads as a melody instead of random jumps.
+  // the line: one note per hit, going up and back down through the chord (0 1 2 1), so it reads as a melody instead of random jumps.
   // The motif is as long as the hits in the bar, so it lines up with the rhythm every time round.
-  const H=Math.max(2,st.filter(x=>x.on).length), cyc=[0,1,2,3,2,1], motif=Array.from({length:H},(_,k)=>cyc[k%cyc.length]);
+  const H=Math.max(2,st.filter(x=>x.on).length), cyc=[0,1,2,1], motif=Array.from({length:H},(_,k)=>cyc[k%cyc.length]);
   return {steps:st,motif};
 }
 function cleanGroove(g){
@@ -890,7 +890,7 @@ function cleanGroove(g){
   fixTies(steps); return {steps,motif};
 }
 const arp={on:false,held:new Map(),pool:new Map(),sus:new Set(),ord:0,running:false,step:0,grid:0,timer:null,hit:0,idle:null,prev:null,marks:[],log:null,
-  pat:{steps:parseGroove('X.xx.x.xX.x..xx.'),motif:[0,1,2,3,2,1,0,1,2]}};   // default line: up and back down through the chord (9 hits = the default pattern)
+  pat:{steps:parseGroove('X.xx.x.xX.x..xx.'),motif:[0,1,2,1,0,1,2,1,0]}};   // default line: up and back down through the chord (9 hits = the default pattern)
 let arpGridEl=null, arpHead=-1; const arpCells=[], arpNoteEls=[];
 const arpStepDur=()=>60/P.bpm*ARP_RATES[P.arpRate];
 function arpNotes(){   // every note the held keys ask for (chords included), in the order the keys went down
