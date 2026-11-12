@@ -1852,7 +1852,7 @@ tabMotion.onclick=()=>{ tabPick('mot'); tabMotion.blur(); };
 // (C3 = the stock tuning). An accent step hits harder. The patch turns chorus and delay off and keeps a touch of reverb; turn them back up for dub.
 const drumSel=document.getElementById('drumSel'), tabDrums=document.getElementById('tabDrums');
 let drumVoice=null;     // the drum sound in use, or null for the normal synth
-function drumSet(name){ drumPatch=DRUM_PATCH[name]||null; drumVoice=drumPatch?null:(name||null); P.drum=name||'Off'; }      // P.drum: the AU / VST plugin plays its own drums from this (its 'drum' parameter); unused on the web
+function drumSet(name){ drumPatch=DRUM_PATCH[name]||null; drumVoice=drumPatch?null:(name||null); P.drum=!name?'Off':DRUM_VOICE[name]||DRUM_KITS[name]?'Voice / Kit':name; }      // (showTab calls this with null while the page loads, before DRUM_VOICE exists)      // P.drum: the AU / VST plugin plays its own drums from this (its 'drum' parameter); unused on the web
 const DRUMS=['808 Kick','808 Kick (Long)','808 Snare','808 Clap','808 Rimshot','808 Closed Hat','808 Open Hat','808 Cymbal','808 Cowbell','808 Clave','808 Maracas',
   '808 Low Tom','808 Mid Tom','808 High Tom','808 Low Conga','808 Mid Conga','808 High Conga',
   '909 Kick','909 Kick (Hard)','909 Snare','909 Snare (Snappy)','909 Clap','909 Rimshot','909 Closed Hat','909 Open Hat','909 Crash','909 Ride',
@@ -2047,7 +2047,9 @@ const DRUM_VOICE={
 function voiceHit(v,midi,t,vel,o){
   let m=drumMacro, out=drumBus();
   if(o){ m={tune:m.tune+(o.tune||0),decay:m.decay*(o.decay||1),tone:m.tone+(o.tone||0),snap:m.snap,drive:m.drive,level:m.level*(o.lvl==null?1:o.lvl)};      // a kit pad's own trims on top of the macros
-    if(o.pan){ const pn=ctx.createStereoPanner(); pn.pan.value=clamp(o.pan,-1,1); pn.connect(out); out=pn; setTimeout(()=>{ try{pn.disconnect()}catch(e){} },(t-ctx.currentTime+9)*1000); } }
+    if(o.pan){ const pn=clamp(o.pan,-1,1), mg=ctx.createChannelMerger(2), gl=ctx.createGain(), gr=ctx.createGain(), sp=ctx.createGain();      // balance: the far side fades, the near side stays
+      gl.gain.value=pn>0?1-pn:1; gr.gain.value=pn<0?1+pn:1; sp.connect(gl); sp.connect(gr); gl.connect(mg,0,0); gr.connect(mg,0,1); mg.connect(out); out=sp;
+      setTimeout(()=>{ try{ sp.disconnect(); mg.disconnect(); }catch(e){} },(t-ctx.currentTime+9)*1000); } }
   const L=ctx.createGain(); L.gain.value=vel*v.level*m.level; L.connect(out);
   const fm=Math.pow(2,m.tune/12)*(v.key?Math.pow(2,clamp(midi-60,-24,24)/12):1), br=Math.pow(2,m.tone), ds=m.decay;
   const F=f=>clamp(f*br,20,20000);
@@ -2147,6 +2149,11 @@ function dvGet(name){ return dvEdits[name]||DRUM_VOICE[name]; }
 const padNew=drum=>({drum,lvl:1,tune:0,decay:1,tone:0,pan:0,vs:1,mute:false,solo:false,voice:null});
 function kitPads(kit){ const ed=kitEdits[kit]; if(ed)return ed;
   return (userKits[kit]||DRUM_KITS[kit].map(padNew)).map(p=>Object.assign(padNew(p.drum),p)); }
+// what the AU / VST plays for the drum in use (its page sends this as 'drumProg'; unused on the web): one Voice drum, or a kit's 12 pads, as plain data
+function drumProg(){ const n=drumVoice; if(!n)return null;
+  if(DRUM_KITS[n]){ const pads=kitPads(n), solo=pads.some(p=>p.solo);
+    return {kit:true,pads:pads.map(p=>{ const v=p.voice||DRUM_VOICE[p.drum]; return {v,lvl:p.lvl,tune:p.tune,decay:p.decay,tone:p.tone,pan:p.pan,vs:p.vs,on:!p.mute&&(!solo||p.solo),choke:p.choke!==undefined?p.choke:(v&&v.choke||'')}; })}; }
+  return DRUM_VOICE[n]?{kit:false,v:dvGet(n)}:null; }
 function kitHasSample(kit){ return !!DRUM_KITS[kit]&&kitPads(kit).some(p=>DRUM_SAMPLE_PRESETS[p.drum]||p.voice&&p.voice.sample); }
 function kitHit(kit,midi,t,vel){
   const i=((midi%12)+12)%12, pads=kitPads(kit), p=pads[i];
