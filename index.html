@@ -4373,7 +4373,14 @@ const DEMOS={
     ['Snare · 909 pickup','909 Snare',[7,8,15,16],[16],50],
     ['Hats · 909 closed eighths','909 Closed Hat',[2,4,6,8,10,12,14,16],[4,8,12,16],55],
     ['Ride · 909 quarter pulse','909 Ride',[1,5,9,13],[1,9],50],
-    ['Rim · 909 offbeat ghosts','909 Rimshot',[3,6,11,14],[6,14],50]
+    ['Rim · 909 offbeat ghosts','909 Rimshot',[3,6,11,14],[6,14],50],
+    ['Kick · 909 hard four on the floor','909 Kick (Hard)',[1,5,9,13],[1],50],
+    ['Kick · 909 breakbeat','909 Kick',[1,7,11,13],[1,11],50],
+    ['Snare · 909 snappy backbeat','909 Snare (Snappy)',[5,13],[13],50],
+    ['Snare · 909 roll into the bar','909 Snare (Snappy)',[9,11,13,14,15,16],[16],50],
+    ['Hats · 909 open on the and','909 Open Hat',[4,8,12,16],[],50],
+    ['Crash · 909 bar start','909 Crash',[1,9],[1],50],
+    ['Toms · 909 fill into the bar','909 High Tom',[9,10,11,12,13,14,15,16],[16],50]
   ].map(([name,drum,hits,acc,swing])=>[name,{preset:null,chords:false,drum,
     params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:.06,vol:1,strum:0,porta:0}),
     seq:()=>{ const steps=Array.from({length:64},()=>({s:0,d:0})); hits.forEach(k=>{ steps[k-1]={s:acc.includes(k)?2:1,d:0,n:[60]}; });
