@@ -2315,7 +2315,9 @@ function hold(p,t){
 const allVoices=new Set(); const VOICE_CAP=48, JUNO_VOICES=6;
 const liveNotes=new Set(); let noteVel=100;     // every sounding note (start, release time, velocity): the recorder reads this to write MIDI
 const recHook={onNote:null};
+var lastNoteStart=-1;      // audio time of the newest note started (synth or drum): the recorders use it to tell a real tail from music that kept playing
 function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
+  if(t0>lastNoteStart)lastNoteStart=t0;
   if(drumVoice){ if(isRoot)drumHit(drumVoice,midi,t0,.9*noteVel/110); return {isReleased:()=>true,release(){},kill(){}}; }   // DRUMS tab: a one-shot, no synth voice
   if(ccTpl==='vci400'&&midiAccessMain)vciEv.push({m:midi,t0,t1:gateAt?gateAt+.04:t0+.12});     // the VCI-400 light show follows every note the engine starts
   const f=makeVCF();
@@ -3140,7 +3142,9 @@ function recFinish(){
   const L=new Float32Array(Math.max(N,total)), R=new Float32Array(L.length);
   rec.chunks.forEach(c=>{ const off=c.f-S; for(let i=0;i<c.l.length;i++){ const j=off+i; if(j>=0&&j<L.length){ L[j]=c.l[i]; R[j]=c.r[i]; } } });
   const oL=L.slice(0,N), oR=R.slice(0,N);
-  for(let j=N;j<L.length&&j-N<N;j++){ oL[j-N]+=L[j]; oR[j-N]+=R[j]; }      // the tail rings into bar 1: a seamless loop
+  // the tail rings into bar 1: a seamless loop. Only a real tail: if notes kept starting after the end (sequencer or drums still playing), that is the next bar
+  // of music, and folding it in would play it on top of bar 1 (twice as loud); the take then simply ends on the bar line.
+  if(lastNoteStart<rec.E-.005)for(let j=N;j<L.length&&j-N<N;j++){ oL[j-N]+=L[j]; oR[j-N]+=R[j]; }
   let pk=0; for(let i=0;i<N;i++)pk=Math.max(pk,Math.abs(oL[i]),Math.abs(oR[i]));
   rec.chunks=[];
   if(pk<1e-4){ rec.state='idle'; recUI(); recProg.style.width='0'; recSay('Nothing was recorded. Play something while it records, and make sure the sound is on.'); return; }
@@ -3286,7 +3290,7 @@ function lpFinish(){
   const L=new Float32Array(N+T), R=new Float32Array(N+T);
   lp.chunks.forEach(c=>{ const off=c.f-S; for(let i=0;i<c.l.length;i++){ const j=off+i; if(j>=0&&j<L.length){ L[j]=c.l[i]; R[j]=c.r[i]; } } });
   lp.chunks=[];
-  for(let j=N;j<N+T&&j-N<N;j++){ L[j-N]+=L[j]; R[j-N]+=R[j]; }      // the tail rings into the start of the loop, so the join is seamless
+  if(lastNoteStart<lp.start+lp.period-.005)for(let j=N;j<N+T&&j-N<N;j++){ L[j-N]+=L[j]; R[j-N]+=R[j]; }      // the tail rings into the start of the loop, so the join is seamless; skipped when the music kept playing past the end (see recFinish)
   let pk=0; for(let i=0;i<N;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));
   lp.state='idle';
   if(pk<1e-3){ lpUI(); loopProg.style.width='0'; lpSay('Nothing was recorded. Play something while it records, and make sure the sound is on.'); return; }
@@ -4361,7 +4365,7 @@ const DEMOS={
     seq:()=>({"steps":[{"s":1,"d":5},{"s":0,"d":0,"n":[60]},{"s":0,"d":3},{"s":0,"d":0},{"s":1,"d":5},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":3},{"s":0,"d":3},{"s":0,"d":0},{"s":1,"d":3},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":3},{"s":0,"d":0},{"s":1,"d":-3},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-3},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-2},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-2},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-2},{"s":0,"d":0},{"s":1,"d":-2},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-2},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":0},{"s":0,"d":0},{"s":1,"d":-1},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-1},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-2},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-2},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-2},{"s":0,"d":0}],"len":64,"rate":"1/16","gate":1,"swing":51,"oct":0})},
   // DRUM demos: one drum sound and its pattern each (Drums tab), 16ths at 124 BPM, so a beat starts in one click. [steps 1-16 that hit, steps that accent]
   ...Object.fromEntries([
-    ['Kick · 909 four on the floor','909 Kick',[1,5,9,13],[1],50],
+    ['Kick · 909 four on the floor','909 Kick',[1,5,9,13],[],50],
     ['Snare · 909 on 2 and 4','909 Snare',[5,13],[],50],
     ['Clap · 808 on 2 and 4','808 Clap',[5,13],[],50],
     ['Hats · 909 offbeat','909 Closed Hat',[3,7,11,15],[],50],
