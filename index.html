@@ -1465,7 +1465,7 @@ Object.entries(JUNO_BANK).forEach(([g,list])=>{
 junoSel.onchange=()=>{fxFlush();applyParams(Object.assign({},JUNO_BASE,JUNO_FLAT[junoSel.value]));junoSel.blur()};
 const tabUser=document.getElementById('tabUser'), userPane=document.getElementById('userPane'), userPane2=document.getElementById('userPane2');
 function showTab(which){   // 'pre' | 'juno' | 'user' | 'dub' | 'pad' | 'bass'
-  tabPre.classList.toggle('on',which==='pre'); tabJuno.classList.toggle('on',which==='juno'); tabUser.classList.toggle('on',which==='user'); tabDub.classList.toggle('on',which==='dub'); tabPad.classList.toggle('on',which==='pad'); tabBass.classList.toggle('on',which==='bass'); tabKeys.classList.toggle('on',which==='keys'); tabMotion.classList.toggle('on',which==='mot'); tabDrums.classList.toggle('on',which==='drum'); if(which!=='drum')drumVoice=null;
+  tabPre.classList.toggle('on',which==='pre'); tabJuno.classList.toggle('on',which==='juno'); tabUser.classList.toggle('on',which==='user'); tabDub.classList.toggle('on',which==='dub'); tabPad.classList.toggle('on',which==='pad'); tabBass.classList.toggle('on',which==='bass'); tabKeys.classList.toggle('on',which==='keys'); tabMotion.classList.toggle('on',which==='mot'); tabDrums.classList.toggle('on',which==='drum'); if(which!=='drum')drumSet(null);
   presetSel.style.display=which==='pre'?'':'none'; junoSel.style.display=which==='juno'?'':'none'; userPane.style.display=which==='user'?'':'none'; userPane2.style.display=which==='user'?'':'none'; dubSel.style.display=which==='dub'?'':'none'; padSel.style.display=which==='pad'?'':'none'; bassSel.style.display=which==='bass'?'':'none'; keysSel.style.display=which==='keys'?'':'none'; motSel.style.display=which==='mot'?'':'none'; drumSel.style.display=which==='drum'?'':'none';
   bassChords(which==='bass');
 }
@@ -1781,12 +1781,13 @@ tabMotion.onclick=()=>{ tabPick('mot'); tabMotion.blur(); };
 // (C3 = the stock tuning). An accent step hits harder. The patch turns chorus and delay off and keeps a touch of reverb; turn them back up for dub.
 const drumSel=document.getElementById('drumSel'), tabDrums=document.getElementById('tabDrums');
 let drumVoice=null;     // the drum sound in use, or null for the normal synth
+function drumSet(name){ drumVoice=name||null; P.drum=name||'Off'; }      // P.drum: the AU / VST plugin plays its own drums from this (its 'drum' parameter); unused on the web
 const DRUMS=['808 Kick','808 Kick (Long)','808 Snare','808 Clap','808 Rimshot','808 Closed Hat','808 Open Hat','808 Cymbal','808 Cowbell','808 Clave','808 Maracas',
   '808 Low Tom','808 Mid Tom','808 High Tom','808 Low Conga','808 Mid Conga','808 High Conga',
   '909 Kick','909 Kick (Hard)','909 Snare','909 Snare (Snappy)','909 Clap','909 Rimshot','909 Closed Hat','909 Open Hat','909 Crash','909 Ride',
   '909 Low Tom','909 Mid Tom','909 High Tom','Bongo Low','Bongo High','Tambourine'];
 DRUMS.forEach(n=>{ const o=document.createElement('option'); o.textContent=n; drumSel.appendChild(o); });
-drumSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,{chMode:'Off',dMix:0,rMix:.06,strum:0,porta:0})); drumVoice=drumSel.value; drumSel.blur(); };
+drumSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,{chMode:'Off',dMix:0,rMix:.06,strum:0,porta:0})); drumSet(drumSel.value); drumSel.blur(); };
 tabDrums.onclick=()=>{ tabPick('drum'); tabDrums.blur(); };
 function drumBus(){ if(!nodes.drum){ nodes.drum=ctx.createGain(); nodes.drum.gain.value=1; nodes.drum.connect(nodes.synth); } return nodes.drum; }
 function dEnv(g,t,peak,dec,atk){ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+(atk||.001)); g.gain.setTargetAtTime(0,t+(atk||.001),dec/4); }
@@ -4409,7 +4410,7 @@ function demoLoad(name){
   applyParams(Object.assign({},DEFAULTS,d.params()));
   if(!!P.chordOn!==(d.chords!==false))toggleChords();      // Demo 01 plays chords, Acid 02 single notes
   if(d.preset){ presetSel.value=d.preset; } else presetSel.selectedIndex=-1;
-  if(d.drum){ showTab('drum'); drumSel.value=d.drum; drumVoice=d.drum; patchCountUpd(); } else if(drumVoice){ showTab('pre'); patchCountUpd(); }   // drum demos open the Drums tab on their sound
+  if(d.drum){ showTab('drum'); drumSel.value=d.drum; drumSet(d.drum); patchCountUpd(); } else if(drumVoice){ showTab('pre'); patchCountUpd(); }   // drum demos open the Drums tab on their sound
   seq.page=0; seq.follow=true; seq.cur=0; seqApply(d.seq());
   if(wasOn){ seq.on=true; seq.startN=null; seq.lastT=-1; seqEl.play.classList.add('on'); }
 }
