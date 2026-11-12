@@ -1800,10 +1800,15 @@ function dMetal(t,end,dst,mult){ METAL.forEach(f=>dOsc('square',f*(mult||1),t,en
 function drumHit(name,midi,t,vel){
   const out=drumBus(), L=ctx.createGain(); L.gain.value=vel*(/Clap/.test(name)?2.6:/Hat|Ride/.test(name)?2:/Kick \(Hard/.test(name)?.75:1); L.connect(out);
   const tune=Math.pow(2,clamp(midi-60,-24,24)/12);
-  const kick=(f0,f1,sweep,dec,click,drive)=>{
-    const g=dGain(L), o=dOsc('sine',f0,t,t+dec*3,g); o.frequency.exponentialRampToValueAtTime(f1,t+sweep); dEnv(g,t,1,dec,.002);
+  // kick: a sine whose pitch falls fMax -> fMid in s1 seconds, then settles to fEnd by s2; dec = time to fade to -60 dB (an exponential tail, like the
+  // 808's ringing bridged-T filter). The 808 hardly bends (a soft round "boom" that rings on); the 909 starts high and sweeps hard, with a click on top.
+  const kick=(fMax,fMid,s1,fEnd,s2,dec,click,drive)=>{
+    const g=dGain(L), o=dOsc('sine',fMax,t,t+dec+.1,g);
+    o.frequency.exponentialRampToValueAtTime(fMid,t+s1); o.frequency.exponentialRampToValueAtTime(fEnd,t+s2);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(1,t+.0015); g.gain.setTargetAtTime(0,t+.0015,dec/6.9);
     if(drive){ const ws=ctx.createWaveShaper(), c=new Float32Array(1025); for(let i=0;i<1025;i++){ const x=i/512-1; c[i]=Math.tanh(x*drive)/Math.tanh(drive); } ws.curve=c; g.disconnect(); g.connect(ws); ws.connect(L); }
-    if(click){ const cg=dGain(L); dNoise(t,t+.03,dFilt('highpass',1500,.7,cg)); dEnv(cg,t,click,.012); const p=dGain(L); dOsc('triangle',1000,t,t+.02,p); dEnv(p,t,click*.6,.006); }
+    if(click){ const p=dGain(L); dOsc('square',fMax*4,t,t+.01,dFilt('lowpass',3000,.7,p)); dEnv(p,t,click*.5,.004);      // the trigger pulse
+      if(drive){ const cg=dGain(L); dNoise(t,t+.04,dFilt('highpass',2500,.7,cg)); dEnv(cg,t,click*.6,.012); } }          // 909: the noise "tick"
   };
   const tone=(f0,f1,sweep,dec,lvl,type)=>{ const g=dGain(L), o=dOsc(type||'sine',f0,t,t+dec*3,g); if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+sweep); dEnv(g,t,lvl,dec); };
   const noise=(type,f,q,dec,lvl,atk)=>{ const g=dGain(L); dNoise(t,t+dec*3+.05,dFilt(type,f,q,g)); dEnv(g,t,lvl,dec,atk); return g; };
@@ -1813,8 +1818,8 @@ function drumHit(name,midi,t,vel){
   const hat=(dec,lvl,hp,bright)=>{ const g=dGain(L), h=dFilt('highpass',hp,.7,g), b=dFilt('bandpass',bright,.9,h); dMetal(t,t+dec*3+.05,b); dEnv(g,t,lvl*.35,dec);
     const n=dGain(L); dNoise(t,t+dec*3+.05,dFilt('highpass',hp+1500,.7,n)); dEnv(n,t,lvl*.12,dec*.8); };
   switch(name){
-    case '808 Kick':         kick(120,49,.04,.45,.15); break;
-    case '808 Kick (Long)':  kick(110,45,.05,1.3,.1); break;
+    case '808 Kick':         kick(72,52,.012,49,.09,1.1,.12); break;
+    case '808 Kick (Long)':  kick(66,47,.012,45,.1,2.6,.1); break;
     case '808 Snare':        tone(238,238,0,.11,.55); tone(476,476,0,.07,.3); noise('highpass',1800,.7,.16,.5); break;
     case '808 Clap':         clap(1000,.18); break;
     case '808 Rimshot':      { const g=dGain(L), h=dFilt('highpass',400,.7,g); dOsc('sine',1667,t,t+.05,h); dOsc('sine',455,t,t+.05,h); dEnv(g,t,.45,.012); } break;
@@ -1831,8 +1836,8 @@ function drumHit(name,midi,t,vel){
     case '808 Low Conga':    tone(175*tune,165*tune,.02,.22,.85); break;
     case '808 Mid Conga':    tone(260*tune,250*tune,.02,.18,.8); break;
     case '808 High Conga':   tone(380*tune,370*tune,.02,.14,.75); break;
-    case '909 Kick':         kick(230,52,.06,.38,.35,1.6); break;
-    case '909 Kick (Hard)':  kick(300,55,.045,.32,.6,3); break;
+    case '909 Kick':         kick(240,90,.012,52,.11,.65,.4,1.4); break;
+    case '909 Kick (Hard)':  kick(300,100,.01,55,.09,.5,.6,2.6); break;
     case '909 Snare':        tone(220,180,.03,.09,.6,'triangle'); tone(370,330,.03,.06,.3,'triangle'); noise('highpass',1200,.7,.18,.45); noise('bandpass',5000,.8,.12,.2); break;
     case '909 Snare (Snappy)': tone(230,185,.03,.08,.5,'triangle'); tone(380,335,.03,.05,.25,'triangle'); noise('highpass',2000,.7,.26,.7); break;
     case '909 Clap':         clap(1200,.22); break;
