@@ -156,6 +156,8 @@
   .phone .seq .fun{margin:8px 0 0;padding:6px 4px 2px}
   .phone .seq.compact .fun{margin:6px 0 0;padding:2px 4px 0;border:0;background:none}
   .phone .seq.compact .kdial{width:46px;height:46px}
+  .phone .seq.compact .kcap{inset:8px}      /* the cap shrinks with the dial (it kept the full-size inset, so the pointer ran almost across it) */
+  .phone .seq.compact .kcap b{top:3px;height:10px;width:2.5px;margin-left:-1.25px}      /* pointer sits on the rim, ends short of the centre */
   .phone .seq.compact .knob{gap:0;position:relative}
   .phone .seq.compact .kval{display:none}   /* shrunk bar: no number readouts (they floated next to the wrong knob) */
   .phone .seq.compact .klab{font-size:9px;letter-spacing:.1em}
