@@ -2845,6 +2845,8 @@ function syncBundle(){
 }
 function syncMergePatches(src){ let n=0; Object.keys(src||{}).forEach(k=>{ const nm=safeName(k), c=cleanPatch(src[k]); if(nm&&c&&!userPatches[nm]){ userPatches[nm]=c; n++; } }); return n; }
 function syncExtraDiffers(extra){ return syncKeys().some(k=>{ try{ return typeof (extra||{})[k]==='string'&&(extra||{})[k]!==localStorage.getItem(k); }catch(e){ return false; } }); }
+// Before a reload that loads imported data: forget the saved session (and stop saving it), or the session restore would put the old sound / pattern back over the import
+function sessionForget(){ window.__noSession=true; try{ localStorage.removeItem('dubChords106.session.v1'); }catch(e){} }
 function syncWriteExtra(extra){ syncKeys().forEach(k=>{ const v=(extra||{})[k]; if(typeof v==='string'&&v.length<200000){ try{ JSON.parse(v); localStorage.setItem(k,v); }catch(e){} } }); }
 function syncSoon(){ if(!syncReady||!window.dubSync)return; clearTimeout(syncTimer); syncTimer=setTimeout(async()=>{ try{ const b=syncBundle(); const where=await dubSync.save(JSON.stringify(b)); try{ localStorage.setItem(SYNC_STAMP,String(b.saved)); }catch(e){} if(where)updNote('Backed up to '+where+' at '+new Date(b.saved).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})); }catch(e){} },1500); }
 function fillUser(selectName){
@@ -2881,14 +2883,22 @@ document.getElementById('userExp').onclick=function(){
   }catch(err){ updNote('Download blocked here.'); }
   this.blur();
 };
-document.getElementById('userImp').onclick=function(){ document.getElementById('userFile').click(); this.blur(); };
+// iPhone: opening the Files picker puts Safari in the background, and iOS may unload a busy page there (it comes back as "tap to start" and the import is lost).
+// So the audio engine is paused while the picker is open (much less for iOS to keep alive) and resumed when you come back.
+let impPaused=false;
+const impResume=()=>{ if(!impPaused)return; impPaused=false; try{ if(typeof ctx!=='undefined'&&ctx&&ctx.state==='suspended')ctx.resume(); }catch(e){} };
+document.getElementById('userImp').onclick=function(){
+  try{ if(typeof ctx!=='undefined'&&ctx&&ctx.state==='running'){ if(typeof seq!=='undefined'&&seq.on&&typeof seqStop==='function')seqStop(); releaseAll(); ctx.suspend(); impPaused=true; } }catch(e){}
+  document.getElementById('userFile').click(); this.blur(); };
+document.getElementById('userFile').addEventListener('cancel',impResume);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden)setTimeout(impResume,300); });
 document.getElementById('userFile').onchange=async function(e){
-  const f=e.target.files[0]; if(!f)return;
+  impResume(); const f=e.target.files[0]; if(!f)return;
   try{
     const o=JSON.parse(await f.text()), src=(o&&o.patches)||o; let n=0;
     Object.keys(src||{}).forEach(k=>{ const nm=safeName(k), c=cleanPatch(src[k]); if(nm&&c){ userPatches[nm]=c; n++; } });
     persistUser(); fillUser(); updNote(n+' patch'+(n===1?'':'es')+' imported');
-    if(o&&o.extra&&syncExtraDiffers(o.extra)&&confirm('This backup also has a sequencer pattern and MIDI settings. Replace yours with them? (The page reloads.)')){ syncWriteExtra(o.extra); location.reload(); }
+    if(o&&o.extra&&syncExtraDiffers(o.extra)&&confirm('This backup also has a sequencer pattern and MIDI settings. Replace yours with them? (The page reloads.)')){ syncWriteExtra(o.extra); sessionForget(); location.reload(); }
   }catch(err){ updNote('Could not read that file.'); }
   e.target.value='';
 };
@@ -2899,7 +2909,7 @@ if(window.dubSync){ (async()=>{ try{
   if(r&&r.text){ const o=JSON.parse(r.text); const n=syncMergePatches(o.patches); if(n){ persistUser(); fillUser(); }
     let stamp=0; try{ stamp=+localStorage.getItem(SYNC_STAMP)||0; }catch(e){}
     if(o.saved>stamp&&syncExtraDiffers(o.extra)){ syncWriteExtra(o.extra); try{ localStorage.setItem(SYNC_STAMP,String(o.saved)); }catch(e){} reload=true; } }
-  if(reload){ location.reload(); return; }
+  if(reload){ sessionForget(); location.reload(); return; }
   syncReady=true; syncSoon();
 }catch(e){ syncReady=true; } })(); }
 
@@ -4254,7 +4264,7 @@ demoInit();
       if(snap){ loadSnapshot(snap); if(o.ui){ if(o.ui.pre)presetSel.value=o.ui.pre; if(o.ui.demo)document.getElementById('demoSel').value=o.ui.demo; } } } }catch(e){ try{ localStorage.removeItem(KEY); }catch(x){} }
   }
   let last=null, off=false;
-  const save=()=>{ if(off)return; try{ const cur=JSON.stringify(snapshot()), key=cur+JSON.stringify(ui()); if(key===last)return; last=key;
+  const save=()=>{ if(off||window.__noSession)return; try{ const cur=JSON.stringify(snapshot()), key=cur+JSON.stringify(ui()); if(key===last)return; last=key;
     if(cur===base)localStorage.removeItem(KEY); else localStorage.setItem(KEY,JSON.stringify({v:1,snap:JSON.parse(cur),ui:ui()})); }catch(e){} };
   setInterval(save,1500); addEventListener('pagehide',save); document.addEventListener('visibilitychange',()=>{ if(document.hidden)save(); });
   if(rb){ rb.style.display=''; rb.onclick=()=>{ off=true; try{ localStorage.removeItem(KEY); }catch(e){} location.href=location.pathname; }; }
