@@ -4281,7 +4281,8 @@ function demoLoad(name){
 function demoInit(){
   const sel=document.getElementById('demoSel'); sel.innerHTML='';
   Object.keys(DEMOS).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); });
-  sel.value='Demo 01';
+  sel.value='Groove 04';      // opening demo: loads on a first visit (a saved session from a refresh still comes back as it was)
+  demoLoad('Groove 04');
   sel.onchange=()=>{ demoLoad(sel.value); sel.blur(); };
 }
 demoInit();
