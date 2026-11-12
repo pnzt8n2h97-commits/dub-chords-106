@@ -173,7 +173,7 @@
   #seqUndo:disabled{opacity:.4}
   .phone .tabs{flex-wrap:wrap}
   .phone .tab{padding:9px 11px;font-size:11px;white-space:nowrap}
-  .phone #preset,.phone #junoSel,.phone #dubSel,.phone #padSel,.phone #bassSel,.phone #keysSel,.phone #motSel,.phone #userSel{min-width:0;font-size:16px}
+  .phone #preset,.phone #junoSel,.phone #dubSel,.phone #padSel,.phone #bassSel,.phone #keysSel,.phone #motSel,.phone #drumSel,.phone #userSel{min-width:0;font-size:16px}
   .phone #userPane2 input[type=text]{width:100px}
   .phone .seqpop{left:8px!important;width:calc(100% - 16px)}
   .phone .seqgrid{gap:2px}
@@ -277,7 +277,7 @@
   .tabs{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:4px}
   .tab{padding:8px 14px;font-size:12px;letter-spacing:.1em;border-radius:3px 3px 0 0;text-transform:uppercase;opacity:.7}
   .tab.on{opacity:1;background:#4a4f58;box-shadow:0 -2px 0 var(--orange) inset}
-  #preset,#junoSel,#dubSel,#padSel,#bassSel,#keysSel,#motSel,#userSel{width:100%;min-width:250px;padding:10px 12px;font-size:15px;font-weight:600}
+  #preset,#junoSel,#dubSel,#padSel,#bassSel,#keysSel,#motSel,#drumSel,#userSel{width:100%;min-width:250px;padding:10px 12px;font-size:15px;font-weight:600}
   .pickrow{display:flex;align-items:center;gap:6px}
   .pickbox{flex:1;min-width:0}
   .pbtn{flex:none;width:40px;height:40px;padding:0;font-size:14px;border-radius:4px}
@@ -519,9 +519,9 @@
       <button id="dmView" class="led" title="Hear this patch the way a Behringer DeepMind 6 / 12 could play it: two oscillators (saw + pulse), separate filter and amp envelopes, no sub oscillator">DEEPMIND VIEW</button>
     </div>
     <div class="tg">
-      <div><div class="tabs"><button id="tabPre" class="tab on">Presets</button><button id="tabJuno" class="tab">Juno 106</button><button id="tabDub" class="tab">Dub Stabs</button><button id="tabPad" class="tab">Dub Pads</button><button id="tabBass" class="tab">Bass</button><button id="tabKeys" class="tab">Keys</button><button id="tabMotion" class="tab">Motion</button><button id="tabUser" class="tab">User</button></div>
+      <div><div class="tabs"><button id="tabPre" class="tab on">Presets</button><button id="tabJuno" class="tab">Juno 106</button><button id="tabDub" class="tab">Dub Stabs</button><button id="tabPad" class="tab">Dub Pads</button><button id="tabBass" class="tab">Bass</button><button id="tabKeys" class="tab">Keys</button><button id="tabMotion" class="tab">Motion</button><button id="tabDrums" class="tab">Drums</button><button id="tabUser" class="tab">User</button></div>
         <div class="pickrow"><button id="patchPrev" class="pbtn" title="Previous patch ( ← or [ )">&#9664;</button>
-        <div class="pickbox"><select id="preset"></select><select id="junoSel" style="display:none"></select><select id="dubSel" style="display:none"></select><select id="padSel" style="display:none"></select><select id="bassSel" style="display:none"></select><select id="keysSel" style="display:none"></select><select id="motSel" style="display:none"></select>
+        <div class="pickbox"><select id="preset"></select><select id="junoSel" style="display:none"></select><select id="dubSel" style="display:none"></select><select id="padSel" style="display:none"></select><select id="bassSel" style="display:none"></select><select id="keysSel" style="display:none"></select><select id="motSel" style="display:none"></select><select id="drumSel" style="display:none"></select>
         <div id="userPane" style="display:none"><select id="userSel"></select></div></div>
         <button id="patchNext" class="pbtn" title="Next patch ( → or ] )">&#9654;</button><span id="patchCount"></span><button id="autoPrev" type="button" title="Auto preview: play a note each time you step to another patch (◀ ▶, [ ], arrows, or a new tab). Off by default.">AUTO</button></div>
         <div id="userPane2" style="display:none">
@@ -1465,8 +1465,8 @@ Object.entries(JUNO_BANK).forEach(([g,list])=>{
 junoSel.onchange=()=>{fxFlush();applyParams(Object.assign({},JUNO_BASE,JUNO_FLAT[junoSel.value]));junoSel.blur()};
 const tabUser=document.getElementById('tabUser'), userPane=document.getElementById('userPane'), userPane2=document.getElementById('userPane2');
 function showTab(which){   // 'pre' | 'juno' | 'user' | 'dub' | 'pad' | 'bass'
-  tabPre.classList.toggle('on',which==='pre'); tabJuno.classList.toggle('on',which==='juno'); tabUser.classList.toggle('on',which==='user'); tabDub.classList.toggle('on',which==='dub'); tabPad.classList.toggle('on',which==='pad'); tabBass.classList.toggle('on',which==='bass'); tabKeys.classList.toggle('on',which==='keys'); tabMotion.classList.toggle('on',which==='mot');
-  presetSel.style.display=which==='pre'?'':'none'; junoSel.style.display=which==='juno'?'':'none'; userPane.style.display=which==='user'?'':'none'; userPane2.style.display=which==='user'?'':'none'; dubSel.style.display=which==='dub'?'':'none'; padSel.style.display=which==='pad'?'':'none'; bassSel.style.display=which==='bass'?'':'none'; keysSel.style.display=which==='keys'?'':'none'; motSel.style.display=which==='mot'?'':'none';
+  tabPre.classList.toggle('on',which==='pre'); tabJuno.classList.toggle('on',which==='juno'); tabUser.classList.toggle('on',which==='user'); tabDub.classList.toggle('on',which==='dub'); tabPad.classList.toggle('on',which==='pad'); tabBass.classList.toggle('on',which==='bass'); tabKeys.classList.toggle('on',which==='keys'); tabMotion.classList.toggle('on',which==='mot'); tabDrums.classList.toggle('on',which==='drum'); if(which!=='drum')drumVoice=null;
+  presetSel.style.display=which==='pre'?'':'none'; junoSel.style.display=which==='juno'?'':'none'; userPane.style.display=which==='user'?'':'none'; userPane2.style.display=which==='user'?'':'none'; dubSel.style.display=which==='dub'?'':'none'; padSel.style.display=which==='pad'?'':'none'; bassSel.style.display=which==='bass'?'':'none'; keysSel.style.display=which==='keys'?'':'none'; motSel.style.display=which==='mot'?'':'none'; drumSel.style.display=which==='drum'?'':'none';
   bassChords(which==='bass');
 }
 // Bass is played one note at a time: the BASS tab turns Chords off, and the tab you leave to gets your Chords setting back
@@ -1476,11 +1476,11 @@ function bassChords(on){
   else if(!on&&chordsBeforeBass!==null){ if(!!P.chordOn!==chordsBeforeBass)toggleChords(); chordsBeforeBass=null; }
 }
 // Switching to another bank loads that bank's first patch and plays a note, so you hear where you landed. (Clicking the tab you are already on does nothing.)
-const TABS=()=>({pre:tabPre,juno:tabJuno,user:tabUser,dub:tabDub,pad:tabPad,bass:tabBass,keys:tabKeys,mot:tabMotion});
+const TABS=()=>({pre:tabPre,juno:tabJuno,user:tabUser,dub:tabDub,pad:tabPad,bass:tabBass,keys:tabKeys,mot:tabMotion,drum:tabDrums});
 function tabPick(which){
   const tabs=TABS(); if(tabs[which].classList.contains('on'))return;
   showTab(which);
-  const sel={pre:presetSel,juno:junoSel,user:userSel,dub:dubSel,pad:padSel,bass:bassSel,keys:keysSel,mot:motSel}[which];
+  const sel={pre:presetSel,juno:junoSel,user:userSel,dub:dubSel,pad:padSel,bass:bassSel,keys:keysSel,mot:motSel,drum:drumSel}[which];
   if(which==='user'){ patchCountUpd(); return; }     // the USER tab only opens: nothing is loaded, so the sound you just made (a randomized patch...) is still there to be saved
   if(sel.options.length&&sel.options[0].value!==''){ sel.selectedIndex=0; sel.onchange(); }
   patchCountUpd(); if(autoPreview)auditionChord(which==='pad'?2.2:.9);
@@ -1498,7 +1498,7 @@ function auditionChord(len){      // the keyboard's root note (as a chord when C
 }
 // ◀ ▶ (and [ ] on the keyboard) step through the patches of the open tab, load each one and play a note, so you can audition a bank quickly.
 function curTab(){ const t=TABS(); return Object.keys(t).find(k=>t[k].classList.contains('on')); }
-const SELS=()=>({pre:presetSel,juno:junoSel,user:userSel,dub:dubSel,pad:padSel,bass:bassSel,keys:keysSel,mot:motSel});
+const SELS=()=>({pre:presetSel,juno:junoSel,user:userSel,dub:dubSel,pad:padSel,bass:bassSel,keys:keysSel,mot:motSel,drum:drumSel});
 function patchCountUpd(){
   const sel=SELS()[curTab()], real=[...sel.options].filter(o=>o.value!==''||sel!==userSel);
   document.getElementById('patchCount').textContent=real.length?(sel.selectedIndex+1)+' / '+real.length:'';
@@ -1512,7 +1512,7 @@ function patchStep(dir){
 }
 document.getElementById('patchPrev').onclick=function(){ patchStep(-1); this.blur(); };
 document.getElementById('patchNext').onclick=function(){ patchStep(1); this.blur(); };
-setTimeout(()=>{ [presetSel,junoSel,userSel,dubSel,padSel,bassSel,keysSel,motSel].forEach(x=>x.addEventListener('change',patchCountUpd)); patchCountUpd(); },0);   // after the whole script has run (userSel is defined further down)
+setTimeout(()=>{ [presetSel,junoSel,userSel,dubSel,padSel,bassSel,keysSel,motSel,drumSel].forEach(x=>x.addEventListener('change',patchCountUpd)); patchCountUpd(); },0);   // after the whole script has run (userSel is defined further down)
 tabPre.onclick=()=>{tabPick('pre');tabPre.blur()};
 tabJuno.onclick=()=>{tabPick('juno');tabJuno.blur()};
 tabUser.onclick=()=>{tabPick('user');tabUser.blur()};
@@ -1775,6 +1775,82 @@ keysSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_KEY
 tabKeys.onclick=()=>{ tabPick('keys'); tabKeys.blur(); };
 motSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_MOTION[motSel.value])); motSel.blur(); };
 tabMotion.onclick=()=>{ tabPick('mot'); tabMotion.blur(); };
+// ---------- DRUMS tab: 808 / 909 one-shots ----------
+// Each patch is one drum sound, modelled on the TR-808 / TR-909 circuits (no samples): pick it here, then play it from the keys or the step sequencer.
+// One hit per note (with Chords on only the chord's root plays). Kick, snares, hats, clap and so on ignore the key; toms, congas and bongos follow it
+// (C3 = the stock tuning). An accent step hits harder. The patch turns chorus and delay off and keeps a touch of reverb; turn them back up for dub.
+const drumSel=document.getElementById('drumSel'), tabDrums=document.getElementById('tabDrums');
+let drumVoice=null;     // the drum sound in use, or null for the normal synth
+const DRUMS=['808 Kick','808 Kick (Long)','808 Snare','808 Clap','808 Rimshot','808 Closed Hat','808 Open Hat','808 Cymbal','808 Cowbell','808 Clave','808 Maracas',
+  '808 Low Tom','808 Mid Tom','808 High Tom','808 Low Conga','808 Mid Conga','808 High Conga',
+  '909 Kick','909 Kick (Hard)','909 Snare','909 Snare (Snappy)','909 Clap','909 Rimshot','909 Closed Hat','909 Open Hat','909 Crash','909 Ride',
+  '909 Low Tom','909 Mid Tom','909 High Tom','Bongo Low','Bongo High','Tambourine'];
+DRUMS.forEach(n=>{ const o=document.createElement('option'); o.textContent=n; drumSel.appendChild(o); });
+drumSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,{chMode:'Off',dMix:0,rMix:.06,strum:0,porta:0})); drumVoice=drumSel.value; drumSel.blur(); };
+tabDrums.onclick=()=>{ tabPick('drum'); tabDrums.blur(); };
+function drumBus(){ if(!nodes.drum){ nodes.drum=ctx.createGain(); nodes.drum.gain.value=1; nodes.drum.connect(nodes.synth); } return nodes.drum; }
+function dEnv(g,t,peak,dec,atk){ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+(atk||.001)); g.gain.setTargetAtTime(0,t+(atk||.001),dec/4); }
+function dOsc(type,f,t,end,dst){ const o=ctx.createOscillator(); o.type=type; o.frequency.setValueAtTime(f,t); o.connect(dst); o.start(t); o.stop(end); return o; }
+function dNoise(t,end,dst){ const s=ctx.createBufferSource(); s.buffer=nodes.noiseBuf; s.loop=true; s.connect(dst); s.start(t,Math.random()*1.5); s.stop(end); return s; }
+function dFilt(type,f,q,dst){ const b=ctx.createBiquadFilter(); b.type=type; b.frequency.value=f; b.Q.value=q||.7; b.connect(dst); return b; }
+function dGain(dst){ const g=ctx.createGain(); g.gain.value=0; g.connect(dst); return g; }
+// the 808's six square-wave oscillators (the metal behind its hats, cymbal and cowbell)
+const METAL=[205.3,304.4,369.6,522.7,540,800];
+function dMetal(t,end,dst,mult){ METAL.forEach(f=>dOsc('square',f*(mult||1),t,end,dst)); }
+function drumHit(name,midi,t,vel){
+  const out=drumBus(), L=ctx.createGain(); L.gain.value=vel*(/Clap/.test(name)?2.6:/Hat|Ride/.test(name)?2:/Kick \(Hard/.test(name)?.75:1); L.connect(out);
+  const tune=Math.pow(2,clamp(midi-60,-24,24)/12);
+  const kick=(f0,f1,sweep,dec,click,drive)=>{
+    const g=dGain(L), o=dOsc('sine',f0,t,t+dec*3,g); o.frequency.exponentialRampToValueAtTime(f1,t+sweep); dEnv(g,t,1,dec,.002);
+    if(drive){ const ws=ctx.createWaveShaper(), c=new Float32Array(1025); for(let i=0;i<1025;i++){ const x=i/512-1; c[i]=Math.tanh(x*drive)/Math.tanh(drive); } ws.curve=c; g.disconnect(); g.connect(ws); ws.connect(L); }
+    if(click){ const cg=dGain(L); dNoise(t,t+.03,dFilt('highpass',1500,.7,cg)); dEnv(cg,t,click,.012); const p=dGain(L); dOsc('triangle',1000,t,t+.02,p); dEnv(p,t,click*.6,.006); }
+  };
+  const tone=(f0,f1,sweep,dec,lvl,type)=>{ const g=dGain(L), o=dOsc(type||'sine',f0,t,t+dec*3,g); if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+sweep); dEnv(g,t,lvl,dec); };
+  const noise=(type,f,q,dec,lvl,atk)=>{ const g=dGain(L); dNoise(t,t+dec*3+.05,dFilt(type,f,q,g)); dEnv(g,t,lvl,dec,atk); return g; };
+  const clap=(f,tail)=>{ const g=dGain(L), bp=dFilt('bandpass',f,1.4,g); dNoise(t,t+tail*3+.1,bp);
+    g.gain.setValueAtTime(0,t); [0,.011,.022].forEach(d=>{ g.gain.setValueAtTime(1,t+d); g.gain.setTargetAtTime(.05,t+d+.001,.003); });
+    g.gain.setValueAtTime(.85,t+.033); g.gain.setTargetAtTime(0,t+.034,tail/4); };
+  const hat=(dec,lvl,hp,bright)=>{ const g=dGain(L), h=dFilt('highpass',hp,.7,g), b=dFilt('bandpass',bright,.9,h); dMetal(t,t+dec*3+.05,b); dEnv(g,t,lvl*.35,dec);
+    const n=dGain(L); dNoise(t,t+dec*3+.05,dFilt('highpass',hp+1500,.7,n)); dEnv(n,t,lvl*.12,dec*.8); };
+  switch(name){
+    case '808 Kick':         kick(120,49,.04,.45,.15); break;
+    case '808 Kick (Long)':  kick(110,45,.05,1.3,.1); break;
+    case '808 Snare':        tone(238,238,0,.11,.55); tone(476,476,0,.07,.3); noise('highpass',1800,.7,.16,.5); break;
+    case '808 Clap':         clap(1000,.18); break;
+    case '808 Rimshot':      { const g=dGain(L), h=dFilt('highpass',400,.7,g); dOsc('sine',1667,t,t+.05,h); dOsc('sine',455,t,t+.05,h); dEnv(g,t,.45,.012); } break;
+    case '808 Closed Hat':   hat(.045,1,7000,10000); break;
+    case '808 Open Hat':     hat(.32,.9,7000,10000); break;
+    case '808 Cymbal':       hat(1.1,.8,3500,7000); break;
+    case '808 Cowbell':      { const g=dGain(L), b=dFilt('bandpass',2640,1,g); ctx; dOsc('square',540,t,t+.8,b); dOsc('square',800,t,t+.8,b);
+                               g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.9,t+.001); g.gain.setTargetAtTime(.25,t+.001,.008); g.gain.setTargetAtTime(0,t+.03,.08); } break;
+    case '808 Clave':        tone(2500,2500,0,.025,.8); break;
+    case '808 Maracas':      noise('highpass',6000,.7,.03,.7,.004); break;
+    case '808 Low Tom':      tone(90*tune,80*tune,.1,.45,.9); noise('lowpass',500,.7,.05,.05); break;
+    case '808 Mid Tom':      tone(135*tune,120*tune,.1,.35,.85); noise('lowpass',700,.7,.05,.05); break;
+    case '808 High Tom':     tone(185*tune,165*tune,.1,.28,.8); noise('lowpass',900,.7,.05,.05); break;
+    case '808 Low Conga':    tone(175*tune,165*tune,.02,.22,.85); break;
+    case '808 Mid Conga':    tone(260*tune,250*tune,.02,.18,.8); break;
+    case '808 High Conga':   tone(380*tune,370*tune,.02,.14,.75); break;
+    case '909 Kick':         kick(230,52,.06,.38,.35,1.6); break;
+    case '909 Kick (Hard)':  kick(300,55,.045,.32,.6,3); break;
+    case '909 Snare':        tone(220,180,.03,.09,.6,'triangle'); tone(370,330,.03,.06,.3,'triangle'); noise('highpass',1200,.7,.18,.45); noise('bandpass',5000,.8,.12,.2); break;
+    case '909 Snare (Snappy)': tone(230,185,.03,.08,.5,'triangle'); tone(380,335,.03,.05,.25,'triangle'); noise('highpass',2000,.7,.26,.7); break;
+    case '909 Clap':         clap(1200,.22); break;
+    case '909 Rimshot':      { const g=dGain(L), h=dFilt('highpass',600,.7,g); dOsc('triangle',1700,t,t+.05,h); dOsc('square',480,t,t+.05,h); dOsc('triangle',220,t,t+.05,h); dEnv(g,t,.38,.01); } break;
+    case '909 Closed Hat':   hat(.05,.9,9000,12000); break;
+    case '909 Open Hat':     hat(.35,.8,8500,11000); break;
+    case '909 Crash':        hat(1.5,.8,4500,8000); noise('highpass',5000,.7,1.2,.15); break;
+    case '909 Ride':         { const g=dGain(L), h=dFilt('highpass',5000,.7,g), b=dFilt('bandpass',8000,2,h); dMetal(t,t+4,b,1.5); dEnv(g,t,.25,1.4); tone(4400,4400,0,.6,.04,'triangle'); } break;
+    case '909 Low Tom':      tone(150*tune,95*tune,.12,.4,.9); noise('lowpass',1200,.7,.06,.08); break;
+    case '909 Mid Tom':      tone(200*tune,135*tune,.12,.33,.85); noise('lowpass',1500,.7,.06,.08); break;
+    case '909 High Tom':     tone(280*tune,190*tune,.12,.27,.8); noise('lowpass',1800,.7,.06,.08); break;
+    case 'Bongo Low':        tone(320*tune,300*tune,.015,.13,.85); noise('bandpass',1800,2,.02,.08); break;
+    case 'Bongo High':       tone(480*tune,450*tune,.015,.09,.8); noise('bandpass',2500,2,.015,.08); break;
+    case 'Tambourine':       { const g=noise('highpass',7000,.7,.12,.5); hat(.1,.4,6000,9000); } break;
+  }
+  setTimeout(()=>{ try{L.disconnect()}catch(e){} },(t-ctx.currentTime+5)*1000);
+}
+
 // "Basic stab" in the Presets tab is the first dub stab
 const FIRST_STAB=DUB_STABS[Object.keys(DUB_STABS)[0]];
 PRESETS['Basic stab']=Object.assign({},FIRST_STAB);
@@ -2235,6 +2311,7 @@ const allVoices=new Set(); const VOICE_CAP=48, JUNO_VOICES=6;
 const liveNotes=new Set(); let noteVel=100;     // every sounding note (start, release time, velocity): the recorder reads this to write MIDI
 const recHook={onNote:null};
 function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
+  if(drumVoice){ if(isRoot)drumHit(drumVoice,midi,t0,.9*noteVel/110); return {isReleased:()=>true,release(){},kill(){}}; }   // DRUMS tab: a one-shot, no synth voice
   if(ccTpl==='vci400'&&midiAccessMain)vciEv.push({m:midi,t0,t1:gateAt?gateAt+.04:t0+.12});     // the VCI-400 light show follows every note the engine starts
   const f=makeVCF();
   const hp=voiceHPF(f.input);                 // the 106's HPF, before this voice's filter
