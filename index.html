@@ -4351,7 +4351,20 @@ const DEMOS={
       return {steps,len:16,rate:'1/16',gate:.8,swing:50,oct:0}; }},
   // Groove 04: a saved user patch and its 16-step pattern (1/8 steps, C major), loaded exactly as saved.
   'Groove 04':{preset:null,chords:false,params:()=>Object.assign({"scale":"Major","rootKey":"C","cSize":"7th","chType":"Minor 7","lfoW":"sine","lfoR":0.3,"lfoDel":0,"vib":0,"lfoD":0,"pw":0.45,"pwMod":0,"o1w":"sawtooth","o1o":0,"o1d":0,"o1l":0.9,"o2w":"square","o2o":0,"o2d":0,"o2l":0.25,"o3w":"square","o3o":-1,"o3d":0,"o3l":0,"subW":"square","subL":0.15,"nzL":0,"hpf":20,"hpfM":"Flat","fc":1828.3656339877798,"fq":7.4,"fkey":0.5,"famt":2.2,"fA":0.002,"fD":0.2,"fS":0.15,"fR":0.06,"aA":0.002,"aD":0.25,"aS":0.45,"aR":0.06,"vcaMode":"Env","chMode":"I","chMix":0.6,"chDepth":0.8,"chRate":1,"dMode":"Ping-pong","div":"Dotted 1/8","divR":"= L","bpm":124,"dFb":0.37,"dHp":300,"dTone":4000,"dMix":0.63,"dSpread":0,"dWidth":0.5,"rSize":4.8,"rDamp":5000,"rPre":0.02,"rMix":1,"flMode":"Phaser","flSync":"1 bar","flRate":0.3,"flDepth":0.8,"flFb":0.45,"flMix":0,"vmode":"Poly 1","porta":0,"tune":0,"bendDco":2,"bendVcf":0,"modVib":0,"modVcf":0,"strum":0,"vol":1,"boost":4,"scOn":"Off","scPat":"Four on floor","scTarget":"Everything","scDepth":0.7,"scAtk":0.004,"scRel":0.25,"arpDir":"Up","arpRate":"1/16","arpRange":"1 oct","arpOn":"Off","arpHold":"Off","arpPlay":"Arp","arpStyle":"Smart","arpGate":0.5,"arpSwing":50,"arpDens":0.5,"chordOn":false},{boost:GROOVE_BOOST}),
-    seq:()=>({"steps":[{"s":1,"d":9},{"s":1,"d":5,"n":[60]},{"s":1,"d":5,"n":[62]},{"s":1,"d":7},{"s":1,"d":3},{"s":1,"d":3},{"s":1,"d":5},{"s":1,"d":3},{"s":1,"d":4},{"s":1,"d":4},{"s":1,"d":6},{"s":1,"d":4},{"s":1,"d":5},{"s":1,"d":5},{"s":1,"d":7},{"s":1,"d":5}],"len":16,"rate":"1/8","gate":0.28,"swing":51,"oct":0})}
+    seq:()=>({"steps":[{"s":1,"d":9},{"s":1,"d":5,"n":[60]},{"s":1,"d":5,"n":[62]},{"s":1,"d":7},{"s":1,"d":3},{"s":1,"d":3},{"s":1,"d":5},{"s":1,"d":3},{"s":1,"d":4},{"s":1,"d":4},{"s":1,"d":6},{"s":1,"d":4},{"s":1,"d":5},{"s":1,"d":5},{"s":1,"d":7},{"s":1,"d":5}],"len":16,"rate":"1/8","gate":0.28,"swing":51,"oct":0})},
+  // DRUM demos: one drum sound and its pattern each (Drums tab), 16ths at 124 BPM, so a beat starts in one click. [steps 1-16 that hit, steps that accent]
+  ...Object.fromEntries([
+    ['Kick · 909 four on the floor','909 Kick',[1,5,9,13],[1],50],
+    ['Snare · 909 on 2 and 4','909 Snare',[5,13],[],50],
+    ['Clap · 808 on 2 and 4','808 Clap',[5,13],[],50],
+    ['Hats · 909 offbeat','909 Closed Hat',[3,7,11,15],[],50],
+    ['Hats · 909 open offbeat','909 Open Hat',[3,7,11,15],[],50],
+    ['Hats · 909 sixteenths','909 Closed Hat',[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],[3,7,11,15],50],
+    ['Hats · 808 swing','808 Closed Hat',[1,3,4,5,7,8,9,11,12,13,15,16],[3,7,11,15],62]
+  ].map(([name,drum,hits,acc,swing])=>[name,{preset:null,chords:false,drum,
+    params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:.06,vol:1,strum:0,porta:0}),
+    seq:()=>{ const steps=Array.from({length:64},()=>({s:0,d:0})); hits.forEach(k=>{ steps[k-1]={s:acc.includes(k)?2:1,d:0,n:[60]}; });
+      return {steps,len:16,rate:'1/16',gate:.5,swing,oct:0}; }}]))
 };
 // Tuned tone: cutoff and envelope set for a bright attack that closes quickly; a slow triangle LFO sweeps the cutoff from about 430 Hz up to about 1.9 kHz
 // and back over 20 seconds (the notes don't change); no chorus or delay, a little short reverb; level set by peak measurement.
@@ -4364,6 +4377,7 @@ function demoLoad(name){
   applyParams(Object.assign({},DEFAULTS,d.params()));
   if(!!P.chordOn!==(d.chords!==false))toggleChords();      // Demo 01 plays chords, Acid 02 single notes
   if(d.preset){ presetSel.value=d.preset; } else presetSel.selectedIndex=-1;
+  if(d.drum){ showTab('drum'); drumSel.value=d.drum; drumVoice=d.drum; patchCountUpd(); } else if(drumVoice){ showTab('pre'); patchCountUpd(); }   // drum demos open the Drums tab on their sound
   seq.page=0; seq.follow=true; seq.cur=0; seqApply(d.seq());
   if(wasOn){ seq.on=true; seq.startN=null; seq.lastT=-1; seqEl.play.classList.add('on'); }
 }
@@ -4371,6 +4385,7 @@ function demoInit(){
   const sel=document.getElementById('demoSel'); sel.innerHTML='';
   // shown in the menu; the others are kept in DEMOS (add their names here to bring them back)
   const SHOWN=['Groove 04','Demo 01'];
+  Object.keys(DEMOS).filter(n=>DEMOS[n].drum).forEach(n=>SHOWN.push(n));
   SHOWN.forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); });
   sel.value='Groove 04';      // opening demo: loads on a first visit (a saved session from a refresh still comes back as it was)
   demoLoad('Groove 04');
