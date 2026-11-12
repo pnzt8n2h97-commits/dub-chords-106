@@ -4174,7 +4174,7 @@ seqRecBtn.onclick=function(){
 };
 seqEl.play.onclick=function(){
   if(seq.on){ seqStop(); }
-  else{ ensureAudio(); seq.on=true; seq.startN=null; seq.lastT=-1; seqEl.play.classList.add('on'); }
+  else{ ensureAudio(); seq.on=true; seq.startN=null; seq.lastT=-1; seq.follow=true; seqEl.play.classList.add('on'); }   // a fresh start follows the playhead again, even after a BAR was picked by hand
   this.blur();
 };
 function seqVoices(t,d,accent,gateAt,fixed){
@@ -4955,7 +4955,7 @@ function demoLoad(name){
   if(d.preset){ presetSel.value=d.preset; } else presetSel.selectedIndex=-1;
   if(d.drum){ showTab('drum'); drumSel.value=d.drum; drumSet(d.drum); patchCountUpd(); } else if(drumVoice){ showTab('pre'); patchCountUpd(); }   // drum demos open the Drums tab on their sound
   seq.page=0; seq.follow=true; seq.cur=0; seqApply(d.seq());
-  if(wasOn){ seq.on=true; seq.startN=null; seq.lastT=-1; seqEl.play.classList.add('on'); }
+  if(wasOn){ seq.on=true; seq.startN=null; seq.lastT=-1; seq.follow=true; seqEl.play.classList.add('on'); }
 }
 function demoInit(){
   const sel=document.getElementById('demoSel'); sel.innerHTML='';
