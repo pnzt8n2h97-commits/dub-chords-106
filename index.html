@@ -136,7 +136,7 @@
   .sstep[data-s="2"] .spad{background:linear-gradient(#ffe29a,#f2b533);box-shadow:0 0 10px #f2b533aa}
   .sstep em{font-style:normal;text-align:center;font-size:9px;color:var(--dim)}
   .sstep.beat em{color:var(--fg);font-weight:700}
-  .phone .seq{padding:8px 8px 10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:7;background:#1d1f24;box-shadow:0 4px 10px #0009}   /* stays on top while the page scrolls, like the keyboard stays at the bottom */
+  .phone .seq{padding:8px 8px 10px;position:relative;z-index:7;background:#1d1f24;box-shadow:0 4px 10px #0009}   /* scrolls with the page; once shrunk (.compact) it stays on top */
   .phone .seqhint{display:none}
   .fun{display:none}
   .phone .fun{display:block;margin:10px 0 12px;padding:10px 6px 6px;border:1px solid var(--line);border-radius:8px;background:#23262b}
@@ -152,7 +152,7 @@
   .kcap b{position:absolute;left:50%;top:5px;width:3px;height:13px;margin-left:-1.5px;border-radius:2px;background:#f0efe8}
   .knob.on .kcap{box-shadow:0 0 0 2px var(--orange),0 3px 6px #000a}
   .klab{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--fg);text-transform:uppercase}
-  .phone .seq.compact{padding:6px 8px}
+  .phone .seq.compact{padding:6px 8px;position:sticky;top:env(safe-area-inset-top,0px)}   /* only the shrunk bar stays on top: the full sequencer pinned with the keyboard covered the whole iPhone screen */
   .phone .seq .fun{margin:8px 0 0;padding:6px 4px 2px}
   .phone .seq.compact .fun{margin:6px 0 0;padding:2px 4px 0;border:0;background:none}
   .phone .seq.compact .kdial{width:46px;height:46px}
