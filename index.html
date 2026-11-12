@@ -3053,7 +3053,7 @@ recUI();
 // ---------- looper ----------
 // LOOP records a few bars of what you hear (the same tap as REC), then repeats it. + LAYER records another pass on top while the loop plays.
 // Layers play straight to the speakers, not through the tap, so a new layer never re-records the old ones. Each layer is audio, so changing the patch afterwards leaves old layers alone.
-const LOOP_KEY='dubChords106.loopBars', LOOP_LENS=[1,2,4,8], LOOP_TAIL=1.0, LOOP_MAX=4;      // at most 4 layers, each with its own level and mute
+const LOOP_KEY='dubChords106.loopBars', LOOP_LENS=[1,2,4,8], LOOP_TAIL=1.0, LOOP_MAX=Infinity;      // no layer limit (memory is the only one: about 1.5 MB per bar per layer), each layer has its own level and mute
 const lp={state:'idle',kind:'first',collect:false,chunks:[],layers:[],want:4,bars:4,t0:0,start:0,period:0,bpm0:120,timer:null,playing:false,out:null};
 const loopBtn=document.getElementById('loopBtn'), loopAdd=document.getElementById('loopAdd'), loopLen=document.getElementById('loopLen'), loopPlay=document.getElementById('loopPlay');
 const loopUndo=document.getElementById('loopUndo'), loopClear=document.getElementById('loopClear'), loopWav=document.getElementById('loopWav'), loopStems=document.getElementById('loopStems'), loopMix=document.getElementById('loopMix');
