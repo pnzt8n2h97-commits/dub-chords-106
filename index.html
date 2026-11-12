@@ -1130,7 +1130,8 @@ SECTIONS.forEach(([title,cls,defs])=>{
     +'<select id="ccTemplate" title="CC layout for your controller"></select>'
     +'<button id="learnBtn" class="led" title="Click, then click a slider, then move a knob on your controller">MIDI Learn</button>'
     +'<select id="knobMode" title="How your knobs send values"><option value="abs">Knobs: absolute</option><option value="pickup">Absolute, pickup</option><option value="rel2">Endless: 2\'s complement</option><option value="rel64">Endless: offset 64</option></select>'
-    +'<button id="mapReset" title="Back to the standard CC map">Reset CC map</button><div id="learnNote"></div></div>';
+    +'<button id="mapReset" title="Back to the standard CC map">Reset CC map</button><div id="learnNote"></div>'
+    +'<div id="clockNote" style="font-size:10px;color:var(--dim);max-width:190px;line-height:1.35">Notes play from any DAW. To lock the tempo and Start/Stop too, turn on MIDI clock output in your DAW for this MIDI port (Ableton: Sync on the port; Logic: project Synchronization). GarageBand cannot send clock.</div></div>';
   rowC.appendChild(m); }
 // ---------- audio output picker ----------
 // Send the sound to any output: the speakers, headphones, an interface, or a virtual device such as BlackHole, which Logic (or any DAW) can then take as
