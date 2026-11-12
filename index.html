@@ -4280,7 +4280,9 @@ function demoLoad(name){
 }
 function demoInit(){
   const sel=document.getElementById('demoSel'); sel.innerHTML='';
-  Object.keys(DEMOS).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); });
+  // shown in the menu; the others are kept in DEMOS (add their names here to bring them back)
+  const SHOWN=['Groove 04','Demo 01'];
+  SHOWN.forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); });
   sel.value='Groove 04';      // opening demo: loads on a first visit (a saved session from a refresh still comes back as it was)
   demoLoad('Groove 04');
   sel.onchange=()=>{ demoLoad(sel.value); sel.blur(); };
