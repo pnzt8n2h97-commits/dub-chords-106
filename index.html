@@ -71,6 +71,12 @@
   .body{background:linear-gradient(#34373e,var(--panel) 30%,var(--panel2));padding:18px 24px 16px}
   header{display:flex;align-items:center;gap:22px;margin-bottom:14px}
   .fsTop{flex:none;padding:7px 12px;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+  #impBox{position:fixed;inset:0;z-index:12;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
+  #impBox .ib{background:#23262b;border:1px solid var(--line);border-radius:10px;padding:14px;width:min(94vw,440px);display:flex;flex-direction:column;gap:10px;color:var(--fg)}
+  #impBox textarea{height:140px;font:12px ui-monospace,Menlo,monospace;background:#0b0d0f;color:var(--fg);border:1px solid #000;border-radius:6px;padding:8px}
+  #impBox .ibb{display:flex;flex-wrap:wrap;gap:8px}
+  #impBox .ibb button{flex:1 1 40%;padding:12px 6px;font-size:12px}
+  #impBox .ibn{font-size:12px;color:var(--orange);min-height:16px}
   #fsTip{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:10;max-width:min(92vw,340px);background:#2c2f35;border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:12.5px;line-height:1.45;text-align:center;box-shadow:0 8px 30px #000a}
   .logo{font-size:28px;font-weight:800;letter-spacing:.12em;font-style:italic;white-space:nowrap}
   .logo small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.35em;font-style:normal;color:var(--dim)}
@@ -2887,21 +2893,43 @@ document.getElementById('userExp').onclick=function(){
 // So the audio engine is paused while the picker is open (much less for iOS to keep alive) and resumed when you come back.
 let impPaused=false;
 const impResume=()=>{ if(!impPaused)return; impPaused=false; try{ if(typeof ctx!=='undefined'&&ctx&&ctx.state==='suspended')ctx.resume(); }catch(e){} };
-document.getElementById('userImp').onclick=function(){
+document.getElementById('userImp').onclick=function(){ this.blur(); importBox(); };
+function impPick(){
   try{ if(typeof ctx!=='undefined'&&ctx&&ctx.state==='running'){ if(typeof seq!=='undefined'&&seq.on&&typeof seqStop==='function')seqStop(); releaseAll(); ctx.suspend(); impPaused=true; } }catch(e){}
-  document.getElementById('userFile').click(); this.blur(); };
+  document.getElementById('userFile').click(); }
 document.getElementById('userFile').addEventListener('cancel',impResume);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden)setTimeout(impResume,300); });
+// Import from text (a backup file's contents). Used by the file picker and by the paste box.
+function importText(text){
+  const o=JSON.parse(text), src=(o&&o.patches)||o; let n=0;
+  Object.keys(src||{}).forEach(k=>{ const nm=safeName(k), c=cleanPatch(src[k]); if(nm&&c){ userPatches[nm]=c; n++; } });
+  persistUser(); fillUser(); updNote(n+' patch'+(n===1?'':'es')+' imported');
+  if(o&&o.extra&&syncExtraDiffers(o.extra)&&confirm('This backup also has a sequencer pattern and MIDI settings. Replace yours with them? (The page reloads.)')){ syncWriteExtra(o.extra); sessionForget(); location.reload(); }
+  return n;
+}
 document.getElementById('userFile').onchange=async function(e){
   impResume(); const f=e.target.files[0]; if(!f)return;
-  try{
-    const o=JSON.parse(await f.text()), src=(o&&o.patches)||o; let n=0;
-    Object.keys(src||{}).forEach(k=>{ const nm=safeName(k), c=cleanPatch(src[k]); if(nm&&c){ userPatches[nm]=c; n++; } });
-    persistUser(); fillUser(); updNote(n+' patch'+(n===1?'':'es')+' imported');
-    if(o&&o.extra&&syncExtraDiffers(o.extra)&&confirm('This backup also has a sequencer pattern and MIDI settings. Replace yours with them? (The page reloads.)')){ syncWriteExtra(o.extra); sessionForget(); location.reload(); }
-  }catch(err){ updNote('Could not read that file.'); }
+  try{ importText(await f.text()); }catch(err){ updNote('Could not read that file.'); }
   e.target.value='';
 };
+// iPhone / iPad: the Files picker takes Safari to the background and iOS often reloads the page there ("tap to start"), losing the import.
+// So Import opens a box first: paste the backup text (never leaves the page), or still choose a file. COPY puts this browser's backup on the clipboard.
+function importBox(){
+  if(document.getElementById('impBox'))return;
+  const b=document.createElement('div'); b.id='impBox';
+  b.innerHTML='<div class="ib"><b>Import patches</b><textarea placeholder="Paste a backup here (from COPY BACKUP on another device, or a dub-chords-backup.json opened in Files: select all, copy)"></textarea>'
+    +'<div class="ibb"><button type="button" data-a="paste">IMPORT PASTED</button><button type="button" data-a="file">CHOOSE FILE…</button><button type="button" data-a="copy">COPY BACKUP</button><button type="button" data-a="x">CLOSE</button></div><div class="ibn"></div></div>';
+  document.body.appendChild(b);
+  const ta=b.querySelector('textarea'), note=b.querySelector('.ibn'), close=()=>b.remove();
+  b.onclick=async e=>{ const a=e.target.dataset&&e.target.dataset.a; if(e.target===b)return close(); if(!a)return;
+    if(a==='x')close();
+    else if(a==='file'){ close(); impPick(); }
+    else if(a==='paste'){ let t=ta.value.trim(); if(!t){ try{ t=(await navigator.clipboard.readText()).trim(); }catch(x){} }
+      if(!t){ note.textContent='Paste the backup text into the box first.'; return; }
+      try{ const n=importText(t); note.textContent=n+' patch'+(n===1?'':'es')+' imported.'; if(n)setTimeout(close,900); }catch(x){ note.textContent='That is not a Dub Chords backup.'; } }
+    else if(a==='copy'){ try{ await navigator.clipboard.writeText(JSON.stringify(syncBundle())); note.textContent='Backup copied. Paste it on the other device (Import, then IMPORT PASTED).'; }
+      catch(x){ ta.value=JSON.stringify(syncBundle()); ta.select(); note.textContent='Copy blocked: the backup is in the box, select all and copy.'; } } };
+}
 fillUser(); updNote();
 // Mac app start-up: bring in what the backup file has (patches it lacks are added, nothing is overwritten or deleted); a newer sequencer pattern / MIDI map replaces this copy once (reload), then backing up begins
 if(window.dubSync){ (async()=>{ try{
