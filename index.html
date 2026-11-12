@@ -3210,7 +3210,10 @@ function lpUI(){
   loopUndo.disabled=loopClear.disabled=loopWav.disabled=loopStems.disabled=busy||!has;
   lpMixUI();
 }
-function lpApplyGain(l){ if(l.gain)l.gain.gain.value=l.mute?0:l.vol; }
+// A layer is heard if it is not muted, and when any layer is soloed only the soloed layers are heard.
+function lpAudible(l){ const anySolo=lp.layers.some(x=>x.solo); return anySolo?!!l.solo&&!l.mute:!l.mute; }
+function lpApplyGain(l){ if(l.gain)l.gain.gain.value=lpAudible(l)?l.vol:0; }
+function lpRefreshGains(){ lp.layers.forEach(lpApplyGain); }
 function lpMixUI(){      // one strip per layer: level slider and mute
   loopMix.innerHTML=''; loopMix.style.display=lp.layers.length?'flex':'none';
   lp.layers.forEach((l,i)=>{
@@ -3219,9 +3222,11 @@ function lpMixUI(){      // one strip per layer: level slider and mute
     const val=document.createElement('span'); val.textContent=Math.round(l.vol*100)+'%'; val.style.minWidth='34px';
     sl.oninput=()=>{ l.vol=sl.value/100; val.textContent=sl.value+'%'; lpApplyGain(l); };
     const m=document.createElement('button'); m.textContent='M'; m.title='Mute layer '+(i+1); m.classList.toggle('on',!!l.mute);
-    m.onclick=()=>{ l.mute=!l.mute; m.classList.toggle('on',l.mute); lpApplyGain(l); m.blur(); };
+    m.onclick=()=>{ l.mute=!l.mute; m.classList.toggle('on',l.mute); lpRefreshGains(); m.blur(); };
+    const so=document.createElement('button'); so.textContent='S'; so.title='Solo layer '+(i+1)+' (hear only the soloed layers)'; so.classList.toggle('on',!!l.solo);
+    so.onclick=()=>{ l.solo=!l.solo; lpMixUI(); lpRefreshGains(); };
     const lab=document.createElement('span'); lab.textContent='Layer '+(i+1);
-    w.append(lab,sl,val,m); loopMix.appendChild(w);
+    w.append(lab,sl,val,m,so); loopMix.appendChild(w);
   });
 }
 function lpOut(){ if(!lp.out){ lp.out=ctx.createGain(); lp.out.connect(ctx.destination); } return lp.out; }
@@ -3298,7 +3303,7 @@ function lpName(x){ return 'dub-chords-loop-'+Math.round(lp.bpm0)+'bpm-'+lp.bars
 function lpSave(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); }
 function lpMix(){
   const sr=lp.layers[0].buf.sampleRate, N=lp.layers[0].buf.length, L=new Float32Array(N), R=new Float32Array(N);
-  lp.layers.forEach(l=>{ if(l.mute)return; const a=l.buf.getChannelData(0), b=l.buf.getChannelData(1), v=l.vol; for(let i=0;i<N;i++){ L[i]+=a[i]*v; R[i]+=b[i]*v; } });
+  lp.layers.forEach(l=>{ if(!lpAudible(l))return; const a=l.buf.getChannelData(0), b=l.buf.getChannelData(1), v=l.vol; for(let i=0;i<N;i++){ L[i]+=a[i]*v; R[i]+=b[i]*v; } });
   let pk=0; for(let i=0;i<N;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));
   const g=pk>0?Math.pow(10,-1/20)/pk:1; for(let i=0;i<N;i++){ L[i]*=g; R[i]*=g; }      // peak at -1 dBFS
   return encodeWav24(L,R,sr);
@@ -3313,7 +3318,7 @@ loopPlay.onclick=()=>{
 loopUndo.onclick=()=>{ const l=lp.layers.pop(); if(l)lpDropLayer(l); if(!lp.layers.length)lpClear('Removed the last layer. Press LOOP to start again.'); else{ lpUI(); lpSay('Removed the last layer  ·  '+lp.layers.length+' left.'); } loopUndo.blur(); };
 loopClear.onclick=()=>{ lpClear(); loopClear.blur(); };
 loopWav.onclick=()=>{
-  if(lp.layers.length){ if(lp.layers.every(l=>l.mute))lpSay('Every layer is muted, so the mix would be silent.'); else lpSave(lpMix(),lpName('.wav')); }
+  if(lp.layers.length){ if(!lp.layers.some(lpAudible))lpSay('Every layer is muted, so the mix would be silent.'); else lpSave(lpMix(),lpName('.wav')); }
   loopWav.blur();
 };
 loopStems.onclick=async()=>{      // every layer as its own WAV in one zip, at the level it was recorded (the mixer does not change a stem)
