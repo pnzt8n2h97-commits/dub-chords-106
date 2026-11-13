@@ -142,3 +142,11 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - Deploy from a temp folder holding only `index.html`, `sw.js`, `manifest.webmanifest`, `icons/`. For now deploy to BOTH Vercel projects: `dub-chords` (the repo's `.vercel` link, dub-chords.vercel.app) and `dub-chords-106` (`vercel link --yes --project dub-chords-106`, dub-chords-106.vercel.app).
 - After a deploy the iPhone may show an old copy until the app/tab is fully closed and reopened.
 - Phone layout: only the shrunk (.compact) sequencer bar is sticky. The full sequencer used to be sticky too, and with the sticky keyboard it covered the whole iPhone screen, so the Scale row could not be reached (fixed 97228ee, live on both).
+
+## Share link + 10-second clip (2026-11-13)
+- Header buttons **Share** and **Clip 10s** (`#shareBtn`, `#clipBtn`); code is one block in `index.html` just before the `rotateHint` line ("SHARE + CLIP").
+- Share: `sharePayload()` = only controls that differ from `DEFAULTS` + chordOn + arp groove + sequencer pattern (up to its length) + view, JSON, deflate-raw (CompressionStream) then base64url in `#p=`. Typical link about 700 characters. Uses the phone share sheet when there is one, else copies, else shows a box to copy from.
+- Opening a link: `openShared()` loads it through `cleanPatch` + `loadSnapshot`, sets `window.__noSession` (the visitor's own saved session is not overwritten), and turns the existing `#start` screen into "TAP TO PLAY"; tapping starts audio and the sequencer.
+- Clip: tap on the analyser (after limiter) into a `MediaStreamDestination`, a 720x1280 canvas (scope, spectrum, preset name, BPM, progress, site address) via `captureStream(30)`, `MediaRecorder` 10 s. mp4 (H.264/AAC) in current Chrome and Safari, else webm. Starts the sequencer if it is stopped and begins when sound appears; stops it again afterwards. Result shows a preview with Share / Download.
+- Watermark address: the current host, or `dub-chords-106.vercel.app` when run from a file or localhost (`SITE`).
+- Tested headless (Playwright): link round trip (bpm + a knob), start screen, 10 s clip with audio. Not tested: real iPhone share sheet, Instagram in-app browser (MediaRecorder may be missing there; the clip button then says to open the page in the browser).
