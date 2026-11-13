@@ -5060,18 +5060,26 @@ demoInit();
   // ---- 10-second clip
   let clipBusy=false;
   const MIMES=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
-  function drawFrame(g,W,H,an,fb,tb,prog,name){
+  function drawFrame(g,W,H,an,fb,tb,prog,name,tv){
     const bg=g.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#14161a'); bg.addColorStop(1,'#232830'); g.fillStyle=bg; g.fillRect(0,0,W,H);
     g.textAlign='center'; g.fillStyle='#f1f1ec'; g.font='800 54px "Helvetica Neue",Arial,sans-serif'; g.fillText('DUB CHORDS 106',W/2,150);
     g.fillStyle='#e8672a'; g.fillRect(W/2-90,176,180,6);
     g.fillStyle='#b8bbbf'; g.font='700 26px "Helvetica Neue",Arial,sans-serif'; g.fillText('JUNO-106 STYLE SYNTH  ·  IN YOUR BROWSER',W/2,232);
     an.getByteTimeDomainData(tb); an.getByteFrequencyData(fb);
+    if(tv&&tv.videoWidth){      // the real synth panel (computers, after "share this tab"), cropped to fill the middle of the frame
+      const bx=24,by=262,bw=W-48,bh=640, vw=tv.videoWidth, vh=tv.videoHeight, sc=Math.max(bw/vw,bh/vh)*1.0, sw=bw/sc, sh=bh/sc, sx=Math.max(0,(vw-sw)/2), sy=Math.max(0,Math.min(vh-sh,vh*.08));
+      g.save(); g.beginPath(); g.roundRect?g.roundRect(bx,by,bw,bh,16):g.rect(bx,by,bw,bh); g.clip(); g.drawImage(tv,sx,sy,sw,sh,bx,by,bw,bh); g.restore();
+      g.strokeStyle='#e8672a'; g.lineWidth=3; g.strokeRect(bx,by,bw,bh);
+      an.getByteFrequencyData(fb); const bars=40, w2=(W-80)/bars; for(let b=0;b<bars;b++){ const a=Math.floor(Math.pow(b/bars,1.7)*fb.length*.5), z=Math.max(a+1,Math.floor(Math.pow((b+1)/bars,1.7)*fb.length*.5)); let m=0; for(let k=a;k<z;k++)m=Math.max(m,fb[k]);
+        const h=Math.max(4,m/255*110); g.fillStyle=b%2?'#e8672a':'#ff8a4c'; g.fillRect(40+b*w2+3,1020-h,w2-6,h); }
+    } else {
     // scope
     g.save(); g.shadowColor='#e8672a'; g.shadowBlur=22; g.strokeStyle='#ff8a4c'; g.lineWidth=5; g.lineJoin='round'; g.beginPath();
     const n=tb.length, y0=470, amp=210; for(let i=0;i<n;i+=2){ const x=i/(n-1)*(W-80)+40, y=y0+(tb[i]-128)/128*amp; i?g.lineTo(x,y):g.moveTo(x,y); } g.stroke(); g.restore();
     // spectrum
     const bars=40, bw=(W-80)/bars; for(let b=0;b<bars;b++){ const a=Math.floor(Math.pow(b/bars,1.7)*fb.length*.5), z=Math.max(a+1,Math.floor(Math.pow((b+1)/bars,1.7)*fb.length*.5)); let m=0; for(let k=a;k<z;k++)m=Math.max(m,fb[k]);
       const h=Math.max(6,m/255*360); g.fillStyle=b%2?'#e8672a':'#ff8a4c'; g.fillRect(40+b*bw+3,980-h,bw-6,h); }
+    }
     g.fillStyle='#f1f1ec'; g.font='800 40px "Helvetica Neue",Arial,sans-serif'; g.fillText(name,W/2,1050);
     g.fillStyle='#b8bbbf'; g.font='700 28px "Helvetica Neue",Arial,sans-serif'; g.fillText(bpmFmt(P.bpm)+' BPM',W/2,1096);
     g.fillStyle='#ffffff22'; g.fillRect(40,1130,W-80,8); g.fillStyle='#e8672a'; g.fillRect(40,1130,(W-80)*prog,8);
@@ -5091,11 +5099,16 @@ demoInit();
     ov.append(vid,note,row); document.body.appendChild(ov);
   }
   async function clip(){
-    if(clipBusy)return; clipBusy=true; const label=clipBtn.textContent; let dest=null, started=false, an=null;
+    if(clipBusy)return; clipBusy=true; const label=clipBtn.textContent; let dest=null, started=false, an=null, tabStream=null, tabVid=null;
     try{
       if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream){ toast('Clips need a recent Chrome or Safari. Open this page in your browser, not inside an app.'); return; }
       ensureAudio(); if(ctx.state==='suspended')await ctx.resume(); an=nodes.analyser;
       clipBtn.classList.add('live'); clipBtn.textContent='Starting…';
+      if(!DEVICE_PHONE&&navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia){      // computers: film the synth itself (the browser asks once: pick "this tab")
+        try{ tabStream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:false,preferCurrentTab:true,selfBrowserSurface:'include'});
+          tabVid=document.createElement('video'); tabVid.muted=true; tabVid.playsInline=true; tabVid.srcObject=tabStream; await tabVid.play(); }
+        catch(e){ tabStream=null; tabVid=null; }      // said no: the clip uses the scope picture instead
+      }
       if(!seq.on&&seq.steps.some(x=>x.s>0)){ seqEl.play.click(); started=true; }
       const buf=new Float32Array(an.fftSize), level=()=>{ an.getFloatTimeDomainData(buf); let e=0; for(const x of buf)e+=x*x; return Math.sqrt(e/buf.length); };
       const w0=performance.now(); while(level()<.004&&performance.now()-w0<6000)await sleep(40);      // the clip starts when the sound does
@@ -5108,14 +5121,14 @@ demoInit();
       const rc=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:4e6,audioBitsPerSecond:192e3}:undefined);
       const chunks=[]; rc.ondataavailable=e=>{ if(e.data&&e.data.size)chunks.push(e.data); };
       const done=new Promise(r=>{ rc.onstop=r; }), DUR=10000;
-      drawFrame(g,W,H,an,fb,tb,0,name); rc.start(250); const t0=performance.now();
-      await new Promise(res=>{ const tick=()=>{ const p=Math.min(1,(performance.now()-t0)/DUR); drawFrame(g,W,H,an,fb,tb,p,name); clipBtn.textContent='Rec '+Math.max(0,Math.ceil((DUR*(1-p))/1000))+'s'; if(p>=1)res(); else requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+      drawFrame(g,W,H,an,fb,tb,0,name,tabVid); rc.start(250); const t0=performance.now();
+      await new Promise(res=>{ const tick=()=>{ const p=Math.min(1,(performance.now()-t0)/DUR); drawFrame(g,W,H,an,fb,tb,p,name,tabVid); clipBtn.textContent='Rec '+Math.max(0,Math.ceil((DUR*(1-p))/1000))+'s'; if(p>=1)res(); else requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
       rc.stop(); await done; stream.getTracks().forEach(t=>t.stop());
       const type=(rc.mimeType||mime||'video/webm').split(';')[0], ext=type.includes('mp4')?'mp4':'webm', blob=new Blob(chunks,{type});
       if(blob.size<2000){ toast('The clip came out empty. Try again.'); return; }
       showClip(blob,ext,type);
     }catch(e){ toast('Could not record the clip here.'); }
-    finally{ try{ if(dest&&an)an.disconnect(dest); }catch(e){} if(started&&seq.on)seqEl.play.click(); clipBtn.classList.remove('live'); clipBtn.textContent=label; clipBusy=false; }
+    finally{ try{ if(dest&&an)an.disconnect(dest); }catch(e){} if(tabStream)tabStream.getTracks().forEach(t=>t.stop()); if(started&&seq.on)seqEl.play.click(); clipBtn.classList.remove('live'); clipBtn.textContent=label; clipBusy=false; }
   }
   clipBtn.onclick=function(){ this.blur(); clip(); };
   window.__shareClip={sharePayload,makeLink,unpack,pack};
