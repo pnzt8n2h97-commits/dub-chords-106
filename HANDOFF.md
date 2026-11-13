@@ -143,6 +143,9 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - After a deploy the iPhone may show an old copy until the app/tab is fully closed and reopened.
 - Phone layout: only the shrunk (.compact) sequencer bar is sticky. The full sequencer used to be sticky too, and with the sticky keyboard it covered the whole iPhone screen, so the Scale row could not be reached (fixed 97228ee, live on both).
 
+## Keys light up for every sounding note (2026-11-13)
+- Block "KEYS LIGHT UP" before `// ---------- playing`: once per frame, reads `liveNotes` (sequencer, arp, chords, MIDI in, touches) and puts `.lit` on those keys from note start to release (min 90 ms); notes off-screen light the same note name in the nearest visible octave. Separate from `.act` (press highlight). The clip code is untouched by this.
+
 ## Share link + 10-second clip (2026-11-13)
 - Header buttons **Share** and **Clip 10s** (`#shareBtn`, `#clipBtn`); code is one block in `index.html` just before the `rotateHint` line ("SHARE + CLIP").
 - Share: `sharePayload()` = only controls that differ from `DEFAULTS` + chordOn + arp groove + sequencer pattern (up to its length) + view, JSON, deflate-raw (CompressionStream) then base64url in `#p=`. Typical link about 700 characters. Uses the phone share sheet when there is one, else copies, else shows a box to copy from.

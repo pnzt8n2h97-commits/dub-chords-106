@@ -269,6 +269,8 @@
   .key.black{position:absolute;top:0;height:calc(var(--kbH,160px)*.61);flex:none;background:linear-gradient(#383838,#000);z-index:2;margin:0;border-radius:0 0 4px 4px;padding-bottom:5px}
   .key.black b{color:#999}
   .key.black.act{background:linear-gradient(#f07a4a,#a8391a)}
+  .key.lit{background:linear-gradient(#ffc7b0,#f08a62)}
+  .key.black.lit{background:linear-gradient(#f07a4a,#a8391a)}
   .hint{display:none}
   body.showhelp .hint{display:block}
   .phone body.showhelp .hint{display:none}
@@ -2981,6 +2983,22 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
   return voice;
 }
 
+// ---------- KEYS LIGHT UP for every note that sounds: the sequencer, arpeggiator, chords, MIDI in, and your own touches ----------
+// Reads the live note list (the same one the recorder uses) once per frame: a note lights its key from its start until its release (at least 90 ms, so short notes still flash).
+// A note outside the keys on screen lights the same note name in the nearest visible octave. Own class (.lit), so it never fights the press highlight (.act).
+(()=>{
+  let prev=new Set(), raf=0;
+  const tick=()=>{ raf=requestAnimationFrame(tick);
+    if(typeof ctx==='undefined'||!ctx||document.hidden)return;
+    const now=ctx.currentTime, n=keyEls.length, st=startMidi(), next=new Set();
+    if(n)liveNotes.forEach(nr=>{ if(nr.t0>now+.01||(nr.off!=null&&now>nr.off+.09))return;
+      let m=nr.midi; while(m<st)m+=12; while(m>=st+n)m-=12; if(m>=st&&m<st+n)next.add(m-st); });
+    if(next.size===prev.size&&[...next].every(i=>prev.has(i)))return;
+    prev.forEach(i=>{ if(!next.has(i)&&keyEls[i])keyEls[i].classList.remove('lit'); });
+    next.forEach(i=>{ if(!prev.has(i)&&keyEls[i])keyEls[i].classList.add('lit'); });
+    prev=next; };
+  raf=requestAnimationFrame(tick);
+})();
 // ---------- playing ----------
 const active={}, tails={}, heldStack=[], pendingRel=new Set();
 let lastChord=null;
