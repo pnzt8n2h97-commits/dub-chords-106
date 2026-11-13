@@ -5061,6 +5061,48 @@ demoInit();
   // ---- 10-second clip
   let clipBusy=false;
   const MIMES=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  // Phones cannot film their own screen (iOS has no tab capture), so the clip redraws the phone panel from the live controls: the step pads with the playhead, the four knobs, the keys that sound.
+  function drawPhonePanel(g,W){
+    const rr=(x,y,w,h,r)=>{ g.beginPath(); g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h); };
+    g.fillStyle='#1c1f24'; rr(24,262,W-48,770,22); g.fill(); g.strokeStyle='#000'; g.lineWidth=2; g.stroke();
+    // status row: PLAY lamp and the demo name
+    g.fillStyle=seq.on?'#e8672a':'#4a1d12'; g.beginPath(); g.arc(62,296,11,0,7); g.fill();
+    g.textAlign='left'; g.fillStyle='#f1f1ec'; g.font='800 26px "Helvetica Neue",Arial,sans-serif'; g.fillText('PLAY',84,305);
+    let dn=''; try{ const d=document.getElementById('demoSel'); dn=d.options[d.selectedIndex].text.toUpperCase(); }catch(e){}
+    g.textAlign='right'; g.fillStyle='#b8bbbf'; g.font='700 24px "Helvetica Neue",Arial,sans-serif'; g.fillText(dn,W-50,304);
+    // step pads (read from the page's own pads: note names, bar heights, on / off, playhead)
+    const cells=seqEl.cells, cw=(W-80)/16;
+    cells.forEach((c,i)=>{
+      const x=40+i*cw+2, w=cw-4, off=c.el.classList.contains('off'), on=+c.el.dataset.s||0, now=c.el.classList.contains('now');
+      g.globalAlpha=off?.35:1;
+      g.fillStyle='#0c0d0f'; rr(x,330,w,34,5); g.fill();
+      g.fillStyle='#f1f1ec'; g.textAlign='center'; g.font='800 12px "Helvetica Neue",Arial,sans-serif'; g.fillText((c.name.textContent||'').slice(0,5),x+w/2,352);
+      g.fillStyle='#0f1114'; rr(x,368,w,180,5); g.fill();
+      const hp=parseFloat(c.bar.style.height)||0, bh=180*hp/100, bg=g.createLinearGradient(0,548-bh,0,548); bg.addColorStop(0,'#7c93c0'); bg.addColorStop(1,'#46597f');
+      g.fillStyle=bg; rr(x,548-bh,w,bh,5); g.fill();
+      g.fillStyle=on===0?'#3a3e46':on===2?'#ffa56a':'#e8672a'; rr(x,556,w,38,6); g.fill();
+      if(now){ g.strokeStyle='#fff'; g.lineWidth=3; rr(x-1,330,w+2,266,7); g.stroke(); g.shadowColor='#e8672a'; g.shadowBlur=18; g.fillStyle='#ffffff55'; rr(x,556,w,38,6); g.fill(); g.shadowBlur=0; }
+      g.fillStyle=(i%4===0)?'#fff':'#8a8e94'; g.font=(i%4===0?'800 ':'600 ')+'14px "Helvetica Neue",Arial,sans-serif'; g.fillText(String(seq.page*16+i+1),x+w/2,618);
+      g.globalAlpha=1;
+    });
+    // the four knobs
+    const knobs=[...document.querySelectorAll('.fun .knob')].slice(0,4), kw=(W-80)/4;
+    knobs.forEach((k,i)=>{
+      const cx=40+kw*i+kw/2, cy=730, r=44, m=/rotate\((-?[\d.]+)deg\)/.exec((k.querySelector('.kcap')||{style:{}}).style.transform||''), a=m?+m[1]:-135, pt=d=>(d-90)*Math.PI/180;
+      g.textAlign='center'; g.fillStyle='#b8bbbf'; g.font='700 20px "Helvetica Neue",Arial,sans-serif'; g.fillText((k.querySelector('.kval')||{}).textContent||'',cx,662);
+      g.lineCap='round'; g.lineWidth=9; g.strokeStyle='#0c0d0f'; g.beginPath(); g.arc(cx,cy,r+8,pt(-135),pt(135)); g.stroke();
+      if(a>-134){ g.strokeStyle='#e8672a'; g.beginPath(); g.arc(cx,cy,r+8,pt(-135),pt(a)); g.stroke(); }
+      const kg=g.createRadialGradient(cx-10,cy-12,4,cx,cy,r); kg.addColorStop(0,'#4a4f58'); kg.addColorStop(1,'#25282d'); g.fillStyle=kg; g.beginPath(); g.arc(cx,cy,r,0,7); g.fill();
+      g.strokeStyle='#f1f1ec'; g.lineWidth=6; g.beginPath(); g.moveTo(cx+Math.cos(pt(a))*r*.3,cy+Math.sin(pt(a))*r*.3); g.lineTo(cx+Math.cos(pt(a))*r*.82,cy+Math.sin(pt(a))*r*.82); g.stroke(); g.lineCap='butt';
+      g.fillStyle='#f1f1ec'; g.font='800 22px "Helvetica Neue",Arial,sans-serif'; g.fillText(((k.querySelector('.klab')||{}).textContent||'').toUpperCase(),cx,812);
+    });
+    // keyboard: the keys of the notes that sound right now light up
+    const lit=new Set(); liveNotes.forEach(n=>lit.add(n.midi%12));
+    const wp=[0,2,4,5,7,9,11,0], kx=40, kwid=(W-80)/8, ky=846, kh=170;
+    wp.forEach((pc,i)=>{ g.fillStyle=lit.has(pc)?'#ff8a4c':'#e9e9e2'; rr(kx+i*kwid+1,ky,kwid-2,kh,8); g.fill(); });
+    [[0,1],[1,3],[3,6],[4,8],[5,10]].forEach(([i,pc])=>{ g.fillStyle=lit.has(pc)?'#e8672a':'#111'; rr(kx+(i+1)*kwid-kwid*.3,ky,kwid*.6,kh*.6,6); g.fill(); });
+    g.textAlign='center';
+  }
   function drawFrame(g,W,H,an,fb,tb,prog,name,tv){
     const bg=g.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#14161a'); bg.addColorStop(1,'#232830'); g.fillStyle=bg; g.fillRect(0,0,W,H);
     g.textAlign='center'; g.fillStyle='#f1f1ec'; g.font='800 54px "Helvetica Neue",Arial,sans-serif'; g.fillText('DUB CHORDS 106',W/2,150);
@@ -5073,6 +5115,7 @@ demoInit();
       g.strokeStyle='#e8672a'; g.lineWidth=3; g.strokeRect(bx,by,bw,bh);
       an.getByteFrequencyData(fb); const bars=40, w2=(W-80)/bars; for(let b=0;b<bars;b++){ const a=Math.floor(Math.pow(b/bars,1.7)*fb.length*.5), z=Math.max(a+1,Math.floor(Math.pow((b+1)/bars,1.7)*fb.length*.5)); let m=0; for(let k=a;k<z;k++)m=Math.max(m,fb[k]);
         const h=Math.max(4,m/255*110); g.fillStyle=b%2?'#e8672a':'#ff8a4c'; g.fillRect(40+b*w2+3,1020-h,w2-6,h); }
+    } else if(PHONE){ drawPhonePanel(g,W);
     } else {
     // scope
     g.save(); g.shadowColor='#e8672a'; g.shadowBlur=22; g.strokeStyle='#ff8a4c'; g.lineWidth=5; g.lineJoin='round'; g.beginPath();
@@ -5081,7 +5124,7 @@ demoInit();
     const bars=40, bw=(W-80)/bars; for(let b=0;b<bars;b++){ const a=Math.floor(Math.pow(b/bars,1.7)*fb.length*.5), z=Math.max(a+1,Math.floor(Math.pow((b+1)/bars,1.7)*fb.length*.5)); let m=0; for(let k=a;k<z;k++)m=Math.max(m,fb[k]);
       const h=Math.max(6,m/255*360); g.fillStyle=b%2?'#e8672a':'#ff8a4c'; g.fillRect(40+b*bw+3,980-h,bw-6,h); }
     }
-    g.fillStyle='#f1f1ec'; g.font='800 40px "Helvetica Neue",Arial,sans-serif'; g.fillText(name,W/2,1050);
+    if(!(PHONE&&!(tv&&tv.videoWidth))){ g.fillStyle='#f1f1ec'; g.font='800 40px "Helvetica Neue",Arial,sans-serif'; g.fillText(name,W/2,1050); }
     g.fillStyle='#b8bbbf'; g.font='700 28px "Helvetica Neue",Arial,sans-serif'; g.fillText(bpmFmt(P.bpm)+' BPM',W/2,1096);
     g.fillStyle='#ffffff22'; g.fillRect(40,1130,W-80,8); g.fillStyle='#e8672a'; g.fillRect(40,1130,(W-80)*prog,8);
     g.fillStyle='#fff'; g.font='800 40px "Helvetica Neue",Arial,sans-serif'; g.fillText('FREE · NO INSTALL',W/2,1200);
