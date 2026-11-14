@@ -295,6 +295,10 @@
   html.big:not(.phone):not(.jline) #rowA,html.big:not(.phone):not(.jline) #rowB{flex-wrap:wrap!important;row-gap:26px!important}
   html.big:not(.phone):not(.jline) #junoRow .jpanel{flex-wrap:wrap;width:0;min-width:100%;row-gap:16px}
   html.big:not(.phone) .tools{flex-wrap:wrap}
+  html.big:not(.phone) #junoRow .jpanel{flex-wrap:wrap!important;width:0!important;min-width:100%!important;row-gap:16px!important}   /* Juno / DeepMind panels wrap at every text size */
+  html.big:not(.phone) .tg{flex-wrap:wrap;max-width:100%;min-width:0}   /* large text sizes: groups wrap instead of running off the panel */
+  html.big:not(.phone) #scope,html.big:not(.phone) #meter{max-width:100%}
+  html.big:not(.phone) .recbar{flex-wrap:wrap}
   html.big:not(.phone) header{flex-wrap:wrap;row-gap:12px}   /* Big view: the tempo box wraps under the buttons instead of being cut off at the panel edge */
   html.big:not(.phone) header .stripe{min-width:60px}
   .phone #bigBtn,.phone #sizeCtl{display:none}
