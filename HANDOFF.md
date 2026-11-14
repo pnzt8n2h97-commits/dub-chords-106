@@ -184,3 +184,8 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - New Keys-tab patch after Electric Grand (`DUB_KEYS['Dark Rounded Keyboard']`), from the user's written spec: one 8' saw, VCF 600 Hz at middle C with full keyboard tracking, Res 1.0, Env +0.3 oct, one shared ADSR 3 ms / 0.5 s / 0.55 / 1.2 s, no chorus, HPF Flat; delay 1/8 stereo, 12% fb, 6% send, 250 Hz-3 kHz; reverb 1.2 s, 20 ms pre-delay, 5 kHz damp, 9% send.
 - Spec said cutoff 2/10; on our (estimated) Juno curve that is ~40 Hz, so 600 Hz was chosen by measurement (300 Hz was muffled). Level ~-23 dB RMS on a 7th chord, peak 0.19.
 - Added by hand to index.html: if Keys are regenerated with tools/dub_patches.py on the Mac, add it there too or it will be lost.
+
+## Dark Keys 06 demo (2026-11-14)
+- New demo in the Demo menu: the Keys tab's Dark Rounded Keyboard patch (JUNO_BASE + DUB_KEYS) at 123 BPM, 20 steps of 1/8 (ten beats), gate 80%, swing 0.
+- Chords (exact MIDI notes, all four on one trigger, every other 1/8): C 48 52 55 60 on steps 1/3/5, Dbmaj7 49 53 56 60 on 7/9/11, Cm/Eb 51 55 60 63 on 13/15/17/19. First hit of each chord accented.
+- The sequencer's Steps menu now also offers 20.

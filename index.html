@@ -4164,7 +4164,7 @@ function seqPagesDraw(pages){
 }
 const seqCell=i=>Math.floor(i/16)===seq.page?seqEl.cells[i%16]:null;      // the pad showing step i, if its page is in view
 Object.keys(ARP_RATES).forEach(r=>{ const o=document.createElement('option'); o.textContent=r; seqEl.rate.appendChild(o); });
-[...Array.from({length:16},(_,k)=>k+1),24,32,48,64].forEach(n=>{ const o=document.createElement('option'); o.textContent=n; seqEl.len.appendChild(o); });
+[...Array.from({length:16},(_,k)=>k+1),20,24,32,48,64].forEach(n=>{ const o=document.createElement('option'); o.textContent=n; seqEl.len.appendChild(o); });
 function seqSync(){ seqEl.rate.value=seq.rate; seqEl.len.value=seq.len; seqEl.gate.value=Math.round(seq.gate*100); seqEl.swing.value=seq.swing; seqEl.oct.textContent=seq.oct; seqEl.play.classList.toggle('on',seq.on); seqDraw(); }
 seqEl.rate.onchange=()=>{ seq.rate=seqEl.rate.value; seqSave(); seqEl.rate.blur(); };
 seqEl.len.onchange=()=>{ seq.len=+seqEl.len.value; seqDraw(); seqSave(); seqEl.len.blur(); };
@@ -5045,6 +5045,12 @@ const DEMOS={
     seq:()=>({"steps":[{"s":1,"d":9},{"s":1,"d":5,"n":[60]},{"s":1,"d":5,"n":[62]},{"s":1,"d":7},{"s":1,"d":3},{"s":1,"d":3},{"s":1,"d":5},{"s":1,"d":3},{"s":1,"d":4},{"s":1,"d":4},{"s":1,"d":6},{"s":1,"d":4},{"s":1,"d":5},{"s":1,"d":5},{"s":1,"d":7},{"s":1,"d":5}],"len":16,"rate":"1/8","gate":0.28,"swing":51,"oct":0})},
   'Bass 05':{preset:null,chords:false,params:()=>Object.assign({"scale":"Major","rootKey":"C","cSize":"7th","chType":"Minor 7","lfoW":"sine","lfoR":0.4,"lfoDel":0,"vib":0,"lfoD":0,"pw":0.3,"pwMod":0,"o1w":"square","o1o":-1,"o1d":0,"o1l":0.87,"o2w":"square","o2o":-1,"o2d":0,"o2l":0,"o3w":"triangle","o3o":-2,"o3d":0,"o3l":0,"subW":"square","subL":0,"nzL":0,"hpf":20,"hpfM":"Std","fc":368.27912930814,"fq":3,"fkey":0.4,"famt":2.2,"fA":0.004,"fD":0.2,"fS":0.1,"fR":0.2,"aA":0.004,"aD":0.35,"aS":0.9,"aR":0.1,"vcaMode":"Env","chMode":"Off","chMix":0.5,"chDepth":1,"chRate":1,"dMode":"Stereo","div":"1/8","divR":"= L","bpm":124,"dFb":0.25,"dHp":180,"dTone":1800,"dMix":0.07,"dSpread":0,"dWidth":0.6,"rSize":1.5,"rDamp":2500,"rPre":0,"rMix":0.3,"flMode":"Phaser","flSync":"1 bar","flRate":0.3,"flDepth":0.8,"flFb":0.45,"flMix":0,"vmode":"Poly 1","porta":0,"tune":0,"bendDco":2,"bendVcf":0,"modVib":0,"modVcf":0,"strum":0,"vol":0.7,"boost":4,"scOn":"Off","scPat":"Four on floor","scTarget":"Everything","scDepth":0.7,"scAtk":0.004,"scRel":0.25,"arpDir":"Up","arpRate":"1/16","arpRange":"1 oct","arpOn":"Off","arpHold":"Off","arpPlay":"Arp","arpStyle":"Smart","arpGate":0.5,"arpSwing":50,"arpDens":0.5,"chordOn":false}),
     seq:()=>({"steps":[{"s":1,"d":5},{"s":0,"d":0,"n":[60]},{"s":0,"d":3},{"s":0,"d":0},{"s":1,"d":5},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":3},{"s":0,"d":3},{"s":0,"d":0},{"s":1,"d":3},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":3},{"s":0,"d":0},{"s":1,"d":-3},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-3},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-2},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-2},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-2},{"s":0,"d":0},{"s":1,"d":-2},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-2},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":0},{"s":0,"d":0},{"s":1,"d":-1},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-1},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-2},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-2},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":-2},{"s":0,"d":0}],"len":64,"rate":"1/16","gate":1,"swing":51,"oct":0})},
+  // Dark Keys 06: the Dark Rounded Keyboard patch on a 20-step, ten-beat loop of 1/8 steps at 123 BPM. Each trigger is a whole chord, every other 1/8:
+  // C (C3 E3 G3 C4) x3, Dbmaj7 (Db3 F3 Ab3 C4) x3, Cm/Eb (Eb3 G3 C4 Eb4) x4. Gate 80% of a step; the 1.2 s release fills the gaps. First hit of each chord accented.
+  'Dark Keys 06':{preset:null,params:()=>Object.assign({},JUNO_BASE,DUB_KEYS['Dark Rounded Keyboard'],{bpm:123,rootKey:'C'}),      // sound: Keys tab, Dark Rounded Keyboard
+    seq:()=>{ const steps=Array.from({length:64},()=>({s:0,d:0})), A=[48,52,55,60], B=[49,53,56,60], C=[51,55,60,63];
+      [[1,A,1],[3,A,0],[5,A,0],[7,B,1],[9,B,0],[11,B,0],[13,C,1],[15,C,0],[17,C,0],[19,C,0]].forEach(([k,n,acc])=>{ steps[k-1]={s:acc?2:1,d:0,n:n.slice()}; });
+      return {steps,len:20,rate:'1/8',gate:.8,swing:50,oct:0}; }},
   // FULL DRUMS: a 4-bar 4/4 house beat on the "909 + Real Cymbals Kit" (each note = a drum: 36 kick, 37 rim, 38 snare, 39 clap, 40/41/43 toms,
   // 42 closed hat, 44 pedal hat, 45 crash, 46 open hat, 47 ride). Kick on every beat, clap on 2 and 4, open hat on every offbeat (choked by the
   // closed 16ths), rim ghosts (no ride); bar 4 ends with a clap/snare build. Crash on the first beat of the loop.
@@ -5124,7 +5130,7 @@ function demoLoad(name){
 function demoInit(){
   const sel=document.getElementById('demoSel'); sel.innerHTML='';
   // shown in the menu; the others are kept in DEMOS (add their names here to bring them back)
-  const SHOWN=['Groove 04','Demo 01','Bass 05'];
+  const SHOWN=['Groove 04','Demo 01','Bass 05','Dark Keys 06'];
   Object.keys(DEMOS).filter(n=>DEMOS[n].drum).forEach(n=>SHOWN.push(n));
   SHOWN.forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); });
   sel.value='Groove 04';      // opening demo: loads on a first visit (a saved session from a refresh still comes back as it was)
