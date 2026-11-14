@@ -67,6 +67,7 @@
   .phoneOct{display:none}
   .phone #rowA,.phone #rowB,.phone #rowC{display:none!important}
   html:not(.phone) .grp{display:none}
+  .grp.solo .sec h2{display:none}
   .phone .phoneOct{display:flex}
   #rotateHint{display:none;position:fixed;left:8px;right:8px;bottom:max(10px,env(safe-area-inset-bottom));z-index:7;background:#2c2f35ee;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:12px;color:var(--fg);text-align:center}
   @media (orientation:portrait) and (max-width:700px){#rotateHint{display:block}}
@@ -1280,7 +1281,7 @@ let phoneBuilt=false; const phoneHome=new Map(), phoneCards=[];
 function phoneLayout(on){      // the phone layout's folded cards; built once, then panels move between their own rows and the cards (no reload)
   const grid=document.getElementById('grid');
   if(!on){ phoneHome.forEach((mk,sc)=>mk.parentNode.insertBefore(sc,mk)); return; }
-  if(phoneBuilt){ phoneCards.forEach(([body,secs])=>secs.forEach(sc=>{ phoneHome.set(sc,phoneHome.get(sc)); body.appendChild(sc); })); return; }
+  if(phoneBuilt){ phoneCards.forEach(([body,secs])=>secs.forEach(sc=>body.appendChild(sc))); return; }
   phoneBuilt=true;
   const GROUPS=[['Oscillators',['lfo','pwm','dco 1','dco 2','dco 3','sub']],['Filter & envelopes',['hpf','vcf','filter env','vca env']],
     ['Effects',['chorus','dub delay','reverb','flanger','sidechain']],['Arp / groove',['arp']],['Performance',['voice','tune','bender','mod wheel','out','midi','audio out']]];
@@ -1291,7 +1292,7 @@ function phoneLayout(on){      // the phone layout's folded cards; built once, t
     const body=card.querySelector('.gb');
     const mine=secs.filter(sc=>{ const h=(sc.querySelector('h2')||{}).textContent||''; return keys.some(k=>h.trim().toLowerCase().startsWith(k)); });
     mine.forEach(sc=>{ const mk=document.createComment('home'); sc.parentNode.insertBefore(mk,sc); phoneHome.set(sc,mk); body.appendChild(sc); }); phoneCards.push([body,mine]);
-    if(body.children.length===1)body.querySelector('h2').style.display='none';   // a one-panel card already has its title
+    if(body.children.length===1)card.classList.add('solo');   // a one-panel card already has its title (hidden by CSS only while inside the card, so the full view keeps it)
     card.querySelector('.gh').onclick=()=>{ const open=!card.classList.contains('open'); cards.forEach(c=>c.classList.remove('open')); card.classList.toggle('open',open); setTimeout(fit,0); };
     cards.push(card); grid.appendChild(card);
   });
@@ -3301,7 +3302,7 @@ function midiCC(cc,v,ms){
   if(learnOn&&learnTarget){ bindCC(cc,learnTarget); return; }
   let k=midiMap[cc], n=v/127;
   if(!k){                                                  // 14-bit pair: MSB on CC 0-31, LSB on CC+32 (only if the LSB itself is unmapped)
-    const m=cc-32; if(cc>=32&&cc<64&&midiMap[m]&&msb[m]&&ms-msb[m].t<150){ k=midiMap[m]; n=((msb[m].v<<7)|v)/16383; setNorm(k,n); status(k,n); }
+    const m=cc-32; if(cc>=32&&cc<64&&midiMap[m]&&msb[m]&&ms-msb[m].t<150){ k=midiMap[m]; n=((msb[m].v<<7)|v)/16383; setNorm(k,n); midiCcNote(k,n); }
     return;
   }
   if(cc<32)msb[cc]={v,t:ms};
@@ -3313,9 +3314,9 @@ function midiCC(cc,v,ms){
     if(!caught[k]){ const prev=caught['p'+k]; caught['p'+k]=n;
       if(Math.abs(n-cur)<.03||(prev!=null&&(prev-cur)*(n-cur)<=0))caught[k]=true; else return; }
   }
-  setNorm(k,n); status(k,n);
+  setNorm(k,n); midiCcNote(k,n);
 }
-function status(k,n){ learnNote.textContent=ctl[k].label+' '+Math.round(n*100)+'%'; }
+function midiCcNote(k,n){ learnNote.textContent=ctl[k].label+' '+Math.round(n*100)+'%'; }
 function bindCC(cc,k){
   if(cc===64||cc>=120)return;
   Object.keys(midiMap).forEach(c=>{ if(midiMap[c]===k||c==cc)delete midiMap[c]; });   // one knob per control, one control per knob
