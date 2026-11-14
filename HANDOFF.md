@@ -195,3 +195,8 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - Mapping: Res, Env, Kybd and LFO depth from the spec's x/10 on our Juno CC curves; the envelope uses the spec's time targets (the literal 4/10 decay would be 65 ms). The literal 4/10 cutoff is ~290 Hz; 500 Hz chosen (not yet heard by the user).
 - Demo "Motion Lead 07": single notes, 32 steps of 1/16 at 128 BPM, gate 65%, no accents, key E minor pentatonic. Optional fifth layer (+7 semitones) not added. Level ~-29 dB RMS, peak 0.29 (Dark Keys 06: -28 dB, 0.22).
 - Added by hand to index.html: if Keys are regenerated with tools/dub_patches.py on the Mac, add it there too.
+
+## Resonant Rolling Lead + Rolling Lead 08 demo (2026-11-14)
+- Keys tab patch after Resonant Motion Lead (`DUB_KEYS['Resonant Rolling Lead']`): two 8' saws 65% / 45%, second +5 cents, no chorus, HPF Flat, VCF 500 Hz, Res 1.8, Env +1.8 oct, Kybd 0.5, ADSR 3 ms / 0.32 s / 0.25 / 0.16 s, delay dotted 1/8 stereo 25% fb 20% send 250 Hz-4.5 kHz, reverb 1.5 s / 20 ms / 6 kHz / 8%.
+- Demo "Rolling Lead 08": the user's supplied 2-bar melody (G# minor), single notes, 32 x 1/16 at 128 BPM, gate 45%, accents on steps 1 5 9 ... 29. The spec's softer steps (velocity 80) and its slow 16-bar cutoff sweep are not in it. Level ~-27 dB RMS, peak 0.26.
+- Demo menu now: Groove 04, Demo 01, Bass 05, Dark Keys 06, Motion Lead 07, Rolling Lead 08, then the drum demos. Keep all of them when adding more (user's request).
