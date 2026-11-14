@@ -1807,6 +1807,12 @@ const DUB_KEYS={
   // as for Resonant Motion Lead), Res 1.8 (3/10), +1.8 oct envelope (3/10), half keyboard tracking; shared ADSR 3 ms / 0.32 s / 0.25 / 0.16 s.
   // Delay dotted 1/8 stereo, 25% feedback, 20% send, repeats 250 Hz-4.5 kHz; reverb 1.5 s, 20 ms pre-delay, 6 kHz damping, 8% send.
   'Resonant Rolling Lead':{o1w:'sawtooth',o2w:'sawtooth',o1o:0,o2o:0,o1d:0,o2d:5,o1l:0.65,o2l:0.45,o3l:0,subL:0,nzL:0,pw:0.5,pwMod:0,lfoW:'triangle',lfoR:0.3,lfoD:0,vib:0,lfoDel:0,hpf:20,hpfM:'Flat',fc:500,fq:1.8,fkey:0.5,famt:1.8,fA:0.003,fD:0.32,fS:0.25,fR:0.16,aA:0.003,aD:0.32,aS:0.25,aR:0.16,vcaMode:'Env',chMode:'Off',dMode:'Stereo',div:'Dotted 1/8',divR:'= L',dFb:0.25,dHp:250,dTone:4500,dMix:0.2,dSpread:0,rSize:1.5,rDamp:6000,rPre:0.02,rMix:0.08,strum:0},
+  // Xpander Supersaw: in the spirit of Sasha & Charlie May's "Xpander" (1999) chords (JP-8000 supersaw + Access Virus): the sound only, not the riff.
+  // Three 8' saws at -16 / 0 / +16 cents with Chorus II on top to fake the seven-saw stack; HPF ~140 Hz keeps the stack clean under a kick.
+  // 24 dB VCF ~1.4 kHz, Res 2.6, +1.3 oct envelope with a fast bite (5 ms / 0.45 s / 0.4), so each chord hit has a soft "wow" front.
+  // Very slow triangle LFO (0.07 Hz, about an 8-bar cycle at 128 BPM) on the cutoff, 1100 cents: the long open/close sweep of a trance breakdown.
+  // Delay dotted 1/8 ping-pong 35% fb 22% send (300 Hz-4 kHz); big hall 4.5 s / 30 ms / 6.5 kHz damping, 30% send.
+  'Xpander Supersaw':{o1w:'sawtooth',o2w:'sawtooth',o3w:'sawtooth',o1o:0,o2o:0,o3o:0,o1d:-16,o2d:16,o3d:0,o1l:0.55,o2l:0.55,o3l:0.45,subL:0,nzL:0.01,pw:0.5,pwMod:0,lfoW:'triangle',lfoR:0.07,lfoD:1100,vib:0,lfoDel:0,hpf:140,hpfM:'Flat',fc:1400,fq:2.6,fkey:0.4,famt:1.3,fA:0.005,fD:0.45,fS:0.4,fR:0.4,aA:0.004,aD:0.5,aS:0.75,aR:0.45,vcaMode:'Env',chMode:'II',chMix:0.8,dMode:'Ping-pong',div:'Dotted 1/8',divR:'= L',dFb:0.35,dHp:300,dTone:4000,dMix:0.22,dSpread:0,rSize:4.5,rDamp:6500,rPre:0.03,rMix:0.3,strum:0},
   'Clav D6 Bridge':{o1w:'square',o2w:'sawtooth',o3w:'sawtooth',o1o:0,o2o:0,o3o:1,o1d:-3,o2d:3,o3d:0,o1l:1.0,o2l:0.699,o3l:0.0,nzL:0.028,subW:'sine',subL:0.0,hpf:320,fc:1600,fq:3.2,fkey:0.9,famt:3,fA:0.002,fD:0.07,fS:0.06,fR:0.3,aA:0.003,aD:0.28,aS:0,aR:0.07,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,pwMod:0,chMode:'Off',chMix:0,dMode:'Stereo',div:'1/8',divR:'Dotted 1/8',dFb:0.4,dTone:2600,dMix:0.08,dWidth:0.8,rSize:2.2,rDamp:4000,rMix:0.05,strum:0,pw:0.22},
   'Clav D6 Neck':{o1w:'square',o2w:'triangle',o3w:'sawtooth',o1o:0,o2o:0,o3o:1,o1d:-3,o2d:3,o3d:0,o1l:0.755,o2l:0.425,o3l:0.0,nzL:0.019,subW:'sine',subL:0.0,hpf:220,fc:1000,fq:2.2,fkey:0.8,famt:2.4,fA:0.002,fD:0.1,fS:0.06,fR:0.3,aA:0.003,aD:0.4,aS:0,aR:0.1,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,pwMod:0,chMode:'Off',chMix:0,dMode:'Stereo',div:'1/8',divR:'Dotted 1/8',dFb:0.4,dTone:2600,dMix:0.08,dWidth:0.8,rSize:2.2,rDamp:4000,rMix:0.05,strum:0,pw:0.4},
   'Vibes Motor':{o1w:'sine',o2w:'sine',o3w:'sawtooth',o1o:0,o2o:2,o3o:1,o1d:-3,o2d:3,o3d:0,o1l:0.773,o2l:0.116,o3l:0.0,nzL:0.019,subW:'sine',subL:0.0,hpf:70,fc:3500,fq:0.8,fkey:0.6,famt:0,fA:0.002,fD:0.14,fS:0.06,fR:0.3,aA:0.003,aD:2.6,aS:0,aR:0.8,lfoW:'triangle',lfoR:5.4,lfoD:0,vib:9,lfoDel:0,pwMod:0,chMode:'Off',chMix:0,dMode:'Stereo',div:'1/8',divR:'Dotted 1/8',dFb:0.4,dTone:2600,dMix:0.1,dWidth:0.8,rSize:2.8,rDamp:4000,rMix:0.22,strum:0},
@@ -5074,6 +5080,12 @@ const DEMOS={
       [[1,56],[3,59],[4,63],[5,68],[7,66],[8,63],[9,56],[11,59],[12,63],[13,66],[15,64],[16,63],
        [17,64],[19,59],[20,64],[21,68],[23,66],[24,64],[25,66],[27,63],[28,66],[29,70],[31,68],[32,66]].forEach(([k,m])=>{ steps[k-1]={s:(k-1)%4===0?2:1,d:0,n:[m]}; });
       return {steps,len:32,rate:'1/16',gate:.45,swing:50,oct:0}; }},
+  // Xpander Chords 09: the Xpander Supersaw patch (Keys tab) on its own G minor progression (not the record's riff): Gm, Eb, Bb, F, half a bar each,
+  // 32 steps of 1/16 at 128 BPM, a 3+3+2 hit pattern per chord (steps 1, 4, 7 of each 8), gate 60%, first hit of each chord accented.
+  'Xpander Chords 09':{preset:null,params:()=>Object.assign({},JUNO_BASE,DUB_KEYS['Xpander Supersaw'],{bpm:128,rootKey:'G',scale:'Natural minor',vmode:'Poly 1',porta:0}),      // sound: Keys tab, Xpander Supersaw
+    seq:()=>{ const steps=Array.from({length:64},()=>({s:0,d:0})), CH=[[55,58,62,67],[51,55,58,63],[53,58,62,65],[53,57,60,65]];
+      CH.forEach((n,i)=>[1,4,7].forEach((o,j)=>{ steps[i*8+o-1]={s:j===0?2:1,d:0,n:n.slice()}; }));
+      return {steps,len:32,rate:'1/16',gate:.6,swing:50,oct:0}; }},
   // FULL DRUMS: a 4-bar 4/4 house beat on the "909 + Real Cymbals Kit" (each note = a drum: 36 kick, 37 rim, 38 snare, 39 clap, 40/41/43 toms,
   // 42 closed hat, 44 pedal hat, 45 crash, 46 open hat, 47 ride). Kick on every beat, clap on 2 and 4, open hat on every offbeat (choked by the
   // closed 16ths), rim ghosts (no ride); bar 4 ends with a clap/snare build. Crash on the first beat of the loop.
@@ -5153,7 +5165,7 @@ function demoLoad(name){
 function demoInit(){
   const sel=document.getElementById('demoSel'); sel.innerHTML='';
   // shown in the menu; the others are kept in DEMOS (add their names here to bring them back)
-  const SHOWN=['Groove 04','Demo 01','Bass 05','Dark Keys 06','Motion Lead 07','Rolling Lead 08'];
+  const SHOWN=['Groove 04','Demo 01','Bass 05','Dark Keys 06','Motion Lead 07','Rolling Lead 08','Xpander Chords 09'];
   Object.keys(DEMOS).filter(n=>DEMOS[n].drum).forEach(n=>SHOWN.push(n));
   SHOWN.forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); });
   sel.value='Groove 04';      // opening demo: loads on a first visit (a saved session from a refresh still comes back as it was)
