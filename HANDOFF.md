@@ -176,3 +176,5 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - Phone/Simple <-> Full view (`viewBtn`, and the floating PHONE VIEW button) now switches in place: `PHONE` is a `let`, `phoneLayout(on)` moves panels between their rows and the phone cards (home markers are comment nodes), and labels/buttons are re-set by `seqEditLabel`, `jhpfLabel`, `ccTemplatesForView`, `shareBtnsForView`. No reload, so iPhone no longer asks for a tap and nothing resets.
 - Old cause of the reset: after the reload, the carried sound was loaded and then `demoInit()` loaded Groove 04 over it. The CARRY_KEY / viewSwitch reload code is now unused but harmless.
 - Backup of the page before: ~/Desktop/dub-chords-backup-2026-11-14-before-liveview.html
+## Instagram link (2026-11-14)
+`#igLink` (@dubchords106 → instagram.com/dubchords106) sits after the logo in the header on computers; on phones the PHONE branch moves it beside CLIP so it can be seen.
