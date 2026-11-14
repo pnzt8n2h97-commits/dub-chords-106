@@ -295,6 +295,8 @@
   html.big:not(.phone):not(.jline) #rowA,html.big:not(.phone):not(.jline) #rowB{flex-wrap:wrap!important;row-gap:26px!important}
   html.big:not(.phone):not(.jline) #junoRow .jpanel{flex-wrap:wrap;width:0;min-width:100%;row-gap:16px}
   html.big:not(.phone) .tools{flex-wrap:wrap}
+  html.big:not(.phone) header{flex-wrap:wrap;row-gap:12px}   /* Big view: the tempo box wraps under the buttons instead of being cut off at the panel edge */
+  html.big:not(.phone) header .stripe{min-width:60px}
   .phone #bigBtn{display:none}
   html.big #bigBtn{background:#4a4f58;box-shadow:0 -2px 0 var(--orange) inset}
   /* JUNO VIEW: the panel laid out like a Juno-106 (left to right: controller, LFO, DCO, HPF, VCF, VCA, envelope, chorus), charcoal with white print */
@@ -2105,6 +2107,24 @@ const DRUM_SAMPLE_PRESETS={
   'Crash Meinl 16 (sample)':dvS('696210',1.22), 'Crash Meinl 18 (sample)':dvS('696226',0.97), 'Crash Zildjian (sample)':dvS('315630',0.72)
 };
 Object.assign(DRUM_VOICE,DRUM_SAMPLE_PRESETS);
+// RIDES (voice): synthesized rides tuned against the spectra and decays of the real ride recordings above (2026-11-13). Real rides = a stick PING, a mid wash that lingers for seconds
+// and a shimmer that dies first (highs decay faster than mids), plus a few inharmonic body/bell partials. Only existing voice layers are used, so the AU plays them from the data the page sends.
+const dvRN=(hpf,f2,f2hz,q,lvl,atk,dec)=>({hpf,f2,f2hz,f2q:q,lvl,atk,tau:dec/4}), dvRT=(w,f,lvl,dec)=>({w,p:[f,f,0,0,0],lvl,atk:.001,tau:dec/4,hpf:0});
+const dvRide=o=>dvV({level:o.level||1,noise:[dvRN(o.ping[0],'lowpass',o.ping[1],.7,o.ping[2],.0005,o.ping[3]),dvRN(o.hi[0],'lowpass',o.hi[1],.7,o.hi[2],.004,o.hi[3]),
+  dvRN(o.wash[0]||2500,'lowpass',o.wash[1],.7,o.wash[2],o.wash[4],o.wash[3]),dvRN(0,'bandpass',o.low[0],o.low[1],o.low[2],.03,o.low[3])],
+  metal:{set:'808',mult:o.met[0],bpf:o.met[1],bq:.7,hpf:o.met[2],lvl:o.met[3],atk:.003,tau:.25,s2:{lvl:o.met[4],at:.08,tau:o.met[5]/4}},tone:o.tones.map(t=>dvRT(...t))});
+// ping [hpf,lp,lvl,dec]  hi [hpf,lp,lvl,dec]  wash [hpf,lp,lvl,dec,atk]  low [Hz,Q,lvl,dec]  met [mult,bpf,hpf,lvl,tail,dec]  tones [wave,Hz,lvl,dec]
+const DRUM_RIDE_PRESETS={
+  'Ride Studio Wash (voice)':dvRide({ping:[5000,11000,.5,.03],hi:[6500,11000,.12,1.2],wash:[2500,7000,.22,3,.02],low:[1500,.9,.06,2.5],met:[1,4500,2500,.1,.35,3.6],tones:[['triangle',640,.05,3],['sine',1700,.03,1.5]]}),
+  'Ride Jazz Dark (voice)':dvRide({ping:[3500,9000,.26,.04],hi:[5500,9000,.05,.8],wash:[2500,5500,.26,3.6,.03],low:[1100,.8,.1,3.2],met:[.8,3200,1800,.08,.4,3.8],tones:[['sine',520,.07,3.5],['sine',790,.05,3],['triangle',1450,.03,2]]}),
+  'Ride Dry Tight (voice)':dvRide({ping:[5500,12000,.6,.025],hi:[7000,12000,.1,.5],wash:[2500,8000,.2,1.1,.012],low:[1800,1,.04,.9],met:[1.1,5000,3000,.1,.3,1.3],tones:[['triangle',720,.03,1],['sine',2100,.03,.7]]}),
+  'Ride Big Wash (voice)':dvRide({level:1.25,ping:[4500,10000,.3,.04],hi:[6000,11000,.1,1.6],wash:[2500,7500,.34,4.2,.07],low:[1400,.8,.08,3.6],met:[.95,4200,2200,.12,.5,4.2],tones:[['triangle',600,.04,3.5]]}),
+  'Ride Bell (voice)':dvRide({ping:[4000,10000,.4,.035],hi:[6500,11000,.07,.7],wash:[2500,6500,.14,1.4,.01],low:[1600,1.2,.03,1],met:[1.3,4800,3000,.07,.2,1.6],tones:[['triangle',1180,.2,1.6],['sine',2950,.12,1.1],['sine',4330,.08,.7],['sine',1730,.07,1.2]]}),
+  'Ride Dub Dark (voice)':dvRide({level:.95,ping:[2500,7000,.3,.04],hi:[4500,7000,.04,.6],wash:[1800,4800,.3,3.4,.025],low:[800,.8,.14,3],met:[.7,2600,1500,.08,.45,3.4],tones:[['sine',410,.08,3.2],['sine',630,.06,2.8]]}),
+  'Ride Bright House (voice)':dvRide({ping:[6000,13000,.55,.03],hi:[7500,13000,.18,1],wash:[2500,9000,.2,1.8,.01],low:[2000,1,.03,1.4],met:[1.2,6000,3500,.12,.3,2],tones:[['triangle',880,.03,1.5],['sine',2600,.03,1]]}),
+  'Ride Ping Stick (voice)':dvRide({ping:[5000,11000,.6,.03],hi:[6500,11000,.1,.3],wash:[2500,7000,.16,.5,.006],low:[1500,1,.03,.4],met:[1,4800,2800,.08,.2,.6],tones:[['triangle',1250,.07,.4],['sine',3300,.05,.25]]})
+};
+Object.assign(DRUM_VOICE,DRUM_RIDE_PRESETS);
 const dvBufs={}, dvChoke={}; let dvDecoding=null;
 // the sample file is fetched once (a <script> tag, so it also works from file:// in the Mac app); a page that already carries window.DRUM_SAMPLES (the plugin) skips the fetch
 function dvFetchSamples(){ if(window.DRUM_SAMPLES)return Promise.resolve(window.DRUM_SAMPLES);
@@ -2117,6 +2137,7 @@ function dvSampleBuf(id){ if(!dvBufs[id])dvLoadSamples(); return dvBufs[id]||nul
 // KITS: every key plays a different drum; the layout repeats each octave (C kick, D snare, F# closed hat, A# open hat ... like the GM drum map's first octave)
 const KIT_SLOTS=['Kick','Rimshot','Snare','Clap','Low Tom','Mid Tom','Closed Hat','High Tom','Perc','Crash','Open Hat','Ride'];
 const DRUM_KITS={
+  'Rides Kit':['Ride Studio Wash (voice)','Ride Ping Stick (voice)','Ride Dry Tight (voice)','Ride Bright House (voice)','Ride Bell (voice)','Ride Jazz Dark (voice)','Ride Dub Dark (voice)','Ride Big Wash (voice)','Ride Studio (sample)','Ride Meinl Dry (sample)','Ride Crisp (sample)','Ride K Istanbul (sample)'],   // every key a different ride (8 new voice rides + 4 real-sample rides)
   '808 Kit':['808 Kick (voice)','808 Rimshot (voice)','808 Snare (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat (voice)','808 High Tom (voice)','808 Cowbell (voice)','808 Cymbal (voice)','808 Open Hat (voice)','808 Maracas (voice)'],
   '909 Kit':['909 Kick (voice)','909 Rimshot (voice)','909 Snare (voice)','909 Clap (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','909 Closed Hat (voice)','909 High Tom (voice)','909 Rimshot (voice)','909 Crash (voice)','909 Open Hat (voice)','909 Ride (voice)'],
   '808 Long Kit':['808 Kick Long (voice)','808 Rimshot (voice)','808 Snare (voice)','808 Clap (voice)','808 Low Conga (voice)','808 Mid Conga (voice)','808 Closed Hat (voice)','808 High Conga (voice)','808 Clave (voice)','808 Cymbal (voice)','808 Open Hat (voice)','808 Maracas (voice)'],
@@ -2164,7 +2185,7 @@ function kitHit(kit,midi,t,vel){
   if(typeof kvFlash==='function')kvFlash(kit,i,t);
 }
 // the Voice drums, the cymbal samples and the kits: their own groups at the END of the drum list (old drums and "(synth)" drums untouched)
-[['Voice',Object.keys(DRUM_VOICE).filter(n=>!DRUM_SAMPLE_PRESETS[n])],['Cymbal & hat samples',Object.keys(DRUM_SAMPLE_PRESETS)],['Kits (each key a drum)',Object.keys(DRUM_KITS).filter(n=>!userKits[n])],['My kits',Object.keys(userKits)]].forEach(([lb,names])=>{
+[['Voice',Object.keys(DRUM_VOICE).filter(n=>!DRUM_SAMPLE_PRESETS[n]&&!DRUM_RIDE_PRESETS[n])],['Rides (voice)',Object.keys(DRUM_RIDE_PRESETS)],['Cymbal & hat samples',Object.keys(DRUM_SAMPLE_PRESETS)],['Kits (each key a drum)',Object.keys(DRUM_KITS).filter(n=>!userKits[n])],['My kits',Object.keys(userKits)]].forEach(([lb,names])=>{
   const g=document.createElement('optgroup'); g.label=lb; if(lb==='My kits')g.id='myKitsGrp'; names.forEach(n=>{ const o=document.createElement('option'); o.textContent=n; g.appendChild(o); }); drumSel.appendChild(g); });
 
 // ---------- DRUM VIEW + KIT VIEW (two buttons in the Drums tab, like JUNO VIEW / DEEPMIND VIEW) ----------
@@ -2249,7 +2270,7 @@ function dvSelect(parent,names,cur,ph,onpick,groups){ const sel=dvEl('select',nu
   sel.value=cur&&names.concat(...(groups||[]).map(x=>x[1])).includes(cur)?cur:''; sel.onchange=()=>{ if(sel.value)onpick(sel.value); sel.blur(); }; return sel; }
 function dvStep(list,cur,d,pick){ const i=list.indexOf(cur); pick(list[((i<0?0:i+d)+list.length)%list.length]); }
 function dvRender(){ drumRow.innerHTML=''; if(dvw.mode==='drum')drumViewRender(); else if(dvw.mode==='kit')kitViewRender(); }
-const DV_GROUPS=()=>[['Voice',DV_ALL.filter(n=>!DRUM_SAMPLE_PRESETS[n])],['Cymbal & hat samples',Object.keys(DRUM_SAMPLE_PRESETS)]];
+const DV_GROUPS=()=>[['Voice',DV_ALL.filter(n=>!DRUM_SAMPLE_PRESETS[n]&&!DRUM_RIDE_PRESETS[n])],['Rides (voice)',Object.keys(DRUM_RIDE_PRESETS)],['Cymbal & hat samples',Object.keys(DRUM_SAMPLE_PRESETS)]];
 function drumViewRender(){
   const T=dvTarget(), pad=dvw.pad;
   const top=dvTop(drumRow,'DRUM VIEW',pad?'KIT PAD · '+pad.kit.toUpperCase()+' · '+KIT_KEYS[pad.slot]+' '+KIT_SLOTS[pad.slot].toUpperCase():'ROLAND-STYLE DRUM VOICE');
@@ -3776,11 +3797,11 @@ function lpMixUI(){      // one strip per layer: level slider and mute
     const w=document.createElement('div'); w.className='lmix';
     const sl=document.createElement('input'); sl.type='range'; sl.min=0; sl.max=125; sl.value=Math.round(l.vol*100); sl.title='Layer '+(i+1)+' level';
     const val=document.createElement('span'); val.textContent=Math.round(l.vol*100)+'%'; val.style.minWidth='34px';
-    sl.oninput=()=>{ l.vol=sl.value/100; val.textContent=sl.value+'%'; lpApplyGain(l); };
+    sl.oninput=()=>{ l.vol=sl.value/100; val.textContent=sl.value+'%'; lpApplyGain(l); lpPersist(); };
     const m=document.createElement('button'); m.textContent='M'; m.title='Mute layer '+(i+1); m.classList.toggle('on',!!l.mute);
-    m.onclick=()=>{ l.mute=!l.mute; m.classList.toggle('on',l.mute); lpRefreshGains(); m.blur(); };
+    m.onclick=()=>{ l.mute=!l.mute; m.classList.toggle('on',l.mute); lpRefreshGains(); lpPersist(); m.blur(); };
     const so=document.createElement('button'); so.textContent='S'; so.title='Solo layer '+(i+1)+' (hear only the soloed layers)'; so.classList.toggle('on',!!l.solo);
-    so.onclick=()=>{ l.solo=!l.solo; lpMixUI(); lpRefreshGains(); };
+    so.onclick=()=>{ l.solo=!l.solo; lpMixUI(); lpRefreshGains(); lpPersist(); };
     const lab=document.createElement('span'); lab.textContent='Layer '+(i+1);
     w.append(lab,sl,val,m,so); loopMix.appendChild(w);
   });
@@ -3848,11 +3869,40 @@ function lpFinish(){
   if(pk<1e-3){ lpUI(); loopProg.style.width='0'; lpSay('Nothing was recorded. Play something while it records, and make sure the sound is on.'); return; }
   const buf=ctx.createBuffer(2,N,sr); buf.copyToChannel(L.subarray(0,N),0); buf.copyToChannel(R.subarray(0,N),1);
   const layer={buf,src:null,gain:null,vol:1,mute:false}; lp.layers.push(layer); lp.playing=true; lpPlayLayer(layer);
-  lpUI(); loopProg.style.width='0';
+  lpPersist(); lpUI(); loopProg.style.width='0';
   lpSay('Layer '+lp.layers.length+' is looping  ·  '+lp.bars+' bar'+(lp.bars>1?'s':'')+' at '+bpmFmt(lp.bpm0)+' BPM. Press + LAYER to add another.');
 }
+// The loop is kept in IndexedDB (raw samples, levels, mutes) so a page reload, a discarded tab or a restart does not lose it.
+const LOOP_DB='dubChords106.loopDB';
+function lpDb(){ return new Promise((ok,no)=>{ try{ const r=indexedDB.open(LOOP_DB,1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }catch(e){ no(e); } }); }
+let lpSaveT=null;
+function lpPersist(){ clearTimeout(lpSaveT); lpSaveT=setTimeout(async()=>{
+  try{
+    const db=await lpDb(), tx=db.transaction('kv','readwrite'), st=tx.objectStore('kv');
+    if(!lp.layers.length)st.delete('loop');
+    else st.put({v:1,bars:lp.bars,bpm0:lp.bpm0,period:lp.period,layers:lp.layers.map(l=>({L:l.buf.getChannelData(0).slice(),R:l.buf.getChannelData(1).slice(),sr:l.buf.sampleRate,vol:l.vol,mute:!!l.mute,solo:!!l.solo}))},'loop');
+    tx.oncomplete=()=>db.close();
+  }catch(e){}
+},400); }
+let lpResume=false;      // set after a view switch: the loop was playing, so one tap on the new page plays it again
+async function lpWantPlay(){
+  if(!lpResume||!lp.layers.length||lp.playing||lp.state!=='idle'||!ctx)return;
+  try{ if(ctx.state==='suspended')await ctx.resume(); }catch(e){}
+  if(!lpResume||lp.playing||ctx.state!=='running')return; lpResume=false; loopPlay.click();      // re-checked after the await: two callers can get here together
+}
+async function lpRestore(){
+  try{
+    const db=await lpDb(), o=await new Promise((ok,no)=>{ const q=db.transaction('kv').objectStore('kv').get('loop'); q.onsuccess=()=>ok(q.result); q.onerror=()=>no(q.error); }); db.close();
+    if(!o||!o.layers||!o.layers.length||lp.layers.length||lp.state!=='idle')return;
+    const oc=new OfflineAudioContext(2,1,o.layers[0].sr);      // only used to make AudioBuffers; they play in any context, so no audio has to start at page load
+    o.layers.forEach(d=>{ const buf=oc.createBuffer(2,d.L.length,d.sr); buf.copyToChannel(d.L,0); buf.copyToChannel(d.R,1); lp.layers.push({buf,src:null,gain:null,vol:d.vol,mute:d.mute,solo:d.solo}); });
+    Object.assign(lp,{bars:o.bars,bpm0:o.bpm0,period:o.period,want:o.bars,playing:false,restored:true}); loopLen.value=lp.want;
+    lpUI(); lpSay('Your loop is back  ·  '+lp.layers.length+' layer'+(lp.layers.length>1?'s':'')+', '+lp.bars+' bar'+(lp.bars>1?'s':'')+' at '+bpmFmt(lp.bpm0)+' BPM. Press PLAY.');
+    lpWantPlay();
+  }catch(e){}
+}
 function lpClear(msg){
-  lp.layers.forEach(lpDropLayer); lp.layers=[]; lp.playing=false; lpUI(); loopProg.style.width='0';
+  lp.layers.forEach(lpDropLayer); lp.layers=[]; lp.playing=false; lpPersist(); lpUI(); loopProg.style.width='0';
   lpSay(msg||'Cleared. Press LOOP, then play.');
 }
 function lpName(x){ return 'dub-chords-loop-'+Math.round(lp.bpm0)+'bpm-'+lp.bars+'bars'+x; }
@@ -3868,10 +3918,10 @@ loopBtn.onclick=()=>{ if(lp.state==='idle')lpStart('first'); else if(lp.kind==='
 loopAdd.onclick=()=>{ if(lp.state==='idle')lpStart('layer'); else if(lp.kind==='layer'&&lp.state!=='tail')lpCancel('Cancelled. The loop keeps playing.'); loopAdd.blur(); };
 loopPlay.onclick=()=>{
   if(lp.playing){ lp.layers.forEach(lpStopLayer); lp.playing=false; lpSay('Loop stopped.'); }
-  else if(lp.layers.length){ ensureAudio(); lp.layers.forEach(lpPlayLayer); lp.playing=true; lpSay('Looping  ·  '+lp.layers.length+' layer'+(lp.layers.length>1?'s':'')+'.'); }
+  else if(lp.layers.length){ ensureAudio(); if(lp.restored){ lp.restored=false; lp.t0=ctx.currentTime; } lp.layers.forEach(lpPlayLayer); lp.playing=true; lpSay('Looping  ·  '+lp.layers.length+' layer'+(lp.layers.length>1?'s':'')+'.'); }
   lpUI(); loopPlay.blur();
 };
-loopUndo.onclick=()=>{ const l=lp.layers.pop(); if(l)lpDropLayer(l); if(!lp.layers.length)lpClear('Removed the last layer. Press LOOP to start again.'); else{ lpUI(); lpSay('Removed the last layer  ·  '+lp.layers.length+' left.'); } loopUndo.blur(); };
+loopUndo.onclick=()=>{ const l=lp.layers.pop(); if(l)lpDropLayer(l); lpPersist(); if(!lp.layers.length)lpClear('Removed the last layer. Press LOOP to start again.'); else{ lpUI(); lpSay('Removed the last layer  ·  '+lp.layers.length+' left.'); } loopUndo.blur(); };
 loopClear.onclick=()=>{ lpClear(); loopClear.blur(); };
 loopWav.onclick=()=>{
   if(lp.layers.length){ if(!lp.layers.some(lpAudible))lpSay('Every layer is muted, so the mix would be silent.'); else lpSave(lpMix(),lpName('.wav')); }
@@ -3885,6 +3935,7 @@ loopStems.onclick=async()=>{      // every layer as its own WAV in one zip, at t
   loopStems.blur();
 };
 lpUI();
+lpRestore();
 
 // ---------- sample pack ----------
 // PACK: plays the sound you have now, one note at a time, straight to the voices (no keyboard, chords or arp), records each note from the same tap as REC (after the compressor and limiter:
@@ -4834,7 +4885,14 @@ tapBtn.addEventListener('pointerdown',e=>{ e.preventDefault(); tapTempo(); });
   beatLed.classList.toggle('on',ph<.18);
 })();
 
-document.getElementById('start').onclick=function(){ensureAudio();this.remove()};
+document.getElementById('start').onclick=function(){ensureAudio();this.remove();lpWantPlay()};
+// After the Phone / Full view button the page reloads, so audio has to be started again. Try it without a tap (works where the browser allows it, e.g. desktop Chrome);
+// where it does not (iPhone), the start screen says "TAP TO CONTINUE" and that one tap also plays the loop again.
+{ let vs=null; try{ vs=sessionStorage.getItem('dubChords106.viewSwitch'); sessionStorage.removeItem('dubChords106.viewSwitch'); }catch(e){}
+  if(vs){ lpResume=vs==='loop'; const g=document.getElementById('start');
+    if(g){ const t=g.querySelector('div')||g; g.dataset.cont='1'; try{ ensureAudio(); }catch(e){}
+      setTimeout(()=>{ if(ctx&&ctx.state==='running'&&g.isConnected){ g.remove(); lpWantPlay(); }
+        else if(g.isConnected){ g.innerHTML='<div style="text-align:center">TAP TO CONTINUE<div style="margin-top:18px;font-size:13px;letter-spacing:.14em;color:var(--orange)">'+(lpResume?'YOUR LOOP PLAYS AGAIN':'YOUR SOUND IS KEPT')+'</div></div>'; } },400); } } }
 if(PHONE)document.getElementById('start').innerHTML='<div style="text-align:center">CLICK / TAP TO START<div style="margin-top:18px;font-size:13px;letter-spacing:.14em;color:var(--orange)">HINT: HIT PLAY ON THE UPPER LEFT</div></div>';      // on a phone the sequencer's PLAY is the way to hear something
 document.getElementById('helpBtn').onclick=function(){ document.body.classList.toggle('showhelp'); this.blur(); fit(); };
 if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').style.display='none'; try{ ensureAudio(); }catch(e){} }   // the Mac app lets audio start without a click
@@ -4864,7 +4922,7 @@ if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').sty
   addEventListener('pageshow',()=>fsSetup());
   const viewBtn=document.getElementById('viewBtn');   // phone <-> full panel; the sound you have now carries over the reload
   { viewBtn.style.display=''; viewBtn.textContent=PHONE?'Full view':DEVICE_PHONE?'Phone view':'Simple view'; viewBtn.title=PHONE?'Back to the full synth panel':'The phone layout: folded panels, a bigger keyboard, a pinned sequencer';
-    viewBtn.onclick=()=>{ try{ sessionStorage.setItem(CARRY_KEY,JSON.stringify(snapshot())); localStorage.setItem(VIEW_KEY,PHONE?'full':'phone'); }catch(e){}
+    viewBtn.onclick=()=>{ try{ sessionStorage.setItem(CARRY_KEY,JSON.stringify(snapshot())); sessionStorage.setItem('dubChords106.viewSwitch',lp.playing?'loop':'1'); localStorage.setItem(VIEW_KEY,PHONE?'full':'phone'); }catch(e){}
       location.href=location.pathname; };
     // In the full panel a phone shows it shrunk, so the little header button is tiny: a big one floats on top (sized in vw so it reads the same at any zoom)
     if(!PHONE&&DEVICE_PHONE){ viewBtn.style.display='none';
