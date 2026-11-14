@@ -65,6 +65,8 @@
     .phone .keys{order:1;flex:1 0 100%}
   }
   .phoneOct{display:none}
+  .phone #rowA,.phone #rowB,.phone #rowC{display:none!important}
+  html:not(.phone) .grp{display:none}
   .phone .phoneOct{display:flex}
   #rotateHint{display:none;position:fixed;left:8px;right:8px;bottom:max(10px,env(safe-area-inset-bottom));z-index:7;background:#2c2f35ee;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:12px;color:var(--fg);text-align:center}
   @media (orientation:portrait) and (max-width:700px){#rotateHint{display:block}}
@@ -671,7 +673,7 @@
 // back, and remembers it. ?phone=1 / ?phone=0 in the link overrides everything.
 const VIEW_KEY='dubChords106.view', CARRY_KEY='dubChords106.carry';
 const DEVICE_PHONE=((matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0)&&Math.min(screen.width,screen.height)<600)||/iPhone|iPod/.test(navigator.userAgent);   // also true when the browser reports a desktop site
-const PHONE=(()=>{ const q=new URLSearchParams(location.search).get('phone'); if(q==='1')return true; if(q==='0')return false;
+let PHONE=(()=>{ const q=new URLSearchParams(location.search).get('phone'); if(q==='1')return true; if(q==='0')return false;
   let v=null; try{ v=localStorage.getItem(VIEW_KEY); }catch(e){} return v==='phone'||(DEVICE_PHONE&&v!=='full'); })();   // v==='phone': the Simple view button on a computer
 document.documentElement.classList.toggle('phone',PHONE);
 // Big view: 'auto' (default) turns it on by itself when the normal panel would be shrunk too small to use (laptops); the button pins it on or off.
@@ -1274,20 +1276,26 @@ if(outCan){
 }
 const ccTemplateSel=document.getElementById('ccTemplate'), learnBtn=document.getElementById('learnBtn'), knobModeSel=document.getElementById('knobMode'), mapReset=document.getElementById('mapReset'), learnNote=document.getElementById('learnNote');
 // Phone: fold the panels into five cards (one open at a time) and put octave buttons next to the pinned keyboard.
-if(PHONE){
+let phoneBuilt=false; const phoneHome=new Map(), phoneCards=[];
+function phoneLayout(on){      // the phone layout's folded cards; built once, then panels move between their own rows and the cards (no reload)
+  const grid=document.getElementById('grid');
+  if(!on){ phoneHome.forEach((mk,sc)=>mk.parentNode.insertBefore(sc,mk)); return; }
+  if(phoneBuilt){ phoneCards.forEach(([body,secs])=>secs.forEach(sc=>{ phoneHome.set(sc,phoneHome.get(sc)); body.appendChild(sc); })); return; }
+  phoneBuilt=true;
   const GROUPS=[['Oscillators',['lfo','pwm','dco 1','dco 2','dco 3','sub']],['Filter & envelopes',['hpf','vcf','filter env','vca env']],
     ['Effects',['chorus','dub delay','reverb','flanger','sidechain']],['Arp / groove',['arp']],['Performance',['voice','tune','bender','mod wheel','out','midi','audio out']]];
-  const secs=[...document.querySelectorAll('#grid .sec')], grid=document.getElementById('grid'), cards=[];
+  const secs=[...document.querySelectorAll('#grid .sec')], cards=[];
   GROUPS.forEach(([title,keys])=>{
     const card=document.createElement('div'); card.className='grp';
     card.innerHTML='<button class="gh" type="button">'+title+'<span>▾</span></button><div class="gb"></div>';
     const body=card.querySelector('.gb');
-    secs.filter(sc=>{ const h=(sc.querySelector('h2')||{}).textContent||''; return keys.some(k=>h.trim().toLowerCase().startsWith(k)); }).forEach(sc=>body.appendChild(sc));
+    const mine=secs.filter(sc=>{ const h=(sc.querySelector('h2')||{}).textContent||''; return keys.some(k=>h.trim().toLowerCase().startsWith(k)); });
+    mine.forEach(sc=>{ const mk=document.createComment('home'); sc.parentNode.insertBefore(mk,sc); phoneHome.set(sc,mk); body.appendChild(sc); }); phoneCards.push([body,mine]);
     if(body.children.length===1)body.querySelector('h2').style.display='none';   // a one-panel card already has its title
     card.querySelector('.gh').onclick=()=>{ const open=!card.classList.contains('open'); cards.forEach(c=>c.classList.remove('open')); card.classList.toggle('open',open); setTimeout(fit,0); };
     cards.push(card); grid.appendChild(card);
   });
-  grid.querySelectorAll('.srow:not(#junoRow)').forEach(r=>r.remove());   // #junoRow stays: the Juno / DeepMind panels are built into it later
+  // the empty rows stay in the page (hidden by the .phone rules) so the full view can put its panels back
   const oct=document.createElement('div'); oct.className='phoneOct';
   oct.innerHTML='<button type="button" id="pOctDn">OCT −</button><button type="button" id="pOctUp">OCT +</button>';
   document.querySelector('.kbrow').insertBefore(oct,document.querySelector('.kbrow .wheels'));
@@ -1317,12 +1325,13 @@ if(PHONE){
     draw(); row.appendChild(w); });
   const sq=document.getElementById('seq'); sq.appendChild(fun);   // inside the pinned sequencer, so the knobs stay on screen while the page scrolls
 }
+if(PHONE)phoneLayout(true);
 // Phone: the sequencer stays pinned at the top while the page scrolls (CSS sticky). Once its own place in the page has scrolled out of view it shrinks to PLAY + the step pads, so it
 // doesn't cover the screen; a margin keeps the page from jumping when it shrinks or grows back.
-if(PHONE){
+{
   const q=document.getElementById('seq'), sent=document.createElement('div'); sent.style.cssText='height:0;margin:0;padding:0'; q.parentNode.insertBefore(sent,q);
   let fullH=0, compact=false, queued=false;
-  const upd=()=>{ queued=false; if(!compact)fullH=q.offsetHeight; if(!fullH)return; const top=sent.getBoundingClientRect().top;
+  const upd=()=>{ queued=false; if(!PHONE){ if(compact){ compact=false; q.classList.remove('compact'); q.style.marginBottom=''; } fullH=0; return; } if(!compact)fullH=q.offsetHeight; if(!fullH)return; const top=sent.getBoundingClientRect().top;
     const fh=(q.querySelector('.fun')||{}).offsetHeight||0;   // the knobs ride along in the compact bar, so shrink once the rest has scrolled away
     if(!compact&&top<=-(fullH-fh-4)){ compact=true; q.classList.add('compact'); q.style.marginBottom=(14+fullH-q.offsetHeight)+'px'; }
     else if(compact&&top>-(fullH-fh-4)+120){ compact=false;   /* wide dead zone (120px): the bar only grows back after a clear scroll up; a narrow one made it flicker at the threshold on iPhone */ q.classList.remove('compact'); q.style.marginBottom=''; } };
@@ -4366,7 +4375,9 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape')seqPopClose(); });
 seqEl.edit=document.getElementById('seqEdit');
 function seqEditSet(on){ seq.edit=on; document.body.classList.toggle('editing',on); seqEl.edit.classList.toggle('on',on); if(seq.cur>=seq.len)seq.cur=0; seqEl.edit.blur(); seqDraw(); }
 seqEl.edit.onclick=()=>seqEditSet(!seq.edit);
-if(PHONE){ seqEl.edit.textContent='EDIT'; seqEl.edit.title='Step edit: tap EDIT, then play the on-screen keys to write notes into the steps (the blue step is where the next note goes; tap a step to move there)'; }
+const seqEditFull=[seqEl.edit.textContent,seqEl.edit.title];
+function seqEditLabel(){ if(PHONE){ seqEl.edit.textContent='EDIT'; seqEl.edit.title='Step edit: tap EDIT, then play the on-screen keys to write notes into the steps (the blue step is where the next note goes; tap a step to move there)'; } else [seqEl.edit.textContent,seqEl.edit.title]=seqEditFull; }
+seqEditLabel();
 function seqHear(i){ const st=seq.steps[i]; ensureAudio(); const t=ctx.currentTime+.02; seqVoices(t,st.d,st.s===2,t+.35,st.n); }
 // a note (computer key or MIDI keyboard) into the cursor step: it turns the step on (hard MIDI hit, velocity 110+, makes it an accent), sounds it, and moves on
 function seqEditNote(m,vel){
@@ -4542,7 +4553,8 @@ jrow.append(jstripe,jmain);
   jbtns(c,'Range',[[-1,"16'"],[0,"8'"],[1,"4'"]].map(([v,t])=>({t,set:()=>{setters.o1o(v);setters.o2o(v)},on:()=>P.o1o===v})));
   jbtns(c,'Wave',[{t:'Pulse',set:()=>setters.o2l(P.o2l>.02?0:.7),on:()=>P.o2l>.02},{t:'Saw',set:()=>setters.o1l(P.o1l>.02?0:.7),on:()=>P.o1l>.02}]);
   c=jsec('HPF'); jbtns(c,'',JUNO_HPFM.map((m,i)=>({t:String(i),set:()=>{setters.hpfM(m);setters.hpf(20);updHPF()},on:()=>junoHpfPos(P)===i})),'jhpf');
-  { const hs=c.top.parentElement; hs.classList.add('jhpfsec'); if(PHONE&&!document.documentElement.classList.contains('simple'))hs.querySelector('h2').textContent='HPF · 0 boost · 1 flat · 2-3 bass cut'; }
+  { const hs=c.top.parentElement, h=hs.querySelector('h2'), t0=h.textContent; hs.classList.add('jhpfsec');
+    window.jhpfLabel=()=>{ h.textContent=PHONE&&!document.documentElement.classList.contains('simple')?'HPF · 0 boost · 1 flat · 2-3 bass cut':t0; }; jhpfLabel(); }
   c=jsec('VCF'); jsl(c,['fc','Freq'],['fq','Res'],['famt','Env'],['lfoD','LFO'],['fkey','Kybd']);
   c=jsec('VCA'); jsl(c,['vol','Level']); jbtns(c,'',['Env','Gate'].map(v=>({t:v,set:()=>setters.vcaMode(v),on:()=>P.vcaMode===v})));
   c=jsec('Envelope'); jsl(c,['aA','A'],['aD','D'],['aS','S'],['aR','R']);
@@ -4852,7 +4864,8 @@ function dmSet(on){
 }
 dmBtn.onclick=function(){ dmSet(!dm.on); this.blur(); };
 // Phones keep both views (the panels wrap into rows, see the .phone rules); only the MIDI link is left out, because iOS Safari has no Web MIDI
-if(PHONE){ [...ccTemplateSel.options].filter(o=>o.value==='juno106'||o.value==='deepmind').forEach(o=>o.remove()); }
+function ccTemplatesForView(){ [...ccTemplateSel.options].filter(o=>o.value==='juno106'||o.value==='deepmind').forEach(o=>{ o.hidden=o.disabled=PHONE; }); }
+ccTemplatesForView();
 
 // ---------- sidechain to an invisible kick ----------
 // A silent kick pattern, locked to the beat LED's grid (so it follows the tempo and a Link / MIDI clock), ducks the synth the way a compressor keyed to a
@@ -4959,17 +4972,30 @@ if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').sty
   addEventListener('pageshow',()=>fsSetup());
   const viewBtn=document.getElementById('viewBtn');   // phone <-> full panel; the sound you have now carries over the reload
   { viewBtn.style.display=''; viewBtn.textContent=PHONE?'Full view':DEVICE_PHONE?'Phone view':'Simple view'; viewBtn.title=PHONE?'Back to the full synth panel':'The phone layout: folded panels, a bigger keyboard, a pinned sequencer';
-    viewBtn.onclick=()=>{ try{ sessionStorage.setItem(CARRY_KEY,JSON.stringify(snapshot())); sessionStorage.setItem('dubChords106.viewSwitch',lp.playing?'loop':'1'); localStorage.setItem(VIEW_KEY,PHONE?'full':'phone'); }catch(e){}
-      location.href=location.pathname; };
+    const label=()=>{ viewBtn.textContent=PHONE?'Full view':DEVICE_PHONE?'Phone view':'Simple view'; viewBtn.title=PHONE?'Back to the full synth panel':'The phone layout: folded panels, a bigger keyboard, a pinned sequencer'; };
+    // Switched in place, no reload: the sound keeps playing, nothing has to be tapped again, and every setting (patch, drums, pattern, loops, Juno / DeepMind view) simply stays.
+    viewBtn.onclick=()=>{ PHONE=!PHONE; try{ localStorage.setItem(VIEW_KEY,PHONE?'phone':'full'); }catch(e){}
+      const de=document.documentElement, sim=PHONE&&!DEVICE_PHONE;
+      de.classList.toggle('phone',PHONE); de.classList.toggle('simple',sim);
+      if(PHONE){ de.classList.remove('jfold','big'); de.classList.toggle('jline',sim); [rowA,rowB].forEach(r=>{ r.style.zoom=''; r.style.width=''; });
+        synthEl.style.width=''; synthEl.style.minWidth=''; synthEl.style.transform='none'; delete document.body.dataset.locked; }
+      else { document.body.style.zoom=''; de.classList.remove('jline'); }
+      phoneLayout(PHONE); seqEditLabel(); try{ jhpfLabel(); }catch(e){} ccTemplatesForView(); try{ shareBtnsForView(); }catch(e){}
+      if(!PHONE){ de.classList.add('jfold'); updJline(juno.on||dm.on); placeSections(juno.on||dm.on); }
+      refreshKeys(); label(); const fb=document.getElementById('phoneBtn'); if(fb)fb.remove();
+      if(!PHONE&&DEVICE_PHONE){ viewBtn.style.display='none'; phoneFloat(); } else viewBtn.style.display='';
+      try{ lockWidth(); }catch(e){} fit(); simpleFit(); try{ junoFit(); }catch(e){} if(!PHONE)try{ mainFit(); }catch(e){}
+      scrollTo(0,0); viewBtn.blur(); };
+    function phoneFloat(){
     // In the full panel a phone shows it shrunk, so the little header button is tiny: a big one floats on top (sized in vw so it reads the same at any zoom)
-    if(!PHONE&&DEVICE_PHONE){ viewBtn.style.display='none';
       const fb=document.createElement('div'); fb.id='phoneBtn';
       fb.style.cssText='position:absolute;right:1.5vw;top:max(1.5vw,calc(env(safe-area-inset-top,0px) + 1vw));z-index:60;display:flex;gap:.8vw;font:800 3vw/1 system-ui,sans-serif;letter-spacing:.06em';
       const go=document.createElement('button'), x=document.createElement('button'); go.textContent='PHONE VIEW'; x.textContent='×'; go.onclick=viewBtn.onclick; x.onclick=()=>fb.remove();
       const st='font:inherit;letter-spacing:inherit;padding:1.6vw 2.6vw;border-radius:1vw;border:1px solid #000;background:#e8672a;color:#fff;box-shadow:0 .4vw 1.2vw #0009';
       go.style.cssText=st; x.style.cssText=st+';background:#3a3c40;padding:1.6vw 2.2vw';
       fb.append(go,x);
-      document.body.appendChild(fb); } }
+      document.body.appendChild(fb); }
+    if(!PHONE&&DEVICE_PHONE){ viewBtn.style.display='none'; phoneFloat(); } }
   // the opening patch: Spacious Chord Stab, delay and reverb included. Applied after after every panel is built (building a panel resets its controls to defaults).
   applyParams(Object.assign({},withoutKeys(DEFAULTS,PERF),PRESETS['Spacious Chord Stab'])); presetSel.value='Spacious Chord Stab';
   try{ const c=sessionStorage.getItem(CARRY_KEY); if(c){ sessionStorage.removeItem(CARRY_KEY); const o=cleanPatch(JSON.parse(c)); if(o){ loadSnapshot(o); window.__carried=true; } } }catch(e){}
@@ -5124,7 +5150,11 @@ demoInit();
   if(window.__PLUGIN)return;
   const SITE=(/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname))?location.host:'dub-chords-106.vercel.app';
   const shareBtn=document.getElementById('shareBtn'), clipBtn=document.getElementById('clipBtn');
-  if(PHONE){ const r=document.getElementById('seqRec'); if(r){ [clipBtn,shareBtn].forEach(b=>{ b.className=r.className.replace(/\bon\b/,'').trim(); b.style.cssText=''; r.after(b); }); shareBtn.textContent='SHARE'; clipBtn.textContent='CLIP'; } }   // phones: next to PLAY / REC, where they can be seen
+  { const home=[clipBtn,shareBtn].map(b=>({b,mk:(()=>{ const m=document.createComment('home'); b.parentNode.insertBefore(m,b); return m; })(),cls:b.className,css:b.style.cssText,txt:b.textContent}));
+    window.shareBtnsForView=()=>{ const r=document.getElementById('seqRec');
+      if(PHONE&&r){ [clipBtn,shareBtn].forEach(b=>{ b.className=r.className.replace(/\bon\b/,'').trim(); b.style.cssText=''; r.after(b); }); shareBtn.textContent='SHARE'; clipBtn.textContent='CLIP'; }   // phones: next to PLAY / REC, where they can be seen
+      else home.forEach(h=>{ h.mk.parentNode.insertBefore(h.b,h.mk); h.b.className=h.cls; h.b.style.cssText=h.css; h.b.textContent=h.txt; }); };
+    shareBtnsForView(); }
   const st=document.createElement('style');
   st.textContent=`#shToast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:400;background:#23262b;color:#f1f1ec;border:1px solid #000;border-radius:10px;padding:11px 18px;font:700 14px/1.3 "Helvetica Neue",Arial,sans-serif;box-shadow:0 8px 30px #000b;max-width:90vw;text-align:center;display:none}
   .shOv{position:fixed;inset:0;z-index:350;background:#000d;display:flex;align-items:center;justify-content:center;padding:16px;flex-direction:column;gap:14px;font-family:"Helvetica Neue",Arial,sans-serif;color:#f1f1ec;text-align:center}

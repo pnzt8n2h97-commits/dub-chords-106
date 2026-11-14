@@ -171,3 +171,8 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - The 8 "(voice)" rides rebuilt from the ringing partials measured in the ride recordings (each partial = 2 slightly detuned sines; short noise only for the stick hit). Old ones sustained on filtered noise. Backup of the page before: ~/Desktop/dub-chords-index.html.bak-2026-11-13-before-ride-rebuild.
 - Plugin (local repo, commit d40a946, not pushed): tone cap 4 -> 32, chain cap 12 -> 44 so it plays the new rides; AU installed, auval PASS, matches web within ~1-3 dB (DrumVoiceTest). Mac app rebuilt.
 - Not heard yet: ask how the rides sound, and whether iPhone Safari works now.
+
+## View switch without reload (2026-11-14)
+- Phone/Simple <-> Full view (`viewBtn`, and the floating PHONE VIEW button) now switches in place: `PHONE` is a `let`, `phoneLayout(on)` moves panels between their rows and the phone cards (home markers are comment nodes), and labels/buttons are re-set by `seqEditLabel`, `jhpfLabel`, `ccTemplatesForView`, `shareBtnsForView`. No reload, so iPhone no longer asks for a tap and nothing resets.
+- Old cause of the reset: after the reload, the carried sound was loaded and then `demoInit()` loaded Groove 04 over it. The CARRY_KEY / viewSwitch reload code is now unused but harmless.
+- Backup of the page before: ~/Desktop/dub-chords-backup-2026-11-14-before-liveview.html
