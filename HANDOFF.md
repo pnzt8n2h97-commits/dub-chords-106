@@ -218,3 +218,7 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 
 ## Linux app (2026-11-14)
 - `desktop/package.json`: `npm run dist:linux` builds `dist/Dub-Chords-106-<version>-x86_64.AppImage` (Electron, same main.js; sync now creates app/). publish: null (no auto-update), desktopName set. Tested under Xvfb: loads, MIDI IN present, Web MIDI available, backup sync writes ~/Documents/Dub Chords (DUB_SYNC_DIR in test). Not built: ARM64, .deb, the Link clock bridge for Linux. Mac build unchanged (`npm run dist`).
+
+## Universal Mac build (2026-11-14, set up, not yet built)
+- Mac app: `npm run dist:universal` in `desktop/` (on the Mac) makes one .dmg for Apple Silicon + Intel. Old `npm run dist` (--dir, this Mac's chip only) unchanged.
+- Plugin (local repo, not in GitHub): build for both chips. CMake: `-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"`; Xcode/Projucer: Build Active Architecture Only = No for Release. Check with `lipo -archs <path>/Contents/MacOS/<name>` -> `x86_64 arm64`, then re-run auval. Rust engine: after launch, compiles universal too.

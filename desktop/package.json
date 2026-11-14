@@ -8,14 +8,20 @@
     "sync": "mkdir -p app && cp ../index.html ../drum-samples.js app/",
     "start": "npm run sync && electron .",
     "dist": "npm run sync && electron-builder --mac --dir",
-    "dist:linux": "npm run sync && cp ../icons/icon-512.png app/icon.png && electron-builder --linux AppImage"
+    "dist:linux": "npm run sync && cp ../icons/icon-512.png app/icon.png && electron-builder --linux AppImage",
+    "dist:universal": "npm run sync && electron-builder --mac --universal"
   },
   "build": {
     "appId": "com.dubchords.dub-chords-106",
     "mac": {
       "category": "public.app-category.music-recording",
       "target": [
-        "dmg"
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
       ]
     },
     "files": [
