@@ -301,6 +301,8 @@
   html.big:not(.phone) .recbar{flex-wrap:wrap}
   html.big:not(.phone) header{flex-wrap:wrap;row-gap:12px}   /* Big view: the tempo box wraps under the buttons instead of being cut off at the panel edge */
   html.big:not(.phone) header .stripe{min-width:60px}
+  #seqRec.arm{animation:recArm 1s steps(2,jump-none) infinite;box-shadow:0 0 0 2px var(--orange) inset}
+  @keyframes recArm{50%{opacity:.45}}
   .phone #bigBtn,.phone #sizeCtl{display:none}
   #sizeCtl{display:inline-flex;align-items:center;gap:4px;flex:none}
   #sizeCtl i{font-style:normal;font-size:12px;color:var(--dim);min-width:30px;text-align:center}
@@ -4238,11 +4240,11 @@ function seqRandomPattern(){
   seq.steps=steps;
 }
 document.getElementById('seqRnd').onclick=function(){ seqRandomPattern(); seqDraw(); seqSave(); if(seqPopStep>=0)seqPopRender(); this.blur(); };
-function seqStop(){ if(seq.rec){ seq.rec=false; document.getElementById('seqRec').classList.remove('on'); } seq.on=false; seq.startN=null; seq.marks.length=0; seqEl.cells.forEach(c=>c.el.classList.remove('now')); seqEl.play.classList.remove('on'); }
+function seqStop(){ if(seq.rec||seq.recArm){ seq.rec=false; seq.recArm=false; document.getElementById('seqRec').classList.remove('on','arm'); } seq.on=false; seq.startN=null; seq.marks.length=0; seqEl.cells.forEach(c=>c.el.classList.remove('now')); seqEl.play.classList.remove('on'); }
 // REC into the sequencer: each note played is snapped to the nearest step (swing ignored) and written there as an exact note.
 // Notes landing on the same step in the same pass build a chord; the first note on a step in a new pass replaces what was there.
 // A step that hasn't sounded yet in this pass is muted once, so the note you just played isn't heard twice.
-seq.rec=false; seq.recPass=new Map(); seq.recSkip=new Set();
+seq.rec=false; seq.recArm=false; seq.recPass=new Map(); seq.recSkip=new Set();
 function seqRecNote(midi){
   if(!seq.on||!ctx||beatAnchor==null||seq.startN==null)return;
   const rb=ARP_RATES[seq.rate], stepDur=60/P.bpm*rb, n=Math.round((ctx.currentTime-beatAnchor)/stepDur);
@@ -4255,8 +4257,10 @@ function seqRecNote(midi){
 }
 const seqRecBtn=document.getElementById('seqRec');
 seqRecBtn.onclick=function(){
-  seq.rec=!seq.rec; this.classList.toggle('on',seq.rec); seq.recPass.clear(); seq.recSkip.clear();
-  if(seq.rec&&!seq.on)seqEl.play.click();      // REC also starts the loop
+  seq.recPass.clear(); seq.recSkip.clear();
+  if(seq.rec||seq.recArm){ seq.rec=false; seq.recArm=false; this.classList.remove('on','arm'); }
+  else if(seq.on&&seq.startN!=null){ seq.recArm=true; this.classList.add('arm'); }      // pattern already running: recording starts at its next step 1, never mid-phrase
+  else{ seq.rec=true; this.classList.add('on'); if(!seq.on)seqEl.play.click(); }      // REC also starts the loop (on a bar line / the loop's start)
   this.blur();
 };
 seqEl.play.onclick=function(){
@@ -4392,6 +4396,10 @@ function seqTick(){
       if(lp.start>now+.05&&ln%barSteps===0)n=ln;
       else redo=true;
     }
+    if(lp.playing&&lp.layers.length&&lp.period>0&&lp.state!=='armed'){      // the loop player is running: step 1 starts where the loop comes round again, so pattern and loop stay in phrase
+      const Ls=lp.t0+Math.ceil((now+.05-lp.t0)/lp.period)*lp.period, ln=Math.round((Ls-beatAnchor)/stepDur);
+      if(Math.abs(beatAnchor+ln*stepDur-Ls)<stepDur/2&&beatAnchor+ln*stepDur>now+.02)n=ln;
+    }
     seq.startN=n; seq.lastT=-1;
     if(redo){ lpCancel('Loop restarted to line up with the pattern.'); lpStart('first'); }   // now re-arms on the pattern's step 1
   }
@@ -4399,6 +4407,7 @@ function seqTick(){
     const t0=beatAnchor+n*stepDur; if(t0>now+.12)break;
     if(n<seq.startN||t0<=seq.lastT+.001)continue;
     const i=((n-seq.startN)%seq.len+seq.len)%seq.len, sw=straight&&n%2!==0?(seq.swing/100-.5)*2*stepDur:0, t=Math.max(t0+sw,now+.002);
+    if(i===0&&seq.recArm&&n>seq.startN-1){ seq.recArm=false; seq.rec=true; seq.recPass.clear(); seq.recSkip.clear(); seqRecBtn.classList.remove('arm'); seqRecBtn.classList.add('on'); }   // armed REC begins on the pattern's step 1
     if(seq.recSkip.delete(n)){}else seqFire(t,i,stepDur); seq.marks.push({t:t0,i}); seq.lastT=t0;
   }
 }
