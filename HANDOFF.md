@@ -139,7 +139,7 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 
 ## Deploying the web app (2026-11-12)
 - `git push` does NOT deploy. `vercel --prod` from the repo root fails: `desktop/` (Electron build) is over Vercel's 100 MB file limit.
-- Deploy from a temp folder holding only `index.html`, `sw.js`, `manifest.webmanifest`, `icons/`. For now deploy to BOTH Vercel projects: `dub-chords` (the repo's `.vercel` link, dub-chords.vercel.app) and `dub-chords-106` (`vercel link --yes --project dub-chords-106`, dub-chords-106.vercel.app).
+- Deploy from a temp folder holding only `index.html`, `drum-samples.js`, `sw.js`, `manifest.webmanifest`, `icons/`. For now deploy to BOTH Vercel projects: `dub-chords` (the repo's `.vercel` link, dub-chords.vercel.app) and `dub-chords-106` (`vercel link --yes --project dub-chords-106`, dub-chords-106.vercel.app).
 - After a deploy the iPhone may show an old copy until the app/tab is fully closed and reopened.
 - Phone layout: only the shrunk (.compact) sequencer bar is sticky. The full sequencer used to be sticky too, and with the sticky keyboard it covered the whole iPhone screen, so the Scale row could not be reached (fixed 97228ee, live on both).
 
