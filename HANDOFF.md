@@ -223,3 +223,8 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 ## Universal Mac build (2026-11-14, set up, not yet built)
 - Mac app: `npm run dist:universal` in `desktop/` (on the Mac) makes one .dmg for Apple Silicon + Intel. Old `npm run dist` (--dir, this Mac's chip only) unchanged.
 - Plugin (local repo, not in GitHub): build for both chips. CMake: `-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"`; Xcode/Projucer: Build Active Architecture Only = No for Release. Check with `lipo -archs <path>/Contents/MacOS/<name>` -> `x86_64 arm64`, then re-run auval. Rust engine: after launch, compiles universal too.
+
+## Link previews + Vercel Web Analytics (2026-11-14)
+- `<head>` now has a meta description, Open Graph tags and `twitter:card=summary_large_image`. Image `icons/og.png` (1200x630: title, tagline, crop of the LFO..SUB faders, made from a headless screenshot). URLs point at https://dub-chords-106.vercel.app (change og:url / og:image if a custom domain is added). `icons/` is already copied by vercel.json, so no build change.
+- Vercel Web Analytics: inline script loads `/_vercel/insights/script.js` only on https and not in Electron (Mac/Linux app, plugin and file:// skip it). Needs Web Analytics switched on in each Vercel project's Analytics tab, otherwise the script 404s harmlessly.
+- Tested: page loads in headless Chromium with no page errors; tags checked on the live deploy.
