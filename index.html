@@ -1927,7 +1927,7 @@ const DRUM_PATCH={
 };
 DRUMS.push(...Object.keys(DRUM_PATCH));
 DRUMS.forEach(n=>{ const o=document.createElement('option'); o.textContent=n; drumSel.appendChild(o); });
-let drumPatch=null, drumBurst=null;
+let drumPatch=null, drumBurst=null, drumMacOn=false;
 function drumBus(){ if(!nodes.drum){ nodes.drum=ctx.createGain(); nodes.drum.gain.value=1; nodes.drum.connect(nodes.synth); } return nodes.drum; }
 function dEnv(g,t,peak,dec,atk){ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+(atk||.001)); g.gain.setTargetAtTime(0,t+(atk||.001),dec/4); }
 function dOsc(type,f,t,end,dst){ const o=ctx.createOscillator(); o.type=type; o.frequency.setValueAtTime(f,t); o.connect(dst); o.start(t); o.stop(end); return o; }
@@ -2254,7 +2254,8 @@ function dvTarget(){
 function dvW(){ if(dvw.pad){ const p=kitEditPads(dvw.pad.kit)[dvw.pad.slot]; if(!p.voice)p.voice=dvClone(DRUM_VOICE[p.drum]); return p.voice; }
   const n=drumSel.value; if(!dvEdits[n])dvEdits[n]=dvClone(DRUM_VOICE[n]); return dvEdits[n]; }
 let dvSaveT=0; function dvSave(){ clearTimeout(dvSaveT); dvSaveT=setTimeout(()=>{ dvJput(DV_EDIT_KEY,dvEdits); dvJput(KIT_EDIT_KEY,kitEdits); },250); }
-function dvAudition(){ if(!ctx){ try{ ensureAudio(); }catch(e){ return; } } const t=ctx.currentTime+.03, T=dvTarget(); if(!T)return;
+function dvAudition(){ if(!ctx){ try{ ensureAudio(); }catch(e){ return; } } const t=ctx.currentTime+.03, T=dvTarget();
+  if(!T){ if(drumPatch){ noteVel=100; makeVoice(60,t,.55,true,null,0,null,null); } return; }      // a "(synth)" drum: hear one hit when a macro moves
   if(dvw.pad){ kitHit(dvw.pad.kit,60+dvw.pad.slot,t,.9); return; } voiceHit(T.v,60,t,.9); }
 const dvRerender=()=>{ dvRender(); dvAudition(); };
 // knob spec on a part of the edited voice: part(v, create) returns the object (creating it when a knob is turned on an unused path)
@@ -2293,7 +2294,7 @@ function drumViewRender(){
   if(pad){ const bk=dvEl('button','db nl','◀ BACK TO KIT',top); bk.onclick=()=>{ dvw.sel=pad.slot; dvMode('kit'); }; }
   const off=dvEl('button','db on','DRUM VIEW',top); off.onclick=()=>dvMode(null);
   dvMacros(drumRow,'MACROS · WHOLE DRUM · AUTOMATABLE IN THE DAW (PLUGIN)');
-  if(!T){ dvEl('div','dnote','The drum picked in the Drums tab is not a Voice drum (an old fixed drum or a "(synth)" patch), so it has no Drum view. Pick a Voice drum above or in the Drums list; picking a kit? use KIT VIEW.',drumRow); return; }
+  if(!T){ dvEl('div','dnote',''+(drumPatch?'This is a "(synth)" drum: the six macros above work on it. Its details are the synth\'s own knobs (oscillators, filter, envelopes, HPF, glide): close DRUM VIEW to see them. Pick a Voice drum above for the Tone / Noise / Metal / Click panels.':'The drum picked in the Drums tab is not a Voice drum (an old fixed drum), so it has no Drum view. Pick a Voice drum above or in the Drums list; picking a kit? use KIT VIEW.')+'',drumRow); return; }
   const v=T.v, r1=dvEl('div','drow2',null,drumRow), r2=dvEl('div','drow2',null,drumRow), O='#e8672a', Y='#f2b632', R='#d6372f', B='#2f7fc1', G='#9aa0a6';
   // TONE: up to 3 oscillators
   const ts=dvPanel(r1,'TONE','var(--or)',!v.tone.length), tw=dvEl('div',null,null,ts);
@@ -2880,10 +2881,17 @@ var lastNoteStart=-1;      // audio time of the newest note started (synth or dr
 function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
   if(t0>lastNoteStart)lastNoteStart=t0;
   if(drumPatch){ if(!isRoot)return {isReleased:()=>true,release(){},kill(){}};      // DRUMS (synth patch): one note, pitch gliding down, let go after `hold`
-    const dp=drumPatch;
+    const M=drumMacro;
+    if(!drumMacOn&&(M.tune||M.decay!==1||M.tone||M.snap!==1)){      // the Drum view macros on a "(synth)" drum: Decay stretches the amp / filter decay, Tone moves the filter and high-pass, Snap scales the noise; set on the knobs for this one hit, then put back
+      const sv={aD:P.aD,aR:P.aR,fD:P.fD,fc:P.fc,hpf:P.hpf,nzL:P.nzL}, br=Math.pow(2,M.tone);
+      P.aD*=M.decay; P.aR*=M.decay; P.fD*=M.decay; P.fc=clamp(P.fc*br,20,20000); P.hpf=clamp(P.hpf*br,20,12000); P.nzL=clamp(P.nzL*M.snap,0,1);
+      drumMacOn=true;
+      try{ return makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart); }
+      finally{ drumMacOn=false; Object.assign(P,sv); } }
+    const dp=drumPatch; scale*=M.level;
     if(dp.bursts&&!drumBurst){ dp.bursts.forEach(b=>{ drumBurst=b; try{ makeVoice(midi,t0+b.at,scale,true,null,0,null,null); }finally{ drumBurst=null; } }); return {isReleased:()=>true,release(){},kill(){}}; }   // a clap: one short note per burst
-    midi=dp.base+(dp.key?clamp(midi-60,-24,24):0); fromMidi=midi+dp.sweep;
-    if(drumBurst){ gateAt=t0+drumBurst.hold; scale*=dp.lvl*drumBurst.lvl; } else { gateAt=t0+dp.hold; scale*=dp.lvl; } }
+    midi=dp.base+(dp.key?clamp(midi-60,-24,24):0)+M.tune; fromMidi=midi+dp.sweep;
+    if(drumBurst){ gateAt=t0+drumBurst.hold*M.decay; scale*=dp.lvl*drumBurst.lvl; } else { gateAt=t0+dp.hold*M.decay; scale*=dp.lvl; } }
   if(drumVoice){ if(isRoot||DRUM_KITS[drumVoice])drumHit(drumVoice,midi,t0,.9*noteVel/110); return {isReleased:()=>true,release(){},kill(){}}; }   // DRUMS tab: a one-shot, no synth voice
   if(ccTpl==='vci400'&&midiAccessMain)vciEv.push({m:midi,t0,t1:gateAt?gateAt+.04:t0+.12});     // the VCI-400 light show follows every note the engine starts
   const f=makeVCF();
