@@ -11,7 +11,7 @@ Every Claude session starts with no memory of earlier sessions. This file and HA
 
 ## What already exists (one line each — keep this list up to date)
 - **Sound:** 3 osc + sub + noise, PWM, Juno 24 dB filter (AudioWorklet), filter/amp ADSR, HPF, Poly 1/2/Unison, portamento, chords (scale-aware), strum, arp + groove maker, Drift NOT built (IDEAS.md).
-- **Patches:** ~319 in tabs (Presets incl. Exclusive, Dub Stabs, Dub Pads, BASS, KEYS, Organs, MOTION incl. Envelope Maniac), USER patches, AUTO preview, Demo menu (pattern + tempo + sound per demo).
+- **Patches:** ~320 in tabs (Dub Stabs starts with **Tape Skank**, hand-added outside the generated block; Presets incl. Exclusive, Dub Stabs, Dub Pads, BASS, KEYS, Organs, MOTION incl. Envelope Maniac), USER patches, AUTO preview, Demo menu (pattern + tempo + sound per demo).
 - **Effects:** dual chorus, dub delay (throw, modes Mono / Stereo / Ping-pong / **Tape**), reverb, flanger/phaser, sidechain, safety limiter.
 - **Sequencer:** up to 64 steps, rate/gate/swing/oct, accents, HOLD steps, exact chords per step, TRANSPOSE, SHIFT, RANDOM (theory-based), harmonic suggestions, keyboard/MIDI step EDIT (Tab), REC into steps (records the heard chord), START HERE, UNDO (everything, Ctrl/Cmd+Z), **MIDI IN: import .mid files** (button or drop).
 - **Recording/export:** **REC (4–32 bars) saves a 24-bit WAV AND a .mid** (`encodeMidi`, the recMid button). PACK = sample pack (WAVs + SFZ zip). CLIP = 10 s video for Instagram. SHARE = link with the patch + pattern (`#p=`).
