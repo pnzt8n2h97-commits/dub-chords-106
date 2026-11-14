@@ -4294,9 +4294,10 @@ function seqRecNote(midi){
   if(!seq.on||!ctx||beatAnchor==null||seq.startN==null)return;
   const rb=ARP_RATES[seq.rate], stepDur=60/P.bpm*rb, n=Math.round((ctx.currentTime-beatAnchor)/stepDur);
   if(n<seq.startN)return;
-  const i=((n-seq.startN)%seq.len+seq.len)%seq.len, m=clamp(midi-12*seq.oct,0,127), st=seq.steps[i];
-  if(seq.recPass.get(i)===n&&st.n){ if(!st.n.includes(m)&&st.n.length<8){ st.n.push(m); st.n.sort((a,b)=>a-b); } }
-  else{ seq.steps[i]={s:1,d:st.d,n:[m]}; seq.recPass.set(i,n); }
+  // record what was actually heard: with CHORDS on, one key plays a whole chord (getNotes), so the whole chord is written, not just the key (was a bug: playback was single notes)
+  const i=((n-seq.startN)%seq.len+seq.len)%seq.len, ms=(arp.on?[midi]:getNotes(midi)).map(x=>clamp(x-12*seq.oct,0,127)), st=seq.steps[i];
+  if(seq.recPass.get(i)===n&&st.n){ ms.forEach(m=>{ if(!st.n.includes(m)&&st.n.length<8)st.n.push(m); }); st.n.sort((a,b)=>a-b); }
+  else{ seq.steps[i]={s:1,d:st.d,n:ms.slice(0,8)}; seq.recPass.set(i,n); }
   if(beatAnchor+n*stepDur>seq.lastT+.001)seq.recSkip.add(n);
   seqDraw(); clearTimeout(seqRecNote.t); seqRecNote.t=setTimeout(seqSave,400);
 }

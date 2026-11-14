@@ -206,3 +206,7 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - Demo "Xpander Chords 09": its own G minor progression Gm, Eb, Bb, F (half a bar each), 32 x 1/16 at 128 BPM, hits on steps 1/4/7 of each chord, gate 60%, first hit accented. Level ~-25 dB RMS, peak 0.44 (Rolling Lead 08: -25 dB, 0.33 in the same headless test).
 - Added by hand to index.html: if Keys are regenerated with tools/dub_patches.py on the Mac, add it there too.
 - v2 (same day, user: "good, but doesn't sound like Xpander" -> "darker / more filtered"): VCF 1.4 kHz -> 500 Hz, Res 2.6 -> 3, Env +1.3 -> +0.8 oct (5 ms / 0.4 s / 0.3), Kybd 0.4 -> 0.3, LFO depth 1100 -> 1800 cents (sweep tops out ~1.4 kHz), osc levels 62/62/50%, delay tone 4 -> 2.5 kHz, reverb damping 6.5 -> 4.5 kHz. Demo level ~-24.5 dB RMS, peak 0.52. v1 is commit aef2f79.
+
+## Fix: REC with CHORDS on recorded single notes (2026-11-14)
+- `seqRecNote` wrote only the pressed key into the step (`n:[midi]`), and steps with fixed notes play exactly those notes, so a chord played with CHORDS on came back as one note. It now writes `getNotes(midi)` (the chord actually heard; still the single key when the arpeggiator is on). Notes on the same step in the same pass still merge (max 8). Checked headless: E♭ key with Chords/Triad in G minor now records [63,67,70] (was [63]).
+- Patterns recorded before this fix still hold single notes; re-record them.
