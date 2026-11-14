@@ -568,6 +568,7 @@
       <span class="seqoct" title="Shift the whole pattern one step earlier or later (it wraps round), to move its starting point. To start on one particular step, tap its note name and choose START HERE."><button id="seqShL">&#9664;</button><small>SHIFT</small><button id="seqShR">&#9654;</button></span>
       <button id="seqRnd" title="A new pattern that follows music theory: a chord progression in the current scale on an even, syncopated rhythm. With Chord mode off it writes a melody.">RANDOM</button>
       <button id="seqClr" title="Clear all steps">CLEAR</button>
+      <button id="seqMidiIn" title="Import a MIDI file (.mid) into the sequencer: notes and chords land on the steps, note lengths become holds, the file's tempo is used. You can also drop a .mid file on the page.">MIDI IN</button><input type="file" id="seqMidiFile" hidden>
       <button id="seqUndo" disabled title="Undo the last change (Ctrl/Cmd+Z)">UNDO</button>
       <button id="seqEdit" title="Keyboard step edit (Tab): arrows move, piano keys write notes, Enter = off / on / accent, Backspace clears, / = suggestions, Esc leaves">EDIT (TAB)</button>
       <span class="seqhint">Click a step&rsquo;s bar for harmonic suggestions &middot; drag it for pitch &middot; pad: off / on / accent &middot; <b>Tab</b>: type steps from the keyboard or a MIDI keyboard</span>
@@ -4187,6 +4188,99 @@ seqEl.swing.oninput=()=>{ seq.swing=+seqEl.swing.value; seqSave(); };
 document.getElementById('seqOctUp').onclick=function(){ seq.oct=Math.min(2,seq.oct+1); seqSync(); seqSave(); this.blur(); };
 document.getElementById('seqOctDn').onclick=function(){ seq.oct=Math.max(-2,seq.oct-1); seqSync(); seqSave(); this.blur(); };
 document.getElementById('seqClr').onclick=function(){ seq.steps.forEach(x=>{ x.s=0; x.d=0; }); seqDraw(); seqSave(); this.blur(); };
+// ---- MIDI file import (MIDI IN button, or drop a .mid on the page) ----
+// Reads a Standard MIDI File (type 0 or 1), takes every note (drums on channel 10 are skipped when there is anything else), and writes it into the steps:
+// notes starting together become one step's exact chord (up to 8), a note's length becomes HOLD steps, loud notes (velocity 110+) become accents,
+// the file's first tempo sets the BPM. The pattern starts on the bar of the first note. Rate: the coarsest of 1/4, 1/8, 1/16 that keeps every note
+// on its own step (off-grid playing is rounded to 1/16); longer files are cut to the first 64 steps. UNDO brings back the old pattern.
+function midiFileParse(buf){
+  const b=new Uint8Array(buf); let p=0;
+  const str=n=>{ let s=''; for(let k=0;k<n&&p+k<b.length;k++)s+=String.fromCharCode(b[p+k]); p+=n; return s; };
+  const u32=()=>{ const v=((b[p]<<24)|(b[p+1]<<16)|(b[p+2]<<8)|b[p+3])>>>0; p+=4; return v; }, u16=()=>{ const v=(b[p]<<8)|b[p+1]; p+=2; return v; };
+  const vlq=()=>{ let v=0; for(let k=0;k<4&&p<b.length;k++){ const c=b[p++]; v=v*128+(c&127); if(!(c&128))break; } return v; };
+  if(b.length<14||str(4)!=='MThd')throw new Error('That is not a MIDI file.');
+  const hl=u32(); u16(); const ntr=u16(), div=u16(); p=8+hl;
+  if(div&0x8000)throw new Error('This MIDI file uses SMPTE timing, which is not supported.');
+  if(!div)throw new Error('This MIDI file has no timing.');
+  const notes=[], tempos=[]; let ts=null;
+  for(let tr=0;tr<Math.max(ntr,1)&&p+8<=b.length;){
+    const id=str(4), len=u32(), end=Math.min(b.length,p+len);
+    if(id!=='MTrk'){ p=end; continue; }
+    tr++; let t=0, run=0; const open=new Map();
+    while(p<end){
+      t+=vlq(); if(p>=end)break;
+      let st=b[p];
+      if(st&0x80){ p++; if(st<0xF0)run=st; }else{ if(!run)break; st=run; }
+      if(st===0xFF){ const type=b[p++], l=vlq(); if(type===0x51&&l===3)tempos.push({t,us:(b[p]<<16)|(b[p+1]<<8)|b[p+2]}); if(type===0x58&&l>=2&&!ts)ts={n:b[p],d:1<<b[p+1]}; if(type===0x2F){ p=end; break; } p+=l; continue; }
+      if(st===0xF0||st===0xF7){ p+=vlq(); continue; }
+      if(st>=0xF0)continue;
+      const hi=st&0xF0, ch=st&15;
+      if(hi===0xC0||hi===0xD0){ p++; continue; }
+      const d1=b[p++]&127, d2=b[p++]&127, key=ch*128+d1;
+      if(hi===0x90&&d2>0){ if(!open.has(key))open.set(key,[]); open.get(key).push({t,vel:d2}); }
+      else if(hi===0x80||hi===0x90){ const q=open.get(key); if(q&&q.length){ const on=q.shift(); notes.push({t:on.t,dur:t-on.t,m:d1,vel:on.vel,ch}); } }
+    }
+    open.forEach((q,key)=>q.forEach(on=>notes.push({t:on.t,dur:Math.max(0,t-on.t),m:key%128,vel:on.vel,ch:key>>7})));      // notes never let go: they end with the track
+    p=end;
+  }
+  tempos.sort((a,c)=>a.t-c.t);
+  return {div,notes,tempo:tempos.length?tempos[0].us:null,ts};
+}
+function seqImportMidi(buf){
+  const f=midiFileParse(buf), q=f.div;
+  let notes=f.notes.filter(n=>n.ch!==9); if(!notes.length)notes=f.notes;
+  if(!notes.length)throw new Error('No notes found in this MIDI file.');
+  const barT=q*4*(f.ts&&f.ts.n&&f.ts.d?f.ts.n/f.ts.d:1);
+  const t0=Math.floor(Math.min(...notes.map(n=>n.t))/barT)*barT;      // start on the bar line of the first note
+  notes=notes.map(n=>Object.assign({},n,{t:n.t-t0}));
+  const endT=Math.max(...notes.map(n=>n.t+Math.max(n.dur,1))), tol=q*.07;
+  const RATES=[['1/4',1],['1/8',.5],['1/16',.25]];
+  const plan=RATES.map(([r,rb])=>{ const stepT=q*rb, barSteps=Math.round(4/rb);
+    return {r,rb,stepT,len:Math.max(1,Math.ceil(endT/(q*4)))*barSteps,exact:notes.every(n=>Math.abs(n.t/stepT-Math.round(n.t/stepT))*stepT<=tol)}; });
+  const pick=plan.find(x=>x.exact)||plan[2], cut=pick.len>SEQ_STEPS;      // too long: keep the timing and cut it, rather than squash notes together
+  const len=Math.min(pick.len,SEQ_STEPS), steps=Array.from({length:SEQ_STEPS},()=>({s:0,d:0})), at=new Map();
+  notes.forEach(n=>{ const i=Math.round(n.t/pick.stepT); if(i<0||i>=len)return; if(!at.has(i))at.set(i,[]); at.get(i).push(n); });
+  const idx=[...at.keys()].sort((a,c)=>a-c), allLoud=notes.every(n=>n.vel>=110), shortDur=[];
+  idx.forEach((i,k)=>{
+    const g=at.get(i), byKey=new Map();
+    g.forEach(n=>{ const o=byKey.get(n.m); if(!o||n.vel>o.vel||n.dur>o.dur)byKey.set(n.m,{vel:Math.max(n.vel,o?o.vel:0),dur:Math.max(n.dur,o?o.dur:0)}); });
+    let ms=[...byKey.keys()];
+    if(ms.length>8)ms=ms.sort((a,c)=>byKey.get(c).vel-byKey.get(a).vel).slice(0,8);      // more than 8 at once: keep the loudest 8
+    ms.sort((a,c)=>a-c);
+    const vel=Math.max(...ms.map(m=>byKey.get(m).vel)), dur=Math.max(...ms.map(m=>byKey.get(m).dur))/pick.stepT;
+    const gap=(k+1<idx.length?idx[k+1]:len)-i;      // a hold never runs into the next chord
+    const l=clamp(Math.round(dur),1,Math.min(16,gap));
+    if(l===1)shortDur.push(dur);
+    const st={s:vel>=110&&!allLoud?2:1,d:0,n:ms}; if(l>1)st.l=l; steps[i]=st;
+  });
+  shortDur.sort((a,c)=>a-c);
+  const gate=shortDur.length?clamp(shortDur[Math.floor(shortDur.length/2)],.1,1):.9;
+  if(![...seqEl.len.options].some(o=>+o.value===len)){      // e.g. 40 or 56 steps: add it to the Steps menu
+    const o=document.createElement('option'); o.textContent=len;
+    const after=[...seqEl.len.options].find(x=>+x.value>len); seqEl.len.insertBefore(o,after||null);
+  }
+  seqApply({steps,len,rate:pick.r,gate,swing:50,oct:0}); seq.page=0; seqDraw();
+  let bpm=null; if(f.tempo){ bpm=Math.round(60e6/f.tempo*10)/10; setBpm(bpm); }
+  return {len,rate:pick.r,steps:idx.length,cut,bpm};
+}
+const seqMidiToast=msg=>{
+  let el=document.getElementById('seqMidiMsg');
+  if(!el){ el=document.createElement('div'); el.id='seqMidiMsg'; el.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#111;color:#eee;border:1px solid #444;border-radius:6px;padding:10px 16px;font:13px/1.4 system-ui,sans-serif;max-width:90vw;text-align:center;box-shadow:0 4px 16px #0008;pointer-events:none;transition:opacity .4s'; document.body.appendChild(el); }
+  el.textContent=msg; el.style.opacity='1'; clearTimeout(el._t); el._t=setTimeout(()=>el.style.opacity='0',4500);
+};
+function seqMidiLoad(file){
+  if(!file)return;
+  file.arrayBuffer().then(buf=>{
+    const r=seqImportMidi(buf);
+    seqMidiToast('Imported '+file.name+': '+r.steps+' step'+(r.steps===1?'':'s')+' with notes, '+r.len+' × '+r.rate+(r.bpm?' at '+r.bpm+' BPM':'')+(r.cut?' (cut to the first 64 steps)':'')+'. UNDO to go back.');
+  }).catch(e=>seqMidiToast('Could not import '+file.name+': '+(e&&e.message||e)));
+}
+const seqMidiFile=document.getElementById('seqMidiFile');
+document.getElementById('seqMidiIn').onclick=function(){ seqMidiFile.value=''; seqMidiFile.click(); this.blur(); };
+seqMidiFile.onchange=()=>seqMidiLoad(seqMidiFile.files[0]);
+const isMidiName=f=>f&&/\.(mid|midi|smf|kar)$/i.test(f.name);
+window.addEventListener('dragover',e=>{ const it=e.dataTransfer&&e.dataTransfer.items; if(it&&[...it].some(x=>x.kind==='file')){ e.preventDefault(); e.dataTransfer.dropEffect='copy'; } });
+window.addEventListener('drop',e=>{ const fs=e.dataTransfer&&[...e.dataTransfer.files], f=fs&&fs.find(isMidiName); if(!fs||!fs.length)return; e.preventDefault(); if(f)seqMidiLoad(f); else seqMidiToast('Drop a MIDI file (.mid) to import it into the sequencer.'); });
 // Transpose: every step moves one scale degree (or one semitone in a chromatic mode) up or down, kept inside the sequencer's range. Off steps move too, so turning one on later fits the melody.
 // Move one MIDI note k steps: in a scale mode by scale degrees (so chords stay in key), otherwise by semitones. A note outside the scale snaps to the nearest scale note below first.
 function shiftNote(m,k){
