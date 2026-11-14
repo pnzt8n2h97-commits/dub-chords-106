@@ -260,3 +260,7 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - Everything from this day was checked by measurement in headless Chromium, nothing by ear. The owner's first report on Tape ("can't hear the difference on my phone") led to the stronger tuning; no report yet on that or on the time stretch.
 - Open items, owner decisions and follow-ups are in IDEAS.md under "From the 14 November 2026 session". Start there next session.
 - Mac app, Linux app and the AU/VST plugin do not have any of this day's sound changes until they are rebuilt.
+
+## Logo on the phone view (2026-11-14)
+The phone layout's first screen had no name on it (the header logo sat below the keys, plain white). Now `.pbrand` (first child of `.seqtop`): "DUB CHORDS 106" in italics with the four-colour stripe under it, beside the Demo menu. It takes no extra row: the word "Demo" is hidden on phone / Simple view (`.phone .seqtop>.seqdemo{font-size:0}`) and the menu fills the rest of the row. `.phone header .logo` is hidden so the name isn't shown twice. Hidden in the shrunk (compact) pinned bar and in Full view (which keeps its header logo).
+Tested (headless Chromium): iPhone 13 and iPhone SE sizes, scrolled (compact bar), Simple view on a computer, Full view and switching Full -> Simple in place; sequencer height unchanged (608 px on iPhone 13); no page errors. Not tested on a real iPhone.

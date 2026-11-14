@@ -129,6 +129,13 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .seqpages button.on{color:#fff;background:var(--orange);border-color:var(--orange)}
   .seqpages button.play{box-shadow:inset 0 -3px 0 #fff8}
   .phone .seq.compact .seqtop>.seqdemo{display:flex}
+  /* phone / Simple view: the logo with its four-colour stripe sits beside the Demo menu (the "Demo" word makes room for it), so the first screen shows whose synth this is without using another row */
+  .pbrand{display:none}
+  .phone .pbrand{display:inline-flex;flex-direction:column;justify-content:center;gap:4px;flex:none;font:italic 800 14px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.09em;white-space:nowrap;color:var(--fg)}
+  .pbrand i{display:block;height:5px;border-radius:1px;background:linear-gradient(90deg,#f2b632 0 25%,var(--orange) 25% 50%,var(--red) 50% 75%,var(--blue) 75%)}
+  .phone .seqtop>.seqdemo{font-size:0;gap:0;flex:1 1 120px;min-width:0}
+  .phone .seqtop>.seqdemo select{width:100%;min-width:0}
+  .phone header .logo{display:none}
   .phone .seq.compact .seqtop>.seqpages.show{display:inline-flex}
   .sstep{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0}
   .sstep.off{opacity:.38}
@@ -571,6 +578,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
  <div class="body">
   <div class="seq" id="seq">
     <div class="seqtop">
+      <span class="pbrand" aria-label="Dub Chords 106">DUB CHORDS 106<i></i></span>
       <label class="seqdemo" title="Demos: each one loads its own pattern, tempo, sound and effects. Edits are live only; the demos themselves never change.">Demo<select id="demoSel"></select></label>
       <button id="seqPlay" class="led seqplay" title="Start / stop the sequence (starts on the next bar line)">PLAY</button>
       <button id="seqRec" class="led seqrec" title="Record into the sequencer: while it plays, notes and chords you play on the keyboard are written into the nearest step. Press again to stop recording.">REC</button>

@@ -18,7 +18,7 @@ Every Claude session starts with no memory of earlier sessions. This file and HA
 - **Looper** (saved in IndexedDB, sequencer snaps to it). **The loop follows the tempo: time stretch at the same pitch** (`lpStretch` WSOLA, `lpTempo`, `lpFollow`); originals are kept per layer.
 - **MIDI:** input with device/channel pickers, CC learn/map, clock sync, controller templates (Akai MPK/MPC, Arturia, Novation, Korg, M-Audio, NI, Alesis, Nektar, M-VAVE, Vestax VCI-400) with lights/hellos, quick auto-map.
 - **Hardware views:** Juno view + Send to Juno 106 (SysEx, untested on hardware), DeepMind view (NRPN).
-- **Layouts:** Full view, Simple view, phone layout (pinned sequencer), PWA, full screen.
+- **Layouts:** Full view, Simple view, phone layout (pinned sequencer), PWA, full screen **Phone / Simple view show the logo with the colour stripe beside the Demo menu** (`.pbrand`); Instagram link `#igLink`.
 - **Backup/sync:** one JSON bundle (patches + pattern + MIDI map); Mac app syncs via iCloud Drive folder.
 - **Other apps:** Mac (Electron) app in `desktop/` (rebuild to get web changes); **Linux app** from the same code (`npm run dist:linux` in `desktop/` -> AppImage, x64; backups go to ~/Documents/Dub Chords); AU/VST plugin (separate local repo).
 - **Link preview + analytics:** og/twitter meta tags with `icons/og.png` (1200x630), meta description; Vercel Web Analytics script (web only, skipped in Electron/file://).
