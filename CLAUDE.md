@@ -15,7 +15,7 @@ Every Claude session starts with no memory of earlier sessions. This file and HA
 - **Effects:** dual chorus, dub delay (throw, modes Mono / Stereo / Ping-pong / **Tape**), reverb, flanger/phaser, sidechain, safety limiter.
 - **Sequencer:** up to 64 steps, rate/gate/swing/oct, accents, HOLD steps, exact chords per step, TRANSPOSE, SHIFT, RANDOM (theory-based), harmonic suggestions, keyboard/MIDI step EDIT (Tab), REC into steps (records the heard chord), START HERE, UNDO (everything, Ctrl/Cmd+Z), **MIDI IN: import .mid files** (button or drop).
 - **Recording/export:** **REC (4–32 bars) saves a 24-bit WAV AND a .mid** (`encodeMidi`, the recMid button). PACK = sample pack (WAVs + SFZ zip). CLIP = 10 s video for Instagram. SHARE = link with the patch + pattern (`#p=`).
-- **Looper** (saved in IndexedDB, sequencer snaps to it).
+- **Looper** (saved in IndexedDB, sequencer snaps to it). **The loop follows the tempo: time stretch at the same pitch** (`lpStretch` WSOLA, `lpTempo`, `lpFollow`); originals are kept per layer.
 - **MIDI:** input with device/channel pickers, CC learn/map, clock sync, controller templates (Akai MPK/MPC, Arturia, Novation, Korg, M-Audio, NI, Alesis, Nektar, M-VAVE, Vestax VCI-400) with lights/hellos, quick auto-map.
 - **Hardware views:** Juno view + Send to Juno 106 (SysEx, untested on hardware), DeepMind view (NRPN).
 - **Layouts:** Full view, Simple view, phone layout (pinned sequencer), PWA, full screen.
