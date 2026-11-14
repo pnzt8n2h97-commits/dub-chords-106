@@ -792,7 +792,7 @@ const SECTIONS = [
     {k:'chDepth',label:'Depth',min:.3,max:2.2,step:.01,v:1,fmt:v=>v.toFixed(2)+'x',on:()=>updChorus()},
     {k:'chRate',label:'Rate',min:.4,max:2.5,step:.01,v:1,fmt:v=>v.toFixed(2)+'x',on:()=>updChorus()}]],
   ['Dub delay','d',[
-    {k:'dMode',label:'Mode',t:'sel',opts:['Mono','Stereo','Ping-pong'],v:'Ping-pong',on:()=>updDelay()},
+    {k:'dMode',label:'Mode',t:'sel',opts:['Mono','Stereo','Ping-pong','Tape'],v:'Ping-pong',on:()=>updDelay()},
     {k:'div',label:'Time L',t:'sel',opts:Object.keys(DIVS),v:'Dotted 1/8',on:()=>updDelay()},
     {k:'divR',label:'Time R',t:'sel',opts:['= L',...Object.keys(DIVS)],v:'= L',on:()=>updDelay()},
     {k:'bpm',label:'Tempo',min:40,max:200,step:1,v:124,fmt:v=>Math.round(v)+'bpm',on:()=>updDelay()},
@@ -2613,16 +2613,25 @@ function ensureAudio(){
 
   // stereo delay: two delay lines (L/R), each with tone filters, self-feedback and cross-feedback.
   // Mono = left line only, centred. Stereo = independent L/R times. Ping-pong = echoes bounce L -> R -> L.
+  // Tape = Mono routing through a tape path: every pass is soft-clipped (tanh) and loses some top, the delay time wobbles (wow + flutter),
+  // and when high Feedbk makes the echoes run away the soft clip holds them at a steady level instead of letting them grow.
+  // In the other modes the tape path and the wobble are at gain 0 and the clean path at 1, so they sound exactly as before.
+  const tapeCurve=new Float32Array(2049); for(let i=0;i<2049;i++){ const x=i/1024-1; tapeCurve[i]=Math.tanh(TAPE_DRIVE*x)/TAPE_DRIVE; }
   n.dSend=ctx.createGain(); n.dOut=ctx.createGain();
   n.post.connect(n.dSend);
   n.dSide=[0,1].map(()=>{
     const inG=ctx.createGain(), del=ctx.createDelay(5), lp=ctx.createBiquadFilter(), hp=ctx.createBiquadFilter();
     lp.type='lowpass'; hp.type='highpass'; hp.frequency.value=180;
     const self=ctx.createGain(), cross=ctx.createGain(), out=ctx.createGain(), pan=ctx.createStereoPanner();
+    const clean=ctx.createGain(), sat=ctx.createWaveShaper(), wear=ctx.createBiquadFilter(), tape=ctx.createGain(), sum=ctx.createGain(), wob=ctx.createGain();
+    sat.curve=tapeCurve; sat.oversample='2x'; wear.type='highshelf'; wear.frequency.value=2800; wear.gain.value=-2.5; tape.gain.value=0; wob.gain.value=0;
     n.dSend.connect(inG); inG.connect(del); del.connect(lp); lp.connect(hp);
-    hp.connect(self); hp.connect(cross); hp.connect(out); out.connect(pan); pan.connect(n.dOut);
-    return {inG,del,lp,hp,self,cross,out,pan};
+    hp.connect(clean); clean.connect(sum); hp.connect(sat); sat.connect(wear); wear.connect(tape); tape.connect(sum);
+    sum.connect(self); sum.connect(cross); sum.connect(out); out.connect(pan); pan.connect(n.dOut);
+    wob.connect(del.delayTime);                                   // wow + flutter, in seconds; 0 unless Tape
+    return {inG,del,lp,hp,self,cross,out,pan,clean,tape,wob};
   });
+  n.dWow=TAPE_WOW.map(([hz,sec])=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=hz; g.gain.value=sec; o.connect(g); n.dSide.forEach(sd=>g.connect(sd.wob)); o.start(); return o; });
   { const [L,R]=n.dSide; L.self.connect(L.del); R.self.connect(R.del); L.cross.connect(R.del); R.cross.connect(L.del); }
   n.dOut.connect(n.master);
 
@@ -2718,6 +2727,8 @@ function fxFlush(){
   const r=nodes.rOut.gain; r.cancelScheduledValues(t); r.setValueAtTime(r.value,t); r.linearRampToValueAtTime(0,t+.02); r.setValueAtTime(0,t+.07); r.linearRampToValueAtTime(.8,t+.16);
   clearTimeout(fxIRTimer); fxIRTimer=setTimeout(()=>{ try{ makeIR(); }catch(e){} },35);
 }
+// Tape delay mode: soft-clip drive (ceiling = 1/drive), feedback scale (1: the loop filters already peak about +2 dB at the Tone frequency, so Feedbk above ~0.8 runs away, as in the other modes, but here the soft clip holds it) and the wobble oscillators [Hz, seconds of delay-time swing]
+const TAPE_DRIVE=5, TAPE_FB=1, TAPE_WOW=[[.43,.0010],[.97,.0003],[6.3,.00002]];
 function updDelay(instant){
   if(!ctx)return;
   updFlanger();
@@ -2725,13 +2736,14 @@ function updDelay(instant){
   const tl=clamp(60/P.bpm*DIVS[P.div],.01,4.9);
   const tr=clamp(60/P.bpm*DIVS[P.divR==='= L'?P.div:P.divR],.01,4.9);
   const fb=ctx.currentTime<fxCutUntil?0:throwing?Math.max(P.dFb,.88):P.dFb, mode=P.dMode, w=P.dWidth;      // fb is 0 while fxFlush() is letting the old echoes drain
-  const [L,R]=nodes.dSide;
+  const [L,R]=nodes.dSide, isTape=mode==='Tape';
+  nodes.dSide.forEach(sd=>{ sd.clean.gain.setTargetAtTime(isTape?0:1,now,.02); sd.tape.gain.setTargetAtTime(isTape?1:0,now,.02); sd.wob.gain.setTargetAtTime(isTape?1:0,now,.3); });
   // slow glide on time changes = tape-style pitch wobble
   L.del.delayTime.setTargetAtTime(tl,now,tc);
   R.del.delayTime.setTargetAtTime(mode==='Ping-pong'?tl:clamp(tr+(mode==='Stereo'?(P.dSpread||0)/1000:0),.01,4.95),now,tc);   // R offset: a few ms later on the right, so equal times still sound wide
   const set=(node,v)=>node.gain.setTargetAtTime(v,now,g);
-  if(mode==='Mono'){
-    set(L.inG,1); set(R.inG,0); set(L.self,fb); set(R.self,0); set(L.cross,0); set(R.cross,0);
+  if(mode==='Mono'||isTape){
+    set(L.inG,1); set(R.inG,0); set(L.self,isTape?fb*TAPE_FB:fb); set(R.self,0); set(L.cross,0); set(R.cross,0);
     set(L.out,1); set(R.out,0); L.pan.pan.setTargetAtTime(0,now,g); R.pan.pan.setTargetAtTime(0,now,g);
   } else if(mode==='Stereo'){
     set(L.inG,1); set(R.inG,1); set(L.self,fb); set(R.self,fb); set(L.cross,0); set(R.cross,0);
@@ -4696,7 +4708,7 @@ jrow.append(jstripe,jmain);
     jbtns(c,'',['I','II'].map(n=>({t:n,set:()=>{ const a=has('I')!==(n==='I'), b=has('II')!==(n==='II'); setters.chMode(a&&b?'I+II':a?'I':b?'II':'Off'); updChorus(); },on:()=>has(n)}))); } }
 // one on/off per effect: Off sets the send to 0 and remembers it; On brings back that value, or the patch's own, or a modest default
 function jfx_(c,k,label){ jbtns(c,'',[{t:label,txt:()=>label.toUpperCase()+(P[k]>0?' ON':' OFF'),set:()=>{ if(P[k]>0){jfxMem[k]=P[k];setters[k](0)} else setters[k](jfxMem[k]||(juno.base&&juno.base[k])||.3); DEFS[k].on&&DEFS[k].on(); },on:()=>P[k]>0}],'jfxb'); c.top.prepend(c.row.lastChild); }
-{ let c=jsec('Delay',jmain); c.row.parentNode.classList.add('jx'); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
+{ let c=jsec('Delay',jmain); c.row.parentNode.classList.add('jx'); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong','Tape']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
   jsl(c,['dFb','Feedbk'],['dTone','Tone'],['dMix','Send'],['dWidth','Width']); jfx_(c,'dMix','Delay');
   c=jsec('Reverb',jmain); c.row.parentNode.classList.add('jx'); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); jfx_(c,'rMix','Reverb'); }
 jrow.addEventListener('input',e=>{ if(e.target.tagName!=='SELECT')junoSync(); });   // not for a dropdown: its 'input' event comes BEFORE 'change', and re-reading P then put the old choice back (delay mode / times never changed)
@@ -4909,7 +4921,7 @@ const dmMain=document.createElement('div'); dmMain.className='jpanel jdm'; jrow.
   c=jsec('VCA',dmMain); jsl(c,['vol','Level']); jbtns(c,'',['Env','Gate'].map(v=>({t:v,set:()=>setters.vcaMode(v),on:()=>P.vcaMode===v})));
   c=jsec('Chorus',dmMain); { const has=n=>P.chMode==='I+II'||P.chMode===n;
     jbtns(c,'',['I','II'].map(n=>({t:n,set:()=>{ const a=has('I')!==(n==='I'), b=has('II')!==(n==='II'); setters.chMode(a&&b?'I+II':a?'I':b?'II':'Off'); updChorus(); },on:()=>has(n)}))); }
-  c=jsec('Delay',dmMain); c.row.parentNode.classList.add('jx'); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
+  c=jsec('Delay',dmMain); c.row.parentNode.classList.add('jx'); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong','Tape']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
   jsl(c,['dFb','Feedbk'],['dTone','Tone'],['dMix','Send'],['dWidth','Width']); jfx_(c,'dMix','Delay');
   c=jsec('Reverb',dmMain); c.row.parentNode.classList.add('jx'); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); jfx_(c,'rMix','Reverb'); }
 // One link panel serves both synths: the labels follow the open view

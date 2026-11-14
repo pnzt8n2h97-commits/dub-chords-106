@@ -12,7 +12,7 @@ Every Claude session starts with no memory of earlier sessions. This file and HA
 ## What already exists (one line each — keep this list up to date)
 - **Sound:** 3 osc + sub + noise, PWM, Juno 24 dB filter (AudioWorklet), filter/amp ADSR, HPF, Poly 1/2/Unison, portamento, chords (scale-aware), strum, arp + groove maker, Drift NOT built (IDEAS.md).
 - **Patches:** ~319 in tabs (Presets incl. Exclusive, Dub Stabs, Dub Pads, BASS, KEYS, Organs, MOTION incl. Envelope Maniac), USER patches, AUTO preview, Demo menu (pattern + tempo + sound per demo).
-- **Effects:** dual chorus, dub delay (throw, ping-pong, modes), reverb, flanger/phaser, sidechain, safety limiter.
+- **Effects:** dual chorus, dub delay (throw, modes Mono / Stereo / Ping-pong / **Tape**), reverb, flanger/phaser, sidechain, safety limiter.
 - **Sequencer:** up to 64 steps, rate/gate/swing/oct, accents, HOLD steps, exact chords per step, TRANSPOSE, SHIFT, RANDOM (theory-based), harmonic suggestions, keyboard/MIDI step EDIT (Tab), REC into steps (records the heard chord), START HERE, UNDO (everything, Ctrl/Cmd+Z), **MIDI IN: import .mid files** (button or drop).
 - **Recording/export:** **REC (4–32 bars) saves a 24-bit WAV AND a .mid** (`encodeMidi`, the recMid button). PACK = sample pack (WAVs + SFZ zip). CLIP = 10 s video for Instagram. SHARE = link with the patch + pattern (`#p=`).
 - **Looper** (saved in IndexedDB, sequencer snaps to it).
@@ -22,4 +22,4 @@ Every Claude session starts with no memory of earlier sessions. This file and HA
 - **Backup/sync:** one JSON bundle (patches + pattern + MIDI map); Mac app syncs via iCloud Drive folder.
 - **Other apps:** Mac (Electron) app in `desktop/` (rebuild to get web changes); **Linux app** from the same code (`npm run dist:linux` in `desktop/` -> AppImage, x64; backups go to ~/Documents/Dub Chords); AU/VST plugin (separate local repo).
 - **Link preview + analytics:** og/twitter meta tags with `icons/og.png` (1200x630), meta description; Vercel Web Analytics script (web only, skipped in Electron/file://).
-- **Not built yet:** see IDEAS.md (Drift, Poly-mod, chord-label fixes, MPC .xpm export, Tape delay mode).
+- **Not built yet:** see IDEAS.md (Drift, Poly-mod, chord-label fixes, MPC .xpm export).
