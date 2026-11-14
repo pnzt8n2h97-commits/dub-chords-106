@@ -164,3 +164,10 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - **Phone bug (user's iPhone Safari):** works in Instagram's browser, not Safari; headless iPhone emulation could not reproduce it. Likely stale Safari site data (cleared via Settings > Apps > Safari > Advanced > Website Data). Not confirmed fixed; ask the user.
 - Not done: Mac app (desktop/dist) rebuilt at c15db9b's page only, not at ba8f857; the plugin copy of these changes is local only (~/Desktop/dub-chords-plugin, uncommitted, AU installed + auval PASS, not heard in GarageBand).
 - Backups: ~/Desktop/dub-chords-backup-2026-11-14-end-web and -plugin.
+
+## Session 2026-11-13 late (all live on both Vercel projects, pushed)
+- Fix: loading a non-drum demo while a "(synth)" drum was picked left the drum on, so every key played one note (demo loader now checks `drumPatch` too).
+- `drum-samples.js` had never been deployed: sample drums (rides etc.) were silent and the service worker install failed (possible cause of the iPhone Safari problem, unconfirmed). Now in the deploy file list; SW cache bumped to v3.
+- The 8 "(voice)" rides rebuilt from the ringing partials measured in the ride recordings (each partial = 2 slightly detuned sines; short noise only for the stick hit). Old ones sustained on filtered noise. Backup of the page before: ~/Desktop/dub-chords-index.html.bak-2026-11-13-before-ride-rebuild.
+- Plugin (local repo, commit d40a946, not pushed): tone cap 4 -> 32, chain cap 12 -> 44 so it plays the new rides; AU installed, auval PASS, matches web within ~1-3 dB (DrumVoiceTest). Mac app rebuilt.
+- Not heard yet: ask how the rides sound, and whether iPhone Safari works now.
