@@ -178,3 +178,8 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - Backup of the page before: ~/Desktop/dub-chords-backup-2026-11-14-before-liveview.html
 ## Instagram link (2026-11-14)
 `#igLink` (@dubchords106 → instagram.com/dubchords106) sits after the logo in the header on computers; on phones the PHONE branch moves it beside CLIP so it can be seen.
+
+## Dark Rounded Keyboard (2026-11-14)
+- New Keys-tab patch after Electric Grand (`DUB_KEYS['Dark Rounded Keyboard']`), from the user's written spec: one 8' saw, VCF 600 Hz at middle C with full keyboard tracking, Res 1.0, Env +0.3 oct, one shared ADSR 3 ms / 0.5 s / 0.55 / 1.2 s, no chorus, HPF Flat; delay 1/8 stereo, 12% fb, 6% send, 250 Hz-3 kHz; reverb 1.2 s, 20 ms pre-delay, 5 kHz damp, 9% send.
+- Spec said cutoff 2/10; on our (estimated) Juno curve that is ~40 Hz, so 600 Hz was chosen by measurement (300 Hz was muffled). Level ~-23 dB RMS on a 7th chord, peak 0.19.
+- Added by hand to index.html: if Keys are regenerated with tools/dub_patches.py on the Mac, add it there too or it will be lost.
