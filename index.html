@@ -1895,7 +1895,7 @@ const DUB_MOTION={
 };
 // Dub Stabs list, newest first: the reggae / dub keyboard stabs, then the pluck-family additions (Moss Pluck...), then the rest in their old order (DUB_STABS itself keeps its order: its first entry is the start-up stab)
 // Hand-added stab (not in tools/dub_patches.py, so it sits outside the generated block): reggae skank through the Tape delay. First in the Dub Stabs list.
-DUB_STABS['Tape Skank']={o1w:'square',o2w:'triangle',o3w:'sawtooth',o1o:0,o2o:1,o3o:0,o1d:-6,o2d:5,o3d:0,o1l:0.6,o2l:0.4,o3l:0.14,pw:0.5,pwMod:0.15,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.03,hpf:120,fc:1300,fq:1.2,fkey:0.5,famt:0.9,fA:0.003,fD:0.16,fS:0.1,fR:0.12,aA:0.003,aD:1.5,aS:0.35,aR:0.09,vcaMode:'Env',chMode:'I',chMix:0.4,chDepth:1,chRate:1,dMode:'Tape',div:'Dotted 1/8',divR:'= L',dFb:0.66,dHp:220,dTone:1900,dMix:0.38,dWidth:0.8,rSize:1.6,rDamp:3500,rMix:0.12,strum:0};
+DUB_STABS['Tape Skank']={o1w:'square',o2w:'triangle',o3w:'sawtooth',o1o:0,o2o:1,o3o:0,o1d:-6,o2d:5,o3d:0,o1l:0.6,o2l:0.4,o3l:0.14,pw:0.5,pwMod:0.15,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,subW:'square',subL:0.0,nzL:0.03,hpf:120,fc:1300,fq:1.2,fkey:0.5,famt:0.9,fA:0.003,fD:0.16,fS:0.1,fR:0.12,aA:0.003,aD:1.5,aS:0.35,aR:0.09,vcaMode:'Env',chMode:'I',chMix:0.4,chDepth:1,chRate:1,dMode:'Tape',div:'Dotted 1/8',divR:'= L',dFb:0.7,dHp:220,dTone:3400,dMix:0.4,dWidth:0.8,rSize:1.6,rDamp:3500,rMix:0.12,strum:0};
 const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'), o=r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; const l=[...o.filter(n=>/ Pluck$/.test(n)),...o.filter(n=>!/ Pluck$/.test(n))]; return ['Tape Skank',...l.filter(n=>n!=='Tape Skank')]; })();
 [[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel],[DUB_KEYS,keysSel],[DUB_MOTION,motSel]].forEach(([bank,sel])=>(bank===DUB_STABS?stabOrder:Object.keys(bank)).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
 dubSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_STABS[dubSel.value])); dubSel.blur(); };
@@ -2615,7 +2615,7 @@ function ensureAudio(){
 
   // stereo delay: two delay lines (L/R), each with tone filters, self-feedback and cross-feedback.
   // Mono = left line only, centred. Stereo = independent L/R times. Ping-pong = echoes bounce L -> R -> L.
-  // Tape = Mono routing through a tape path: every pass is soft-clipped (tanh) and loses some top, the delay time wobbles (wow + flutter),
+  // Tape = Mono routing through a tape path: every pass is soft-clipped (tanh) and loses top (low-pass 3 kHz) and bottom (high-pass 120 Hz), the delay time wobbles (wow + flutter),
   // and when high Feedbk makes the echoes run away the soft clip holds them at a steady level instead of letting them grow.
   // In the other modes the tape path and the wobble are at gain 0 and the clean path at 1, so they sound exactly as before.
   const tapeCurve=new Float32Array(2049); for(let i=0;i<2049;i++){ const x=i/1024-1; tapeCurve[i]=Math.tanh(TAPE_DRIVE*x)/TAPE_DRIVE; }
@@ -2625,10 +2625,10 @@ function ensureAudio(){
     const inG=ctx.createGain(), del=ctx.createDelay(5), lp=ctx.createBiquadFilter(), hp=ctx.createBiquadFilter();
     lp.type='lowpass'; hp.type='highpass'; hp.frequency.value=180;
     const self=ctx.createGain(), cross=ctx.createGain(), out=ctx.createGain(), pan=ctx.createStereoPanner();
-    const clean=ctx.createGain(), sat=ctx.createWaveShaper(), wear=ctx.createBiquadFilter(), tape=ctx.createGain(), sum=ctx.createGain(), wob=ctx.createGain();
-    sat.curve=tapeCurve; sat.oversample='2x'; wear.type='highshelf'; wear.frequency.value=2800; wear.gain.value=-2.5; tape.gain.value=0; wob.gain.value=0;
+    const clean=ctx.createGain(), sat=ctx.createWaveShaper(), wear=ctx.createBiquadFilter(), thin=ctx.createBiquadFilter(), tape=ctx.createGain(), sum=ctx.createGain(), wob=ctx.createGain();
+    sat.curve=tapeCurve; sat.oversample='2x'; wear.type='lowpass'; wear.frequency.value=3000; wear.Q.value=-3; thin.type='highpass'; thin.frequency.value=120; thin.Q.value=-3; tape.gain.value=0; wob.gain.value=0;   // Q -3 dB = no peak, so these two never add loop gain
     n.dSend.connect(inG); inG.connect(del); del.connect(lp); lp.connect(hp);
-    hp.connect(clean); clean.connect(sum); hp.connect(sat); sat.connect(wear); wear.connect(tape); tape.connect(sum);
+    hp.connect(clean); clean.connect(sum); hp.connect(sat); sat.connect(wear); wear.connect(thin); thin.connect(tape); tape.connect(sum);
     sum.connect(self); sum.connect(cross); sum.connect(out); out.connect(pan); pan.connect(n.dOut);
     wob.connect(del.delayTime);                                   // wow + flutter, in seconds; 0 unless Tape
     return {inG,del,lp,hp,self,cross,out,pan,clean,tape,wob};
@@ -2729,8 +2729,8 @@ function fxFlush(){
   const r=nodes.rOut.gain; r.cancelScheduledValues(t); r.setValueAtTime(r.value,t); r.linearRampToValueAtTime(0,t+.02); r.setValueAtTime(0,t+.07); r.linearRampToValueAtTime(.8,t+.16);
   clearTimeout(fxIRTimer); fxIRTimer=setTimeout(()=>{ try{ makeIR(); }catch(e){} },35);
 }
-// Tape delay mode: soft-clip drive (ceiling = 1/drive), feedback scale (1: the loop filters already peak about +2 dB at the Tone frequency, so Feedbk above ~0.8 runs away, as in the other modes, but here the soft clip holds it) and the wobble oscillators [Hz, seconds of delay-time swing]
-const TAPE_DRIVE=5, TAPE_FB=1, TAPE_WOW=[[.43,.0010],[.97,.0003],[6.3,.00002]];
+// Tape delay mode: soft-clip drive (ceiling = 1/drive), output make-up after the loop (the clip makes the echoes quieter), feedback scale (1: the loop filters already peak about +2 dB at the Tone frequency, so Feedbk above ~0.8 runs away, as in the other modes, but here the soft clip holds it) and the wobble oscillators [Hz, seconds of delay-time swing]
+const TAPE_DRIVE=9, TAPE_OUT=2.2, TAPE_FB=1, TAPE_WOW=[[.43,.0022],[1.1,.0006],[6.3,.00006]];
 function updDelay(instant){
   if(!ctx)return;
   updFlanger();
@@ -2746,7 +2746,7 @@ function updDelay(instant){
   const set=(node,v)=>node.gain.setTargetAtTime(v,now,g);
   if(mode==='Mono'||isTape){
     set(L.inG,1); set(R.inG,0); set(L.self,isTape?fb*TAPE_FB:fb); set(R.self,0); set(L.cross,0); set(R.cross,0);
-    set(L.out,1); set(R.out,0); L.pan.pan.setTargetAtTime(0,now,g); R.pan.pan.setTargetAtTime(0,now,g);
+    set(L.out,isTape?TAPE_OUT:1); set(R.out,0); L.pan.pan.setTargetAtTime(0,now,g); R.pan.pan.setTargetAtTime(0,now,g);
   } else if(mode==='Stereo'){
     set(L.inG,1); set(R.inG,1); set(L.self,fb); set(R.self,fb); set(L.cross,0); set(R.cross,0);
     set(L.out,.8); set(R.out,.8); L.pan.pan.setTargetAtTime(-w,now,g); R.pan.pan.setTargetAtTime(w,now,g);
