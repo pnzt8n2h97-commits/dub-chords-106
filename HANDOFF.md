@@ -189,3 +189,9 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - New demo in the Demo menu: the Keys tab's Dark Rounded Keyboard patch (JUNO_BASE + DUB_KEYS) at 123 BPM, 20 steps of 1/8 (ten beats), gate 80%, swing 0.
 - Chords (exact MIDI notes, all four on one trigger, every other 1/8): C 48 52 55 60 on steps 1/3/5, Dbmaj7 49 53 56 60 on 7/9/11, Cm/Eb 51 55 60 63 on 13/15/17/19. First hit of each chord accented.
 - The sequencer's Steps menu now also offers 20.
+
+## Resonant Motion Lead + Motion Lead 07 demo (2026-11-14)
+- Keys tab patch after Dark Rounded Keyboard (`DUB_KEYS['Resonant Motion Lead']`), from the user's spec: one 8' saw, HPF Flat, VCF 500 Hz, Res 3.2, Env +2.4 oct, Kybd 0.5, shared ADSR 2 ms / 0.32 s / 0.2 / 0.2 s, triangle LFO 0.2 Hz -> cutoff 72 cents, Chorus I, delay dotted 1/8 stereo 30% fb 22% send 250 Hz-4.5 kHz, reverb 1.8 s / 25 ms / 6 kHz damp / 10%.
+- Mapping: Res, Env, Kybd and LFO depth from the spec's x/10 on our Juno CC curves; the envelope uses the spec's time targets (the literal 4/10 decay would be 65 ms). The literal 4/10 cutoff is ~290 Hz; 500 Hz chosen (not yet heard by the user).
+- Demo "Motion Lead 07": single notes, 32 steps of 1/16 at 128 BPM, gate 65%, no accents, key E minor pentatonic. Optional fifth layer (+7 semitones) not added. Level ~-29 dB RMS, peak 0.29 (Dark Keys 06: -28 dB, 0.22).
+- Added by hand to index.html: if Keys are regenerated with tools/dub_patches.py on the Mac, add it there too.
