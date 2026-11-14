@@ -20,5 +20,5 @@ Every Claude session starts with no memory of earlier sessions. This file and HA
 - **Hardware views:** Juno view + Send to Juno 106 (SysEx, untested on hardware), DeepMind view (NRPN).
 - **Layouts:** Full view, Simple view, phone layout (pinned sequencer), PWA, full screen.
 - **Backup/sync:** one JSON bundle (patches + pattern + MIDI map); Mac app syncs via iCloud Drive folder.
-- **Other apps:** Mac (Electron) app in `desktop/` (rebuild to get web changes), AU/VST plugin (separate local repo).
+- **Other apps:** Mac (Electron) app in `desktop/` (rebuild to get web changes); **Linux app** from the same code (`npm run dist:linux` in `desktop/` -> AppImage, x64; backups go to ~/Documents/Dub Chords); AU/VST plugin (separate local repo).
 - **Not built yet:** see IDEAS.md (Drift, Poly-mod, chord-label fixes, MPC .xpm export, Tape delay mode).

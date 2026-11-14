@@ -5,17 +5,42 @@
   "description": "Juno-106 style dub-techno synth with arpeggiator and groove maker",
   "main": "main.js",
   "scripts": {
-    "sync": "cp ../index.html ../drum-samples.js app/",
+    "sync": "mkdir -p app && cp ../index.html ../drum-samples.js app/",
     "start": "npm run sync && electron .",
-    "dist": "npm run sync && electron-builder --mac --dir"
+    "dist": "npm run sync && electron-builder --mac --dir",
+    "dist:linux": "npm run sync && cp ../icons/icon-512.png app/icon.png && electron-builder --linux AppImage"
   },
   "build": {
     "appId": "com.dubchords.dub-chords-106",
-    "mac": { "category": "public.app-category.music-recording", "target": ["dmg"] },
-    "files": ["main.js", "preload.js", "app/**/*"]
+    "mac": {
+      "category": "public.app-category.music-recording",
+      "target": [
+        "dmg"
+      ]
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*"
+    ],
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Audio",
+      "icon": "app/icon.png",
+      "artifactName": "Dub-Chords-106-${version}-${arch}.AppImage",
+      "syncDesktopName": true
+    },
+    "publish": null
   },
   "devDependencies": {
     "electron": "44.9.2",
     "electron-builder": "26.15.3"
-  }
+  },
+  "homepage": "https://dub-chords-106.vercel.app",
+  "author": {
+    "name": "Dub Chords 106"
+  },
+  "desktopName": "dub-chords-106.desktop"
 }
