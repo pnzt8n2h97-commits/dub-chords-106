@@ -297,7 +297,9 @@
   html.big:not(.phone) .tools{flex-wrap:wrap}
   html.big:not(.phone) header{flex-wrap:wrap;row-gap:12px}   /* Big view: the tempo box wraps under the buttons instead of being cut off at the panel edge */
   html.big:not(.phone) header .stripe{min-width:60px}
-  .phone #bigBtn{display:none}
+  .phone #bigBtn,.phone #sizeCtl{display:none}
+  #sizeCtl{display:inline-flex;align-items:center;gap:4px;flex:none}
+  #sizeCtl i{font-style:normal;font-size:12px;color:var(--dim);min-width:30px;text-align:center}
   html.big #bigBtn{background:#4a4f58;box-shadow:0 -2px 0 var(--orange) inset}
   /* JUNO VIEW: the panel laid out like a Juno-106 (left to right: controller, LFO, DCO, HPF, VCF, VCA, envelope, chorus), charcoal with white print */
   #junoRow{display:none}
@@ -567,6 +569,7 @@
     <button id="shareBtn" class="fsTop" title="Make a link that carries your sound and pattern: anyone who opens it hears it">Share</button>
     <button id="clipBtn" class="fsTop" title="Record 10 seconds of what you hear into a vertical video with the site address on it, ready for Instagram">Clip 10s</button>
     <button id="bigBtn" class="fsTop" title="Big view: everything at full size, the rows wrap and the page scrolls">Big view</button>
+    <span id="sizeCtl" title="Text size in Big view (keys - and =)"><button id="szDn" class="fsTop">A&minus;</button><button id="szUp" class="fsTop">A+</button><i id="szLbl">100%</i></span>
     <button id="viewBtn" class="fsTop" style="display:none"></button>
     <button id="resetBtn" class="fsTop" title="Forget the saved session and go back to the opening sound" style="display:none">Reset</button>
     <button id="fsBtn" class="fsTop" title="Hide the browser bars (Esc to leave)" style="display:none">Full screen</button>
@@ -3095,6 +3098,8 @@ document.getElementById('octUp').onclick=function(){shiftOct(1);this.blur()};
 addEventListener('keydown',e=>{
   const tn=e.target.tagName; if(tn==='SELECT'||(tn==='INPUT'&&e.target.type==='text')||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.code==='Space'){e.preventDefault(); if(!e.repeat){ if(tn==='BUTTON')e.target.blur(); ensureAudio(); seqEl.play.click(); } return}   // transport: always play / stop
+  if(!PHONE&&(e.code==='Minus'||e.code==='NumpadSubtract')){ e.preventDefault(); if(!e.repeat)setSize(sizeLvl-1); return }
+  if(!PHONE&&(e.code==='Equal'||e.code==='NumpadAdd')){ e.preventDefault(); if(!e.repeat)setSize(sizeLvl+1); return }
   if(e.code==='Tab'&&!e.shiftKey){ e.preventDefault(); if(!e.repeat)seqEditSet(!seq.edit); return }       // Tab: keyboard step edit on / off
   if(seqEditKey(e)){ e.preventDefault(); return }
   if(e.code==='KeyV'){ if(!e.repeat){ ensureAudio(); setThrow(true); } return }
@@ -4647,6 +4652,12 @@ function junoPanel(on){ updJline(on||dm.on); document.body.classList.toggle('jun
 // Both views get the same natural width (the wider of the two), so switching never changes the scale or the space the page uses
 // Desktop panel width cap: the rows wrap inside it, so on a laptop the page is ~full size and scrolls down (it used to be ~1800-2700 px wide and shrank to about half).
 const PANEL_W=1280;
+// Text size in Big view: A- / A+ (and the - / = keys). A level z narrows the panel to PANEL_W/z (rows wrap more) and lets the page scale up to 1.25*z.
+const SIZE_Z=[.8,.9,1,1.15,1.3,1.5,1.75]; let sizeLvl=2; try{ const v=+localStorage.getItem('dubChords106.sizeLvl'); if(v>=0&&v<SIZE_Z.length&&localStorage.getItem('dubChords106.sizeLvl')!==null)sizeLvl=v; }catch(e){}
+function setSize(l){ sizeLvl=Math.max(0,Math.min(SIZE_Z.length-1,l)); try{ localStorage.setItem('dubChords106.sizeLvl',sizeLvl); }catch(e){} document.getElementById('szLbl').textContent=Math.round(SIZE_Z[sizeLvl]*100)+'%'; if(BIG_PREF!=='1')bigSet(true); else lockWidth(); }
+document.getElementById('szDn').onclick=function(){ setSize(sizeLvl-1); this.blur(); };
+document.getElementById('szUp').onclick=function(){ setSize(sizeLvl+1); this.blur(); };
+document.getElementById('szLbl').textContent=Math.round(SIZE_Z[sizeLvl]*100)+'%';
 function bigSet(on){ BIG_PREF=on?'1':'0'; try{ localStorage.setItem('dubChords106.big',BIG_PREF); }catch(e){} lockWidth(); }
 let bigAutoT=0; addEventListener('resize',()=>{ if(PHONE||BIG_PREF!=='auto')return; clearTimeout(bigAutoT); bigAutoT=setTimeout(()=>{ try{ lockWidth(); }catch(e){} },150); });   // auto: re-decide when the window changes size
 document.getElementById('bigBtn').onclick=function(){ bigSet(!BIG); this.blur(); };
@@ -4657,7 +4668,7 @@ function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.min
   let w0=0; [[0,0],[1,0],[1,1]].forEach(([j,d])=>{ cl.toggle('juno',!!j); cl.toggle('dm',!!d); w=Math.max(w,synthEl.offsetWidth); if(!j&&!d)w0=synthEl.offsetWidth; }); cl.toggle('juno',wasJ); cl.toggle('dm',wasD);
   if(wasL)de.classList.add('jline'); if(wasF)de.classList.add('jfold');
   BIG=BIG_PREF==='1'||(BIG_PREF==='auto'&&(innerWidth-16)/(w0+80)<BIG_AUTO_BELOW); de.classList.toggle('big',BIG);
-  synthEl.style.width=(BIG?Math.min(w+80,PANEL_W):w+80)+'px'; document.body.dataset.locked='1'; fit(); if(!wasL)mainFit(); }   // +80: headroom for text that grows later (chord name, status lines)
+  synthEl.style.width=(BIG?Math.min(w+80,Math.round(PANEL_W/SIZE_Z[sizeLvl])):w+80)+'px'; document.body.dataset.locked='1'; fit(); if(!wasL)mainFit(); }   // +80: headroom for text that grows later (chord name, status lines)
    // a fixed width: later text changes can't move the scale
 // Leaving Juno / DeepMind view puts the patch back: every control the view changed returns to the patch's own value, but a control you moved
 // yourself while in the view (it no longer matches what the view set) keeps your setting.
@@ -5315,7 +5326,7 @@ function fit(){
   // Computer: scaled to fit the width, as before. If that leaves room below (full screen on a 16:10 MacBook leaves a strip), the keyboard grows to fill it.
   const de=document.documentElement; de.style.removeProperty('--kbH');
   const bs=getComputedStyle(document.body), H=innerHeight-(parseFloat(bs.paddingTop)||0)-(parseFloat(bs.paddingBottom)||0)-12;
-  const w=synthEl.offsetWidth, sc=Math.min(BIG?1.25:1,(innerWidth-16)/w); let h=synthEl.offsetHeight;
+  const w=synthEl.offsetWidth, sc=Math.min(BIG?1.25*SIZE_Z[sizeLvl]:1,(innerWidth-16)/w); let h=synthEl.offsetHeight;
   const extra=Math.min(560,Math.floor(H/sc-h));
   if(extra>6){ de.style.setProperty('--kbH',(160+extra)+'px'); h=synthEl.offsetHeight; }
   synthEl.style.transform='scale('+sc+')';
