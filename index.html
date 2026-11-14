@@ -5080,7 +5080,7 @@ function demoLoad(name){
   applyParams(Object.assign({},DEFAULTS,d.params()));
   if(!!P.chordOn!==(d.chords!==false))toggleChords();      // Demo 01 plays chords, Acid 02 single notes
   if(d.preset){ presetSel.value=d.preset; } else presetSel.selectedIndex=-1;
-  if(d.drum){ showTab('drum'); drumSel.value=d.drum; drumSet(d.drum); patchCountUpd(); } else if(drumVoice){ showTab('pre'); patchCountUpd(); }   // drum demos open the Drums tab on their sound
+  if(d.drum){ showTab('drum'); drumSel.value=d.drum; drumSet(d.drum); patchCountUpd(); } else if(drumVoice||drumPatch){ showTab('pre'); patchCountUpd(); }   // drum demos open the Drums tab on their sound
   seq.page=0; seq.follow=true; seq.cur=0; seqApply(d.seq());
   if(wasOn){ seq.on=true; seq.startN=null; seq.lastT=-1; seq.follow=true; seqEl.play.classList.add('on'); }
 }
