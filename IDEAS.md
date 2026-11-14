@@ -1,6 +1,6 @@
 # Dub Chords 106 — Ideas
 
-Ideas for later. Nothing here is built yet.
+Ideas for later. Nothing here is built yet (the 14 November section says what was built that day and what is still open).
 
 ## Sound
 
@@ -20,8 +20,44 @@ Let the filter envelope and a second oscillator modulate oscillator 1's pitch an
 ## Sequencer and recording
 
 - **Fix chord labels on step pads:** show flats in flat keys (Eb, not D#) and name slash chords correctly (Bb/D, not Dm).
-- **Move the looper up on phone:** put the LOOP bar right under the four knobs so people find it.
+- **Move the looper up on phone:** the whole LOOP bar under the four knobs would be cramped (seven buttons, a length picker and a status line). Agreed direction: put only the ● LOOP button under the knobs and show + LAYER, STOP, UNDO and the rest once a loop exists. Send a phone-size screenshot before it goes live.
 
 ## Mac app
 
 - **Rebuild with the latest version:** the Mac app runs its own copy of the page, so it needs rebuilding (`npm run sync` in `desktop/`, then build) to get the recent changes.
+
+## From the 14 November 2026 session
+
+Built that day, so not listed as ideas: link previews, Vercel Web Analytics code, Tape delay mode, the Tape Skank stab, and the looper following the tempo (time stretch). Details are in HANDOFF.md.
+
+### Waiting on the owner
+- **Turn on Web Analytics in Vercel** for `dub-chords-106` (and `dub-chords`): Analytics tab, Enable. The code is in the page; nothing is counted until this is done.
+- **Domain:** chosen name is **dubchords106.com** (the "106" is the sonic reference and matches @dubchords106). $12.03 a year on Vercel when checked. Optional second name dubchords.com forwarding to it, same price. Needs a card on the Vercel account first. Then: buy, connect to the project, forward the vercel.app addresses, and change `og:url` / `og:image` and the address on the 10-second clips. Avoid any name with "juno" in it (Roland trademark).
+- **Listen to Tape mode and Tape Skank.** Both were tuned by measurement only. The first version of Tape was too mild to hear on a phone and was made stronger; say if the wobble, grit or darkening needs more or less.
+- **Listen to the time stretch** on real chords with delay tails, and try a loop longer than one bar.
+
+### Launch (Instagram)
+- **Welcome screen:** the first thing a visitor sees is only "CLICK / TAP TO START". Add one line saying what it is and "tap, then press PLAY".
+- **Count what people do:** analytics events for PLAY, SHARE, CLIP and REC, so visits can be told apart from people who actually played.
+- **"Add to Home Screen" prompt:** the app installs as a PWA but nothing tells people.
+- **Donation button:** nothing is set up. A Ko-fi or Buy Me a Coffee link in the header once an account exists.
+- **Download links for the Mac and Linux apps:** the site does not mention them.
+- **Keep the phone screen awake while playing** (Screen Wake Lock).
+- **Check Instagram's built-in browser:** a cold open from the bio link on iPhone and Android should start sound cleanly.
+- **One Vercel project instead of two** once the domain is live (`dub-chords` and `dub-chords-106` deploy the same code).
+
+### Sound
+- **Runaway feedback in Mono / Stereo / Ping-pong:** Feedbk above about 0.8 grows without limit (at 0.95 it passes full volume in about 9 seconds; only the master limiter stops it). It was like this before Tape mode. Delay Throw does the same if held. Option: make those modes level off the way Tape does. Not changed, because it would change how throws behave. Owner to decide.
+- **Hiss for Tape mode:** not built. A little tape noise under the echoes would add to the character.
+- **Tape-style loop speed** (the loop's pitch follows the tempo, like a record): offered as a switch next to the time stretch and declined. The looper is pitch-preserving only.
+
+### Looper follow-ups
+- Test the tempo-following with a real MIDI clock (the tempo wobbles; small changes are followed without re-stretching, but this was only tested with hand-set tempos).
+- Past about 15 % from the recorded tempo the stretch can sound grainy; a better algorithm for big changes (or transient detection for drums) would help.
+
+### Housekeeping
+- **Tape Skank is hand-added in index.html**, outside the block the patch generator rewrites, because `tools/` is not in git. Add it to `tools/dub_patches.py` on the Mac so a regeneration cannot lose it.
+- **Rebuild the Mac app and the plugin:** neither has Tape mode, Tape Skank or the time stretch yet.
+- **Listening pass** on the start-up sound and the demos (most patches were tuned by measurement).
+- **Send to Juno 106 / DeepMind** have still never been tried on real hardware.
+- **Screen readers:** the app has one accessibility label in total.
