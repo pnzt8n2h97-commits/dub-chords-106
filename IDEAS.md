@@ -90,6 +90,16 @@ Built and live: sequencer 256 steps, chord labels (flats + slash chords), House 
 - Draggable handles on the reverb / delay displays (drag the tail to change Size, drag echoes to change Feedback).
 - Phone layout for the merged REC / LOOP bar (see the earlier looper note).
 
+### Effects redesign: make every effect look like a premium plug-in (owner wants it, style NOT chosen yet, 15 Nov 2026)
+- **Mock-ups (made 15 Nov, claude.ai Design canvas "Reverb & Delay plug-in mockups"): https://claude.ai/artifact/TwvdXYPU8G49E1jX4AtNA3**. To find it in a new session: Artifact tool, `action: "list"`; it is also linked here. Four boards:
+  - **A · Studio rack**: dark metal, ring knobs.
+  - **B · Vintage hardware**: cream panel, tape echo, analog VU needles.
+  - **C · Graph-first**: drag the display itself (same idea as "Draggable handles" above).
+  - **D · Phone**: style A on a 390x844 phone.
+- **The owner has NOT picked A, B or C yet.** Ask once, then write the choice here and in HANDOFF START HERE.
+- Already built (do not rebuild): plugin-style live displays in Reverb and Dub delay (`fxvReverb`, `fxvDelay`, `fxvAdd`, ~line 3004 of index.html) and the phone LED meter `#pmeter`.
+- To do, in the chosen style: restyle the Reverb + Delay sections; then Chorus, Flanger / Phaser, Sidechain (and Shimmer / Lush, the master compressor / limiter); analog VU needle meter (owner asked for it "later with the effect redesign", like board B); phone version (board D).
+
 ## Apps and plugin (state 15 Nov 2026)
 - **Linux plugin: not built, never planned.** The only plugin is the Mac AU/VST3 (repo `pnzt8n2h97-commits/dub-chords-106-plugin`, GitHub copy behind the Mac copy since 12 Nov). **Owner asked 15 Nov for Windows VST3 + Linux VST3 + Mac AU.** **Decided 15 Nov 2026:** the **Mac AU + VST3 stays built and tested on the owner's Mac** (auval, Logic/GarageBand) - never move it. **Linux VST3**: built in a Claude cloud session (the container is Linux) or by GitHub Actions ubuntu. **Windows VST3**: GitHub Actions windows runner (workflow file in the plugin repo), owner downloads the .vst3. Steps: owner pushes ~/Desktop/dub-chords-plugin to `dub-chords-106-plugin`; session adds the repo (add_repo needs the owner's OK); check the framework (JUCE/CMake?); Linux build; Windows workflow. GitHub = shared copy, the Mac stays the main place to work on the plugin. Builds would be unsigned (Windows SmartScreen / macOS Gatekeeper warnings) and untested in a real DAW on Windows/Linux until the owner tries them.
 - **Plugin catch-up** (everything the web app has that the plugin doesn't): no strum on drums (15 Nov), new delay times + Echo styles (15 Nov), Bright Chord Stabs (15 Nov), 256 steps, o1s/o2s/o3s, chord labels, poly-mod, new reverb IR (14 and 15 Nov versions), Shimmer/Lush, looper time stretch, count-in/click, Classic Pads, Reel demos.

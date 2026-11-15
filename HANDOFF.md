@@ -25,6 +25,8 @@ Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated sec
 3. Hardware (owner keen, 15 Nov): M-VAVE FM-1 "Dub Chords" firmware and Akai MPC plugin / .xpm export - see IDEAS.md "Hardware platforms" (FM-1 screen mock-up approved as the starting design: docs/fm1-mockup.png). Needs: owner buys an FM-1; the shared C++ engine from the Mac plugin.
 3b. Plugins: Mac AU/VST3 stays on the Mac (see IDEAS.md "Apps and plugin"); owner pushes the Mac plugin copy, then Linux + Windows VST3.
 4. Owner listening session for the measured-only sounds (list above).
+5. **Effects redesign: every effect to look like a premium plug-in** (owner wants it). Mock-ups A Studio rack / B Vintage hardware (VU needles) / C Graph-first / D Phone: **https://claude.ai/artifact/TwvdXYPU8G49E1jX4AtNA3** (15 Nov). **Style not chosen yet**; ask the owner. Details and what already exists: IDEAS.md "Effects redesign".
+**Mock-ups and designs live on claude.ai as artifacts, not in the repo.** When the owner mentions a mock-up, run the Artifact tool's `list` action before saying it doesn't exist.
 **Tests:** `tests/` (README there): smoke, loop vs tempo, phone scroll, drums no strum, clap render. Run before deploying timing / looper / phone / drum changes.
 
 **How to deploy:** see "Deploying the web app" below (push `main` -> `dub-chords` auto-deploys; deploy `dub-chords-106` from GitHub). Notes-only changes (.md) need no deploy; Vercel never publishes them.
