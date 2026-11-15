@@ -527,3 +527,9 @@ Owner-only: push Mac plugin; rebuild Mac / Linux apps; listen to the measured-on
 - `.fxview` sizing untouched (472 / 416 px, growth 0).
 - **Not done (decide with the owner):** round ring knobs (the effects are vertical faders; ring knobs would replace the controls, so I left them), a compressor / limiter panel (no such section exists; the limiter is internal), the REC | LOOP bar in phone Simple view, mock-up details like the Mono/Stereo/Ping-pong/Tape segmented switch.
 - **Tests (all pass):** smoke, fx-size, phone-scroll, phone-scroll-drumview, seq-extras, slots-save, reverb-late-step. Screenshots checked: desktop 1440x900 @2, iPhone 13 @3 (Effects card, Reverb). Not seen on a real device.
+
+### Update, same day: ring knobs + mock-up layout (owner: "I WANT round", "exactly like the mockups")
+- Each fader in the five rack sections is replaced by a **ring knob** (`.rk`, built after the SECTIONS loop): drag up/down (Shift = fine, arrow keys, double-click = default). It drives the hidden real slider's `oninput`, so P, presets, MIDI, saving are unchanged; a 120 ms poll keeps rings in step with presets/MIDI. Big knobs: Size, Send (reverb), Feedbk, Send (delay).
+- Layout like board A: title + subtitle, ON/OFF switch top right (`.fxon` restyled), display directly under the title (176 px tall), then knobs with value and name under each; Delay Mode is a Mono / Stereo / Ping-pong / Tape switch (drives the real menu). Phone: same, display under the title.
+- Differences from the mock-up that remain: titles are still Reverb / Dub delay (not "Dub Space" / "Dub Echo": the phone card matching reads the heading text), no reverb preset menu (none exists), Time L / R are still menus, not chips. Chorus / Flanger / Sidechain have no mock-up; same style.
+- New test `tests/rack-knobs.js` (drag, setter -> ring, Tape switch). All other tests pass; fx-size growth 0 (widths now 604 / 328).
