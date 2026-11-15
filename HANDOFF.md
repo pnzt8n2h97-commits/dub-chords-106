@@ -21,7 +21,7 @@ Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated sec
 
 **Next session, in this order (agreed 15 Nov 2026, owner moving to the terminal on the Mac):**
 1. Owner checks on iPhone: claps sit on the loop after tempo changes (fully close/reopen the app; re-record loops made 15 Nov ~11-12 UTC); phone scroll feels right.
-2. ~~Small fixes~~ DONE 15 Nov, committed on the branch, NOT yet deployed (see "Reverb rebuild + late steps" at the bottom).
+2. ~~Small fixes~~ DONE 15 Nov, live on both sites (3a81963) (see "Reverb rebuild + late steps" at the bottom).
 3. Hardware (owner keen, 15 Nov): M-VAVE FM-1 "Dub Chords" firmware and Akai MPC plugin / .xpm export - see IDEAS.md "Hardware platforms" (FM-1 screen mock-up approved as the starting design: docs/fm1-mockup.png). Needs: owner buys an FM-1; the shared C++ engine from the Mac plugin.
 3b. Plugins: Mac AU/VST3 stays on the Mac (see IDEAS.md "Apps and plugin"); owner pushes the Mac plugin copy, then Linux + Windows VST3.
 4. Owner listening session for the measured-only sounds (list above).
@@ -386,12 +386,12 @@ Tested (headless Chromium): iPhone 13 and iPhone SE sizes, scrolled (compact bar
 - Tested headless (computer 1600x1000): Full, Juno, DeepMind, Big and Simple view each show one Style menu; picking Dub techno sets Stereo / Dotted 1/8 / 1/4 and that view's own menus show it; moving Send -> Custom; no page errors.
 - Tested headless: each style sets exactly its values and both menus follow; new times at 120 BPM (1 bar 2000 ms, dotted 1/4 750, dotted 1/16 188, 1/16 triplet 83, 1/32 63); Time menus offer the new times; no page errors, no sideways scroll on iPhone 13; tests/phone-scroll.js unchanged results (shrink point 438 -> 482 because the knob card is taller), tests/smoke.js 44 demos / 163 patches no errors. Styles judged by recipe, not by ear.
 
-## Reverb rebuild + late steps (15 Nov 2026, not yet deployed)
+## Reverb rebuild + late steps (15 Nov 2026, live on both sites since 3a81963)
 - `makeIR(flush)`: the impulse is cached by sample rate + Size + Damp (`irKey`, `irCache`). `queueIR` (settings / patch / demo change) does nothing when they are unchanged; `fxFlush` (demo / patch switch) still swaps the buffer to empty the tail, but from a copy of the cache instead of generating it. Pre-delay is a separate node and was never part of the IR.
 - `seqTick`: the step loop starts at `max(seq.startN, ceil((now - .15 - beatAnchor)/stepDur))`, so a step the timer was late for (up to .15 s) plays late (at now+2 ms, as the code already clamped) instead of being dropped. Later than .15 s (tab asleep) still skips, to stay in phase. `lastN` still stops repeats.
 - Tested (`tests/reverb-late-step.js`, headless): same-settings rebuilds 6 -> 0; Size or Damp change rebuilds once each; flush 102 ms -> 38 ms; demo load 2 -> 1 buffer swaps (the flush copy); main thread blocked 200 ms six times while the sequencer plays: skipped steps 2 -> 0. tests/smoke.js (44 demos, 163 patches, computer + iPhone 13) no errors; tests/loop-tempo.js plain / tempo / drag / switch all 0. Not tested on a real iPhone. Collapsing risk: after a long stall at very fast tempos two late steps can land together (<= .15 s window).
 
-## Phone level meter (15 Nov 2026, on the branch, not deployed)
+## Phone level meter (15 Nov 2026, live on both sites since 3a81963)
 - `#pmeter` canvas in `.seqtop` (phone only): thin L/R LED row under the logo + Demo menu; in the shrunk bar it fills the space right of PLAY / UNDO. Drawn in `drawMeter` from the same levels as the computer's `#meter` (peak hold, clip lamp); 20 LEDs when narrower than 150 px (iPhone SE), else 32. Full bar is 14 px taller.
 - Tested headless (iPhone 13 + SE): lights with sound, dark in silence, visible in drum view shrunk bar, no sideways scroll, no errors.
 - tests/phone-scroll.js: maxJump 1, jitter toggles 1 (iPhone 13 + SE); phone-scroll-drumview.js: maxJump 0, maxGap 24 (drum + kit); smoke.js: 44 demos, 163 patches, no errors (computer + iPhone 13). All pass. Not tested on a real iPhone.
