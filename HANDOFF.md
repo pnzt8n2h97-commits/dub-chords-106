@@ -17,7 +17,7 @@ Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated sec
 
 **Tested by measurement only (headless Chromium), never by ear or on a real iPhone:** tighter claps (15 Nov), phone scroll fix (15 Nov), Tape delay (stronger tuning), looper time stretch, 10 Poly-Mod presets, new reverb, Shimmer/Lush, Classic Pads, background audio on iPhone, sequencer playback past step 64.
 
-**Waiting on the owner:** listen to the list above; enable Web Analytics in both Vercel projects; buy dubchords106.com; decide the phone layout for the REC | LOOP bar and FX displays; push the Mac plugin copy to GitHub (`dub-chords-106-plugin`) so it is current; owner wants **Windows VST3 + Linux VST3** alongside the Mac AU/VST3 (15 Nov), plan in IDEAS.md "Apps and plugin".
+**Waiting on the owner:** try the clap test links (see the newest HANDOFF section: ?bg=0 / ?look=300 / ?clap=1) and say which fixes the claps on iPhone; listen to the list above; enable Web Analytics in both Vercel projects; buy dubchords106.com; decide the phone layout for the REC | LOOP bar and FX displays; push the Mac plugin copy to GitHub (`dub-chords-106-plugin`) so it is current; owner wants **Windows VST3 + Linux VST3** alongside the Mac AU/VST3 (15 Nov), plan in IDEAS.md "Apps and plugin".
 
 **How to deploy:** see "Deploying the web app" below (push `main` -> `dub-chords` auto-deploys; deploy `dub-chords-106` from GitHub). Notes-only changes (.md) need no deploy; Vercel never publishes them.
 
@@ -350,3 +350,9 @@ Tested (headless Chromium): iPhone 13 and iPhone SE sizes, scrolled (compact bar
 - Fix, all three clap engines: bursts 6 ms apart, each decays to 30% with tau 6 ms, body starts at 18 ms. `dvClap` (kit pads + "(voice)" claps; also the BURSTS / SPACING knob defaults in Drum view), `clap()` in `drumHit` (Drums-tab 808 / 909 Clap), `dClap` (the "(synth)" claps). After: full level from the first 5 ms (-10..-13 dB per 5 ms, no gaps), energy centre 23-29 ms, about +1 dB overall. Kits saved with an edited clap voice keep their own burst settings.
 - Also: drums never strum. `seqVoices`, live `press` and PACK used Strum on every extra note in a step, so with Strum left over from a patch (e.g. Warm pad 30 ms) a kick + clap step played the clap late. Now 0 whenever a drum / kit is selected; synth chords still strum (tested: Strum 60 -> kit 36@0, 39@0; synth chord 0/60/120 ms).
 - Tested headless: offline renders of every clap, the four clap demos + Full drums + 4/4 Master House play with no errors. NOT listened to by the owner yet. Plugin claps unchanged (port later).
+
+## Claps still "off" on iPhone: open, test links deployed (15 Nov 2026)
+- Owner after the clap fix: "still not right". Answered: a Clap demo, on iPhone, just pressing play, the claps sound off.
+- Checked and NOT the cause (headless, iPhone 13 emulation): scheduling (every clap scheduled 90-117 ms ahead, also right after switching demos, also with CPU slowed 4-6x); clock rate 1.00; the background stream (`bgKeepAlive`) only plays a -74 dB 40 Hz tone, the music never goes through it. Found: two ~300 ms long tasks (4x CPU) in the first 0.7 s after a demo loads (likely `makeIR`), harmless in emulation.
+- Test switches in the URL (default behaviour unchanged): `?bg=0` no background-audio stream (iOS might re-clock the AudioContext while an <audio> MediaStream plays), `?look=300` schedule 300 ms ahead instead of 120 (covers main-thread stalls on a real phone), `?clap=1` single-hit claps (no bursts: tells whether the 909-style flam itself is what sounds off). `TESTQ`, `LOOK_VIS`. Tested headless: each switch takes effect, no errors.
+- Waiting on the owner: which link (if any) fixes it on the iPhone. Then make that the default and remove the switch.

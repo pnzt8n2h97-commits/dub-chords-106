@@ -2100,6 +2100,7 @@ function drumHit(name,midi,t,vel){
   const tone=(f0,f1,sweep,dec,lvl,type)=>{ const g=dGain(L), o=dOsc(type||'sine',f0,t,t+dec*3,g); if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+sweep); dEnv(g,t,lvl,dec); };
   const noise=(type,f,q,dec,lvl,atk)=>{ const g=dGain(L); dNoise(t,t+dec*3+.05,dFilt(type,f,q,g)); dEnv(g,t,lvl,dec,atk); return g; };
   const clap=(f,tail)=>{ const g=dGain(L), bp=dFilt('bandpass',f,1.4,g); dNoise(t,t+tail*3+.1,bp);
+    if(TESTQ.get('clap')==='1'){ g.gain.setValueAtTime(1,t); g.gain.setTargetAtTime(0,t+.001,tail/4); return; }      // test switch: one hit, no bursts
     g.gain.setValueAtTime(0,t); [0,.006,.012].forEach(d=>{ g.gain.setValueAtTime(1,t+d); g.gain.setTargetAtTime(.3,t+d+.001,.006); });      // tight bursts so the clap lands on the beat (15 Nov 2026; was 11 ms apart)
     g.gain.setValueAtTime(.85,t+.018); g.gain.setTargetAtTime(0,t+.019,tail/4); };
   const hat=(dec,lvl,hp,bright)=>{ const g=dGain(L), h=dFilt('highpass',hp,.7,g), b=dFilt('bandpass',bright,.9,h); dMetal(t,t+dec*3+.05,b); dEnv(g,t,lvl*.35,dec);
@@ -2228,7 +2229,7 @@ function voiceHit(v,midi,t,vel,o){
     if(n.f2&&n.f2!=='off')dst=dFilt(n.f2,F(n.f2hz),n.f2q,dst);
     if(n.hpf)dst=dFilt('highpass',F(n.hpf),.7,dst);
     let end;
-    if(n.burst){ const b=n.burst, t0=t+b.n*b.sp; g.gain.setValueAtTime(0,t);
+    if(n.burst&&TESTQ.get('clap')!=='1'){ const b=n.burst, t0=t+b.n*b.sp; g.gain.setValueAtTime(0,t);
       for(let i=0;i<b.n;i++){ g.gain.setValueAtTime(lv,t+i*b.sp); g.gain.setTargetAtTime(lv*b.floor,t+i*b.sp+.001,b.tau); }
       g.gain.setValueAtTime(lv*b.tail,t0); g.gain.setTargetAtTime(0,t0+.001,n.tau*ds); end=Math.min(t+8,t0+n.tau*ds*12)+.01; }
     else{ env(g,lv,n.atk,n.tau); end=until(n.atk,n.tau); }
@@ -2713,9 +2714,11 @@ var REV_OUT=1.7;      // level after the reverb's convolver (see makeIR)
 // Dub Chords 106 with Play / Pause. While the page is hidden the timers run slowly, so the sequencer, arpeggiator and ducking schedule 1.5 s ahead instead of 0.12 s (LOOK).
 // Not in the plugin, which has no page of its own. iOS needs the first tap to start it (ensureAudio is called from one).
 const bg={a:null};
-const LOOK=()=>document.hidden?1.5:.12;
+const TESTQ=new URLSearchParams(location.search);      // test switches for checking on a real phone (15 Nov 2026): ?bg=0 no background-audio stream, ?look=300 schedule 300 ms ahead, ?clap=1 single-hit claps
+const LOOK_VIS=TESTQ.get('look')?clamp(+TESTQ.get('look')/1000||.12,.05,1):.12;
+const LOOK=()=>document.hidden?1.5:LOOK_VIS;
 function bgKeepAlive(){
-  if(bg.a||window.__PLUGIN||!ctx)return;
+  if(bg.a||window.__PLUGIN||!ctx||TESTQ.get('bg')==='0')return;
   try{
     const dst=ctx.createMediaStreamDestination(), o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=40; g.gain.value=.0002; o.connect(g); g.connect(dst); o.start();
     const a=document.createElement('audio'); a.srcObject=dst.stream; a.setAttribute('playsinline',''); a.setAttribute('aria-hidden','true'); a.style.display='none'; document.body.appendChild(a); bg.a=a;
@@ -3310,7 +3313,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
       try{ return makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart); }
       finally{ drumMacOn=false; Object.assign(P,sv); } }
     const dp=drumPatch; scale*=M.level;
-    if(dp.bursts&&!drumBurst){ dp.bursts.forEach(b=>{ drumBurst=b; try{ makeVoice(midi,t0+b.at,scale,true,null,0,null,null); }finally{ drumBurst=null; } }); return {isReleased:()=>true,release(){},kill(){}}; }   // a clap: one short note per burst
+    if(dp.bursts&&!drumBurst){ (TESTQ.get('clap')==='1'?[Object.assign({},dp.bursts[dp.bursts.length-1],{at:0})]:dp.bursts).forEach(b=>{ drumBurst=b; try{ makeVoice(midi,t0+b.at,scale,true,null,0,null,null); }finally{ drumBurst=null; } }); return {isReleased:()=>true,release(){},kill(){}}; }   // a clap: one short note per burst
     midi=dp.base+(dp.key?clamp(midi-60,-24,24):0)+M.tune; fromMidi=midi+(sdSweep[drumPatchName]==null?dp.sweep:sdSweep[drumPatchName]);
     if(drumBurst){ gateAt=t0+drumBurst.hold*M.decay; scale*=dp.lvl*drumBurst.lvl; } else { gateAt=t0+dp.hold*M.decay; scale*=dp.lvl; } }
   if(drumVoice){ if(isRoot||DRUM_KITS[drumVoice])drumHit(drumVoice,midi,t0,.9*noteVel/110); return {isReleased:()=>true,release(){},kill(){}}; }   // DRUMS tab: a one-shot, no synth voice
