@@ -5855,6 +5855,50 @@ document.getElementById('start').onclick=function(){ensureAudio();this.remove();
 if(PHONE)document.getElementById('start').innerHTML='<div style="text-align:center">CLICK / TAP TO START<div style="margin-top:18px;font-size:13px;letter-spacing:.14em;color:var(--orange)">HINT: HIT PLAY ON THE UPPER LEFT</div></div>';      // on a phone the sequencer's PLAY is the way to hear something
 document.getElementById('helpBtn').onclick=function(){ document.body.classList.toggle('showhelp'); this.blur(); fit(); };
 if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').style.display='none'; try{ ensureAudio(); }catch(e){} }   // the Mac app lets audio start without a click
+// ---- launch extras (15 Nov 2026): welcome line on the first visit, "install" banner, screen wake lock while playing. None of it runs in the plugin or the Mac / Linux app.
+(()=>{
+  if(window.__PLUGIN||/Electron\//.test(navigator.userAgent))return;
+  const LS=(k,v)=>{ try{ if(v===undefined)return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} return null; };
+  // 1. First visit only: one line saying what this is. (Not on a shared link, not after the Phone / Full view switch; those have their own start text.)
+  { const g=document.getElementById('start');
+    if(g&&!g.dataset.cont&&!/^#p=/.test(location.hash||'')&&!LS('dubChords106.welcomed')){
+      g.innerHTML='<div style="text-align:center">CLICK / TAP TO START<div style="margin:18px auto 0;max-width:360px;font-size:14px;letter-spacing:.06em;line-height:1.5;color:var(--fg);opacity:.85">A free Juno-style chord synth for dub techno. Tap, then press PLAY.</div>'+(PHONE?'<div style="margin-top:14px;font-size:13px;letter-spacing:.14em;color:var(--orange)">HINT: HIT PLAY ON THE UPPER LEFT</div>':'')+'</div>';
+      const was=g.onclick; g.onclick=function(){ LS('dubChords106.welcomed','1'); return was.call(this); }; } }
+  // 2. Install banner: Chrome / Edge / Android ask through `beforeinstallprompt`; iPhone / iPad Safari has no prompt, so it is told how. Once per 14 days, never inside an installed app or an in-app browser (Instagram, Facebook).
+  const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone||matchMedia('(display-mode: fullscreen)').matches;
+  const ua=navigator.userAgent, isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), inApp=/Instagram|FBAN|FBAV|Line\/|Snapchat|TikTok|; wv\)/.test(ua);
+  let deferred=null, shown=false;
+  const recent=()=>{ const t=+LS('dubChords106.installSeen')||0; return Date.now()-t<14*864e5; };
+  function banner(text,action){
+    if(shown||installed()||inApp||recent()||!/^https?:$/.test(location.protocol))return; shown=true; LS('dubChords106.installSeen',String(Date.now()));
+    const d=document.createElement('div'); d.id='installBar'; d.setAttribute('role','status');
+    d.style.cssText='position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:12px;max-width:min(92vw,460px);background:#23262b;color:#f1f1ec;border:1px solid #000;border-radius:12px;padding:10px 12px 10px 16px;font:700 13px/1.35 "Helvetica Neue",Arial,sans-serif;box-shadow:0 8px 24px #000a';
+    const t=document.createElement('span'); t.textContent=text; d.appendChild(t);
+    if(action){ const b=document.createElement('button'); b.textContent='INSTALL'; b.style.cssText='font:800 12px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.1em;color:#fff;background:#e8672a;border:0;border-radius:8px;padding:10px 14px;cursor:pointer'; b.onclick=()=>{ d.remove(); action(); }; d.appendChild(b); }
+    const x=document.createElement('button'); x.textContent='×'; x.setAttribute('aria-label','Close'); x.style.cssText='font:700 20px/1 sans-serif;color:#b8bbbf;background:none;border:0;cursor:pointer;padding:4px 8px'; x.onclick=()=>d.remove(); d.appendChild(x);
+    document.body.appendChild(d); setTimeout(()=>{ if(d.isConnected)d.remove(); },20000);
+  }
+  addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; });
+  addEventListener('appinstalled',()=>{ const d=document.getElementById('installBar'); if(d)d.remove(); deferred=null; });
+  // shown 25 s after the first sound, so it never covers the first impression
+  const arm=()=>setTimeout(()=>{
+    if(deferred)banner('Install Dub Chords 106 as an app: full screen, works offline.',()=>{ try{ deferred.prompt(); }catch(e){} deferred=null; });
+    else if(isIOS&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua))banner('Install: tap Share, then “Add to Home Screen”.');
+    else if(isIOS)banner('Install: open this page in Safari, tap Share, then “Add to Home Screen”.');
+  },25000);
+  const st=document.getElementById('start'); if(st)st.addEventListener('click',arm,{once:true}); else arm();
+  // 3. Screen wake lock: the screen stays on while the sequencer, arp, loop or a recording runs. Released the moment they stop; asked for again when the tab comes back.
+  if('wakeLock' in navigator){
+    let lock=null, busy=false;
+    const wanted=()=>!document.hidden&&ctx&&ctx.state==='running'&&(seq.on||arp.running||(lp.playing&&lp.layers.length>0)||rec.state==='recording'||lp.state==='recording');
+    const sync=async()=>{ if(busy)return; busy=true;
+      try{ if(wanted()&&!lock){ lock=await navigator.wakeLock.request('screen'); lock.addEventListener('release',()=>{ lock=null; }); }
+        else if(!wanted()&&lock){ const l=lock; lock=null; await l.release(); } }catch(e){ lock=null; }
+      busy=false; };
+    setInterval(sync,1500); document.addEventListener('visibilitychange',sync);
+    window.__wakeLockState=()=>({locked:!!lock,wanted:!!wanted()});
+  }
+})();
 // Edgeless use: installed as an app (home screen / Chrome "Install") it opens without browser bars; in a plain desktop tab, Full screen does the same.
 { const fsBtn=document.getElementById('fsBtn'), de=document.documentElement;
   const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);

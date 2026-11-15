@@ -513,10 +513,18 @@ Deploy dub-chords-106 with the Vercel tool `create_deployment` (project prj_2KvM
 | 0 | Display growth bug on desktop | DONE f66a6a3, live |
 | 1 | Slots saved + backup + share links | DONE 2995e65, live (106 deploy started) |
 | 2 | **Effects restyle, A Studio rack** (Reverb + Delay first, then Chorus, Flanger/Phaser, Sidechain, Shimmer/Lush, compressor; phone board D) | own session on branch `claude/effects-studio-rack` (preview first, NOT merged until the owner approves) |
-| 3 | Welcome screen + install prompt | queued |
-| 4 | Screen wake lock | queued |
+| 3 | Welcome screen + install prompt | DONE 15 Nov (see "Launch extras") |
+| 4 | Screen wake lock | DONE 15 Nov (same section) |
 | 5 | Probability + ratchets | queued |
 | 6 | Euclid control + chord progression picker | queued |
 | 7 | XY pad / tilt + patch morph | queued |
 | 8 | Shorter share links (pack steps as numbers; preset name instead of values) - offered, owner has not said yes | offered |
 Owner-only: push Mac plugin; rebuild Mac / Linux apps; listen to the measured-only sounds.
+
+## Launch extras: welcome line, install banner, screen wake lock (15 Nov 2026)
+- **Welcome:** first visit only (`localStorage dubChords106.welcomed`), the start screen adds "A free Juno-style chord synth for dub techno. Tap, then press PLAY." Not shown on shared links, after a Phone / Full view switch, in the Mac / Linux app or the plugin.
+- **Install banner:** 25 s after the first tap, once per 14 days (`dubChords106.installSeen`), bottom of the screen, 20 s or x to close. Chrome / Edge / Android: INSTALL button through `beforeinstallprompt`. iPhone / iPad: tells people Share -> Add to Home Screen (or to open Safari first). Never in an installed app, in-app browsers (Instagram, Facebook, TikTok...) or on file://.
+- **Wake lock:** `navigator.wakeLock` while the sequencer, arp, loop or a recording runs; released when they stop; asked for again when the tab comes back (polled every 1.5 s). Not supported -> silently nothing.
+- **Tested** (`tests/launch-extras.js`, headless, fake wake lock object): welcome on 1st visit only, flag saved, no lock idle / lock on PLAY / released on stop, banner after 25 s + INSTALL calls prompt(), no banner on the second visit, shared link keeps its own text, no page errors. smoke, seq-extras, slots-save, fx-size, phone-scroll, drums-no-strum re-run OK.
+- **NOT tested:** a real iPhone / Android (the iOS banner text, real wake lock, whether Safari keeps the screen on with the lock-screen audio), the real install prompt. Mac / Linux apps unchanged.
+- **Share links and loops (owner asked 15 Nov):** a link carries every changed control at exact values + chord switch + groove + pattern + slots; **recorded loops are audio kept only in the browser (IndexedDB) and are NOT in links**; sharing them exactly needs a server (short links). Packing the pattern as numbers (row 8) is lossless and would come with a test that the decoded state equals the original.
