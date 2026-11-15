@@ -11,13 +11,13 @@ Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated sec
 | **GitHub** `main` | Everything committed and pushed. No side branch holds unmerged work (`version/*`, `backup/*` are old snapshots from 8-12 Nov; keep them). | Yes |
 | **Mac app** (`desktop/`, Electron) | Exists, works. `npm run dist` (this Mac's chip) or `npm run dist:universal` (Apple Silicon + Intel, set up 14 Nov, never built yet). | **No** until rebuilt (`npm run sync` then build) |
 | **Linux app** (`desktop/`, same Electron code) | `npm run dist:linux` -> one `.AppImage` file (x86_64), double-click to run, backups in `~/Documents/Dub Chords`. Tested under Xvfb 14 Nov. Not made: ARM64, .deb, Ableton Link bridge, auto-update. | **No** until rebuilt |
-| **AU/VST plugin** | **Mac only.** Separate local repo on the owner's Mac, **not on GitHub**, so cloud sessions cannot see or build it. auval PASS. | **No**: still 64 steps; no o1s/o2s/o3s, poly-mod, new reverb IR, Shimmer/Lush, looper stretch, 15 Nov changes |
+| **AU/VST plugin** | **Mac only.** Working copy on the owner's Mac (`~/Desktop/dub-chords-plugin`). GitHub repo **`pnzt8n2h97-commits/dub-chords-106-plugin`** exists (private) but was last pushed 12 Nov, so it is behind the Mac copy (e.g. d40a946 from 13 Nov not pushed). auval PASS. | **No**: still 64 steps; no o1s/o2s/o3s, poly-mod, new reverb IR, Shimmer/Lush, looper stretch, 15 Nov changes |
 | **Linux plugin** (VST3/LV2/CLAP) | **Does not exist, never planned.** See IDEAS.md "Apps and plugin". | - |
 | **Windows app** | Not built (Electron could do it with an electron-builder target). | - |
 
 **Tested by measurement only (headless Chromium), never by ear or on a real iPhone:** Tape delay (stronger tuning), looper time stretch, 10 Poly-Mod presets, new reverb, Shimmer/Lush, Classic Pads, background audio on iPhone, sequencer playback past step 64.
 
-**Waiting on the owner:** listen to the list above; enable Web Analytics in both Vercel projects; buy dubchords106.com; decide the phone layout for the REC | LOOP bar and FX displays; push the plugin repo to GitHub if cloud sessions should work on it.
+**Waiting on the owner:** listen to the list above; enable Web Analytics in both Vercel projects; buy dubchords106.com; decide the phone layout for the REC | LOOP bar and FX displays; push the Mac plugin copy to GitHub (`dub-chords-106-plugin`) so it is current; owner wants **Windows VST3 + Linux VST3** alongside the Mac AU/VST3 (15 Nov), plan in IDEAS.md "Apps and plugin".
 
 **How to deploy:** see "Deploying the web app" below (push `main` -> `dub-chords` auto-deploys; deploy `dub-chords-106` from GitHub). Notes-only changes (.md) need no deploy; Vercel never publishes them.
 
