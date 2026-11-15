@@ -113,3 +113,35 @@ Built and live: sequencer 256 steps, chord labels (flats + slash chords), House 
 - Screen mock-up (true 240x240 pixels, assumed panel size): `docs/fm1-mockup.html` / `docs/fm1-mockup.png` - PLAY (big chord name), KNOBS (4 knobs), ECHO STYLE, STEPS. **Owner reviewed it 15 Nov: "not bad"** - use it as the starting design (dark screen, colour stripe, one big thing per page).
 **Akai MPC**: MPC OS 3.10.1 (12 Nov 2026) official **MPC Plugin SDK** (github inmusic-software/mpc-plugin-builder-sdk, MIT): plugins = Linux .so with the VST 2.4 binary interface + plugin.json + JSON skins for the touch screen and 16 knobs; arm32 (Live/One/X/Key/Force) and arm64 (Live III / XL). Experimental (a bad plugin can freeze the MPC). MPC Sample / Sample Key being fully opened (later). Plan: (a) quick win, no SDK: **MPC .xpm export** in PACK (sample pack loads as an MPC keygroup program); (b) Dub Chords 106 as an MPC plugin from the shared C++ engine (same core as Win/Linux VST3 and FM-1), needs an MPC on 3.10.1 to test.
 **Order agreed in chat:** everything hangs on the shared C++ engine from the Mac plugin -> owner pushes ~/Desktop/dub-chords-plugin first.
+
+## Brainstorm 15 Nov 2026 (cloud session; owner: "I like all of them")
+Checked against index.html on the day. Nothing here is built. **Stems export was offered by mistake: it exists** (`#loopStems` = every layer as its own WAV in one zip, `#loopWav` = the mix). Never offer it again.
+
+### Gaps (checked: not in the app)
+1. **MIDI out of the chords and the clock.** Today MIDI out only lights controller LEDs (VCI-400, Impulse). Send notes + clock so the chord engine and sequencer can drive a real Juno / DeepMind / Eurorack / a DAW. Also completes the Send to Juno 106 / DeepMind views (they send panel values only).
+2. **Song mode / pattern slots.** No A/B/C/D patterns or chaining. Tap-to-queue the next pattern on the next bar; phone-friendly.
+3. **Install prompt, welcome screen, screen wake lock:** already listed under "Launch (Instagram)"; owner likes them, move up (cheap, every new visitor sees them).
+
+### Chords and sequencer
+4. **Voice leading and voicings:** no inversion / drop-2 logic. "Smooth" picks the closest inversion each step; "Open" spreads the notes.
+5. **Humanize, ratchets, probability:** none exist (ghost steps do). Per-step probability, retrigger / ratchet rolls, small timing + velocity drift.
+6. **Euclidean control:** the Euclidean cell exists only inside RANDOM (`euclid`). Add hits / steps / rotate as a control.
+7. **Chord progression picker:** harmonic suggestions exist; add a circle-of-fifths wheel or "pick a mood, get 4 bars".
+
+### Phone performance
+8. **XY pad and tilt** (no devicemotion code at all): tilt moves cutoff / delay throw.
+9. **Patch morph:** drag between two patches, every knob interpolates.
+10. **Aftertouch / MPE:** almost nothing today.
+11. **Dub mixer:** big mute buttons for chords / drums / bass that drop out into the delay, plus a siren. Check what the existing mute / solo code covers first.
+
+### Sound and effects
+12. **Spring reverb, bit-crusher, vinyl crackle** (tape hiss is already listed). Almost no lo-fi code.
+13. **External audio through the effects:** mic / line in as a dub effects box. Check first whether the app already uses audio input.
+14. **Light theme / colour themes:** no theme code.
+
+### Reach
+15. **Community patch of the day:** SHARE links carry patch + pattern; a gallery of shared links.
+16. **Live jam over the internet:** two people synced on tempo + patterns (big).
+
+**Suggested first picks (from the brainstorm):** 1 MIDI out, 2 pattern slots, 4 voice leading, 5 humanize.
+
