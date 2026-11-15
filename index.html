@@ -209,7 +209,19 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .phone .spitch{height:70px}
   .phone .spitch span{font-size:7px}
   .phone .spad{height:26px}
+  .fxview{display:block;width:100%;height:118px;margin:10px 0 2px;border-radius:8px;box-shadow:0 0 0 1px #000a,0 0 0 2px #ffffff12,0 8px 16px #0007}
+  .sec.d .fxview{min-width:240px}
   .recbar{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:8px 12px;background:#00000030;border:1px solid #00000050;border-radius:5px}
+  .rmode{display:flex;flex:none;border:1px solid #00000080;border-radius:5px;overflow:hidden}
+  .rmode button{border:0;border-radius:0;padding:9px 12px;background:#00000040;color:var(--dim);letter-spacing:.1em}
+  .rmode button.on{background:var(--orange);color:#1a0d05}
+  #recBarBox[data-mode=rec] .m-loop,#recBarBox[data-mode=loop] .m-rec{display:none!important}
+  #clickBtn{margin-left:auto}
+  #recBarBox[data-mode=rec]~#loopMix,#recBarBox[data-mode=loop]~#packRow{display:none!important}
+  #clickBtn.on{background:var(--orange);color:#1a0d05}
+  #countIn{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9999;pointer-events:none;display:none;text-align:center;font:800 min(34vw,260px)/1 "Helvetica Neue",Arial,sans-serif;color:#fff;text-shadow:0 0 40px #ff3b30,0 6px 30px #000a;opacity:.92}
+  #countIn small{display:block;font:700 min(5vw,26px)/1.4 "Helvetica Neue",Arial,sans-serif;letter-spacing:.3em;color:#ffd7b0;text-shadow:0 2px 10px #000}
+  #countIn.go{color:#ff8a3c}
   .recb{flex:none;padding:10px 18px;letter-spacing:.1em;white-space:nowrap;background:linear-gradient(#e0392f,#b3261d);color:#fff;border-color:#4a0f0b;box-shadow:0 0 0 1px #00000040,0 0 12px #d6372f55;text-shadow:0 1px 0 #00000055}
   .recb:hover{background:linear-gradient(#ee4a40,#c32a20)}
   .recb.armed{background:linear-gradient(#ff8a3c,#e8672a);animation:recblink .6s steps(2) infinite}
@@ -217,7 +229,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   @keyframes recblink{50%{opacity:.55}}
   .recsel{flex:none;padding:9px 8px}
   .recmid{flex:1;min-width:0}
-  #recStatus{font-size:11px;color:var(--dim);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #recStatus,#loopStatus{font-size:11px;color:var(--dim);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #recProg,#loopProg{height:6px;background:#00000060;border-radius:3px;overflow:hidden}
   #recProg i,#loopProg i{display:block;height:100%;width:0;background:var(--orange)}
   .recdl{flex:none;padding:9px 14px}
@@ -233,7 +245,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   #packBtn.on{box-shadow:0 -2px 0 var(--orange) inset}
   .phone .recbar{flex-wrap:wrap;gap:8px}
   .phone .recmid{order:3;flex:1 0 100%}
-  .phone #recStatus{white-space:normal}
+  .phone #recStatus,.phone #loopStatus{white-space:normal}
   .tools{display:flex;gap:16px;align-items:flex-end;margin-bottom:18px;padding:10px 14px;background:#00000030;border:1px solid #00000050;border-radius:5px}
   .tg{display:flex;gap:10px;align-items:flex-end}
   .tg+.tg{padding-left:16px;border-left:1px solid #00000060}
@@ -568,6 +580,26 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.jline #junoRow .jpanel select{min-width:0;width:64px;padding:4px 3px;font-size:10.5px}
   html.jline #junoRow .jpanel .jfxb{width:84px;flex:none;margin:0 4px 0 0}
   html.jline #junoRow .jpanel .jfxb button{width:100%;min-height:0;padding:6px 6px;font-size:10px}
+  /* ---- visual upgrade (14-15 Nov): depth, a brushed panel, real wood, calmer buttons, glass on the meters. Colours and layout are unchanged. ---- */
+  .body{background:repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 3px),linear-gradient(#383b43,var(--panel) 30%,var(--panel2));box-shadow:inset 0 1px 0 #ffffff14}
+  .cheek{background:repeating-linear-gradient(0deg,#ffffff0b 0 1px,#00000014 1px 4px),linear-gradient(90deg,#3a210f,#7d4c27 38%,#5e381a 72%,#3a210f);box-shadow:inset 0 0 14px #0009}
+  .stripe{box-shadow:0 0 14px #e8672a44,0 1px 0 #ffffff22 inset}
+  .logo{text-shadow:0 2px 0 #0008,0 0 22px #e8672a22}
+  .sec h2{text-shadow:0 1px 0 #000b}
+  .sec h2::after{background:linear-gradient(90deg,var(--fg),#ffffff10);opacity:.6}
+  button,select{background:linear-gradient(#444851,#383c44);box-shadow:0 1px 0 #ffffff1c inset,0 1px 2px #0006;transition:background .12s,box-shadow .12s}
+  button:hover,select:hover{background:linear-gradient(#4d525c,#40444d)}
+  button:active{background:linear-gradient(#34373e,#3d4149);box-shadow:0 2px 4px #0008 inset}
+  button.on{background:linear-gradient(#545a64,#464b54)}
+  .sl .val{font-variant-numeric:tabular-nums;transition:color .12s}
+  .sl:hover .val{color:#fff}
+  .recbar,.tools,.packrow{background:linear-gradient(#0000003c,#0000002a);box-shadow:inset 0 1px 0 #ffffff0c,0 1px 0 #ffffff08}
+  #scope,#meter{border-radius:6px;box-shadow:0 0 0 1px #000b,inset 0 2px 8px #000c,0 1px 0 #ffffff12}
+  .seqdemo select,#preset,#junoSel,#dubSel,#padSel,#bassSel,#keysSel,#motSel,#drumSel,#userSel{background:linear-gradient(#2f3238,#272a30);box-shadow:inset 0 2px 5px #0008,0 1px 0 #ffffff14}
+  /* phone, Drum / Kit view: the pinned sequencer knobs and the tall keyboard left about 170 px for the editor on an iPhone; drop the knobs and shorten the keys so the editor gets the screen */
+  .phone body.dv .seq.compact .fun,.phone body.kv .seq.compact .fun{display:none}
+  .phone body.dv .keys,.phone body.kv .keys{height:clamp(84px,15vh,110px)}
+  .phone body.dv .phoneOct,.phone body.kv .phoneOct{display:none}
 </style>
 </head>
 <body>
@@ -579,7 +611,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   <div class="seq" id="seq">
     <div class="seqtop">
       <span class="pbrand" aria-label="Dub Chords 106">DUB CHORDS 106<i></i></span>
-      <label class="seqdemo" title="Demos: each one loads its own pattern, tempo, sound and effects. Edits are live only; the demos themselves never change.">Demo<select id="demoSel"></select></label>
+      <label class="seqdemo" title="Demos: each one loads its own pattern, sound and effects. Your tempo stays as you set it. Edits are live only; the demos themselves never change.">Demo<select id="demoSel"></select></label>
       <button id="seqPlay" class="led seqplay" title="Start / stop the sequence (starts on the next bar line)">PLAY</button>
       <button id="seqRec" class="led seqrec" title="Record into the sequencer: while it plays, notes and chords you play on the keyboard are written into the nearest step. Press again to stop recording.">REC</button>
       <label>Rate<select id="seqRate"></select></label>
@@ -650,24 +682,24 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
 
   <div id="junoNote" style="display:none"></div>
   <div id="grid" class="sections"><div class="srow" id="junoRow"></div><div id="drumRow"></div><div class="srow" id="rowA"></div><div class="srow" id="rowB"></div><div class="srow" id="rowC"></div></div>
-  <div class="recbar" id="recBarBox">
-    <button id="recBtn" class="recb" title="Record from the next bar line: a WAV that loops cleanly and a MIDI file of the notes">&#9679; REC 16 BARS</button>
-    <select id="recLen" class="recsel" title="How many bars to record"><option value="4">4 bars</option><option value="8">8 bars</option><option value="16" selected>16 bars</option><option value="32">32 bars</option></select>
-    <div class="recmid"><div id="recStatus">Press REC, then play. It starts on the next bar line after a count-in.</div><div id="recProg"><i></i></div></div>
-    <button id="recWav" class="recdl" disabled title="Download the audio loop">WAV</button>
-    <button id="recMid" class="recdl" disabled title="Download the notes as a MIDI file">MIDI</button>
-    <button id="packBtn" class="recdl" title="Make a sample pack of the sound you have now: one WAV per note (root note inside each file), plus an SFZ map, zipped. For MPC, Maschine, Kontakt auto-map, Sforzando and others.">PACK</button>
-  </div>
-  <div class="recbar" id="loopBarBox">
-    <button id="loopBtn" class="recb" title="Record a loop from the next bar line, then it repeats. Use + LAYER to record more on top.">&#9679; LOOP</button>
-    <button id="loopAdd" class="recdl" disabled title="Record another layer on top of the loop, starting at the top of the loop">+ LAYER</button>
-    <select id="loopLen" class="recsel" title="How many bars the loop is. The first recording sets it; every layer after that matches it."><option value="1">1 bar</option><option value="2">2 bars</option><option value="4" selected>4 bars</option><option value="8">8 bars</option></select>
-    <div class="recmid"><div id="loopStatus">Press LOOP, then play. It records from the next bar line, then repeats; press + LAYER to add more.</div><div id="loopProg"><i></i></div></div>
-    <button id="loopPlay" class="recdl" disabled title="Stop or restart the loop">&#9632; STOP</button>
-    <button id="loopUndo" class="recdl" disabled title="Remove the last layer">UNDO</button>
-    <button id="loopClear" class="recdl" disabled title="Remove the whole loop">CLEAR</button>
-    <button id="loopWav" class="recdl" disabled title="Download all layers mixed together (at the mixer levels) as one WAV">WAV</button>
-    <button id="loopStems" class="recdl" disabled title="Download every layer as its own WAV, in one zip, at the level it was recorded">STEMS</button>
+  <div class="recbar" id="recBarBox" data-mode="rec">
+    <div class="rmode" role="group" aria-label="Record mode"><button id="rmRec" class="on" title="REC: record a take of 4 to 32 bars and download it as a WAV and a MIDI file">REC</button><button id="rmLoop" title="LOOP: record a loop that repeats, then layer more on top">LOOP</button></div>
+    <button id="recBtn" class="m-rec recb" title="Record from the next bar line: a WAV that loops cleanly and a MIDI file of the notes">&#9679; REC 16 BARS</button>
+    <button id="loopBtn" class="m-loop recb" title="Record a loop from the next bar line, then it repeats. Use + LAYER to record more on top.">&#9679; LOOP</button>
+    <button id="loopAdd" class="m-loop recdl" disabled title="Record another layer on top of the loop, starting at the top of the loop">+ LAYER</button>
+    <select id="recLen" class="m-rec recsel" title="How many bars to record"><option value="4">4 bars</option><option value="8">8 bars</option><option value="16" selected>16 bars</option><option value="32">32 bars</option></select>
+    <select id="loopLen" class="m-loop recsel" title="How many bars the loop is. The first recording sets it; every layer after that matches it."><option value="1">1 bar</option><option value="2">2 bars</option><option value="4" selected>4 bars</option><option value="8">8 bars</option></select>
+    <div class="recmid m-rec"><div id="recStatus">Press REC, then play. It starts on the next bar line after a count-in.</div><div id="recProg"><i></i></div></div>
+    <div class="recmid m-loop"><div id="loopStatus">Press LOOP, then play. It records from the next bar line, then repeats; press + LAYER to add more.</div><div id="loopProg"><i></i></div></div>
+    <button id="recWav" class="m-rec recdl" disabled title="Download the audio loop">WAV</button>
+    <button id="recMid" class="m-rec recdl" disabled title="Download the notes as a MIDI file">MIDI</button>
+    <button id="packBtn" class="m-rec recdl" title="Make a sample pack of the sound you have now: one WAV per note (root note inside each file), plus an SFZ map, zipped. For MPC, Maschine, Kontakt auto-map, Sforzando and others.">PACK</button>
+    <button id="loopPlay" class="m-loop recdl" disabled title="Stop or restart the loop">&#9632; STOP</button>
+    <button id="loopUndo" class="m-loop recdl" disabled title="Remove the last layer">UNDO</button>
+    <button id="loopClear" class="m-loop recdl" disabled title="Remove the whole loop">CLEAR</button>
+    <button id="loopWav" class="m-loop recdl" disabled title="Download all layers mixed together (at the mixer levels) as one WAV">WAV</button>
+    <button id="loopStems" class="m-loop recdl" disabled title="Download every layer as its own WAV, in one zip, at the level it was recorded">STEMS</button>
+    <button id="clickBtn" class="recdl on" title="Click: a metronome you hear while you record (REC, LOOP and the sequencer's REC). The count-in before a recording always plays. The click is never in the recording.">CLICK</button>
   </div>
   <div id="loopMix" class="packrow" style="display:none"></div>
   <div id="packRow" class="packrow" style="display:none">
@@ -1049,7 +1081,7 @@ function arpRun(){
   if(!arp.running||!ctx||clk.on)return;                      // with a live MIDI clock, clockTick() does the stepping
   const sd=arpStepDur(), r=ARP_RATES[P.arpRate], straight=r===.5||r===.25||r===.125, now=ctx.currentTime;
   if(arp.grid<now-.25){ const miss=Math.floor((now-arp.grid)/sd); arp.grid+=miss*sd; arp.step+=miss; }   // tab was asleep: skip, stay in phase
-  while(arp.grid<now+.12){
+  while(arp.grid<now+LOOK()){
     const si=arp.step%16, sw=straight&&si%2===1?(P.arpSwing/100-.5)*2*sd:0, t=Math.max(arp.grid+sw,now+.002);
     if(arp.pool.size)arpFire(t,si,sd);
     arp.marks.push({t,si}); if(arp.marks.length>64)arp.marks.splice(0,arp.marks.length-64);
@@ -1445,7 +1477,7 @@ const JUNO_BASE=(()=>{
     lfoW:'sine',lfoR:.5,lfoD:0,chMode:'I',chMix:.75,chDepth:1,chRate:1,
     div:'Dotted 1/8',dFb:.35,dTone:3500,dMix:.1,rSize:2.5,rDamp:5000,rMix:.18,strum:0});
 })();
-const JUNO_BANK={
+var JUNO_BANK={
  'Brass':{
   'Brass 1':{o3l:.3,o2d:9,aA:.07,aD:.35,aS:.85,aR:.22,fc:500,fq:2,famt:2.8,fA:.09,fD:.45,fS:.45,fR:.25},
   'Brass 2 (Bright)':{o3l:.25,aA:.02,aD:.3,aS:.75,aR:.15,fc:700,fq:3,famt:2.4,fA:.03,fD:.3,fS:.35,fR:.2,chMode:'II'},
@@ -1574,6 +1606,33 @@ const JUNO_MORE={
   'Echo Chord Hit':{o3l:.35,aA:.002,aD:.25,aS:.05,aR:.4,fc:900,fq:2,famt:2,fA:.002,fD:.3,fS:.05,fR:.5,chMode:'II',dMix:.6,dFb:.7,dTone:2000,rMix:.3,rSize:3}}
 };
 Object.entries(JUNO_MORE).forEach(([g,list])=>{ JUNO_BANK[g]=Object.assign(JUNO_BANK[g]||{},list); });
+
+// Classic Pads: the sound people mean by "that's a Juno-106". What makes it: a pulse wave whose width is swept slowly by the triangle LFO (PWM) beside a saw, a square sub underneath,
+// a gentle 24 dB filter with almost no resonance, one slow envelope for filter and level, and the chorus (II for the wide shimmer, I+II for the deepest) doing the rest.
+// Built from how the 106 is played, not from a factory dump; the engine's own detune is kept tiny because the real one has a single oscillator per voice.
+const PAD106={o1w:'square',o2w:'sawtooth',o3w:'square',o3o:-1,o1o:0,o2o:0,o1l:.62,o2l:.62,o3l:0,subL:.3,o1d:-3,o2d:3,pw:.5,pwMod:.6,lfoW:'triangle',lfoR:.5,lfoD:0,vib:0,hpf:40,fkey:.5,chMode:'II',chMix:.8,chDepth:1,rSize:3.6,rDamp:4500,rMix:.28,dMix:0};
+const CLASSIC_PADS={
+  'Juno Pad':{aA:.5,aD:1.2,aS:.9,aR:1.5,fc:2000,fq:1,famt:.8,fA:.6,fD:1.4,fS:.8,fR:1.5},
+  'Juno Strings I+II':{o1w:'sawtooth',o1l:.6,o2l:.6,subL:.2,pwMod:.3,chMode:'I+II',aA:.35,aD:.9,aS:.9,aR:1.1,fc:3200,fq:.7,famt:.4,fA:.4,fD:1,fS:.9,fR:1,hpf:80},
+  'Vox Pad':{pw:.3,pwMod:.5,lfoR:.42,o2l:.45,subL:.25,aA:.55,aD:1.3,aS:.85,aR:1.7,fc:1300,fq:1.3,famt:1.1,fA:.7,fD:1.5,fS:.65,fR:1.6,hpf:60},
+  'Soft PWM Pad':{pw:.45,pwMod:.85,lfoR:.3,o2l:.5,subL:.35,aA:.7,aD:1.5,aS:.9,aR:1.8,fc:1700,fq:.8,famt:.6,fA:.8,fD:1.6,fS:.85,fR:1.8},
+  'Sunrise Pad':{pwMod:.5,lfoR:.25,aA:1.8,aD:1.8,aS:.9,aR:2.4,fc:900,fq:1,famt:2.2,fA:2.4,fD:2.2,fS:.85,fR:2.4,chMix:.85,rMix:.34},
+  'Cathedral Pad':{o2l:.5,subL:.25,pwMod:.5,lfoR:.35,aA:.9,aD:1.8,aS:.85,aR:4,fc:1500,fq:.9,famt:.8,fA:1,fD:2,fS:.7,fR:4,rSize:6.5,rDamp:3800,rMix:.45},
+  'Dark Juno Pad':{o2l:.55,subL:.5,pwMod:.5,lfoR:.4,aA:.6,aD:1.4,aS:.9,aR:1.7,fc:650,fq:1.2,famt:1.3,fA:.8,fD:1.6,fS:.7,fR:1.7,hpf:30},
+  'Warm Poly Brass Pad':{o1w:'sawtooth',o1l:.65,o2l:.65,o2d:6,o1d:-6,subL:.3,pwMod:0,aA:.12,aD:.7,aS:.85,aR:.7,fc:700,fq:1.8,famt:2.6,fA:.14,fD:.8,fS:.55,fR:.7,chMode:'I+II'},
+  'Octave Pad':{o2o:1,o2l:.35,o1l:.62,subL:.3,pwMod:.55,lfoR:.45,aA:.55,aD:1.2,aS:.9,aR:1.5,fc:2400,fq:.9,famt:.7,fA:.6,fD:1.3,fS:.8,fR:1.5},
+  'Hollow Square Pad':{o2w:'square',o1l:.5,o2l:.5,pw:.5,pwMod:.2,lfoR:.6,subL:.15,aA:.45,aD:1,aS:.9,aR:1.3,fc:1100,fq:1.1,famt:.9,fA:.5,fD:1.1,fS:.75,fR:1.3},
+  'Dream Machine Pad':{lfoR:.18,pwMod:.75,o2d:5,o1d:-5,subL:.3,lfoD:350,aA:1.1,aD:2,aS:.9,aR:2.6,fc:1500,fq:1.4,famt:1.2,fA:1.3,fD:2,fS:.8,fR:2.6,chMode:'I+II',rMix:.36,rSize:4.8},
+  'Night Drive Pad':{o1w:'sawtooth',pwMod:.25,o1d:-7,o2d:7,subL:.4,aA:.3,aD:1.1,aS:.85,aR:1.2,fc:1100,fq:1.6,famt:1.6,fA:.35,fD:1.2,fS:.6,fR:1.2,chMode:'I+II',hpf:70,rMix:.3},
+  'Slow Sweep Pad':{pwMod:.5,lfoR:.22,lfoD:900,aA:.9,aD:1.6,aS:.9,aR:2.2,fc:700,fq:2.2,famt:2.2,fA:1.2,fD:2.4,fS:.55,fR:2.2},
+  'Analog Choir':{pw:.35,pwMod:.6,lfoR:.55,o2l:.5,subL:.2,lfoD:120,vib:5,aA:.6,aD:1.4,aS:.85,aR:1.8,fc:1150,fq:1.6,famt:1,fA:.7,fD:1.5,fS:.6,fR:1.7,hpf:70,chMode:'I+II'},
+  'Glass Strings':{o1w:'sawtooth',o2w:'sawtooth',o1l:.55,o2l:.55,o2o:1,subL:0,pwMod:0,o1d:-5,o2d:5,aA:.5,aD:1.1,aS:.9,aR:1.4,fc:5200,fq:.7,famt:.3,fA:.5,fD:1.2,fS:.9,fR:1.4,chMode:'I+II',hpf:110},
+  'Wide Lush Pad':{o2o:0,subL:.35,pwMod:.55,lfoR:.4,aA:.65,aD:1.4,aS:.9,aR:1.8,fc:1800,fq:1,famt:.8,fA:.7,fD:1.5,fS:.8,fR:1.8,chMode:'I+II',rMix:.34},
+  'Pulse Strings':{o1l:.7,o2l:.4,pw:.4,pwMod:.7,lfoR:.7,subL:.2,aA:.32,aD:.9,aS:.9,aR:1,fc:2600,fq:.8,famt:.5,fA:.35,fD:1,fS:.85,fR:1},
+  'Velvet Pad':{o2l:.5,o1l:.55,subL:.45,pwMod:.4,lfoR:.33,aA:.8,aD:1.6,aS:.85,aR:2.2,fc:850,fq:.9,famt:1,fA:.9,fD:1.8,fS:.7,fR:2.2,hpf:35,rMix:.32}
+};
+Object.keys(CLASSIC_PADS).forEach(n=>{ CLASSIC_PADS[n]=Object.assign({},PAD106,CLASSIC_PADS[n]); });
+JUNO_BANK={'Classic Pads':CLASSIC_PADS,...JUNO_BANK};      // first in the Juno tab: it opens on a pad
 const junoSel=document.getElementById('junoSel'), tabPre=document.getElementById('tabPre'), tabJuno=document.getElementById('tabJuno');
 const JUNO_FLAT={};
 Object.entries(JUNO_BANK).forEach(([g,list])=>{
@@ -2595,11 +2654,34 @@ function refreshKeys(){
 }
 
 // ---------- audio graph ----------
+var REV_OUT=1.7;      // level after the reverb's convolver (see makeIR)
+// ---- KEEP PLAYING IN THE BACKGROUND: lock the iPhone (or switch to another app) and the sound carries on. A browser only keeps a page alive in the background while it is playing media,
+// so a hidden <audio> element plays a stream from the audio engine (a tone at about -74 dB: not true silence, which some browsers treat as "not playing"); the lock screen shows
+// Dub Chords 106 with Play / Pause. While the page is hidden the timers run slowly, so the sequencer, arpeggiator and ducking schedule 1.5 s ahead instead of 0.12 s (LOOK).
+// Not in the plugin, which has no page of its own. iOS needs the first tap to start it (ensureAudio is called from one).
+const bg={a:null};
+const LOOK=()=>document.hidden?1.5:.12;
+function bgKeepAlive(){
+  if(bg.a||window.__PLUGIN||!ctx)return;
+  try{
+    const dst=ctx.createMediaStreamDestination(), o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=40; g.gain.value=.0002; o.connect(g); g.connect(dst); o.start();
+    const a=document.createElement('audio'); a.srcObject=dst.stream; a.setAttribute('playsinline',''); a.setAttribute('aria-hidden','true'); a.style.display='none'; document.body.appendChild(a); bg.a=a;
+    const pl=a.play(); if(pl&&pl.catch)pl.catch(()=>{ bg.a=null; a.remove(); document.addEventListener('pointerdown',bgKeepAlive,{once:true,capture:true}); });      // refused outside a tap: try again on the next one
+  }catch(e){ bg.a=null; }
+  try{
+    if('mediaSession' in navigator&&typeof MediaMetadata!=='undefined'){ const ms=navigator.mediaSession;
+      ms.metadata=new MediaMetadata({title:'Dub Chords 106',artist:'@dubchords106',album:'Juno-style synth',artwork:[{src:'icons/icon-192.png',sizes:'192x192',type:'image/png'},{src:'icons/icon-512.png',sizes:'512x512',type:'image/png'}]});
+      ms.playbackState='playing';
+      ms.setActionHandler('play',()=>{ try{ ctx.resume(); if(bg.a)bg.a.play(); }catch(e){} ms.playbackState='playing'; });
+      ms.setActionHandler('pause',()=>{ try{ releaseAll(); ctx.suspend(); }catch(e){} ms.playbackState='paused'; }); }
+  }catch(e){}
+}
 function ensureAudio(){
   if(ctx){ if(ctx.state==='suspended')ctx.resume(); return; }
   try{ if(navigator.audioSession)navigator.audioSession.type='playback'; }catch(e){}   // iOS 17+: sound even with the silent switch on
   ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}); setTimeout(()=>{ try{ dvLoadSamples(); }catch(e){} },0);      // decode the cymbal / hat samples now, so the first hit is not silent
   ctx.onstatechange=()=>{ if(ctx.state!=='running'&&ctx.state!=='closed')document.addEventListener('pointerdown',()=>{ try{ctx.resume()}catch(e){} },{once:true,capture:true}); };   // phone call, lock screen, tab switch
+  try{ bgKeepAlive(); }catch(e){}
   const n=nodes;
   n.master=ctx.createGain(); n.master.gain.value=masterGain();
   n.analyser=ctx.createAnalyser(); n.analyser.fftSize=1024;
@@ -2645,7 +2727,7 @@ function ensureAudio(){
   { const [L,R]=n.dSide; L.self.connect(L.del); R.self.connect(R.del); L.cross.connect(R.del); R.cross.connect(L.del); }
   n.dOut.connect(n.master);
 
-  n.rSend=ctx.createGain(); n.rSend.gain.value=P.rMix; n.rIn=ctx.createGain(); n.conv=ctx.createConvolver(); n.rOut=ctx.createGain(); n.rOut.gain.value=.8;
+  n.rSend=ctx.createGain(); n.rSend.gain.value=P.rMix; n.rIn=ctx.createGain(); n.conv=ctx.createConvolver(); n.rOut=ctx.createGain(); n.rOut.gain.value=REV_OUT;
   n.dToR=ctx.createGain(); n.dToR.gain.value=.5;
   n.post.connect(n.rSend); n.rSend.connect(n.rIn); n.dOut.connect(n.dToR); n.dToR.connect(n.rIn);
   n.rPre=ctx.createDelay(.5); n.rPre.delayTime.value=P.rPre;      // pre-delay: gap before the reverb starts, keeps the dry attack clear
@@ -2734,7 +2816,7 @@ function fxFlush(){
   fxCutUntil=t+hold; updDelay(true);
   const d=nodes.dOut.gain; d.cancelScheduledValues(t); d.setValueAtTime(d.value,t); d.linearRampToValueAtTime(0,t+.02); d.setValueAtTime(0,t+hold); d.linearRampToValueAtTime(1,t+hold+.04);
   clearTimeout(fxFlushTimer); fxFlushTimer=setTimeout(()=>{ try{ updDelay(); }catch(e){} },hold*1000+60);       // feedback comes back
-  const r=nodes.rOut.gain; r.cancelScheduledValues(t); r.setValueAtTime(r.value,t); r.linearRampToValueAtTime(0,t+.02); r.setValueAtTime(0,t+.07); r.linearRampToValueAtTime(.8,t+.16);
+  const r=nodes.rOut.gain; r.cancelScheduledValues(t); r.setValueAtTime(r.value,t); r.linearRampToValueAtTime(0,t+.02); r.setValueAtTime(0,t+.07); r.linearRampToValueAtTime(REV_OUT,t+.16);
   clearTimeout(fxIRTimer); fxIRTimer=setTimeout(()=>{ try{ makeIR(); }catch(e){} },35);
 }
 // Tape delay mode: soft-clip drive (ceiling = 1/drive), output make-up after the loop (the clip makes the echoes quieter), feedback scale (1: the loop filters already peak about +2 dB at the Tone frequency, so Feedbk above ~0.8 runs away, as in the other modes, but here the soft clip holds it) and the wobble oscillators [Hz, seconds of delay-time swing]
@@ -2767,18 +2849,154 @@ function updDelay(instant){
 }
 let irTimer;
 function queueIR(){ if(!ctx)return; clearTimeout(irTimer); irTimer=setTimeout(makeIR,200); }
+// Lush reverb: a generated stereo impulse response. Early reflections (a different set for each ear) give the room its size, then a diffuse tail builds up softly (the
+// "bloom"), two noise layers slowly cross-fade so it shimmers instead of ringing, and it gets darker as it fades (Damp = how bright it starts). The same seed every time,
+// so a size or damp setting always sounds the same. REV_OUT is the level after the convolver: it was 0.8 for the old thin tail; the new one is denser and about 5 dB louder.
+function irRng(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function makeIR(){
-  const sr=ctx.sampleRate, len=Math.floor(sr*P.rSize), buf=ctx.createBuffer(2,len,sr);
+  const sr=ctx.sampleRate, size=P.rSize, len=Math.floor(sr*(size+.1)), buf=ctx.createBuffer(2,len,sr);
+  const damp=P.rDamp, rt=size*1.2, bloom=.025+size*.012, TWO_PI=2*Math.PI;
   for(let c=0;c<2;c++){
-    const d=buf.getChannelData(c); let lp=0;
+    const d=buf.getChannelData(c), rnd=irRng(1234+c*777), cm=irRng(99);      // cm: the shared (centre) noise, the same in both ears
+    let a1=0,a2=0,b1=0,b2=0,hp=0;
+    // early reflections: 16 taps between 6 and 95 ms, getting denser, each one a little softer and duller than the one before
+    for(let k=0;k<16;k++){
+      const t=.006+.089*Math.pow((k+rnd()*.8)/16,1.25), i=Math.floor(t*sr), amp=(.9-.55*k/16)*(rnd()<.5?-1:1)*(.7+.3*rnd());
+      let lp=0, f=Math.exp(-TWO_PI*Math.min(sr*.45,damp*(1.2-.5*k/16))/sr);
+      for(let j=0;j<64&&i+j<len;j++){ lp=(j===0?amp:0)*(1-f)+lp*f; d[i+j]+=lp; }      // a short low-passed click
+    }
     for(let i=0;i<len;i++){
-      const x=i/len, cutoff=P.rDamp*(1-.85*x), a=Math.exp(-2*Math.PI*cutoff/sr);
-      const env=Math.pow(1-x,2.5)*Math.min(1,i/(sr*.01));
-      lp=(Math.random()*2-1)*env*(1-a)+lp*a; d[i]=lp;
+      const t=i/sr, x=t/size;
+      if(t<.02)continue;
+      const dens=Math.min(1,Math.pow((t-.02)/.14,.8));                                      // sparse at first, dense after ~150 ms
+      const env=Math.pow(10,-3*t/rt)*Math.min(1,(t-.02)/bloom)*Math.min(1,(len-i)/(sr*.12));   // 60 dB down in 1.2 x Size (so the tail has faded about 50 dB by the Size time), soft attack, faded out at the end
+      const cutoff=Math.max(300,damp*Math.exp(-1.9*x)), f=Math.exp(-TWO_PI*cutoff/sr);
+      const n1=(rnd()*2-1), n2=(rnd()*2-1), cn=(cm()*2-1)*.25;
+      const mix=.5+.5*Math.sin(TWO_PI*(.31+.07*c)*t+c*1.7);                                   // two layers cross-fading slowly
+      let v=(n1*mix+n2*(1-mix))*.9+cn;
+      a1=v*(1-f)+a1*f; a2=a1*(1-f)+a2*f;                                                     // two poles: a smoother, darker top
+      hp+=(a2-hp)*.012; v=a2-hp;                                                              // no mud under about 90 Hz
+      d[i]+=v*env*dens*(rnd()<dens?1:.35);
     }
   }
-  nodes.conv.buffer=buf;
+  nodes.conv.buffer=buf; irStamp++;
 }
+var irStamp=0;
+
+// ---------- EFFECT DISPLAYS: the Reverb and Dub delay sections each get a plugin-style window ----------
+// Reverb: the decay of the real impulse response in dB over time (tinted from bright to dark by Damp, with the pre-delay gap), the Damp curve as a small inset, and a light that runs along
+// the tail after every note. Delay: every echo as a bar (level in dB at its time; left up, right down; Mono and Tape both ways), the lo-cut / tone curve as an inset, and a cursor that
+// sweeps across after every note and lights the echoes as it passes. They draw what the engine really does (same times, feedback and impulse), nothing is faked.
+const FXV=[], FXC={bg:'#0a1216',grid:'rgba(150,200,210,.09)',txt:'rgba(150,190,200,.75)',cy:'#4fe3d6',bl:'#5b8cff',vi:'#a56bff',mg:'#ff6fae',am:'#f2b632'};
+function fxvAdd(title,kind,tip){
+  const sec=[...document.querySelectorAll('#grid .sec')].find(x=>x.dataset.t===title); if(!sec)return;
+  const cv=document.createElement('canvas'); cv.className='fxview'; cv.title=tip; sec.appendChild(cv);
+  FXV.push({cv,g:cv.getContext('2d'),kind,w:0,h:0,k:1,cache:null});
+}
+function fxvSize(v){
+  const w=v.cv.clientWidth, h=v.cv.clientHeight; if(!w||!h)return false;
+  const r=v.cv.getBoundingClientRect(), sc=Math.max(1,r.width/w), k=Math.min(3,(window.devicePixelRatio||1)*sc), W=Math.round(w*k), H=Math.round(h*k);
+  if(v.cv.width!==W||v.cv.height!==H){ v.cv.width=W; v.cv.height=H; v.cache=null; }
+  v.w=w; v.h=h; v.k=W/w; v.g.setTransform(v.k,0,0,v.k,0,0); return true;
+}
+function fxvRR(g,x,y,w,h,r){ r=Math.min(r,w/2,h/2); g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+function fxvFrame(g,w,h,title,right){
+  const bg=g.createLinearGradient(0,0,0,h); bg.addColorStop(0,'#0f1b20'); bg.addColorStop(1,'#070d10'); g.fillStyle=bg; g.fillRect(0,0,w,h);
+  const gl=g.createRadialGradient(w*.5,h*1.1,10,w*.5,h*1.1,w*.7); gl.addColorStop(0,'rgba(79,227,214,.10)'); gl.addColorStop(1,'rgba(79,227,214,0)'); g.fillStyle=gl; g.fillRect(0,0,w,h);
+  g.font='700 8.5px "Helvetica Neue",Arial,sans-serif'; g.textBaseline='alphabetic'; g.fillStyle=FXC.txt; g.textAlign='left';
+  g.fillText(title.split('').join(String.fromCharCode(8202)).toUpperCase(),10,13);
+  if(right){ g.textAlign='right'; g.fillText(right,w-10,13); g.textAlign='left'; }
+}
+function fxvGloss(g,w,h){      // the glass: a faint highlight along the top and a dark rim
+  const gl=g.createLinearGradient(0,0,0,h*.45); gl.addColorStop(0,'rgba(255,255,255,.07)'); gl.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gl; g.fillRect(0,0,w,h*.45);
+  g.strokeStyle='rgba(0,0,0,.55)'; g.lineWidth=2; g.strokeRect(1,1,w-2,h-2);
+}
+function fxvFilterInset(g,x,y,w,h,hp,lp,label,col){      // a small frequency-response curve (low cut and tone / damp), 40 Hz - 16 kHz on a log axis
+  g.save(); fxvRR(g,x,y,w,h,3); g.fillStyle='rgba(0,0,0,.35)'; g.fill(); g.strokeStyle='rgba(150,200,210,.18)'; g.lineWidth=1; g.stroke(); g.clip();
+  const f0=Math.log(40), f1=Math.log(16000); g.beginPath();
+  for(let i=0;i<=w;i+=1.5){ const f=Math.exp(f0+(f1-f0)*i/w); let a=1/Math.sqrt(1+Math.pow(f/lp,4)); if(hp)a*=1/Math.sqrt(1+Math.pow(hp/f,4)); const yy=y+h-3-a*(h-8); i?g.lineTo(x+i,yy):g.moveTo(x+i,yy); }
+  g.lineTo(x+w,y+h); g.lineTo(x,y+h); g.closePath(); g.fillStyle=col.replace('1)','.22)'); g.fill();
+  g.beginPath(); for(let i=0;i<=w;i+=1.5){ const f=Math.exp(f0+(f1-f0)*i/w); let a=1/Math.sqrt(1+Math.pow(f/lp,4)); if(hp)a*=1/Math.sqrt(1+Math.pow(hp/f,4)); const yy=y+h-3-a*(h-8); i?g.lineTo(x+i,yy):g.moveTo(x+i,yy); }
+  g.strokeStyle=col; g.lineWidth=1.3; g.stroke(); g.restore();
+  g.font='600 7px "Helvetica Neue",Arial,sans-serif'; g.fillStyle=FXC.txt; g.textAlign='center'; g.fillText(label,x+w/2,y+h+9); g.textAlign='left';
+}
+let fxLevel=0;
+function fxvTick(){
+  if(ctx&&nodes.analyser){ const b=fxvTick.buf||(fxvTick.buf=new Float32Array(nodes.analyser.fftSize)); nodes.analyser.getFloatTimeDomainData(b); let e=0; for(let i=0;i<b.length;i++)e+=b[i]*b[i]; fxLevel=fxLevel*.8+Math.min(1,Math.sqrt(e/b.length)*4)*.2; }
+}
+function irEnvelope(n){      // dB (0 .. -72) of the impulse response in n slices: from the real buffer, or a plain estimate before the audio has started
+  const buf=nodes&&nodes.conv&&nodes.conv.buffer, out=new Float32Array(n);
+  if(buf){
+    const L=buf.getChannelData(0), R=buf.getChannelData(1), len=buf.length, step=len/n; let mx=1e-9; const rms=new Float32Array(n);
+    for(let c=0;c<n;c++){ let e=0, a=Math.floor(c*step), b=Math.max(a+1,Math.floor((c+1)*step)); for(let i=a;i<b&&i<len;i++)e+=L[i]*L[i]+R[i]*R[i]; rms[c]=Math.sqrt(e/(2*(b-a))); }
+    for(let c=0;c<n;c++)mx=Math.max(mx,rms[c]);
+    const sm=new Float32Array(n); for(let c=0;c<n;c++){ let s=0,k=0; for(let j=-2;j<=2;j++){ const q=c+j; if(q>=0&&q<n){ s+=rms[q]; k++; } } sm[c]=s/k; }
+    for(let c=0;c<n;c++)out[c]=Math.max(-72,20*Math.log10(sm[c]/mx+1e-9));
+  } else for(let c=0;c<n;c++)out[c]=Math.max(-72,-60*(c/n*(P.rSize+.1))/(P.rSize*1.2));
+  return out;
+}
+function fxvReverb(v,now){
+  const g=v.g, w=v.w, h=v.h; fxvFrame(g,w,h,'Reverb',P.rSize.toFixed(1)+' s   ·   send '+Math.round(P.rMix*100)+'%');
+  const x0=30,x1=w-100,y0=26,y1=h-16, pre=P.rPre, tail=P.rSize+.1, tmax=tail+pre, X=t=>x0+t/tmax*(x1-x0), Y=db=>y1-(db+72)/72*(y1-y0);
+  g.font='600 7px "Helvetica Neue",Arial,sans-serif'; g.textAlign='right'; g.lineWidth=1;
+  [0,-20,-40,-60].forEach(db=>{ g.strokeStyle=FXC.grid; g.beginPath(); g.moveTo(x0,Math.round(Y(db))+.5); g.lineTo(x1,Math.round(Y(db))+.5); g.stroke(); g.fillStyle=FXC.txt; g.fillText(db+'',x0-4,Y(db)+2.5); });
+  g.textAlign='center'; const stepS=tmax>6?2:tmax>2.5?1:.5; for(let t=stepS;t<tmax-.05;t+=stepS){ g.strokeStyle=FXC.grid; g.beginPath(); g.moveTo(Math.round(X(t))+.5,y0); g.lineTo(Math.round(X(t))+.5,y1); g.stroke(); g.fillStyle=FXC.txt; g.fillText(t+' s',X(t),y1+10); }
+  g.textAlign='left';
+  const n=Math.max(60,Math.floor(x1-x0)); if(!v.cache||v.cache.stamp!==irStamp||v.cache.n!==n||!nodes.conv||!nodes.conv.buffer&&v.cache.real){ v.cache={stamp:irStamp,n,env:irEnvelope(n),real:!!(nodes&&nodes.conv&&nodes.conv.buffer)}; }
+  const env=v.cache.env, lit=.8+.2*fxLevel, dampT=clamp(Math.log(P.rDamp/500)/Math.log(14000/500),0,1);
+  const grd=g.createLinearGradient(x0,0,x1,0); grd.addColorStop(0,FXC.cy); grd.addColorStop(.5,dampT>.5?FXC.bl:'#4a7fd8'); grd.addColorStop(1,dampT>.5?FXC.vi:'#6a46a8');
+  g.beginPath(); g.moveTo(X(pre),y1);
+  for(let c=0;c<n;c++)g.lineTo(X(pre+c/n*tail),Y(env[c]));
+  g.lineTo(X(pre+tail),y1); g.closePath(); g.save(); g.globalAlpha=.34*lit; g.fillStyle=grd; g.fill(); g.restore();
+  g.beginPath(); for(let c=0;c<n;c++){ const xx=X(pre+c/n*tail), yy=Y(env[c]); c?g.lineTo(xx,yy):g.moveTo(xx,yy); }
+  g.save(); g.shadowColor=FXC.cy; g.shadowBlur=9*lit; g.strokeStyle=grd; g.lineWidth=1.8; g.stroke(); g.restore();
+  if(pre>.002){ g.setLineDash([2,3]); g.strokeStyle='rgba(242,182,50,.7)'; g.beginPath(); g.moveTo(Math.round(X(pre))+.5,y0); g.lineTo(Math.round(X(pre))+.5,y1); g.stroke(); g.setLineDash([]); g.fillStyle=FXC.am; g.fillText('PRE '+Math.round(pre*1000)+' ms',X(pre)+4,y1-3); }
+  const tp=now-lastNoteStart-pre;      // where the tail is, counted from the newest note
+  if(lastNoteStart>0&&tp>=0&&tp<tail){ const c=Math.min(n-1,Math.floor(tp/tail*n)), xx=X(pre+tp), yy=Y(env[c]), fade=1-tp/tail*.6;
+    g.save(); g.strokeStyle='rgba(255,255,255,'+(.22*fade)+')'; g.beginPath(); g.moveTo(xx+.5,y0); g.lineTo(xx+.5,y1); g.stroke();
+    g.shadowColor='#fff'; g.shadowBlur=12; g.fillStyle='#fff'; g.beginPath(); g.arc(xx,yy,2.6,0,7); g.fill(); g.restore(); }
+  fxvFilterInset(g,w-86,y0-1,72,24,0,P.rDamp,'DAMP '+(P.rDamp>=1000?(P.rDamp/1000).toFixed(1)+' kHz':Math.round(P.rDamp)+' Hz'),'rgba(79,227,214,1)');
+  fxvGloss(g,w,h);
+}
+function fxvDelay(v,now){
+  const g=v.g, w=v.w, h=v.h, mode=P.dMode, tl=clamp(60/P.bpm*DIVS[P.div],.01,4.9), tr=clamp(60/P.bpm*DIVS[P.divR==='= L'?P.div:P.divR],.01,4.9)+(mode==='Stereo'?(P.dSpread||0)/1000:0), fb=P.dFb;
+  fxvFrame(g,w,h,'Delay',mode.toUpperCase()+'   ·   '+Math.round(tl*1000)+' ms   ·   fb '+Math.round(fb*100)+'%');
+  const x0=14,x1=w-100,y0=26,y1=h-16, ym=(y0+y1)/2, half=(y1-y0)/2;
+  const echoes=[]; let tEnd=1.5;
+  for(let n=1;n<=40;n++){
+    const lvl=P.dMix*Math.pow(Math.max(.0001,fb),n-1)*(mode==='Stereo'?.8:.9), db=20*Math.log10(lvl+1e-9); if(db<-54)break;
+    if(mode==='Stereo'){ echoes.push({t:n*tl,db,lane:-1}); echoes.push({t:n*tr,db,lane:1}); }
+    else if(mode==='Ping-pong')echoes.push({t:n*tl,db,lane:n%2?-1:1});
+    else echoes.push({t:n*tl,db,lane:0});
+  }
+  const last=echoes.reduce((m,e)=>Math.max(m,e.t),0); tEnd=clamp(last*1.06+.05,1.5,8);
+  const X=t=>x0+t/tEnd*(x1-x0), beat=60/P.bpm;
+  g.font='600 7px "Helvetica Neue",Arial,sans-serif'; g.textAlign='center';
+  for(let b=1;b*beat<tEnd;b++){ const bar=b%4===0; g.strokeStyle=bar?'rgba(150,200,210,.18)':FXC.grid; g.lineWidth=1; g.beginPath(); g.moveTo(Math.round(X(b*beat))+.5,y0); g.lineTo(Math.round(X(b*beat))+.5,y1); g.stroke(); if(bar){ g.fillStyle=FXC.txt; g.fillText(b/4+' bar',X(b*beat),y1+10); } }
+  g.textAlign='left'; g.strokeStyle='rgba(150,200,210,.25)'; g.beginPath(); g.moveTo(x0,Math.round(ym)+.5); g.lineTo(x1,Math.round(ym)+.5); g.stroke();
+  g.fillStyle=FXC.txt; g.fillText('L',3,y0+8); g.fillText('R',3,y1-2);
+  const cur=lastNoteStart>0?now-lastNoteStart:-1, tone=clamp(Math.log(P.dTone/300)/Math.log(9000/300),0,1);
+  // the dry hit at time 0
+  g.fillStyle='rgba(255,255,255,.55)'; fxvRR(g,X(0)-1.5,ym-half*.9,3,half*1.8,1.5); g.fill();
+  echoes.forEach((e,i)=>{
+    const x=X(e.t)+(mode==='Tape'?Math.sin(e.t*9)*1.2:0), amp=clamp((e.db+54)/54,.04,1)*half*.92, hit=cur>=e.t, glow=hit?Math.max(0,1-(cur-e.t)/.9):0;
+    const col=e.lane<0?FXC.cy:e.lane>0?FXC.mg:mode==='Tape'?FXC.am:FXC.bl, a=hit?1:.62;
+    g.save(); g.globalAlpha=a; g.shadowColor=col; g.shadowBlur=3+glow*14; g.fillStyle=col;
+    const top=e.lane>=0&&e.lane!==0?ym:ym-amp, hh=e.lane===0?amp*2:amp; if(e.lane>0)fxvRR(g,x-2.2,ym,4.4,amp,2); else if(e.lane<0)fxvRR(g,x-2.2,ym-amp,4.4,amp,2); else fxvRR(g,x-2.2,ym-amp,4.4,amp*2,2); g.fill(); g.restore();
+  });
+  if(cur>=0&&cur<tEnd){ const xx=X(cur); g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=1; g.beginPath(); g.moveTo(Math.round(xx)+.5,y0); g.lineTo(Math.round(xx)+.5,y1); g.stroke(); }
+  fxvFilterInset(g,w-86,y0-1,72,24,P.dHp,P.dTone,'LO CUT '+Math.round(P.dHp)+'  ·  TONE '+(P.dTone>=1000?(P.dTone/1000).toFixed(1)+'k':Math.round(P.dTone)),'rgba(255,111,174,1)');
+  fxvGloss(g,w,h);
+}
+(function fxvLoop(){
+  requestAnimationFrame(fxvLoop);
+  const t=performance.now(); if(t-(fxvLoop.t||0)<33)return; fxvLoop.t=t;
+  if(document.hidden||!FXV.length)return; fxvTick();
+  const now=ctx?ctx.currentTime:0;
+  FXV.forEach(v=>{ if(!v.cv.offsetParent||!fxvSize(v))return; v.kind==='rev'?fxvReverb(v,now):fxvDelay(v,now); });
+})();
+fxvAdd('Dub delay','del','Delay: every echo as a bar at its time (left up, right down), the Lo cut and Tone curve, and a cursor that sweeps after each note.');
+fxvAdd('Reverb','rev','Reverb: the decay of the reverb tail in dB, tinted by Damp, with the pre-delay gap and a light that follows each note.');
 
 // ---------- Juno-style VCF ----------
 // A 4-pole (24 dB/octave) low-pass with the resonance fed back around all four stages, like the Juno's IR3109
@@ -3707,7 +3925,8 @@ let beatAnchor=null;                                   // audio time of beat 0; 
 { const orig=setters.bpm;
   setters.bpm=v=>{
     v=clamp(+v||P.bpm,BPM_MIN,BPM_MAX); const old=P.bpm; if(typeof recTempoNote==='function')recTempoNote(v);
-    if(ctx&&beatAnchor!=null&&old>0){ const now=ctx.currentTime, beats=(now-beatAnchor)*old/60; beatAnchor=now-beats*60/v; }   // keep the beat count continuous
+    if(ctx&&beatAnchor!=null&&old>0){      // keep the beat count continuous at the last step already scheduled (the pattern and the ducking look ~0.15 s ahead), so nothing already queued moves and the next step is exactly one new step later
+      const pv=Math.max(ctx.currentTime,seq.on?seq.lastT:0,P.scOn==='On'?sc.lastT:0), beats=(pv-beatAnchor)*old/60; beatAnchor=pv-beats*60/v; }
     if(ctx&&old>0&&v!==old&&typeof lpTempo==='function')lpTempo(old,v,ctx.currentTime);      // the looper follows the tempo
     orig(v); if(document.activeElement!==bpmNum)bpmNum.value=bpmFmt(P.bpm);
   }; }
@@ -3754,11 +3973,54 @@ async function ensureRecTap(){
   nodes.analyser.connect(n); n.connect(mute); mute.connect(ctx.destination);
   return rec.tap=n;
 }
-function recClick(t,f){
+// ---- COUNT-IN + CLICK: every recording (REC, LOOP, + LAYER, the sequencer's REC) starts after a full four-beat count-in, shown as a big 4-3-2-1-GO on the screen.
+// The click plays straight to the speakers, so it is never in a recording. CLICK (in the record bar) also gives a metronome while a take is running.
+const cd={T:0,bpm:120,on:false,nodes:[]}, cdEl=document.createElement('div'); cdEl.id='countIn'; document.body.appendChild(cdEl);
+const clickBtn=document.getElementById('clickBtn'); let clickOn=true;
+try{ clickOn=localStorage.getItem('dubChords106.click')!=='0'; }catch(e){}
+clickBtn.classList.toggle('on',clickOn);
+clickBtn.onclick=()=>{ clickOn=!clickOn; clickBtn.classList.toggle('on',clickOn); try{ localStorage.setItem('dubChords106.click',clickOn?'1':'0'); }catch(e){} clickBtn.blur(); };
+const recBox=document.getElementById('recBarBox'), rmRec=document.getElementById('rmRec'), rmLoop=document.getElementById('rmLoop');
+function recModeSet(m,save){ recBox.dataset.mode=m; rmRec.classList.toggle('on',m==='rec'); rmLoop.classList.toggle('on',m==='loop'); if(save){ try{ localStorage.setItem('dubChords106.recMode',m); }catch(e){} } }
+rmRec.onclick=()=>{ recModeSet('rec',1); rmRec.blur(); }; rmLoop.onclick=()=>{ recModeSet('loop',1); rmLoop.blur(); };
+try{ if(localStorage.getItem('dubChords106.recMode')==='loop')recModeSet('loop'); }catch(e){}
+function recClick(t,f,lv){
   const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=f;
-  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.22,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+.07);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(lv||.22,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+.07);
   o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+.09);   // straight to the speakers, so it is not on the recording
+  return o;
 }
+function cdAnchor(){      // nothing is running, so there is no grid to keep: start one now, so the count-in begins at once instead of waiting for a bar line
+  if(beatAnchor==null||!(seq.on||arp.running||(lp.playing&&lp.layers.length)||clk.on))beatAnchor=ctx.currentTime+.06;
+}
+function cdPlan(){      // the bar line that ends a full count-in (at least four beats away): { Bt: its beat number, T: its audio time }
+  cdAnchor(); const bpm=P.bpm, b=(ctx.currentTime-beatAnchor)*bpm/60, Bt=Math.ceil((b+4.1)/4)*4;
+  return {Bt,T:beatAnchor+Bt*60/bpm};
+}
+function cdBegin(T,bpm){      // T: audio time of the first beat of the take; the four clicks before it
+  cdCancel(); cd.T=T; cd.bpm=bpm; cd.on=true;
+  const now=ctx.currentTime;
+  for(let k=4;k>=1;k--){ const tt=T-k*60/bpm; if(tt>now+.02)cd.nodes.push(recClick(tt,k===4?1500:1000)); }
+}
+function cdCancel(){ cd.on=false; cd.nodes.forEach(o=>{ try{ o.stop(); }catch(e){} }); cd.nodes=[]; cdEl.style.display='none'; }
+(function cdAnim(){
+  requestAnimationFrame(cdAnim);
+  if(!cd.on||!ctx)return;
+  const now=ctx.currentTime, rem=(cd.T-now)*cd.bpm/60;
+  if(now>cd.T+.45){ cdCancel(); return; }
+  cdEl.className=rem<=0?'go':'';
+  cdEl.innerHTML=rem>4?'<small>GET READY</small>':rem>0?String(Math.ceil(rem-1e-6)):'GO';
+  cdEl.style.display='block';
+})();
+const metro={lastN:-Infinity};
+function metroTick(){      // a click on every beat of the grid while something is being recorded
+  if(!ctx||beatAnchor==null)return;
+  if(!(clickOn&&(rec.state==='recording'||lp.state==='recording'||seq.rec))){ metro.lastN=-Infinity; return; }
+  const now=ctx.currentTime, bpm=P.bpm; let n=Math.ceil((now+.003-beatAnchor)*bpm/60);
+  if(metro.lastN===-Infinity)metro.lastN=n-1;
+  for(;;n++){ const t=beatAnchor+n*60/bpm; if(t>now+LOOK())break; if(n<=metro.lastN)continue; recClick(t,n%4===0?1500:1000,.12); metro.lastN=n; }
+}
+setInterval(metroTick,25);
 function recUI(){
   const st=rec.state;
   recBtn.classList.toggle('armed',st==='armed'); recBtn.classList.toggle('live',st==='recording');
@@ -3773,14 +4035,14 @@ async function recStart(){
   if(rec.timer)clearInterval(rec.timer);
   const now=ctx.currentTime, bpm=P.bpm;
   if(beatAnchor==null)beatAnchor=now;
-  rec.Bt=Math.ceil(((now-beatAnchor)*bpm/60+1.5)/4)*4;      // first bar line at least 1.5 beats away, in the beat LED's own count
-  for(let k=4;k>=1;k--){ const tt=beatAnchor+(rec.Bt-k)*60/bpm; if(tt>now+.02)recClick(tt,k===4?1500:1000); }
+  const pl=cdPlan(); rec.Bt=pl.Bt; cdBegin(pl.T,bpm);      // the bar line after a full four-beat count-in, in the beat LED's own count
   Object.assign(rec,{state:'armed',collect:false,chunks:[],notes:[],pre:[],tempo:[],wav:null,mid:null,quiet:0,bpm0:bpm,bars:rec.want});
   recHook.onNote=null; rec.tap.port.postMessage(false);
   recUI(); recProg.style.width='0'; recSay('Count-in…  recording starts on the next bar line. Play now.');
   rec.timer=setInterval(recTick,25);
 }
 function recCancel(msg){
+  cdCancel();
   clearInterval(rec.timer); rec.timer=null; rec.collect=false; recHook.onNote=null; if(rec.tap)rec.tap.port.postMessage(false);
   rec.state='idle'; rec.chunks=[]; recProg.style.width='0'; recUI(); recSay(msg||'Cancelled.');
 }
@@ -3927,24 +4189,26 @@ async function lpStart(kind){
   catch(e){ lpSay('Looping needs a browser with AudioWorklet (current Chrome, Safari or Edge).'); return; }
   const now=ctx.currentTime;
   if(kind==='first'){
-    const bpm=P.bpm; if(beatAnchor==null)beatAnchor=now;
-    const minBeat=(now-beatAnchor)*bpm/60+1.5;                    // at least 1.5 beats away, as REC does
+    const bpm=P.bpm; cdAnchor();
+    const minBeat=(now-beatAnchor)*bpm/60+4.1;                    // at least a full four-beat count-in away, as REC does
     let Bt;
     if(seq.on&&seq.startN!=null){          // the sequencer is playing: start on its step 1, so the loop and the pattern begin together
       const rb=ARP_RATES[seq.rate], patBeats=seq.len*rb, startBeat=seq.startN*rb;
       Bt=startBeat+Math.ceil((minBeat-startBeat)/patBeats)*patBeats;
     } else Bt=Math.ceil(minBeat/4)*4;      // no pattern playing: the next bar line
     lp.start=lp.t0=beatAnchor+Bt*60/bpm;
-    for(let k=4;k>=1;k--){ const tt=beatAnchor+(Bt-k)*60/bpm; if(tt>now+.02)recClick(tt,k===4?1500:1000); }
+    cdBegin(lp.start,bpm);
     Object.assign(lp,{bpm0:bpm,bars:lp.want,period:lp.want*4*60/bpm});
   } else {
     if(lp.busy||lp.tw||lpStale(P.bpm)){ lpSay('The loop is catching up with the new tempo. Try + LAYER again in a moment.'); return; }
-    lp.start=lp.t0+Math.ceil((now+.4-lp.t0)/lp.period)*lp.period;      // the next time the loop comes round
+    lp.start=lp.t0+Math.ceil((now+4.1*60/P.bpm-lp.t0)/lp.period)*lp.period;      // the next time the loop comes round after a full count-in
+    cdBegin(lp.start,P.bpm);
   }
   Object.assign(lp,{kind,state:'armed',collect:false,chunks:[]}); rec.tap.port.postMessage(false);
   lpUI(); loopProg.style.width='0'; lpTick(); lp.timer=setInterval(lpTick,25);
 }
 function lpCancel(msg){
+  cdCancel();
   clearInterval(lp.timer); lp.timer=null; lp.collect=false; lp.chunks=[]; if(rec.tap)rec.tap.port.postMessage(false);
   lp.state='idle'; loopProg.style.width='0'; lpUI(); lpSay(msg||'Cancelled.');
 }
@@ -4266,7 +4530,7 @@ packInfoUpd();
 // with Chords on, each step is a chord stab; with Chords off, single notes. It runs on the same bar-locked beat grid as the sidechain and the recorder,
 // so it follows the tempo and a Link / MIDI clock, and starts on the next bar line.
 const SEQ_KEY='dubChords106.seq.v4', SEQ_MIN=-7, SEQ_MAX=14;
-const seq={on:false,len:16,rate:'1/4',gate:.83,swing:50,oct:0,startN:null,lastT:-1,marks:[],
+const seq={on:false,len:16,rate:'1/4',gate:.83,swing:50,oct:0,startN:null,lastT:-1,lastN:-Infinity,minStart:0,recAt:0,marks:[],
   steps:Array.from({length:64},()=>({s:0,d:0})), page:0};      // up to 64 steps (four bars of 16ths); the pads show one 16-step page at a time
 const SEQ_STEPS=64;
 // A step can also hold an exact chord (n: MIDI notes) instead of a scale step; it then plays those notes as written and rings until the next sounding step.
@@ -4530,7 +4794,7 @@ function seqRandomPattern(){
   seq.steps=steps;
 }
 document.getElementById('seqRnd').onclick=function(){ seqRandomPattern(); seqDraw(); seqSave(); if(seqPopStep>=0)seqPopRender(); this.blur(); };
-function seqStop(){ if(seq.rec||seq.recArm){ seq.rec=false; seq.recArm=false; document.getElementById('seqRec').classList.remove('on','arm'); } seq.on=false; seq.startN=null; seq.marks.length=0; seqEl.cells.forEach(c=>c.el.classList.remove('now')); seqEl.play.classList.remove('on'); }
+function seqStop(){ seq.minStart=0; if(seq.rec||seq.recArm){ cdCancel(); seq.rec=false; seq.recArm=false; document.getElementById('seqRec').classList.remove('on','arm'); } seq.on=false; seq.startN=null; seq.marks.length=0; seqEl.cells.forEach(c=>c.el.classList.remove('now')); seqEl.play.classList.remove('on'); }
 // REC into the sequencer: each note played is snapped to the nearest step (swing ignored) and written there as an exact note.
 // Notes landing on the same step in the same pass build a chord; the first note on a step in a new pass replaces what was there.
 // A step that hasn't sounded yet in this pass is muted once, so the note you just played isn't heard twice.
@@ -4543,20 +4807,29 @@ function seqRecNote(midi){
   const i=((n-seq.startN)%seq.len+seq.len)%seq.len, ms=(arp.on?[midi]:getNotes(midi)).map(x=>clamp(x-12*seq.oct,0,127)), st=seq.steps[i];
   if(seq.recPass.get(i)===n&&st.n){ ms.forEach(m=>{ if(!st.n.includes(m)&&st.n.length<8)st.n.push(m); }); st.n.sort((a,b)=>a-b); }
   else{ seq.steps[i]={s:1,d:st.d,n:ms.slice(0,8)}; seq.recPass.set(i,n); }
-  if(beatAnchor+n*stepDur>seq.lastT+.001)seq.recSkip.add(n);
+  if(n>seq.lastN)seq.recSkip.add(n);
   seqDraw(); clearTimeout(seqRecNote.t); seqRecNote.t=setTimeout(seqSave,400);
 }
 const seqRecBtn=document.getElementById('seqRec');
 seqRecBtn.onclick=function(){
   seq.recPass.clear(); seq.recSkip.clear();
-  if(seq.rec||seq.recArm){ seq.rec=false; seq.recArm=false; this.classList.remove('on','arm'); }
-  else if(seq.on&&seq.startN!=null){ seq.recArm=true; this.classList.add('arm'); }      // pattern already running: recording starts at its next step 1, never mid-phrase
-  else{ seq.rec=true; this.classList.add('on'); if(!seq.on)seqEl.play.click(); }      // REC also starts the loop (on a bar line / the loop's start)
+  if(seq.rec||seq.recArm){ seq.rec=false; seq.recArm=false; this.classList.remove('on','arm'); cdCancel(); }
+  else{      // a full four-beat count-in first (4-3-2-1 on screen, clicks you hear), then step 1 of the pattern records; CLICK keeps a metronome going while it records
+    ensureAudio(); if(ctx.state==='suspended')ctx.resume();
+    if(seq.on&&seq.startN!=null){      // pattern already running: recording starts at the first step 1 that is a full count-in away, never mid-phrase
+      const sd=60/P.bpm*ARP_RATES[seq.rate], minT=ctx.currentTime+4.1*60/P.bpm;
+      const k=Math.ceil(((minT-beatAnchor)/sd-seq.startN)/seq.len), T=beatAnchor+(seq.startN+k*seq.len)*sd;
+      seq.recAt=T; seq.recArm=true; this.classList.add('arm'); cdBegin(T,P.bpm);
+    } else {      // stopped: the pattern starts on the bar line that ends the count-in, and recording starts with it
+      const pl=cdPlan(); seq.minStart=pl.T; seq.recAt=pl.T; seq.recArm=true; this.classList.add('arm'); cdBegin(pl.T,P.bpm);
+      if(!seq.on)seqEl.play.click();
+    }
+  }
   this.blur();
 };
 seqEl.play.onclick=function(){
   if(seq.on){ seqStop(); }
-  else{ ensureAudio(); seq.on=true; seq.startN=null; seq.lastT=-1; seq.follow=true; seqEl.play.classList.add('on'); }   // a fresh start follows the playhead again, even after a BAR was picked by hand
+  else{ ensureAudio(); seq.on=true; seq.startN=null; seq.lastT=-1; seq.lastN=-Infinity; seq.follow=true; seqEl.play.classList.add('on'); }   // a fresh start follows the playhead again, even after a BAR was picked by hand
   this.blur();
 };
 function seqVoices(t,d,accent,gateAt,fixed){
@@ -4682,7 +4955,7 @@ function seqTick(){
   const now=ctx.currentTime, rb=ARP_RATES[seq.rate], stepDur=60/P.bpm*rb, barSteps=Math.max(1,Math.round(4/rb));
   const straight=rb===.5||rb===.25||rb===.125;
   if(seq.startN==null){     // begin on the next bar line of the beat grid
-    let n=Math.ceil((now+.05-beatAnchor)/stepDur); while(((n%barSteps)+barSteps)%barSteps!==0)n++;
+    let n=Math.ceil((Math.max(now+.05,(seq.minStart||0)-.01)-beatAnchor)/stepDur); while(((n%barSteps)+barSteps)%barSteps!==0)n++;
     let redo=false;
     if(lp.state==='armed'&&lp.kind==='first'&&lp.start){      // a loop is waiting for this start: take its bar line so pattern and loop begin together
       const ln=Math.round((lp.start-beatAnchor)/stepDur);
@@ -4691,17 +4964,17 @@ function seqTick(){
     }
     if(lp.playing&&lp.layers.length&&lp.period>0&&lp.state!=='armed'){      // the loop player is running: step 1 starts where the loop comes round again, so pattern and loop stay in phrase
       const Ls=lp.t0+Math.ceil((now+.05-lp.t0)/lp.period)*lp.period, ln=Math.round((Ls-beatAnchor)/stepDur);
-      if(Math.abs(beatAnchor+ln*stepDur-Ls)<stepDur/2&&beatAnchor+ln*stepDur>now+.02)n=ln;
+      if(Math.abs(beatAnchor+ln*stepDur-Ls)<stepDur/2&&beatAnchor+ln*stepDur>now+.02&&beatAnchor+ln*stepDur>=(seq.minStart||0)-.01)n=ln;
     }
-    seq.startN=n; seq.lastT=-1;
+    seq.startN=n; seq.lastT=-1; seq.lastN=-Infinity; seq.minStart=0;
     if(redo){ lpCancel('Loop restarted to line up with the pattern.'); lpStart('first'); }   // now re-arms on the pattern's step 1
   }
   for(let n=Math.ceil((now+.003-beatAnchor)/stepDur);;n++){
-    const t0=beatAnchor+n*stepDur; if(t0>now+.12)break;
-    if(n<seq.startN||t0<=seq.lastT+.001)continue;
+    const t0=beatAnchor+n*stepDur; if(t0>now+LOOK())break;
+    if(n<seq.startN||n<=seq.lastN)continue;      // step numbers, not times: a tempo change moves the grid, and a time test fired a step twice when slowing down
     const i=((n-seq.startN)%seq.len+seq.len)%seq.len, sw=straight&&n%2!==0?(seq.swing/100-.5)*2*stepDur:0, t=Math.max(t0+sw,now+.002);
-    if(i===0&&seq.recArm&&n>seq.startN-1){ seq.recArm=false; seq.rec=true; seq.recPass.clear(); seq.recSkip.clear(); seqRecBtn.classList.remove('arm'); seqRecBtn.classList.add('on'); }   // armed REC begins on the pattern's step 1
-    if(seq.recSkip.delete(n)){}else seqFire(t,i,stepDur); seq.marks.push({t:t0,i}); seq.lastT=t0;
+    if(i===0&&seq.recArm&&n>seq.startN-1&&t0>=(seq.recAt||0)-.02){ seq.recArm=false; seq.rec=true; seq.recPass.clear(); seq.recSkip.clear(); seqRecBtn.classList.remove('arm'); seqRecBtn.classList.add('on'); }   // armed REC begins on the pattern's step 1
+    if(seq.recSkip.delete(n)){}else seqFire(t,i,stepDur); seq.marks.push({t:t0,i}); if(seq.marks.length>4000)seq.marks.splice(0,seq.marks.length-2000); seq.lastT=t0; seq.lastN=n;      // (the screen trims the list as it plays; with the page hidden nothing does)
   }
 }
 (function seqAnim(){
@@ -5140,7 +5413,7 @@ ccTemplatesForView();
 // A silent kick pattern, locked to the beat LED's grid (so it follows the tempo and a Link / MIDI clock), ducks the synth the way a compressor keyed to a
 // kick drum would: a fast dip on every kick, then a curved recovery. Nothing is played; only the gain moves. 'Everything' ducks the whole output, delay and
 // reverb included; 'Before FX' ducks only the new sound going into the effects, so earlier echoes and the reverb tail keep ringing through the pumping.
-const sc={lastT:-1,t:-1,v0:1,floor:1,a:.004,tau:.08,timer:null};
+const sc={lastT:-1,lastN:-Infinity,t:-1,v0:1,floor:1,a:.004,tau:.08,timer:null};
 function scValueAt(t){      // exact gain at time t, following the last kick that was scheduled
   if(sc.t<0||t<=sc.t)return sc.v0;
   const dt=t-sc.t; if(dt<sc.a)return sc.v0+(sc.floor-sc.v0)*dt/sc.a;
@@ -5151,7 +5424,7 @@ function updSC(){
   if(!ctx||!nodes.duck)return;
   const now=ctx.currentTime;
   [nodes.duck,nodes.duckPre].forEach(g=>{ const live=P.scOn==='On'&&g===scGain(); if(live)return; g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(1,now,.01); });   // the other one, or both when off: back to unity
-  Object.assign(sc,{lastT:-1,t:-1,v0:1});
+  Object.assign(sc,{lastT:-1,lastN:-Infinity,t:-1,v0:1});
 }
 function scInit(){ sc.timer=setInterval(scTick,25); updSC(); }
 function scTick(){
@@ -5159,11 +5432,11 @@ function scTick(){
   const g=scGain().gain, now=ctx.currentTime, step=60/P.bpm/4, hits=SC_PATS[P.scPat]||SC_PATS['Four on floor'];
   const floor=clamp(1-P.scDepth,0,1), tau=Math.max(.02,P.scRel)/3, a=clamp(P.scAtk,.001,.12);
   for(let n=Math.ceil((now+.003-beatAnchor)/step);;n++){
-    const t=beatAnchor+n*step; if(t>now+.15)break;
-    if(t<=sc.lastT+.01||!hits.includes(((n%16)+16)%16))continue;
+    const t=beatAnchor+n*step; if(t>now+Math.max(.15,LOOK()))break;
+    if(n<=sc.lastN||!hits.includes(((n%16)+16)%16))continue;
     const v0=scValueAt(t); g.cancelScheduledValues(t); g.setValueAtTime(v0,t);
     g.linearRampToValueAtTime(floor,t+a); g.setTargetAtTime(1,t+a,tau);
-    Object.assign(sc,{lastT:t,t,v0,floor,a,tau});
+    Object.assign(sc,{lastT:t,lastN:n,t,v0,floor,a,tau});
   }
 }
 bpmNum.value=bpmFmt(P.bpm);
@@ -5358,6 +5631,18 @@ const DEMOS={
     seq:()=>{ const steps=Array.from({length:64},()=>({s:0,d:0})), put=(ks,m,s)=>ks.forEach(k=>{ const c=steps[k-1]; steps[k-1]={s:Math.max(s,c.s||0),d:0,n:[...new Set([...(c.n||[]),m])].sort((x,y)=>x-y)}; });
       put([1,5,9,13],36,1); put([1],36,2); put([5,13],39,1); put([3,7,11,15],46,1);
       return {steps,len:16,rate:'1/16',gate:.5,swing:50,oct:0}; }},
+  // Dancefloor 10: a sixteen-step single-note line (1/8 notes), plucked saw + square, ping-pong echoes and a big reverb. From the first Reel.
+  'Dancefloor 10':{preset:null,chords:false,params:()=>({"rootKey":"C","chType":"Minor 7","pw":0.45,"o1d":0,"o1l":0.9,"o2w":"square","o2d":0,"o2l":0.25,"o3l":0,"subL":0.15,"hpfM":"Flat","fc":1828.3656,"fq":7.4,"fkey":0.5,"famt":2.2,"fA":0.002,"fD":0.2,"fS":0.15,"fR":0.06,"aA":0.002,"aD":0.25,"aS":0.45,"aR":0.06,"chMix":0.6,"chDepth":0.8,"dFb":0.37,"dHp":300,"dTone":4000,"dMix":0.63,"dWidth":0.5,"rSize":4.8,"rDamp":5000,"rPre":0.02,"rMix":1,"modVib":0,"vol":1,"boost":4,"bpm":124}),
+    seq:()=>({"steps":[{"s":1,"d":9},{"s":1,"d":5,"n":[60]},{"s":1,"d":5,"n":[62]},{"s":1,"d":7},{"s":1,"d":3},{"s":1,"d":3},{"s":1,"d":5},{"s":1,"d":3},{"s":1,"d":4},{"s":1,"d":4},{"s":1,"d":6},{"s":1,"d":4},{"s":1,"d":5},{"s":1,"d":5},{"s":1,"d":7},{"s":1,"d":5},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0}],"len":16,"rate":"1/8","gate":0.28,"swing":51,"oct":0})},
+  // Arpeggiato Dreams 11: the arpeggiator on Hold over A minor 9th chords (the sequencer is empty). It starts on an A minor chord; play others (F, C, G) on the keys. From the arpeggio Reel.
+  'Arpeggiato Dreams 11':{preset:null,chords:true,groove:{"steps":[{"on":true,"vel":1,"len":1,"oct":0,"n":0},{"on":true,"vel":0.8,"len":1,"oct":0,"n":2},{"on":true,"vel":0.8,"len":1,"oct":0,"n":5},{"on":true,"vel":1,"len":1,"oct":0,"n":6},{"on":true,"vel":0.8,"len":1,"oct":0,"n":2},{"on":true,"vel":0.8,"len":1,"oct":0,"n":5},{"on":true,"vel":1,"len":1,"oct":0,"n":4},{"on":true,"vel":0.8,"len":1,"oct":0,"n":2},{"on":true,"vel":0.8,"len":1,"oct":0,"n":5},{"on":true,"vel":1,"len":1,"oct":0,"n":6},{"on":true,"vel":0.8,"len":1,"oct":0,"n":7},{"on":true,"vel":0.8,"len":1,"oct":0,"n":6},{"on":true,"vel":1,"len":1,"oct":0,"n":4},{"on":true,"vel":0.8,"len":1,"oct":0,"n":5},{"on":true,"vel":0.8,"len":1,"oct":0,"n":2},{"on":true,"vel":0.8,"len":1,"oct":0,"n":5}],"motif":[0,1,2,1]},press:57,params:()=>({"scale":"Natural minor","rootKey":"A","cSize":"9th","chType":"Minor 7","pw":0.4,"o1d":-5,"o2w":"square","o2d":5,"o2l":0.5,"o3l":0,"hpfM":"Flat","fc":45,"fq":5.5,"fkey":0.5,"famt":2.6,"fA":0.001,"fD":0.2,"fS":0,"fR":0.2,"aA":0.002,"aD":0.35,"aS":0.15,"aR":0.3,"chMix":0.6,"bpm":120,"dFb":0.45,"dHp":250,"dTone":4000,"dMix":0.15,"rSize":5.5,"rDamp":6000,"rPre":0.02,"rMix":0.15,"modVib":0,"arpOn":"On","arpHold":"Hold","arpStyle":"Manual","arpGate":0.6}),
+    seq:()=>({"steps":[{"s":0,"d":5},{"s":0,"d":5},{"s":0,"d":5},{"s":0,"d":5},{"s":0,"d":5},{"s":0,"d":5},{"s":0,"d":5},{"s":0,"d":5},{"s":0,"d":5},{"s":0,"d":5},{"s":0,"d":5},{"s":0,"d":5},{"s":0,"d":5},{"s":0,"d":5},{"s":0,"d":5},{"s":0,"d":5},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0}],"len":16,"rate":"1/16","gate":0.5,"swing":50,"oct":0})},
+  // Skyline 12: a four-bar (64-step) melody at 132 BPM, 1/16 notes, open bright filter, echoes and a big reverb. From the big-view Reel.
+  'Skyline 12':{preset:null,chords:false,params:()=>({"rootKey":"C","chType":"Minor 7","pw":0.45,"o1d":0,"o1l":0.9,"o2w":"square","o2d":0,"o2l":0.25,"o3l":0,"subL":0.15,"hpfM":"Flat","fc":7157.3869,"fq":7.4,"fkey":0.5,"famt":2.2,"fA":0.002,"fD":0.2,"fS":0.15,"fR":0.06,"aA":0.002,"aD":0.25,"aS":0.45,"aR":0.06,"chMix":0.6,"chDepth":0.8,"bpm":132,"dFb":0.55,"dHp":300,"dTone":4000,"dMix":0.63,"dWidth":0.5,"rSize":4.8,"rDamp":5000,"rPre":0.02,"rMix":0.74,"modVib":0,"vol":1,"boost":4,"arpPlay":"Chord","arpSwing":59}),
+    seq:()=>({"steps":[{"s":1,"d":0,"n":[56,68]},{"s":1,"d":0,"n":[63,75]},{"s":0,"d":0},{"s":1,"d":0,"n":[56,68]},{"s":1,"d":0,"n":[59,71]},{"s":0,"d":0},{"s":1,"d":0,"n":[56,68]},{"s":1,"d":0,"n":[61,73]},{"s":0,"d":0},{"s":1,"d":0,"n":[54,66]},{"s":1,"d":0,"n":[58,70]},{"s":0,"d":0},{"s":1,"d":0,"n":[54,66]},{"s":1,"d":0,"n":[59,71]},{"s":0,"d":0},{"s":1,"d":0,"n":[51,63]},{"s":1,"d":0,"n":[54,66]},{"s":0,"d":0},{"s":1,"d":0,"n":[51,63]},{"s":1,"d":0,"n":[54,66]},{"s":0,"d":0},{"s":1,"d":0,"n":[51,63]},{"s":1,"d":0,"n":[56,68]},{"s":0,"d":0},{"s":1,"d":0,"n":[52,64]},{"s":1,"d":0,"n":[56,68]},{"s":0,"d":0},{"s":1,"d":0,"n":[52,64]},{"s":1,"d":0,"n":[56,68]},{"s":0,"d":0},{"s":1,"d":0,"n":[56,68]},{"s":1,"d":0,"n":[63,75]},{"s":0,"d":0},{"s":1,"d":0,"n":[56,68]},{"s":1,"d":0,"n":[59,71]},{"s":0,"d":0},{"s":1,"d":0,"n":[56,68]},{"s":1,"d":0,"n":[61,73]},{"s":0,"d":0},{"s":1,"d":0,"n":[54,66]},{"s":1,"d":0,"n":[58,70]},{"s":0,"d":0},{"s":1,"d":0,"n":[54,66]},{"s":1,"d":0,"n":[59,71]},{"s":0,"d":0},{"s":1,"d":0,"n":[54,66]},{"s":1,"d":0,"n":[56,68]},{"s":0,"d":0},{"s":1,"d":0,"n":[51,63]},{"s":1,"d":0,"n":[54,66]},{"s":0,"d":0},{"s":1,"d":0,"n":[51,63]},{"s":1,"d":0,"n":[54,66]},{"s":0,"d":0},{"s":1,"d":0,"n":[52,64]},{"s":1,"d":0,"n":[56,68]},{"s":0,"d":0},{"s":1,"d":0,"n":[52,64]},{"s":1,"d":0,"n":[56,68]},{"s":0,"d":0},{"s":1,"d":0,"n":[52,64]},{"s":1,"d":0,"n":[56,68]},{"s":0,"d":0},{"s":1,"d":0,"n":[52,64]}],"len":64,"rate":"1/16","gate":1,"swing":50,"oct":0})},
+  // Tape Dub 13: dark C minor fifths, one bar of dub chord stabs through the Tape delay (quarter-note echoes with wobble and grit), filter closed at about 150 Hz. From the dub Reel.
+  'Tape Dub 13':{preset:null,chords:true,params:()=>({"scale":"Natural minor","rootKey":"C","cSize":"Triad","chType":"Fifth","pw":0.45,"o1d":0,"o1l":0.9,"o2w":"square","o2d":0,"o2l":0.25,"o3l":0,"subL":0.15,"hpfM":"Flat","fc":149.788,"fq":7.4,"fkey":0.5,"famt":2.2,"fA":0.002,"fD":0.2,"fS":0.15,"fR":0.06,"aA":0.002,"aD":0.25,"aS":0.45,"aR":0.06,"chMix":0.6,"chDepth":0.8,"dMode":"Tape","div":"1/4","divR":"1/8","bpm":114,"dFb":0.54,"dHp":140.3192,"dTone":5458.9069,"dMix":0.04,"dWidth":0.08,"rSize":4.8,"rDamp":5000,"rPre":0.02,"rMix":0.53,"modVib":0,"vol":1,"boost":4,"arpPlay":"Chord","arpSwing":59}),
+    seq:()=>({"steps":[{"s":2,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":0},{"s":0,"d":-7},{"s":0,"d":0},{"s":1,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":3},{"s":0,"d":0},{"s":1,"d":4},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0}],"len":16,"rate":"1/16","gate":1,"swing":50,"oct":0})},
   // DRUM demos: one drum sound and its pattern each (Drums tab), 16ths at 124 BPM, so a beat starts in one click. [steps 1-16 that hit, steps that accent]
   ...Object.fromEntries([
     ['Kick · 909 four on the floor','909 Kick',[1,5,9,13],[],50],
@@ -5396,27 +5681,31 @@ const DEMOS={
 // Tuned tone: cutoff and envelope set for a bright attack that closes quickly; a slow triangle LFO sweeps the cutoff from about 430 Hz up to about 1.9 kHz
 // and back over 20 seconds (the notes don't change); no chorus or delay, a little short reverb; level set by peak measurement.
 var ACID_TONE={fc:900,famt:4,fq:13,lfoW:'triangle',lfoR:.05,lfoD:1300,lfoDel:0,rSize:1.2,rDamp:5000,rPre:.01,rMix:.06,boost:ACID_BOOST};
-function demoLoad(name){
+function demoLoad(name,keepTempo){      // keepTempo: picking a demo from the menu leaves the tempo where you set it; only the opening load takes the demo's own
   const d=DEMOS[name]; if(!d)return;
+  const bpm0=P.bpm;
   document.getElementById('demoSel').value=name;
   const wasOn=seq.on;
   seqStop(); releaseAll(); seqPopClose(); fxFlush();
-  applyParams(Object.assign({},DEFAULTS,d.params()));
+  const dp=Object.assign({},DEFAULTS,d.params()); if(keepTempo)dp.bpm=bpm0;
+  applyParams(dp);
   if(!!P.chordOn!==(d.chords!==false))toggleChords();      // Demo 01 plays chords, Acid 02 single notes
   if(d.preset){ presetSel.value=d.preset; } else presetSel.selectedIndex=-1;
   if(d.drum){ showTab('drum'); drumSel.value=d.drum; drumSet(d.drum); patchCountUpd(); } else if(drumVoice||drumPatch){ showTab('pre'); patchCountUpd(); }   // drum demos open the Drums tab on their sound
+  if(d.groove){ const g=cleanGroove(d.groove); if(g){ arp.pat=g; drawSteps(); } }      // arpeggiator demos bring their own step pattern
   seq.page=0; seq.follow=true; seq.cur=0; seqApply(d.seq());
-  if(wasOn){ seq.on=true; seq.startN=null; seq.lastT=-1; seq.follow=true; seqEl.play.classList.add('on'); }
+  if(wasOn){ seq.on=true; seq.startN=null; seq.lastT=-1; seq.lastN=-Infinity; seq.follow=true; seqEl.play.classList.add('on'); }
+  if(d.press&&keepTempo&&ctx){ const m=d.press, el=keyEls[m-startMidi()]; try{ press('demo',m,el); setTimeout(()=>release('demo'),170); }catch(e){} }      // an arpeggiator demo has nothing to arpeggiate until a chord is played: play its first one (Hold keeps it going)
 }
 function demoInit(){
   const sel=document.getElementById('demoSel'); sel.innerHTML='';
   // shown in the menu; the others are kept in DEMOS (add their names here to bring them back)
-  const SHOWN=['Groove 04','Demo 01','Bass 05','Dark Keys 06','Motion Lead 07','Rolling Lead 08','Xpander Chords 09'];
+  const SHOWN=['Groove 04','Demo 01','Bass 05','Dark Keys 06','Motion Lead 07','Rolling Lead 08','Xpander Chords 09','Dancefloor 10','Arpeggiato Dreams 11','Skyline 12','Tape Dub 13'];
   Object.keys(DEMOS).filter(n=>DEMOS[n].drum).forEach(n=>SHOWN.push(n));
   SHOWN.forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); });
   sel.value='Groove 04';      // opening demo: loads on a first visit (a saved session from a refresh still comes back as it was)
   demoLoad('Groove 04');
-  sel.onchange=()=>{ demoLoad(sel.value); sel.blur(); };
+  sel.onchange=()=>{ demoLoad(sel.value,true); sel.blur(); };
 }
 demoInit();
 // ---- SESSION: a refresh (or the phone dropping the tab) comes back to what you were doing. The live sound, key / scale, groove and sequencer pattern are saved in this browser a moment

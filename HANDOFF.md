@@ -264,3 +264,20 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 ## Logo on the phone view (2026-11-14)
 The phone layout's first screen had no name on it (the header logo sat below the keys, plain white). Now `.pbrand` (first child of `.seqtop`): "DUB CHORDS 106" in italics with the four-colour stripe under it, beside the Demo menu. It takes no extra row: the word "Demo" is hidden on phone / Simple view (`.phone .seqtop>.seqdemo{font-size:0}`) and the menu fills the rest of the row. `.phone header .logo` is hidden so the name isn't shown twice. Hidden in the shrunk (compact) pinned bar and in Full view (which keeps its header logo).
 Tested (headless Chromium): iPhone 13 and iPhone SE sizes, scrolled (compact bar), Simple view on a computer, Full view and switching Full -> Simple in place; sequencer height unchanged (608 px on iPhone 13); no page errors. Not tested on a real iPhone.
+
+## 2026-11-15 session (owner's list of ten)
+- **Tempo:** the sequencer and sidechain now skip steps by step *number* (`seq.lastN`, `sc.lastN`), and a tempo change re-anchors the beat grid at the last step already scheduled. Before, slowing down fired the same step twice (7 doubles in a 40-change sweep; 0 after). Tested with a Playwright sweep (124 -> 64 -> 142 BPM), checking every step interval and index.
+- **Demos keep your tempo:** `demoLoad(name,keepTempo)`; only the opening load takes the demo's own BPM. Tested: BPM 100 stays 100 across 6 demos.
+- **Count-in + click:** every recording has a full 4-beat count-in (grid re-anchors when nothing is running so it starts at once). Sequencer REC now counts in too (`seq.recAt`, `seq.minStart`). Tested: at 150 BPM the first step landed 4 beats after the press; countdown text 4,3,2,1,GO.
+- **REC and LOOP merged** into one bar with a REC | LOOP switch (remembered in `dubChords106.recMode`); CLICK toggle (`dubChords106.click`). Tested button visibility per mode. Phone Simple view not designed for it (see IDEAS.md).
+- **Reverb:** new generated IR (early reflections, bloom, shimmer, darker tail, seeded), `REV_OUT` 0.8 -> 1.7. Measured: wet +6 dB at the start, +3 dB at 2-3 s, wider (L/R correlation 0.14).
+- **Displays:** canvases in the Dub delay and Reverb sections (`fxvAdd`), drawn from the real IR and the real echo times / feedback; cursor follows `lastNoteStart`. Screenshot-checked at 1600 wide.
+- **Demos from the Reels:** Dancefloor 10, Arpeggiato Dreams 11 (arp, groove, `press`), Skyline 12, Tape Dub 13, generated from the share links in /tmp/t/v*/hash.txt. Loaded and played, peak 0.29-0.86.
+- **Classic Pads:** 18 patches, level-matched (RMS 0.10-0.16 vs 0.12-0.15 for existing pads). By measurement, not by ear.
+- **Background audio:** see CLAUDE.md. Headless test only.
+- **Visual upgrade:** CSS block at the end of the style sheet (brushed panel, wood side panels, buttons, glass meters).
+- **Not tested on:** a real iPhone, by ear. Not deployed; not committed.
+
+## 15 Nov 2026 phone drum view fix
+- `.phone body.dv/.kv` hides `.seq.compact .fun`, shortens `.keys` (84-110 px), hides `.phoneOct`. Before this the Drum/Kit editor was cramped, not missing. Tested: iPhone 13 emulation (DRUM VIEW macros visible; KIT VIEW editor 542 px tall; Simple view OK), no JS errors. Not tested on a real iPhone.
+- Rest of the 15 Nov session (count-in/metronome, merged REC|LOOP bar, tempo changes keep groove, demos keep tempo, lush reverb + plugin-style FX displays, 4 Reel demos, 18 Classic Pads, background audio, visual polish) is in the sections above. Background audio untested on a real iPhone; sound judged by measurement only.

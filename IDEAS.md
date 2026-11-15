@@ -61,3 +61,17 @@ Built that day, so not listed as ideas: link previews, Vercel Web Analytics code
 - **Listening pass** on the start-up sound and the demos (most patches were tuned by measurement).
 - **Send to Juno 106 / DeepMind** have still never been tried on real hardware.
 - **Screen readers:** the app has one accessibility label in total.
+
+## From the 15 November 2026 session
+
+### Known issues (reported by the owner)
+- **Phone drum view (fixed 15 Nov 2026):** it did exist (Drums tab, DRUM VIEW / KIT VIEW buttons) but the pinned sequencer knobs and tall keyboard left ~170 px for the editor. In drum/kit view on phone the knobs are hidden and the keys are shorter (CSS at the end of the style block). Tested on iPhone 13 emulation only, not a real phone. The REC/LOOP bar and FX displays are not shown in phone Simple view.
+- **REC / LOOP bar and the new reverb / delay displays are not visible in the phone Simple view** (they live in the full layout; the displays have zero size inside the folded phone groups). Not designed for phone yet.
+
+### Not tested on real devices
+- **Background audio on iPhone** (hidden audio stream + lock-screen controls, 1.5 s scheduling while hidden). Works in headless Chromium only.
+- **The new reverb and the Classic Pads** were checked by measurement only, not by ear.
+
+### Ideas
+- Draggable handles on the reverb / delay displays (drag the tail to change Size, drag echoes to change Feedback).
+- Phone layout for the merged REC / LOOP bar (see the earlier looper note).
