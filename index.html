@@ -123,7 +123,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .seqhint{margin-left:auto;font-size:10px;color:var(--dim);letter-spacing:.04em;display:none}
   body.showhelp .seqhint{display:inline}   /* how-to text for the steps: shown with the ? help */
   .seqgrid{display:grid;grid-template-columns:repeat(16,1fr);gap:5px}
-  .seqpages{display:none;gap:4px;align-items:center}
+  .seqpages{display:none;gap:4px;align-items:center;flex-wrap:wrap}
   .seqpages.show{display:inline-flex}
   .seqpages button{padding:6px 9px;font-size:10px;letter-spacing:.1em}
   .seqpages button.on{color:#fff;background:var(--orange);border-color:var(--orange)}
@@ -826,6 +826,11 @@ const SECTIONS = [
     {k:'aS',label:'S',min:0,max:1,step:.01,v:.25},
     {k:'aR',label:'R',min:.01,max:5,step:.01,v:.5,fmt:v=>v.toFixed(2)+'s'},
     {k:'vcaMode',label:'VCA',t:'btns',opts:['Env','Gate'],v:'Env'}]],
+  // POLY-MOD (Prophet-5 style), per voice: the filter envelope (F-Env, + or -) and DCO 2 (audio rate) bend DCO 1's pitch and/or the filter. Both 0 = off, the sound is unchanged.
+  ['Poly-mod','',[
+    {k:'pmDest',label:'To',t:'sel',opts:['Pitch','Pitch+VCF','VCF'],v:'Pitch'},
+    {k:'pmEnv',label:'F-Env',min:-1,max:1,step:.01,v:0,fmt:v=>Math.round(v*100)+'%'},
+    {k:'pmOsc',label:'DCO 2',min:0,max:1,step:.01,v:0,fmt:v=>Math.round(v*100)+'%'}]],
   ['Chorus','c',[
     {k:'chMode',label:'Mode',t:'chorus',opts:CHMODES,v:'I',on:()=>updChorus()},
     {k:'chMix',label:'Level',min:0,max:1,step:.01,v:.75,on:()=>updChorus()},
@@ -848,6 +853,8 @@ const SECTIONS = [
     {k:'rDamp',label:'Damp',min:500,max:14000,log:true,v:4000,fmt:v=>Math.round(v)+'Hz',on:()=>queueIR()},
     {k:'rPre',label:'Pre-dly',min:0,max:.15,step:.001,v:0,fmt:v=>Math.round(v*1000)+'ms',on:()=>nodes.rPre&&nodes.rPre.delayTime.setTargetAtTime(P.rPre,ctx.currentTime,.02)},
     {k:'rMix',label:'Send',min:0,max:1,step:.01,v:.35,on:()=>nodes.rSend&&(nodes.rSend.gain.value=P.rMix)},
+    {k:'rShim',label:'Shimmer',min:0,max:1,step:.01,v:0,fmt:v=>Math.round(v*100)+'%',on:()=>updShine()},
+    {k:'rLush',label:'Lush',min:0,max:1,step:.01,v:0,fmt:v=>Math.round(v*100)+'%',on:()=>updShine()},
     {t:'fxon',fk:'rMix',label:'Reverb',on:()=>nodes.rSend&&(nodes.rSend.gain.value=P.rMix)}]],
   ['Flanger / Phaser','d',[
     {k:'flMode',label:'Type',t:'sel',opts:['Phaser','Flanger'],v:'Phaser',on:()=>updFlanger()},
@@ -904,6 +911,16 @@ const PRESETS = {
     fc:900,fq:3,famt:2.2,fkey:.4,fA:.01,fD:.6,fS:.4,fR:.8,aA:.02,aD:.8,aS:.8,aR:1.2,lfoD:0,vib:0,pwMod:0,chMode:'II',dMix:.25,dFb:.45,rSize:4,rMix:.35},
   'Exclusive · Split Envelopes': {cSize:'7th',o1w:'square',o1o:0,o1d:0,o1l:.55,o2w:'sawtooth',o2o:1,o2d:7,o2l:.4,o3w:'triangle',o3o:-1,o3d:0,o3l:.4,subL:0,nzL:0,pw:.35,
     fc:260,fq:9,famt:4.5,fkey:.5,fA:.001,fD:.25,fS:0,fR:.2,aA:.005,aD:2,aS:.75,aR:1.5,lfoD:0,vib:0,pwMod:0,chMode:'I',dMix:.3,dFb:.55,rSize:3.5,rMix:.3},
+  'Poly-Mod · M1 House Organ': {cSize:'Triad',o1w:'sine',o1o:-1,o1s:0,o1d:0,o1l:.7,o2w:'square',o2o:1,o2s:0,o2d:0,o2l:.12,o3w:'sine',o3o:0,o3s:19,o3d:0,o3l:.42,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pmDest:'Pitch',pmEnv:.06,pmOsc:.12,fc:2200,fq:.8,fkey:.4,famt:1.4,fA:.001,fD:.08,fS:.45,fR:.1,aA:.002,aD:.5,aS:.75,aR:.12,chMode:'Off',dMode:'Stereo',div:'1/16',divR:'1/8',dFb:.12,dTone:2400,dMix:.1,rSize:1.2,rDamp:4500,rMix:.12},
+  'Poly-Mod · Glass Dub Bell': {cSize:'Triad',o1w:'sine',o1o:0,o1s:0,o1d:0,o1l:.85,o2w:'sine',o2o:1,o2s:10,o2d:0,o2l:0,o3w:'sine',o3o:0,o3s:0,o3d:0,o3l:0,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pmDest:'Pitch',pmEnv:0,pmOsc:.5,fc:700,fq:.7,fkey:.7,famt:3,fA:.001,fD:1.4,fS:0,fR:1.2,aA:.002,aD:2.6,aS:0,aR:1.6,chMode:'Off',dMode:'Ping-pong',div:'Dotted 1/8',divR:'= L',dFb:.35,dTone:3000,dMix:.18,rSize:2.4,rDamp:5000,rMix:.2},
+  'Poly-Mod · Tubular Chime': {cSize:'Triad',o1w:'sine',o1o:0,o1s:0,o1d:0,o1l:.85,o2w:'sine',o2o:0,o2s:6,o2d:0,o2l:0,o3w:'sine',o3o:1,o3s:0,o3d:3,o3l:.15,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pmDest:'Pitch',pmEnv:0,pmOsc:.42,fc:1100,fq:.7,fkey:.6,famt:2.2,fA:.001,fD:2.2,fS:.1,fR:2,aA:.002,aD:3.5,aS:0,aR:2.2,chMode:'Off',dMode:'Stereo',div:'1/4',divR:'= L',dFb:.25,dTone:2800,dMix:.12,rSize:3,rDamp:5000,rMix:.2},
+  'Poly-Mod · Steel Pan': {cSize:'Triad',o1w:'sine',o1o:0,o1s:0,o1d:0,o1l:.85,o2w:'sine',o2o:0,o2s:7,o2d:0,o2l:0,o3w:'sine',o3o:1,o3s:0,o3d:0,o3l:0,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pmDest:'Pitch',pmEnv:.04,pmOsc:.38,fc:1600,fq:.7,fkey:.6,famt:1.6,fA:.001,fD:.35,fS:.15,fR:.4,aA:.002,aD:.9,aS:0,aR:.5,chMode:'I',chMix:.4,dMode:'Ping-pong',div:'Dotted 1/8',divR:'= L',dFb:.3,dTone:3200,dMix:.14,rSize:1.6,rDamp:6000,rMix:.15},
+  'Poly-Mod · Metal Clang': {cSize:'Triad',o1w:'square',o1o:-1,o1s:0,o1d:0,o1l:.7,o2w:'sine',o2o:1,o2s:1,o2d:0,o2l:0,o3w:'sine',o3o:0,o3s:0,o3d:0,o3l:0,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pmDest:'Pitch+VCF',pmEnv:0,pmOsc:.75,fc:600,fq:2,fkey:.5,famt:2.4,fA:.001,fD:.6,fS:0,fR:1,aA:.001,aD:2.4,aS:0,aR:1.5,chMode:'Off',dMode:'Ping-pong',div:'Dotted 1/8',divR:'= L',dFb:.4,dTone:2200,dMix:.2,rSize:2.5,rDamp:4000,rMix:.18},
+  'Poly-Mod · Laser Zap Stab': {cSize:'Triad',o1w:'sawtooth',o1o:0,o1s:0,o1d:-5,o1l:.75,o2w:'square',o2o:0,o2s:0,o2d:5,o2l:.4,o3w:'sine',o3o:0,o3s:0,o3d:0,o3l:0,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pmDest:'Pitch',pmEnv:.8,pmOsc:0,fc:1800,fq:3,fkey:.4,famt:1.2,fA:.001,fD:.14,fS:0,fR:.15,aA:.001,aD:.3,aS:0,aR:.2,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.4,dTone:2600,dMix:.2,rSize:1.4,rDamp:4000,rMix:.1},
+  'Poly-Mod · Rubber Swoop': {cSize:'Triad',o1w:'square',o1o:0,o1s:0,o1d:0,o1l:.75,o2w:'sine',o2o:-1,o2s:0,o2d:0,o2l:.35,o3w:'sine',o3o:0,o3s:0,o3d:0,o3l:0,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pw:.35,pmDest:'Pitch',pmEnv:-.38,pmOsc:0,fc:900,fq:4,fkey:.4,famt:1.5,fA:.001,fD:.22,fS:0,fR:.2,aA:.002,aD:.45,aS:.2,aR:.2,chMode:'I',chMix:.5,dMode:'Stereo',div:'Dotted 1/8',divR:'= L',dFb:.3,dTone:2400,dMix:.15,rSize:1.4,rDamp:4000,rMix:.12},
+  'Poly-Mod · Talking Lead': {cSize:'Triad',o1w:'sawtooth',o1o:0,o1s:0,o1d:0,o1l:.8,o2w:'sawtooth',o2o:0,o2s:7,o2d:4,o2l:.2,o3w:'sine',o3o:0,o3s:0,o3d:0,o3l:0,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,porta:.06,pmDest:'Pitch+VCF',pmEnv:.22,pmOsc:.28,fc:1400,fq:4,fkey:.5,famt:1.8,fA:.02,fD:.9,fS:.25,fR:.4,aA:.004,aD:1,aS:.8,aR:.3,chMode:'Off',dMode:'Stereo',div:'Dotted 1/8',divR:'1/4',dFb:.35,dTone:3000,dMix:.16,rSize:2,rDamp:5000,rMix:.14},
+  'Poly-Mod · FM Dub Bass': {cSize:'Triad',o1w:'sine',o1o:-1,o1s:0,o1d:0,o1l:.95,o2w:'sine',o2o:-1,o2s:0,o2d:0,o2l:0,o3w:'sine',o3o:0,o3s:0,o3d:0,o3l:0,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pmDest:'Pitch',pmEnv:.05,pmOsc:.32,fc:420,fq:1.5,fkey:.3,famt:1.6,fA:.001,fD:.3,fS:.25,fR:.15,aA:.002,aD:.6,aS:.8,aR:.12,chMode:'Off',dMode:'Mono',div:'1/8',divR:'= L',dFb:.2,dTone:1500,dMix:0,rSize:1,rDamp:3000,rMix:.04},
+  'Poly-Mod · Tine Keys': {cSize:'7th',o1w:'sine',o1o:0,o1s:0,o1d:0,o1l:.85,o2w:'sine',o2o:0,o2s:0,o2d:2,o2l:0,o3w:'sine',o3o:1,o3s:0,o3d:0,o3l:.08,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pmDest:'Pitch',pmEnv:.05,pmOsc:.24,fc:900,fq:.8,fkey:.6,famt:2,fA:.001,fD:.6,fS:.25,fR:.4,aA:.002,aD:2.2,aS:.3,aR:.4,chMode:'II',chMix:.45,dMode:'Stereo',div:'Dotted 1/8',divR:'= L',dFb:.25,dTone:3000,dMix:.1,rSize:1.8,rDamp:5000,rMix:.14},
   'Exclusive · Octave Organ': {cSize:'Triad',o1w:'sine',o1o:0,o1d:0,o1l:.35,o2w:'triangle',o2o:1,o2d:2,o2l:.28,o3w:'square',o3o:2,o3d:-2,o3l:.11,subW:'sine',subL:.18,nzL:0,
     fc:3500,fq:1,famt:.5,fkey:.6,fA:.005,fD:.2,fS:.9,fR:.15,aA:.005,aD:.1,aS:1,aR:.15,lfoW:'sine',lfoR:6,lfoD:0,vib:8,pwMod:0,chMode:'I+II',dMix:.12,dFb:.3,rSize:2.5,rMix:.3},
   'Exclusive · Reverse Bloom': {cSize:'9th',o1w:'sawtooth',o1o:0,o1d:-9,o1l:.7,o2w:'sawtooth',o2o:0,o2d:9,o2l:.7,o3w:'square',o3o:-1,o3d:0,o3l:.35,pw:.3,subL:0,nzL:0,
@@ -1250,7 +1267,7 @@ function addControl(target,d){
 const scaleGrp=document.getElementById('scaleGrp');
 TOPDEFS.forEach(d=>addControl({top:scaleGrp,row:scaleGrp},d));
 const rowA=document.getElementById('rowA'), rowB=document.getElementById('rowB'), rowC=document.getElementById('rowC');
-const ROWA=new Set(['LFO','PWM','DCO 1','DCO 2','DCO 3','Sub / Noise','HPF','VCF','Filter env','VCA env']);   // row B: the effects
+const ROWA=new Set(['LFO','PWM','DCO 1','DCO 2','DCO 3','Sub / Noise','HPF','VCF','Filter env','VCA env','Poly-mod']);   // row B: the effects
 const ROWC=new Set(['Voice','Tune','Bender','Mod wheel','Out','Sidechain']);
 SECTIONS.forEach(([title,cls,defs])=>{
   const s=document.createElement('div'); s.className='sec '+cls;
@@ -1436,17 +1453,21 @@ function mainFit(){
 addEventListener('resize',()=>mainFit());
 document.addEventListener('click',e=>{ if(!document.documentElement.classList.contains('jfold'))return; const h=e.target.closest&&e.target.closest('#rowC .sec>h2, #junoRow .jsend>h3'); if(!h)return; h.parentElement.classList.toggle('open'); if(document.documentElement.classList.contains('jline'))fit(); else mainFit(); });
 addEventListener('resize',()=>junoFit());
+// Semitone offset per oscillator (o1s/o2s/o3s, -24..24): no knob, set by patches (e.g. the house organ's +19 = octave + fifth). A patch that sets an oscillator but not its offset puts it back to 0.
+[1,2,3].forEach(i=>{ const k='o'+i+'s'; P[k]=0; setters[k]=v=>{ P[k]=clamp(Math.round(+v)||0,-24,24); }; });
 const DEFAULTS=JSON.parse(JSON.stringify(P));
 // valid options / ranges per control (used to sanitise saved and imported patches)
 const OPTMAP={}, RANGE={}, ALIAS={};
 [...TOPDEFS,...SECTIONS.flatMap(sec=>sec[2]),...ARPDEFS].filter(d=>d.k).forEach(d=>{ if(d.opts)OPTMAP[d.k]=d.opts; if(d.alias)ALIAS[d.k]=d.alias; if(d.min!==undefined)RANGE[d.k]=[d.min,d.max]; });
+[1,2,3].forEach(i=>RANGE['o'+i+'s']=[-24,24]);
 // performance settings that patches/presets never overwrite
 const PERF=['vmode','porta','tune','bendDco','bendVcf','modVib','modVcf','bpm','flMode','flSync','flRate','flDepth','flFb','flMix','scOn','scPat','scTarget','scDepth','scAtk','scRel',...ARPDEFS.map(d=>d.k)];   // tempo + arp settings too
 const withoutKeys=(o,ks)=>{const c=Object.assign({},o);ks.forEach(k=>delete c[k]);return c};
 
 function applyParamsRaw(set){
+  set=Object.assign({},set); [1,2,3].forEach(i=>{ const k='o'+i+'s'; if(!(k in set)&&(('o'+i+'w') in set||('o'+i+'o') in set))set[k]=0; });
   Object.keys(set).forEach(k=>setters[k]&&setters[k](set[k]));
-  updLFO();updDelay();updChorus();updHPF();updPW();updTune();updBend();updCut();updRes();queueIR();refreshKeys();arpSync();
+  updLFO();updDelay();updChorus();if(typeof updShine==='function')updShine();updHPF();updPW();updTune();updBend();updCut();updRes();queueIR();refreshKeys();arpSync();
   if(nodes.master)nodes.master.gain.value=masterGain();
   if(nodes.rSend)nodes.rSend.gain.value=P.rMix;
   if(nodes.rPre)nodes.rPre.delayTime.value=P.rPre;
@@ -1909,6 +1930,7 @@ const DUB_KEYS={
   'House Organ':{o1w:'square',o2w:'square',o3w:'triangle',o1o:0,o2o:1,o3o:0,o1d:0,o2d:0,o3d:0,o1l:0.616,o2l:0.247,o3l:0.247,nzL:0.016,subW:'sine',subL:0.0,hpf:112,fc:500,fq:1.2,fkey:0.5,famt:1.6,fA:0.002,fD:0.16,fS:0.35,fR:0.12,aA:0.002,aD:0.55,aS:0.6,aR:0.1,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,pwMod:0,chMode:'Off',chMix:0,dMode:'Stereo',div:'1/8',divR:'Dotted 1/8',dFb:0.4,dTone:2600,dMix:0,dWidth:0.8,rSize:1.6,rDamp:4000,rMix:0.05,strum:0,pw:0.5},
   'House Organ Reed':{o1w:'square',o2w:'square',o3w:'sawtooth',o1o:0,o2o:1,o3o:1,o1d:0,o2d:0,o3d:0,o1l:0.881,o2l:0.441,o3l:0.151,nzL:0.025,subW:'sine',subL:0.0,hpf:136,fc:560,fq:1.8,fkey:0.6,famt:1.4,fA:0.002,fD:0.14,fS:0.4,fR:0.1,aA:0.002,aD:0.5,aS:0.65,aR:0.09,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,pwMod:0,chMode:'Off',chMix:0,dMode:'Stereo',div:'1/8',divR:'Dotted 1/8',dFb:0.4,dTone:2600,dMix:0,dWidth:0.8,rSize:1.4,rDamp:4000,rMix:0.04,strum:0,pw:0.28},
   'House Organ Stab':{o1w:'square',o2w:'square',o3w:'triangle',o1o:0,o2o:1,o3o:0,o1d:0,o2d:0,o3d:0,o1l:0.851,o2l:0.34,o3l:0.34,nzL:0.023,subW:'sine',subL:0.0,hpf:120,fc:520,fq:1.3,fkey:0.5,famt:1.4,fA:0.002,fD:0.1,fS:0.2,fR:0.08,aA:0.002,aD:0.2,aS:0.15,aR:0.07,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,pwMod:0,chMode:'Off',chMix:0,dMode:'Stereo',div:'1/8',divR:'Dotted 1/8',dFb:0.4,dTone:2600,dMix:0.04,dWidth:0.8,rSize:1.6,rDamp:4000,rMix:0.06,strum:0,pw:0.5},
+  'House Organ Sine':{o1w:'sine',o2w:'sine',o3w:'sine',o1o:-1,o2o:0,o3o:0,o3s:19,o1d:0,o2d:0,o3d:0,o1l:0.7,o2l:0.0,o3l:0.45,nzL:0,subW:'sine',subL:0.0,hpf:20,fc:16000,fq:0.5,fkey:0,famt:0,fA:0.002,fD:0.2,fS:1,fR:0.15,aA:0.002,aD:0.2,aS:1,aR:0.15,lfoW:'triangle',lfoR:0.35,lfoD:0,vib:0,lfoDel:0,pwMod:0,chMode:'I',chMix:0.7,dMode:'Stereo',div:'1/16',divR:'1/16',dFb:0.15,dTone:2500,dMix:0.22,dWidth:0.8,rSize:0.9,rDamp:5000,rMix:0.4,strum:0,pw:0.5},      // the 90s house organ recipe: sine an octave down + sine 19 semitones up, filter open, chorus, 1/16 slap, short reverb
 };
 const DUB_MOTION={
   'Envelope Maniac':{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-12,o2d:12,o3d:0,o1l:0.392,o2l:0.359,o3l:0.144,pw:0.5,pwMod:0,nzL:0.008,subW:'sine',subL:0.0,hpf:60,fc:140,fq:12,fkey:0.35,famt:5.0,fA:3,fD:4,fS:0,fR:3.5,aA:1.2,aD:3,aS:0.8,aR:5,lfoW:'sine',lfoR:0.3,lfoD:1200,vib:6,lfoDel:1.5,chMode:'II',chMix:0.8,dMode:'Stereo',div:'1/4',divR:'Dotted 1/8',dFb:0.5,dTone:2400,dMix:0.2,dWidth:0.9,rSize:6.0,rDamp:3200,rMix:0.34,strum:0},
@@ -2596,8 +2618,34 @@ function getNotes(midi){
   for(let j=0;j<size;j++)out.push(noteAt(d+2*j));
   return out;
 }
+// Spelling: flats when the key signature has flats (worked out from the scale's relative major: F, Bb, Eb, Ab, Db, Gb major and their modes, e.g. C minor, G Dorian).
+const MODE_TO_MAJOR={'Major':0,'Dorian':2,'Phrygian':4,'Phrygian dominant':4,'Lydian':5,'Mixolydian':7,'Natural minor':9,'Harmonic minor':9,'Melodic minor':9,'Minor pentatonic':9};
+function useFlats(){
+  const r=NAMES.indexOf(P.rootKey); if(r<0)return false;
+  const off=MODE_TO_MAJOR[P.scale]; if(off===undefined)return !!KEY_FLAT[P.rootKey]||P.rootKey==='F';      // free / no scale: a black-key or F root reads as flats
+  return [5,10,3,8,1,6].includes(((r-off)%12+12)%12);
+}
+const pcName=(pc,flats)=>{ const n=NAMES[((pc%12)+12)%12]; return flats&&KEY_FLAT[n]?KEY_FLAT[n]:n; };
+// Chord names: the notes are matched against known chord shapes, trying the lowest note as the root first; when the root is another note,
+// the bass is added after a slash (D F Bb = Bb/D, not Dm). Shapes it does not know fall back to stacking from the lowest note.
+const CHORD_SHAPES=[['',[0,4,7]],['m',[0,3,7]],['dim',[0,3,6]],['+',[0,4,8]],['sus4',[0,5,7]],['sus2',[0,2,7]],
+  ['7',[0,4,7,10]],['maj7',[0,4,7,11]],['m7',[0,3,7,10]],['m7♭5',[0,3,6,10]],['dim7',[0,3,6,9]],['6',[0,4,7,9]],['m6',[0,3,7,9]],['7sus4',[0,5,7,10]],['m(maj7)',[0,3,7,11]],
+  ['7',[0,4,10]],['m7',[0,3,10]],['maj7',[0,4,11]],
+  ['add9',[0,2,4,7]],['m(add9)',[0,2,3,7]],['9',[0,2,4,7,10]],['maj9',[0,2,4,7,11]],['m9',[0,2,3,7,10]],['11',[0,2,4,5,7,10]],['m11',[0,2,3,5,7,10]],['13',[0,2,4,5,7,9,10]],['m13',[0,2,3,5,7,9,10]],
+  ['5',[0,7]]].map(([q,iv])=>[q,iv.join(',')]);
 function chordName(notes){
-  if(notes.length<3)return NAMES[notes[0]%12];
+  const flats=useFlats();
+  if(!notes||!notes.length)return '';
+  const bass=Math.min(...notes)%12, pcs=[...new Set(notes.map(n=>n%12))];
+  if(pcs.length===1)return pcName(bass,flats);
+  const roots=[bass,...pcs.filter(x=>x!==bass).sort((a,b)=>((a-bass+12)%12)-((b-bass+12)%12))];
+  for(const r of roots) for(const [q,key] of CHORD_SHAPES){      // root order first, so C E G A is C6 rather than Am7/C
+    if(pcs.map(x=>(x-r+12)%12).sort((a,b)=>a-b).join(',')===key) return pcName(r,flats)+q+(r!==bass?'/'+pcName(bass,flats):'');
+  }
+  return chordNameStacked(notes,flats);
+}
+function chordNameStacked(notes,flats){
+  if(notes.length<3)return pcName(notes[0],flats);
   const r=notes[0], iv=notes.map(n=>(n-r)%12), t=iv[1], f=iv[2], s=iv[3], size=notes.length;
   let q;
   if(t===3) q=f===6?'dim':'m'; else if(t===4) q=f===8?'+':''; else if(t===2) q='sus2'; else if(t===5) q='sus4'; else q='';
@@ -2607,7 +2655,7 @@ function chordName(notes){
     else if(s===11) q+='maj'+ext;
     else q+=ext;
   }
-  return NAMES[r%12]+q;
+  return pcName(r,flats)+q;
 }
 
 // ---------- on-screen piano: 3 octaves + top C, follows the octave setting ----------
@@ -2646,7 +2694,7 @@ function refreshKeys(){
     const inScale=sc&&sc.includes(((m-kpc)%12+12)%12);
     el.classList.toggle('in',!!inScale);
     const letter=i<=15&&!PHONE?LETTER[i]:'';      // computer-key letter: only where there's a computer keyboard
-    const flats=['F','A#','D#','G#','C#','F#'].includes(P.rootKey)&&!/Lydian/.test(P.scale);   // flat keys (like Bb) spell black keys as flats
+    const flats=useFlats();   // flat keys (like Bb, C minor) spell black keys as flats
     const pc=m%12, nm=(flats&&KEY_FLAT[NAMES[pc]])?KEY_FLAT[NAMES[pc]]:NAMES[pc];
     const name=pc===0?'C'+(Math.floor(m/12)-1):nm;  // every key shows its note; C also shows the octave
     el.innerHTML=`<i></i><small>${letter}</small><b class="${pc===0?'kc':''}">${name}</b>`;
@@ -2731,7 +2779,13 @@ function ensureAudio(){
   n.dToR=ctx.createGain(); n.dToR.gain.value=.5;
   n.post.connect(n.rSend); n.rSend.connect(n.rIn); n.dOut.connect(n.dToR); n.dToR.connect(n.rIn);
   n.rPre=ctx.createDelay(.5); n.rPre.delayTime.value=P.rPre;      // pre-delay: gap before the reverb starts, keeps the dry attack clear
-  n.rIn.connect(n.rPre); n.rPre.connect(n.conv); n.conv.connect(n.rOut); n.rOut.connect(n.master);
+  n.rIn.connect(n.rPre); n.rPre.connect(n.conv); n.rOut.connect(n.master);
+  // SHINE: Lush = the reverb tail through slowly drifting delays (+ a little air on top); Shimmer = the tail pitched up an octave and fed back into the reverb.
+  n.rDry=ctx.createGain(); n.rAir=ctx.createBiquadFilter(); n.rAir.type='highshelf'; n.rAir.frequency.value=7000; n.rAir.gain.value=0;
+  n.conv.connect(n.rDry); n.rDry.connect(n.rAir); n.rAir.connect(n.rOut);
+  n.rLushG=ctx.createGain(); n.rLushG.gain.value=0; n.rLushG.connect(n.rAir);
+  n.rShimFb=ctx.createGain(); n.rShimFb.gain.value=0; n.rShimFb.connect(n.rIn); n.rShimOut=ctx.createGain(); n.rShimOut.gain.value=0; n.rShimOut.connect(n.rOut);
+  loadShine();
   makeIR();
 
   n.lfo=ctx.createOscillator(); n.lfoG=ctx.createGain(); n.lfo.connect(n.lfoG); n.lfo.start();
@@ -3129,6 +3183,74 @@ class DubFlanger extends AudioWorkletProcessor{
   }
 }
 registerProcessor('dub-flanger',DubFlanger);`;
+// ---------- SHINE (reverb Shimmer + Lush): two small worklets, loaded like the flanger ----------
+const SH_SRC=`
+class DubShimmer extends AudioWorkletProcessor{      // octave-up pitch shifter: two read heads sweep a 46 ms window, crossfaded (sin^2), per channel
+  static get parameterDescriptors(){ return [{name:'on',defaultValue:0,minValue:0,maxValue:1,automationRate:'k-rate'}]; }
+  constructor(){ super(); this.W=2048; this.N=8192; this.buf=[new Float32Array(this.N),new Float32Array(this.N)]; this.w=0; this.ph=0; this.hp=[0,0]; this.hx=[0,0]; this.lp=[0,0]; }
+  process(inp,out,prm){
+    const o=out[0]; if(!o||!o[0])return true; const n=o[0].length;
+    if(prm.on[0]<.001){ for(const ch of o)ch.fill(0); return true; }
+    const i0=inp[0]||[], W=this.W, N=this.N, a=Math.exp(-2*Math.PI*300/sampleRate), b=Math.exp(-2*Math.PI*8000/sampleRate);
+    for(let c=0;c<2;c++){
+      const x=i0[c]||i0[0], y=o[c]||o[0], B=this.buf[c]; let w=this.w, ph=this.ph, hp=this.hp[c], hx=this.hx[c], lp=this.lp[c];
+      for(let i=0;i<n;i++){
+        const v=x?x[i]:0; hp=a*(hp+v-hx); hx=v;                   // high-pass 300 Hz: no low build-up in the loop
+        B[w]=hp;
+        let s=0;
+        for(let h=0;h<2;h++){ const p=(ph+h*W/2)%W, d=W-p, r=(w-d+N)%N, r0=Math.floor(r), f=r-r0, smp=B[r0]+(B[(r0+1)%N]-B[r0])*f, g=Math.sin(Math.PI*p/W); s+=smp*g*g; }
+        lp=s+(lp-s)*b; y[i]=Math.tanh(lp*1.5)/1.5;             // soft ceiling, darker top
+        w=(w+1)%N; ph=(ph+1)%W;                                   // read heads move twice as fast as writing: one octave up
+      }
+      if(c===1){ this.w=w; this.ph=ph; } this.hp[c]=hp; this.hx[c]=hx; this.lp[c]=lp;
+    }
+    return true;
+  }
+}
+class DubLush extends AudioWorkletProcessor{      // three slowly drifting delay taps per side (different on L and R): the tail breathes instead of standing still
+  static get parameterDescriptors(){ return [{name:'on',defaultValue:0,minValue:0,maxValue:1,automationRate:'k-rate'}]; }
+  constructor(){ super(); this.N=4096; this.buf=[new Float32Array(this.N),new Float32Array(this.N)]; this.w=0; this.t=0;
+    this.taps=[[[11,.13],[17,.21],[23,.34]],[[13,.17],[19,.27],[29,.11]]]; }
+  process(inp,out,prm){
+    const o=out[0]; if(!o||!o[0])return true; const n=o[0].length;
+    if(prm.on[0]<.001){ for(const ch of o)ch.fill(0); return true; }
+    const i0=inp[0]||[], N=this.N, sr=sampleRate, dep=.0015*sr;
+    for(let c=0;c<2;c++){
+      const x=i0[c]||i0[0], y=o[c]||o[0], B=this.buf[c], T=this.taps[c]; let w=this.w;
+      for(let i=0;i<n;i++){
+        B[w]=x?x[i]:0; const t=(this.t+i)/sr; let s=0;
+        for(const [ms,hz] of T){ const d=ms*.001*sr+dep*Math.sin(2*Math.PI*hz*t+ms), r=(w-d+N)%N, r0=Math.floor(r), f=r-r0; s+=B[r0]+(B[(r0+1)%N]-B[r0])*f; }
+        y[i]=s/3; w=(w+1)%N;
+      }
+      if(c===1)this.w=w;
+    }
+    this.t+=n; return true;
+  }
+}
+registerProcessor('dub-shimmer',DubShimmer); registerProcessor('dub-lush',DubLush);`;
+function loadShine(){
+  if(!ctx.audioWorklet||typeof AudioWorkletNode==='undefined')return;
+  const opt={numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'};
+  const make=()=>{ const sh=new AudioWorkletNode(ctx,'dub-shimmer',opt), lu=new AudioWorkletNode(ctx,'dub-lush',opt);
+    nodes.conv.connect(sh); sh.connect(nodes.rShimFb); sh.connect(nodes.rShimOut); nodes.conv.connect(lu); lu.connect(nodes.rLushG);
+    nodes.shimNode=sh; nodes.lushNode=lu; updShine(); };
+  const tryUrl=url=>ctx.audioWorklet.addModule(url).then(make);
+  let blobUrl=null;
+  try{ blobUrl=URL.createObjectURL(new Blob([SH_SRC],{type:'application/javascript'})); }catch(e){}
+  (blobUrl?tryUrl(blobUrl):Promise.reject())
+    .catch(()=>tryUrl('data:application/javascript;charset=utf-8,'+encodeURIComponent(SH_SRC)))
+    .catch(e=>console.warn('Shine worklet unavailable',e));
+}
+function updShine(){
+  if(!ctx||!nodes.rDry)return;
+  const now=ctx.currentTime, s=P.rShim||0, l=P.rLush||0, okS=!!nodes.shimNode, okL=!!nodes.lushNode;
+  if(okS)nodes.shimNode.parameters.get('on').setValueAtTime(s>.001?1:0,now);
+  if(okL)nodes.lushNode.parameters.get('on').setValueAtTime(l>.001?1:0,now);
+  nodes.rShimFb.gain.setTargetAtTime(okS?SHIM_FB*Math.sqrt(s):0,now,.05); nodes.rShimOut.gain.setTargetAtTime(okS?.7*Math.sqrt(s):0,now,.05);
+  nodes.rDry.gain.setTargetAtTime(okL?1-.45*l:1,now,.05); nodes.rLushG.gain.setTargetAtTime(okL?.8*l:0,now,.05);
+  nodes.rAir.gain.setTargetAtTime(3*l,now,.05);
+}
+let SHIM_FB=.5;      // shimmer feedback at 100%: the halo rings on but always dies away (measured)
 const FL_BEATS={'1/4':1,'1/2':2,'1 bar':4,'2 bars':8,'4 bars':16,'8 bars':32};
 let flOffT=null;
 function loadFlanger(){
@@ -3239,10 +3361,11 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     if(from!=null && P.porta>.001 && from!==to){ fr.setValueAtTime(from,t0); fr.exponentialRampToValueAtTime(to,t0+P.porta); }
     else fr.setValueAtTime(to,t0);
   };
+  const oscNode={};      // DCO nodes by number, for poly-mod
   for(let i=1;i<=3;i++){
     const lvl=P['o'+i+'l']; if(lvl<=0)continue;
-    const oct=12*Math.round(P['o'+i+'o']);
-    const o=ctx.createOscillator(), g=ctx.createGain(), wave=P['o'+i+'w'];
+    const oct=12*Math.round(P['o'+i+'o'])+(P['o'+i+'s']||0);
+    const o=ctx.createOscillator(), g=ctx.createGain(), wave=P['o'+i+'w']; oscNode[i]=o;
     glide(o.frequency, fromMidi!=null?mtof(fromMidi+oct):null, mtof(midi+oct));
     o.detune.value=P['o'+i+'d']+(i===1?-uni:i===2?uni:0);
     nodes.pitchBus.connect(o.detune); vfV.connect(o.detune); pitched.push(o);
@@ -3270,6 +3393,27 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     const ns=ctx.createBufferSource(), ng=ctx.createGain();
     ns.buffer=nodes.noiseBuf; ns.loop=true; ng.gain.value=P.nzL*0.3;
     ns.connect(ng); ng.connect(hp.inp); ns.start(t0,Math.random()*1.9); oscs.push(ns);
+  }
+
+  // POLY-MOD: F-Env follows the filter envelope's shape (0..1..sustain); pitch depth is curved (amount squared, up to 4 octaves) so small amounts stay fine.
+  // DCO 2 -> DCO 1 is linear FM on DCO 1's frequency (index up to 4 x DCO 1 / DCO 2): non-octave DCO 2 tunings give bells and metal. DCO 2 runs even at Level 0 when it only modulates.
+  let pmE=null;
+  if(P.pmEnv||P.pmOsc>0){
+    const toP=P.pmDest!=='VCF', toF=P.pmDest!=='Pitch', o1=oscNode[1];
+    if(P.pmEnv&&((o1&&toP)||toF)){
+      pmE=ctx.createConstantSource(); const e=pmE.offset; e.setValueAtTime(0,t0);
+      if(tR>=t0+fA){ e.linearRampToValueAtTime(1,t0+fA); e.setTargetAtTime(P.fS,t0+fA,Math.max(P.fD,.01)/3); } else e.linearRampToValueAtTime((tR-t0)/fA,tR);
+      if(o1&&toP){ const g=ctx.createGain(); g.gain.value=Math.sign(P.pmEnv)*P.pmEnv*P.pmEnv*4800; pmE.connect(g); g.connect(o1.detune); }
+      if(toF){ const g=ctx.createGain(); g.gain.value=P.pmEnv*2400; pmE.connect(g); g.connect(f.detune); }
+      pmE.start(t0); oscs.push(pmE);
+    }
+    if(P.pmOsc>0){
+      let o2=oscNode[2];
+      if(!o2){ o2=ctx.createOscillator(); o2.type=(P.o2w==='square'||P.o2w==='pulse')?'square':P.o2w; const oc2=12*Math.round(P.o2o)+(P.o2s||0);
+        glide(o2.frequency, fromMidi!=null?mtof(fromMidi+oc2):null, mtof(midi+oc2)); o2.detune.value=P.o2d; nodes.pitchBus.connect(o2.detune); pitched.push(o2); o2.start(t0); oscs.push(o2); }
+      if(o1&&toP){ const g=ctx.createGain(), oc1=12*Math.round(P.o1o)+(P.o1s||0); g.gain.value=P.pmOsc*P.pmOsc*4*mtof(midi+oc1); o2.connect(g); g.connect(o1.frequency); }
+      if(toF){ const g=ctx.createGain(); g.gain.value=P.pmOsc*3600; o2.connect(g); g.connect(f.detune); }
+    }
   }
 
   const nr={midi,t0,vel:noteVel,off:gateAt!=null?tR:null}; liveNotes.add(nr); if(recHook.onNote)recHook.onNote(nr);
@@ -3300,6 +3444,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
       if(nr.off==null)nr.off=t;
       hold(amp.gain,t); amp.gain.setTargetAtTime(0,t,R/3);
       hold(f.frequency,t); f.frequency.setTargetAtTime(base,t,fR/3);
+      if(pmE){ hold(pmE.offset,t); pmE.offset.setTargetAtTime(0,t,fR/3); }
       schedStop(t+R*2+.1);
     },
     kill(){   // fast fade-out (voice stealing, Poly 2 re-press, mono mode)
@@ -3313,7 +3458,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
   if(gateAt!=null){       // sequenced note: release scheduled now, on the audio clock (sample-accurate, no timers)
     released=true;
     const R=gate?.03:Math.max(P.aR,.01), fR=Math.max(P.fR,.01);
-    amp.gain.setTargetAtTime(0,tR,R/3); f.frequency.setTargetAtTime(base,tR,fR/3);
+    amp.gain.setTargetAtTime(0,tR,R/3); f.frequency.setTargetAtTime(base,tR,fR/3); if(pmE)pmE.offset.setTargetAtTime(0,tR,fR/3);
     schedStop(tR+R*2+.1);
   }
   allVoices.add(voice);
@@ -4311,37 +4456,68 @@ function lpExact(l,N){
   for(let i=0;i<N;i++){ const x=i*k, j=Math.floor(x), f=x-j, j2=j+1<n?j+1:0; L[i]=a[j]+(a[j2]-a[j])*f; R[i]=b[j]+(b[j2]-b[j])*f; }
   return [L,R];
 }
-// WSOLA time stretch of a LOOP (the input and the output both wrap round, so the join stays seamless). Returns [L,R] of exactly N2 frames.
+// WSOLA time stretch of a LOOP, anchored on the hits (the input and the output both wrap round, so the join stays seamless). Returns [L,R] of exactly N2 frames.
+// The loop is cut at its hits (onsets). Each hit lands exactly where it belongs at the new tempo and is copied once, untouched (no fade on its attack);
+// between hits, overlapping 45 ms grains are each placed where they line up best with the one before, so the pitch stays. A section never reads past
+// the next hit (no doubled or smeared attacks), and sections join with a 3 ms crossfade just before each hit. Without hits the whole loop is one section.
 // Works in slices of about 6 ms so the sequencer's timers keep running.
 async function lpStretch(Lin,Rin,N2,sr){
-  const N=Lin.length, W=2*Math.round(sr*.0225), H=W/2, K=Math.max(2,Math.round(N2/H)), D=4, DL=Math.round(sr*.010/D), Ld=Math.floor(H/D);
-  const mono=new Float32Array(2*N+W+8); for(let i=0;i<mono.length;i++){ const j=i%N; mono[i]=Lin[j]+Rin[j]; }
-  const M=Math.floor(N/D), md=new Float32Array(2*M+Ld+2*DL+8); for(let i=0;i<md.length;i++){ const j=(i%M)*D; md[i]=(mono[j]+mono[j+1]+mono[j+2]+mono[j+3])*.25; }
-  const win=new Float32Array(W); for(let i=0;i<W;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/W);
-  const L=new Float32Array(N2), R=new Float32Array(N2), nrm=new Float32Array(N2);
-  const put=(p,o)=>{ p=((p%N)+N)%N; let ii=p, oo=o; for(let i=0;i<W;i++){ const w=win[i]; L[oo]+=Lin[ii]*w; R[oo]+=Rin[ii]*w; nrm[oo]+=w; if(++ii>=N)ii=0; if(++oo>=N2)oo=0; } };
-  let prev=0, oPrev=0, t0=performance.now(); put(0,0);
-  for(let k=1;k<K;k++){
-    const o=Math.round(k*N2/K), a=Math.round(k*N/K), c=prev+(o-oPrev);      // c: where the input would carry on from the last grain
-    let q;
-    if(k===K-1)q=N-(N2-o);                                                  // the last grain is the one that runs straight into the loop's first grain, so the downbeat is never doubled
-    else if(Math.abs(c-a)<=DL*D)q=c;                                             // the natural continuation is in reach: take it (a perfect match)
-    else {
-      const cd=((Math.floor(c/D)%M)+M)%M, s0=(((Math.floor(a/D)-DL)%M)+M)%M;
-      let en=1e-9; for(let i=0;i<Ld;i++)en+=md[s0+i]*md[s0+i];
-      let best=-Infinity, bi=DL;
-      for(let d=0;d<=2*DL;d++){
-        let x=0; const s=s0+d; for(let i=0;i<Ld;i++)x+=md[cd+i]*md[s+i];
-        const v=x/Math.sqrt(en); if(v>best){ best=v; bi=d; }
-        en+=md[s+Ld]*md[s+Ld]-md[s]*md[s]; if(en<1e-9)en=1e-9;
-      }
-      const q0=(Math.floor(a/D)-DL+bi)*D, cf=((c%N)+N)%N; let bf=-Infinity; q=q0;
-      for(let d=-D;d<=D;d++){ const s=(((q0+d)%N)+N)%N; let x=0; for(let i=0;i<H;i+=3)x+=mono[cf+i]*mono[s+i]; if(x>bf){ bf=x; q=q0+d; } }
+  const N=Lin.length, W=2*Math.round(sr*.0225), H=W/2, XF=Math.round(sr*.003), PRE=Math.round(sr*.002), MARGIN=Math.round(sr*.001);
+  const D=4, DL=Math.round(sr*.006/D), TOL=Math.round(sr*.0015), Ld=Math.floor(H/D);
+  const mono=new Float32Array(N); for(let i=0;i<N;i++)mono[i]=Lin[i]+Rin[i];
+  const at=i=>mono[((i%N)+N)%N];
+  // hits: 5 ms frames whose energy jumps 6 dB over the 15 ms before, in the signal itself or in its sample-to-sample change (which a drum hit has and
+  // a sustained chord under it hardly has), and within 30 dB of the loudest frame; placed at the first sample whose change reaches 30% of the frame's
+  // biggest change, minus 2 ms. Hits closer than a grain + 2 crossfades are merged (the first one stays).
+  const dd=new Float32Array(N); for(let i=0;i<N;i++)dd[i]=mono[i]-mono[(i-1+N)%N];
+  const FR=Math.round(sr*.005), F=Math.floor(N/FR), en=new Float64Array(F), ed=new Float64Array(F); let emax=0, dmax=0;
+  for(let f=0;f<F;f++){ let e=0,d=0; for(let i=f*FR;i<(f+1)*FR;i++){ e+=mono[i]*mono[i]; d+=dd[i]*dd[i]; } en[f]=e; ed[f]=d; if(e>emax)emax=e; if(d>dmax)dmax=d; }
+  const P=[], GAP=W+2*XF;
+  const jump=(a,f,mx)=>a[f]>mx*1e-3&&a[f]>4*(a[(f-1+F)%F]+a[(f-2+F)%F]+a[(f-3+F)%F])/3+1e-12&&a[f]>=a[(f+1)%F]*.5;
+  for(let f=0;f<F;f++){
+    if(jump(en,f,emax)||jump(ed,f,dmax)){
+      let pk=0; for(let i=f*FR;i<(f+1)*FR;i++)pk=Math.max(pk,Math.abs(dd[i]));
+      let p=f*FR; for(let i=f*FR-FR;i<(f+1)*FR;i++){ if(Math.abs(dd[((i%N)+N)%N])>=.3*pk){ p=i; break; } }
+      p-=PRE;                                             // may be a little below 0: wrapped round below, once all hits are in
+      if(!P.length||p-P[P.length-1]>=GAP)P.push(p);
     }
-    put(q,o); prev=q; oPrev=o;
-    if((k&15)===0&&performance.now()-t0>6){ await new Promise(r=>setTimeout(r,0)); t0=performance.now(); }
   }
-  for(let i=0;i<N2;i++){ const g=nrm[i]>1e-3?1/nrm[i]:0; L[i]*=g; R[i]*=g; }
+  if(P.length>1&&P[0]+N-P[P.length-1]<GAP)P.pop();
+  if(!P.length)P.push(0);
+  for(let i=0;i<P.length;i++)P[i]=((P[i]%N)+N)%N; P.sort((x,y)=>x-y);
+  const r=N2/N, O=P.map(p=>Math.round(p*r));
+  const win=new Float32Array(W); for(let i=0;i<W;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/W);
+  const L=new Float32Array(N2), R=new Float32Array(N2);
+  let t0=performance.now();
+  for(let j=0;j<P.length;j++){
+    const Pa=P[j], Pb=j+1<P.length?P[j+1]:P[0]+N, Oa=O[j], Ob=j+1<O.length?O[j+1]:O[0]+N2;
+    const Lseg=Ob-Oa+XF, rho=(Pb-Pa)/(Ob-Oa), lim=Pb-MARGIN;      // local output 0..Lseg; local 0 = XF before the hit
+    const sL=new Float32Array(Lseg+W), sR=new Float32Array(Lseg+W), nrm=new Float32Array(Lseg+W);
+    const put=(q,u,first)=>{ for(let i=0;i<W&&u+i<Lseg+W;i++){ const w=first&&i<H?1:win[i], k=((q+i)%N+N)%N; sL[u+i]+=Lin[k]*w; sR[u+i]+=Rin[k]*w; nrm[u+i]+=w; } };
+    const ideal=u=>u<XF?Pa-XF+u:Pa+(u-XF)*rho;
+    let q=Pa-XF; put(q,0,true);                       // the hit's grain: starts 3 ms before it, flat over its first half, so the attack is copied as it is
+    for(let u=H;u<Lseg;u+=H){
+      const c=q+H, a=Math.round(ideal(u)), hi=lim-Math.min(W,Lseg-u);      // hi: the grain never reads into the next hit
+      let nq;
+      if(Math.abs(c-a)<=TOL&&c<=hi)nq=c;                 // the natural continuation is on time: take it (a perfect match)
+      else {
+        let lo2=a-DL*D, hi2=Math.min(a+DL*D,hi); if(hi2<lo2){ hi2=hi; lo2=hi-2*DL*D; }
+        // coarse search (every 4th sample, normalised correlation with the continuation), then fine search around the best
+        let best=-Infinity, bq=hi2;
+        for(let s=lo2;s<=hi2;s+=D){ let x=0,e=1e-9; for(let i=0;i<H;i+=D){ const v=at(s+i); x+=at(c+i)*v; e+=v*v; } const v=x/Math.sqrt(e); if(v>best){ best=v; bq=s; } }
+        let bf=-Infinity; nq=bq;
+        for(let s=Math.max(lo2,bq-D);s<=Math.min(hi2,bq+D);s++){ let x=0,e=1e-9; for(let i=0;i<H;i+=2){ const v=at(s+i); x+=at(c+i)*v; e+=v*v; } const v=x/Math.sqrt(e); if(v>bf){ bf=v; nq=s; } }
+      }
+      q=nq; put(q,u,false);
+      if(performance.now()-t0>6){ await new Promise(res=>setTimeout(res,0)); t0=performance.now(); }
+    }
+    // into the loop: fade in over the 3 ms before the hit, fade out over the 3 ms before the next hit (equal gain), wrap round
+    for(let u=0;u<Lseg;u++){
+      const g=nrm[u]>1e-3?1/nrm[u]:0;
+      let f=1; if(u<XF)f=.5-.5*Math.cos(Math.PI*u/XF); else if(u>=Lseg-XF)f=.5+.5*Math.cos(Math.PI*(u-(Lseg-XF))/XF);
+      const o=(((Oa-XF+u)%N2)+N2)%N2; L[o]+=sL[u]*g*f; R[o]+=sR[u]*g*f;
+    }
+  }
   return [L,R];
 }
 function lpDb(){ return new Promise((ok,no)=>{ try{ const r=indexedDB.open(LOOP_DB,1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }catch(e){ no(e); } }); }
@@ -4531,8 +4707,8 @@ packInfoUpd();
 // so it follows the tempo and a Link / MIDI clock, and starts on the next bar line.
 const SEQ_KEY='dubChords106.seq.v4', SEQ_MIN=-7, SEQ_MAX=14;
 const seq={on:false,len:16,rate:'1/4',gate:.83,swing:50,oct:0,startN:null,lastT:-1,lastN:-Infinity,minStart:0,recAt:0,marks:[],
-  steps:Array.from({length:64},()=>({s:0,d:0})), page:0};      // up to 64 steps (four bars of 16ths); the pads show one 16-step page at a time
-const SEQ_STEPS=64;
+  steps:Array.from({length:256},()=>({s:0,d:0})), page:0};      // up to 256 steps (sixteen bars of 16ths); the pads show one 16-step page at a time
+const SEQ_STEPS=256;
 // A step can also hold an exact chord (n: MIDI notes) instead of a scale step; it then plays those notes as written and rings until the next sounding step.
 const seqNotes=x=>Array.isArray(x)&&x.length?x.slice(0,8).map(m=>clamp(Math.round(+m)||0,0,127)):null;
 // The opening pattern: three held chords, Eb on step 1, Dm7 on step 9, Bb/D on step 13. [step, MIDI notes]
@@ -4558,7 +4734,7 @@ function seqMidi(d){      // a step's pitch: scale steps from the tonic, around 
   if(!isScaleMode()){ const root=NAMES.indexOf(P.rootKey); return base+((root-base%12+12)%12)+d; }
   return noteAt(degreeFor(base)+d);
 }
-const midiName=m=>NAMES[m%12]+(Math.floor(m/12)-1);
+const midiName=m=>pcName(m,useFlats())+(Math.floor(m/12)-1);
 function seqDraw(){
   const pages=Math.ceil(seq.len/16); if(seq.edit)seq.page=Math.floor(seq.cur/16); if(seq.page>=pages)seq.page=0;
   seqPagesDraw(pages);
@@ -4589,12 +4765,12 @@ for(let i=0;i<16;i++){
 function seqPagesDraw(pages){
   const box=document.getElementById('seqPages'); box.classList.toggle('show',pages>1);
   if(box.children.length!==pages){ box.innerHTML='';
-    for(let p=0;p<pages;p++){ const b=document.createElement('button'); b.type='button'; b.textContent='BAR '+(p+1); b.onclick=()=>{ seqPopClose(); seq.page=p; seq.follow=false; seqDraw(); b.blur(); }; box.appendChild(b); } }
+    for(let p=0;p<pages;p++){ const b=document.createElement('button'); b.type='button'; b.textContent=pages>4?String(p+1):'BAR '+(p+1); b.title='Bar '+(p+1); b.onclick=()=>{ seqPopClose(); seq.page=p; seq.follow=false; seqDraw(); b.blur(); }; box.appendChild(b); } }
   [...box.children].forEach((b,p)=>b.classList.toggle('on',p===seq.page));
 }
 const seqCell=i=>Math.floor(i/16)===seq.page?seqEl.cells[i%16]:null;      // the pad showing step i, if its page is in view
 Object.keys(ARP_RATES).forEach(r=>{ const o=document.createElement('option'); o.textContent=r; seqEl.rate.appendChild(o); });
-[...Array.from({length:16},(_,k)=>k+1),20,24,32,48,64].forEach(n=>{ const o=document.createElement('option'); o.textContent=n; seqEl.len.appendChild(o); });
+[...Array.from({length:16},(_,k)=>k+1),20,24,32,48,64,96,128,192,256].forEach(n=>{ const o=document.createElement('option'); o.textContent=n; seqEl.len.appendChild(o); });
 function seqSync(){ seqEl.rate.value=seq.rate; seqEl.len.value=seq.len; seqEl.gate.value=Math.round(seq.gate*100); seqEl.swing.value=seq.swing; seqEl.oct.textContent=seq.oct; seqEl.play.classList.toggle('on',seq.on); seqDraw(); }
 seqEl.rate.onchange=()=>{ seq.rate=seqEl.rate.value; seqSave(); seqEl.rate.blur(); };
 seqEl.len.onchange=()=>{ seq.len=+seqEl.len.value; seqDraw(); seqSave(); seqEl.len.blur(); };
@@ -4607,7 +4783,7 @@ document.getElementById('seqClr').onclick=function(){ seq.steps.forEach(x=>{ x.s
 // Reads a Standard MIDI File (type 0 or 1), takes every note (drums on channel 10 are skipped when there is anything else), and writes it into the steps:
 // notes starting together become one step's exact chord (up to 8), a note's length becomes HOLD steps, loud notes (velocity 110+) become accents,
 // the file's first tempo sets the BPM. The pattern starts on the bar of the first note. Rate: the coarsest of 1/4, 1/8, 1/16 that keeps every note
-// on its own step (off-grid playing is rounded to 1/16); longer files are cut to the first 64 steps. UNDO brings back the old pattern.
+// on its own step (off-grid playing is rounded to 1/16); longer files are cut to the first 256 steps. UNDO brings back the old pattern.
 function midiFileParse(buf){
   const b=new Uint8Array(buf); let p=0;
   const str=n=>{ let s=''; for(let k=0;k<n&&p+k<b.length;k++)s+=String.fromCharCode(b[p+k]); p+=n; return s; };
@@ -4687,7 +4863,7 @@ function seqMidiLoad(file){
   if(!file)return;
   file.arrayBuffer().then(buf=>{
     const r=seqImportMidi(buf);
-    seqMidiToast('Imported '+file.name+': '+r.steps+' step'+(r.steps===1?'':'s')+' with notes, '+r.len+' × '+r.rate+(r.bpm?' at '+r.bpm+' BPM':'')+(r.cut?' (cut to the first 64 steps)':'')+'. UNDO to go back.');
+    seqMidiToast('Imported '+file.name+': '+r.steps+' step'+(r.steps===1?'':'s')+' with notes, '+r.len+' × '+r.rate+(r.bpm?' at '+r.bpm+' BPM':'')+(r.cut?' (cut to the first '+SEQ_STEPS+' steps)':'')+'. UNDO to go back.');
   }).catch(e=>seqMidiToast('Could not import '+file.name+': '+(e&&e.message||e)));
 }
 const seqMidiFile=document.getElementById('seqMidiFile');
@@ -5049,7 +5225,7 @@ function junoTranslate(p){
   // and keeps the octave; the cutoff follows the pitch at about 3x the note, which trims the upper partials.
   const organ=softL/allL>=.6&&p.fc>=2000;
   if(organ){ pulse=Math.max(saw,pulse); saw=0; q.fc=1100; q.fkey=1; q.pw=1/3; q.pwMod=0; }
-  Object.assign(q,{o1w:'sawtooth',o1l:saw?.7*lvlK:0,o2w:'square',o2l:pulse?clamp(.7*lvlK*(organ?1.15:1),0,1):0,o3l:0,o1o:clamp(main,-1,1),o2o:clamp(main,-1,1),o3o:0,o1d:0,o2d:0,o3d:0,subL:sub});
+  Object.assign(q,{o1w:'sawtooth',o1l:saw?.7*lvlK:0,o2w:'square',o2l:pulse?clamp(.7*lvlK*(organ?1.15:1),0,1):0,o3l:0,o1o:clamp(main,-1,1),o2o:clamp(main,-1,1),o3o:0,o1d:0,o2d:0,o3d:0,subL:sub,pmEnv:0,pmOsc:0});
   const e=[['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']], split=e.some(([f,a])=>!near(p[f]+.02,p[a]+.02));
   // One ADSR for both. Normally it follows the amp. But when the filter envelope is the point of the patch (a real sweep that moves more than
   // the held volume) the Juno trick is used instead: the ADSR goes to the filter and the VCA is set to Gate, so the pluck survives and the note holds.
@@ -5289,7 +5465,7 @@ function dmTranslate(p){
   });
   gone.push(...[]);
   if(p.subL>.02)gone.push('sub oscillator (the DeepMind has none)');
-  Object.assign(q,{o1w:'sawtooth',o1l:saw,o1o:clamp(main,-1,1),o1d:0,o3w:'square',o3l:pulse,o3o:clamp(main,-1,1),o3d:0,subL:0});
+  Object.assign(q,{o1w:'sawtooth',o1l:saw,o1o:clamp(main,-1,1),o1d:0,o3w:'square',o3l:pulse,o3o:clamp(main,-1,1),o3d:0,subL:0,pmEnv:0,pmOsc:0});
   Object.assign(q,two?{o2w:'sawtooth',o2l:two.l,o2o:clamp(two.o,-1,1),o2d:clamp(two.d-A.d,-50,50)}:{o2w:'sawtooth',o2l:0});
   if(!saw&&!pulse&&!(two&&two.l))q.o1l=.6;
   if(osc.some(x=>Math.abs(x.o-main)>1)&&two&&Math.abs(two.o-main)>1)gone.push('OSC 2 more than an octave from OSC 1');

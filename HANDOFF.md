@@ -265,6 +265,43 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 The phone layout's first screen had no name on it (the header logo sat below the keys, plain white). Now `.pbrand` (first child of `.seqtop`): "DUB CHORDS 106" in italics with the four-colour stripe under it, beside the Demo menu. It takes no extra row: the word "Demo" is hidden on phone / Simple view (`.phone .seqtop>.seqdemo{font-size:0}`) and the menu fills the rest of the row. `.phone header .logo` is hidden so the name isn't shown twice. Hidden in the shrunk (compact) pinned bar and in Full view (which keeps its header logo).
 Tested (headless Chromium): iPhone 13 and iPhone SE sizes, scrolled (compact bar), Simple view on a computer, Full view and switching Full -> Simple in place; sequencer height unchanged (608 px on iPhone 13); no page errors. Not tested on a real iPhone.
 
+## Sequencer up to 256 steps (2026-11-14, 8adcef3)
+- `SEQ_STEPS` 64 -> 256; Steps menu adds 96/128/192/256; bar buttons show just numbers when >4 bars and wrap. MIDI import cuts only past 256 steps (toast uses SEQ_STEPS). Old saved patterns pad as before.
+- Tested headless (playwright-core in scratchpad + chromium-1148): a 192-step 1/16 .mid imported fully (len 192, 12 bar buttons, last step correct, no page errors). NOT tested: playback past step 64, phone layout of 16 bar buttons, real iPhone.
+- Plugin still 64 steps (to port later).
+
+## House Organ Sine + per-osc semitone offset (2026-11-14)
+- New KEYS patch **House Organ Sine** (90s house organ tutorial recipe: sine -1 oct + sine +19 semis, filter open, chorus I, 1/16 slap, rMix .4 short).
+- New hidden params `o1s/o2s/o3s` (-24..24 semitones): setter + DEFAULTS + RANGE, no knob; applyParamsRaw resets to 0 when a patch sets that osc's wave/oct without it. Ignored by Juno/DeepMind translate. Not in plugin yet.
+- Tested headless: C4 gives 131 Hz + 784 Hz peaks; next patch resets o3s to 0; no page errors. User listened locally: "not bad", fine for now. Possible later tweaks: narrow pulse on osc 2, key click, shorter decay, drier.
+
+## Chord labels: flats + slash chords (2026-11-14)
+- `useFlats()` (key signature from the scale's relative major via MODE_TO_MAJOR) and `pcName()`; used by chordName, midiName and the keyboard labels (replaced the old root-only flat rule).
+- `chordName` matches CHORD_SHAPES (pitch-class sets), trying the bass as root first; other root -> slash chord. Unknown shapes fall back to `chordNameStacked` (the old logic).
+- Tested headless: D F Bb in Eb = Bb/D, Eb triad in Eb major and C minor = Eb, C E G A = C6, Cmaj9, Am9, C5, dub stack = Am7, E major keeps sharps; no page errors. Display only.
+
+## Poly-mod + 10 presets (2026-11-14)
+- Section 'Poly-mod' (row A after VCA env): pmDest Pitch / Pitch+VCF / VCF, pmEnv -1..1 (filter-env shape via a per-voice ConstantSource; pitch depth sign*a^2*4800 cents, VCF a*2400), pmOsc 0..1 (DCO 2 -> DCO 1 linear FM, gain a^2*4*f1; to VCF a*3600 cents). DCO 2 is created for modulation even at Level 0. 0/0 = unchanged. Juno/DeepMind translations set both to 0. Not in plugin/Mac app.
+- Presets (PRESETS tab): Poly-Mod · M1 House Organ, Glass Dub Bell, Tubular Chime, Steel Pan, Metal Clang, Laser Zap Stab, Rubber Swoop, Talking Lead, FM Dub Bass, Tine Keys. Delay/reverb sends <= .2. M1 recipe from research: root + octave + fifth, short filter click, dry.
+- Tested headless: all 10 sound, peaks -12..-18 dB (like existing presets), bells show inharmonic sidebands, no page errors; layout checked desktop + phone width. NOT listened to by the user yet ("will evaluate later").
+
+## Reverb fingerprint rebuilt (2026-11-14)
+- `makeIR`: 12 early reflections per side (3-80 ms), dense tail building up over 15-40 ms, exponential decay (-60 dB at 0.85 x Size), 2-pole smoothing, darkening as before (rDamp). Scaled to the energy of the old plain-noise IR, so levels are unchanged. Same convolver, same CPU. Reverb low end deliberately NOT cut (user: people may use it creatively).
+- A/B headless (delay off): start identical; tail fades more evenly, a few dB longer late on short reverbs (Glass Dub Bell -33 vs -37 dB at 1 s). No page errors. User OK'd push.
+
+## Reverb Shimmer + Lush (2026-11-14)
+- Reverb section: rShim, rLush (0..1, default 0 = unchanged). Worklets in SH_SRC (`loadShine`, `updShine`), loaded like the flanger.
+- Graph: conv -> rDry -> rAir (highshelf 7 kHz, +3 dB x Lush) -> rOut; conv -> dub-lush (3 drifting taps per side, 11-29 ms, +-1.5 ms) -> rLushG -> rAir; conv -> dub-shimmer (octave-up 2-head pitch shifter, HP 300 Hz, LP 8 kHz, tanh) -> rShimFb (SHIM_FB .5 x sqrt) -> rIn (loop through rPre) and -> rShimOut (.7 x sqrt) -> rOut.
+- Tested headless: worst case Shimmer+Lush 100%, Size 8: tail always dies away. Sine test at 1.5 s: octave -19 dB under the note at 50%, equal at 100%. Layout fits desktop + phone. Not listened to; phone CPU not measured.
+
+## Looper time stretch fixed (2026-11-14 night, 90a3c35, local, NOT pushed/deployed)
+- User: "time stretch a bit wonky". Measured the old lpStretch offline (node, synthetic loops 120 -> 100/114/126/140 BPM): hits up to 18 ms off (10 ms tolerance),
+  clicks down to 1/3 level / doubled, 4 of 16 bass hits dropped at 140, loop join dipped 3-6 dB (forced unmatched last grain).
+- New lpStretch: hits detected (energy or sample-difference jump), each placed exactly at its new time and copied once (flat-start grain); WSOLA between hits
+  with 1.5 ms tolerance, never reading past the next hit; 3 ms equal-gain joins before each hit (loop end included). Result: hits within 0-2 ms at full level,
+  no dips; pads/chords unchanged. 8-bar loop ~0.6 s. Checked in headless Chrome (no page errors). Backup: ~/Desktop/dub-chords-index.html.bak-2026-11-14-before-stretch-fix.
+- Not heard by the user yet. Plugin looper has no stretch (follows host PPQ).
+
 ## 2026-11-15 session (owner's list of ten)
 - **Tempo:** the sequencer and sidechain now skip steps by step *number* (`seq.lastN`, `sc.lastN`), and a tempo change re-anchors the beat grid at the last step already scheduled. Before, slowing down fired the same step twice (7 doubles in a 40-change sweep; 0 after). Tested with a Playwright sweep (124 -> 64 -> 142 BPM), checking every step interval and index.
 - **Demos keep your tempo:** `demoLoad(name,keepTempo)`; only the opening load takes the demo's own BPM. Tested: BPM 100 stays 100 across 6 demos.
