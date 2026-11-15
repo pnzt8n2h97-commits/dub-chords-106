@@ -7,7 +7,7 @@ Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated sec
 
 | Thing | State | Has the latest sound/features? |
 |---|---|---|
-| **Web app** (`index.html`, source of truth) | Live on **dub-chords.vercel.app** and **dub-chords-106.vercel.app** at `af635e9` (15 Nov). Later commits are notes only. | Yes |
+| **Web app** (`index.html`, source of truth) | Live on **dub-chords.vercel.app** and **dub-chords-106.vercel.app** with the 15 Nov phone scroll fix (see the newest section at the bottom; `git log -1 -- index.html` gives the commit). | Yes |
 | **GitHub** `main` | Everything committed and pushed. No side branch holds unmerged work (`version/*`, `backup/*` are old snapshots from 8-12 Nov; keep them). | Yes |
 | **Mac app** (`desktop/`, Electron) | Exists, works. `npm run dist` (this Mac's chip) or `npm run dist:universal` (Apple Silicon + Intel, set up 14 Nov, never built yet). | **No** until rebuilt (`npm run sync` then build) |
 | **Linux app** (`desktop/`, same Electron code) | `npm run dist:linux` -> one `.AppImage` file (x86_64), double-click to run, backups in `~/Documents/Dub Chords`. Tested under Xvfb 14 Nov. Not made: ARM64, .deb, Ableton Link bridge, auto-update. | **No** until rebuilt |
@@ -15,7 +15,7 @@ Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated sec
 | **Linux plugin** (VST3/LV2/CLAP) | **Does not exist, never planned.** See IDEAS.md "Apps and plugin". | - |
 | **Windows app** | Not built (Electron could do it with an electron-builder target). | - |
 
-**Tested by measurement only (headless Chromium), never by ear or on a real iPhone:** Tape delay (stronger tuning), looper time stretch, 10 Poly-Mod presets, new reverb, Shimmer/Lush, Classic Pads, background audio on iPhone, sequencer playback past step 64.
+**Tested by measurement only (headless Chromium), never by ear or on a real iPhone:** phone scroll fix (15 Nov), Tape delay (stronger tuning), looper time stretch, 10 Poly-Mod presets, new reverb, Shimmer/Lush, Classic Pads, background audio on iPhone, sequencer playback past step 64.
 
 **Waiting on the owner:** listen to the list above; enable Web Analytics in both Vercel projects; buy dubchords106.com; decide the phone layout for the REC | LOOP bar and FX displays; push the Mac plugin copy to GitHub (`dub-chords-106-plugin`) so it is current; owner wants **Windows VST3 + Linux VST3** alongside the Mac AU/VST3 (15 Nov), plan in IDEAS.md "Apps and plugin".
 
@@ -338,3 +338,9 @@ Tested (headless Chromium): iPhone 13 and iPhone SE sizes, scrolled (compact bar
 ## 15 Nov 2026 phone drum view fix
 - `.phone body.dv/.kv` hides `.seq.compact .fun`, shortens `.keys` (84-110 px), hides `.phoneOct`. Before this the Drum/Kit editor was cramped, not missing. Tested: iPhone 13 emulation (DRUM VIEW macros visible; KIT VIEW editor 542 px tall; Simple view OK), no JS errors. Not tested on a real iPhone.
 - Rest of the 15 Nov session (count-in/metronome, merged REC|LOOP bar, tempo changes keep groove, demos keep tempo, lush reverb + plugin-style FX displays, 4 Reel demos, 18 Classic Pads, background audio, visual polish) is in the sections above. Background audio untested on a real iPhone; sound judged by measurement only.
+
+## Phone: smoother shrink / grow of the pinned sequencer (15 Nov 2026)
+- Owner: "on iPhone, scrolling up and down is a bit wonky". Measured on iPhone 13 emulation: the page itself never jumped, but at the swap the whole top of the screen changed in one frame (big knobs -> PLAY + pads + small knobs, bar edge jumping ~45 px), and the swap point moved: the old rule used the knob row's height, which shrinks with the bar, so it needed a 120 px dead zone and swapped at different places going down (496) and up (424).
+- Now: swap when the bottom of the full sequencer reaches the bottom of the shrunk bar (bar edge and page stay put; pads move ~45 px, knobs shrink). Fixed heights (full measured while full; shrunk height per view in `compHs`, normal 178 / drum-kit 112), 12 px hysteresis. `overflow-anchor:none` on `.phone .seq`: in drum view Chrome's scroll anchoring threw the page to the top at the swap. Shrunk height re-checked on scroll so switching drum view while shrunk doesn't jump.
+- Tested (headless, iPhone 13 + iPhone SE): 2 px steps down and up, +-6 px jitter at the threshold x40 (1 toggle, no flicker), 150 px flicks, drum and kit view (3 passes), drum view on/off while shrunk, Full view and back: content never moves by more than 1 px against the scroll, no page errors. Before/after picture: phone-scroll-before-after.png (scratchpad, not in repo). NOT tested on a real iPhone (momentum scrolling, Safari toolbar showing/hiding).
+- Possible next step if it still feels off: keep full-size knobs in the shrunk bar (then pads and knobs both stay put; costs ~56 px more pinned bar).

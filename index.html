@@ -170,7 +170,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .sstep[data-s="2"] .spad{background:linear-gradient(#ffe29a,#f2b533);box-shadow:0 0 10px #f2b533aa}
   .sstep em{font-style:normal;text-align:center;font-size:9px;color:var(--dim)}
   .sstep.beat em{color:var(--fg);font-weight:700}
-  .phone .seq{padding:8px 8px 10px;position:relative;z-index:7;background:#1d1f24;box-shadow:0 4px 10px #0009}   /* scrolls with the page; once shrunk (.compact) it stays on top */
+  .phone .seq{overflow-anchor:none;padding:8px 8px 10px;position:relative;z-index:7;background:#1d1f24;box-shadow:0 4px 10px #0009}   /* scrolls with the page; once shrunk (.compact) it stays on top */
   .phone .seqhint{display:none}
   .fun{display:none}
   .phone .fun{display:block;margin:10px 0 12px;padding:10px 6px 6px;border:1px solid var(--line);border-radius:8px;background:#23262b}
@@ -1409,11 +1409,16 @@ if(PHONE)phoneLayout(true);
 // doesn't cover the screen; a margin keeps the page from jumping when it shrinks or grows back.
 {
   const q=document.getElementById('seq'), sent=document.createElement('div'); sent.style.cssText='height:0;margin:0;padding:0'; q.parentNode.insertBefore(sent,q);
-  let fullH=0, compact=false, queued=false;
+  let fullH=0, compact=false, queued=false; const compHs={n:178,d:112};   // shrunk-bar height, normal and drum/kit view (knobs hidden there), re-measured each time it shrinks
+  const ck=()=>document.body.classList.contains('dv')||document.body.classList.contains('kv')?'d':'n';
+  // Swap point (15 Nov 2026): the moment the bottom of the full sequencer reaches the bottom of the shrunk bar, so the knob row stays in about the same place and only the top
+  // of the bar changes. Same point both ways (+12px hysteresis). Uses fixed heights (full height measured while full, shrunk height measured while shrunk): the old rule used the
+  // knob row's height, which changes when the bar shrinks, so the threshold moved under the finger (that needed a 120px dead zone and the bar jumped at different places).
   const upd=()=>{ queued=false; if(!PHONE){ if(compact){ compact=false; q.classList.remove('compact'); q.style.marginBottom=''; } fullH=0; return; } if(!compact)fullH=q.offsetHeight; if(!fullH)return; const top=sent.getBoundingClientRect().top;
-    const fh=(q.querySelector('.fun')||{}).offsetHeight||0;   // the knobs ride along in the compact bar, so shrink once the rest has scrolled away
-    if(!compact&&top<=-(fullH-fh-4)){ compact=true; q.classList.add('compact'); q.style.marginBottom=(14+fullH-q.offsetHeight)+'px'; }
-    else if(compact&&top>-(fullH-fh-4)+120){ compact=false;   /* wide dead zone (120px): the bar only grows back after a clear scroll up; a narrow one made it flicker at the threshold on iPhone */ q.classList.remove('compact'); q.style.marginBottom=''; } };
+    const compH=compHs[ck()];
+    if(!compact&&top<=compH-fullH){ compact=true; q.classList.add('compact'); const h=q.offsetHeight; compHs[ck()]=h; q.style.marginBottom=(14+fullH-h)+'px'; }
+    else if(compact&&top>compH-fullH+12){ compact=false; q.classList.remove('compact'); q.style.marginBottom=''; }
+    else if(compact){ const h=q.offsetHeight; if(h&&h!==compH){ compHs[ck()]=h; q.style.marginBottom=(14+fullH-h)+'px'; } } };   // drum/kit view switched while shrunk: keep the page from jumping
   addEventListener('scroll',()=>{ if(!queued){ queued=true; requestAnimationFrame(upd); } },{passive:true});
   addEventListener('resize',()=>{ if(!compact)fullH=0; });
 }

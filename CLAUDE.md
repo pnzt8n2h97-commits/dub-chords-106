@@ -21,7 +21,7 @@ Every Claude session starts with no memory of earlier sessions. This file and HA
 - **Hardware views:** Juno view + Send to Juno 106 (SysEx, untested on hardware), DeepMind view (NRPN).
 - **Background audio:** hidden audio stream + Media Session (lock-screen controls) + 1.5 s scheduling while hidden (`bgKeepAlive`, `LOOK`); untested on a real iPhone.
 - **Phone drum/kit view** has room: knobs hidden + shorter keys while `body.dv`/`body.kv` (15 Nov).
-- **Layouts:** Full view, Simple view, phone layout (pinned sequencer), PWA, full screen **Phone / Simple view show the logo with the colour stripe beside the Demo menu** (`.pbrand`); Instagram link `#igLink`.
+- **Layouts:** Full view, Simple view, phone layout (pinned sequencer; shrinks/grows where the full bar's bottom meets the small bar's, `compHs`, 15 Nov), PWA, full screen **Phone / Simple view show the logo with the colour stripe beside the Demo menu** (`.pbrand`); Instagram link `#igLink`.
 - **Backup/sync:** one JSON bundle (patches + pattern + MIDI map); Mac app syncs via iCloud Drive folder.
 - **Other apps:** Mac (Electron) app in `desktop/` (rebuild to get web changes); **Linux app** from the same code (`npm run dist:linux` in `desktop/` -> AppImage, x64; backups go to ~/Documents/Dub Chords); AU/VST plugin (**Mac only**, repo `dub-chords-106-plugin` on GitHub but behind the Mac copy at ~/Desktop/dub-chords-plugin; behind the web app). **No Linux/Windows plugin yet (owner wants them, IDEAS.md), no Windows app.** Mac/Linux apps and plugin lag until rebuilt: see HANDOFF.md START HERE table.
 - **Link preview + analytics:** og/twitter meta tags with `icons/og.png` (1200x630), meta description; Vercel Web Analytics script (web only, skipped in Electron/file://).
