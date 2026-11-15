@@ -821,6 +821,8 @@ const SECTIONS = [
     {k:'rDamp',label:'Damp',min:500,max:14000,log:true,v:4000,fmt:v=>Math.round(v)+'Hz',on:()=>queueIR()},
     {k:'rPre',label:'Pre-dly',min:0,max:.15,step:.001,v:0,fmt:v=>Math.round(v*1000)+'ms',on:()=>nodes.rPre&&nodes.rPre.delayTime.setTargetAtTime(P.rPre,ctx.currentTime,.02)},
     {k:'rMix',label:'Send',min:0,max:1,step:.01,v:.35,on:()=>nodes.rSend&&(nodes.rSend.gain.value=P.rMix)},
+    {k:'rShim',label:'Shimmer',min:0,max:1,step:.01,v:0,fmt:v=>Math.round(v*100)+'%',on:()=>updShine()},
+    {k:'rLush',label:'Lush',min:0,max:1,step:.01,v:0,fmt:v=>Math.round(v*100)+'%',on:()=>updShine()},
     {t:'fxon',fk:'rMix',label:'Reverb',on:()=>nodes.rSend&&(nodes.rSend.gain.value=P.rMix)}]],
   ['Flanger / Phaser','d',[
     {k:'flMode',label:'Type',t:'sel',opts:['Phaser','Flanger'],v:'Phaser',on:()=>updFlanger()},
@@ -1433,7 +1435,7 @@ const withoutKeys=(o,ks)=>{const c=Object.assign({},o);ks.forEach(k=>delete c[k]
 function applyParamsRaw(set){
   set=Object.assign({},set); [1,2,3].forEach(i=>{ const k='o'+i+'s'; if(!(k in set)&&(('o'+i+'w') in set||('o'+i+'o') in set))set[k]=0; });
   Object.keys(set).forEach(k=>setters[k]&&setters[k](set[k]));
-  updLFO();updDelay();updChorus();updHPF();updPW();updTune();updBend();updCut();updRes();queueIR();refreshKeys();arpSync();
+  updLFO();updDelay();updChorus();if(typeof updShine==='function')updShine();updHPF();updPW();updTune();updBend();updCut();updRes();queueIR();refreshKeys();arpSync();
   if(nodes.master)nodes.master.gain.value=masterGain();
   if(nodes.rSend)nodes.rSend.gain.value=P.rMix;
   if(nodes.rPre)nodes.rPre.delayTime.value=P.rPre;
@@ -2695,7 +2697,13 @@ function ensureAudio(){
   n.dToR=ctx.createGain(); n.dToR.gain.value=.5;
   n.post.connect(n.rSend); n.rSend.connect(n.rIn); n.dOut.connect(n.dToR); n.dToR.connect(n.rIn);
   n.rPre=ctx.createDelay(.5); n.rPre.delayTime.value=P.rPre;      // pre-delay: gap before the reverb starts, keeps the dry attack clear
-  n.rIn.connect(n.rPre); n.rPre.connect(n.conv); n.conv.connect(n.rOut); n.rOut.connect(n.master);
+  n.rIn.connect(n.rPre); n.rPre.connect(n.conv); n.rOut.connect(n.master);
+  // SHINE: Lush = the reverb tail through slowly drifting delays (+ a little air on top); Shimmer = the tail pitched up an octave and fed back into the reverb.
+  n.rDry=ctx.createGain(); n.rAir=ctx.createBiquadFilter(); n.rAir.type='highshelf'; n.rAir.frequency.value=7000; n.rAir.gain.value=0;
+  n.conv.connect(n.rDry); n.rDry.connect(n.rAir); n.rAir.connect(n.rOut);
+  n.rLushG=ctx.createGain(); n.rLushG.gain.value=0; n.rLushG.connect(n.rAir);
+  n.rShimFb=ctx.createGain(); n.rShimFb.gain.value=0; n.rShimFb.connect(n.rIn); n.rShimOut=ctx.createGain(); n.rShimOut.gain.value=0; n.rShimOut.connect(n.rOut);
+  loadShine();
   makeIR();
 
   n.lfo=ctx.createOscillator(); n.lfoG=ctx.createGain(); n.lfo.connect(n.lfoG); n.lfo.start();
@@ -2970,6 +2978,74 @@ class DubFlanger extends AudioWorkletProcessor{
   }
 }
 registerProcessor('dub-flanger',DubFlanger);`;
+// ---------- SHINE (reverb Shimmer + Lush): two small worklets, loaded like the flanger ----------
+const SH_SRC=`
+class DubShimmer extends AudioWorkletProcessor{      // octave-up pitch shifter: two read heads sweep a 46 ms window, crossfaded (sin^2), per channel
+  static get parameterDescriptors(){ return [{name:'on',defaultValue:0,minValue:0,maxValue:1,automationRate:'k-rate'}]; }
+  constructor(){ super(); this.W=2048; this.N=8192; this.buf=[new Float32Array(this.N),new Float32Array(this.N)]; this.w=0; this.ph=0; this.hp=[0,0]; this.hx=[0,0]; this.lp=[0,0]; }
+  process(inp,out,prm){
+    const o=out[0]; if(!o||!o[0])return true; const n=o[0].length;
+    if(prm.on[0]<.001){ for(const ch of o)ch.fill(0); return true; }
+    const i0=inp[0]||[], W=this.W, N=this.N, a=Math.exp(-2*Math.PI*300/sampleRate), b=Math.exp(-2*Math.PI*8000/sampleRate);
+    for(let c=0;c<2;c++){
+      const x=i0[c]||i0[0], y=o[c]||o[0], B=this.buf[c]; let w=this.w, ph=this.ph, hp=this.hp[c], hx=this.hx[c], lp=this.lp[c];
+      for(let i=0;i<n;i++){
+        const v=x?x[i]:0; hp=a*(hp+v-hx); hx=v;                   // high-pass 300 Hz: no low build-up in the loop
+        B[w]=hp;
+        let s=0;
+        for(let h=0;h<2;h++){ const p=(ph+h*W/2)%W, d=W-p, r=(w-d+N)%N, r0=Math.floor(r), f=r-r0, smp=B[r0]+(B[(r0+1)%N]-B[r0])*f, g=Math.sin(Math.PI*p/W); s+=smp*g*g; }
+        lp=s+(lp-s)*b; y[i]=Math.tanh(lp*1.5)/1.5;             // soft ceiling, darker top
+        w=(w+1)%N; ph=(ph+1)%W;                                   // read heads move twice as fast as writing: one octave up
+      }
+      if(c===1){ this.w=w; this.ph=ph; } this.hp[c]=hp; this.hx[c]=hx; this.lp[c]=lp;
+    }
+    return true;
+  }
+}
+class DubLush extends AudioWorkletProcessor{      // three slowly drifting delay taps per side (different on L and R): the tail breathes instead of standing still
+  static get parameterDescriptors(){ return [{name:'on',defaultValue:0,minValue:0,maxValue:1,automationRate:'k-rate'}]; }
+  constructor(){ super(); this.N=4096; this.buf=[new Float32Array(this.N),new Float32Array(this.N)]; this.w=0; this.t=0;
+    this.taps=[[[11,.13],[17,.21],[23,.34]],[[13,.17],[19,.27],[29,.11]]]; }
+  process(inp,out,prm){
+    const o=out[0]; if(!o||!o[0])return true; const n=o[0].length;
+    if(prm.on[0]<.001){ for(const ch of o)ch.fill(0); return true; }
+    const i0=inp[0]||[], N=this.N, sr=sampleRate, dep=.0015*sr;
+    for(let c=0;c<2;c++){
+      const x=i0[c]||i0[0], y=o[c]||o[0], B=this.buf[c], T=this.taps[c]; let w=this.w;
+      for(let i=0;i<n;i++){
+        B[w]=x?x[i]:0; const t=(this.t+i)/sr; let s=0;
+        for(const [ms,hz] of T){ const d=ms*.001*sr+dep*Math.sin(2*Math.PI*hz*t+ms), r=(w-d+N)%N, r0=Math.floor(r), f=r-r0; s+=B[r0]+(B[(r0+1)%N]-B[r0])*f; }
+        y[i]=s/3; w=(w+1)%N;
+      }
+      if(c===1)this.w=w;
+    }
+    this.t+=n; return true;
+  }
+}
+registerProcessor('dub-shimmer',DubShimmer); registerProcessor('dub-lush',DubLush);`;
+function loadShine(){
+  if(!ctx.audioWorklet||typeof AudioWorkletNode==='undefined')return;
+  const opt={numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'};
+  const make=()=>{ const sh=new AudioWorkletNode(ctx,'dub-shimmer',opt), lu=new AudioWorkletNode(ctx,'dub-lush',opt);
+    nodes.conv.connect(sh); sh.connect(nodes.rShimFb); sh.connect(nodes.rShimOut); nodes.conv.connect(lu); lu.connect(nodes.rLushG);
+    nodes.shimNode=sh; nodes.lushNode=lu; updShine(); };
+  const tryUrl=url=>ctx.audioWorklet.addModule(url).then(make);
+  let blobUrl=null;
+  try{ blobUrl=URL.createObjectURL(new Blob([SH_SRC],{type:'application/javascript'})); }catch(e){}
+  (blobUrl?tryUrl(blobUrl):Promise.reject())
+    .catch(()=>tryUrl('data:application/javascript;charset=utf-8,'+encodeURIComponent(SH_SRC)))
+    .catch(e=>console.warn('Shine worklet unavailable',e));
+}
+function updShine(){
+  if(!ctx||!nodes.rDry)return;
+  const now=ctx.currentTime, s=P.rShim||0, l=P.rLush||0, okS=!!nodes.shimNode, okL=!!nodes.lushNode;
+  if(okS)nodes.shimNode.parameters.get('on').setValueAtTime(s>.001?1:0,now);
+  if(okL)nodes.lushNode.parameters.get('on').setValueAtTime(l>.001?1:0,now);
+  nodes.rShimFb.gain.setTargetAtTime(okS?SHIM_FB*Math.sqrt(s):0,now,.05); nodes.rShimOut.gain.setTargetAtTime(okS?.7*Math.sqrt(s):0,now,.05);
+  nodes.rDry.gain.setTargetAtTime(okL?1-.45*l:1,now,.05); nodes.rLushG.gain.setTargetAtTime(okL?.8*l:0,now,.05);
+  nodes.rAir.gain.setTargetAtTime(3*l,now,.05);
+}
+let SHIM_FB=.5;      // shimmer feedback at 100%: the halo rings on but always dies away (measured)
 const FL_BEATS={'1/4':1,'1/2':2,'1 bar':4,'2 bars':8,'4 bars':16,'8 bars':32};
 let flOffT=null;
 function loadFlanger(){

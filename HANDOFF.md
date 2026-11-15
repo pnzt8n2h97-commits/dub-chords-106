@@ -288,3 +288,8 @@ Tested (headless Chromium): iPhone 13 and iPhone SE sizes, scrolled (compact bar
 ## Reverb fingerprint rebuilt (2026-11-14)
 - `makeIR`: 12 early reflections per side (3-80 ms), dense tail building up over 15-40 ms, exponential decay (-60 dB at 0.85 x Size), 2-pole smoothing, darkening as before (rDamp). Scaled to the energy of the old plain-noise IR, so levels are unchanged. Same convolver, same CPU. Reverb low end deliberately NOT cut (user: people may use it creatively).
 - A/B headless (delay off): start identical; tail fades more evenly, a few dB longer late on short reverbs (Glass Dub Bell -33 vs -37 dB at 1 s). No page errors. User OK'd push.
+
+## Reverb Shimmer + Lush (2026-11-14)
+- Reverb section: rShim, rLush (0..1, default 0 = unchanged). Worklets in SH_SRC (`loadShine`, `updShine`), loaded like the flanger.
+- Graph: conv -> rDry -> rAir (highshelf 7 kHz, +3 dB x Lush) -> rOut; conv -> dub-lush (3 drifting taps per side, 11-29 ms, +-1.5 ms) -> rLushG -> rAir; conv -> dub-shimmer (octave-up 2-head pitch shifter, HP 300 Hz, LP 8 kHz, tanh) -> rShimFb (SHIM_FB .5 x sqrt) -> rIn (loop through rPre) and -> rShimOut (.7 x sqrt) -> rOut.
+- Tested headless: worst case Shimmer+Lush 100%, Size 8: tail always dies away. Sine test at 1.5 s: octave -19 dB under the note at 50%, equal at 100%. Layout fits desktop + phone. Not listened to; phone CPU not measured.
