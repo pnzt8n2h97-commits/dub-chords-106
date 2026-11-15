@@ -14,9 +14,6 @@ One **Drift** knob that makes the synth feel less perfect, like a real analog po
 
 Suggested amounts: 0% = off, 20–30% = classic analog warmth, higher = worn, detuned vintage. For Spacious Chord Stab, about 15%, since the chorus already adds movement.
 
-### Poly-mod (Prophet-5 style)
-Let the filter envelope and a second oscillator modulate oscillator 1's pitch and the filter, per voice, for metallic, bell-like and evolving tones.
-
 ## Sequencer and recording
 
 - **Move the looper up on phone:** the whole LOOP bar under the four knobs would be cramped (seven buttons, a length picker and a status line). Agreed direction: put only the ● LOOP button under the knobs and show + LAYER, STOP, UNDO and the rest once a loop exists. Send a phone-size screenshot before it goes live.

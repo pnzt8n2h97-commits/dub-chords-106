@@ -794,6 +794,11 @@ const SECTIONS = [
     {k:'aS',label:'S',min:0,max:1,step:.01,v:.25},
     {k:'aR',label:'R',min:.01,max:5,step:.01,v:.5,fmt:v=>v.toFixed(2)+'s'},
     {k:'vcaMode',label:'VCA',t:'btns',opts:['Env','Gate'],v:'Env'}]],
+  // POLY-MOD (Prophet-5 style), per voice: the filter envelope (F-Env, + or -) and DCO 2 (audio rate) bend DCO 1's pitch and/or the filter. Both 0 = off, the sound is unchanged.
+  ['Poly-mod','',[
+    {k:'pmDest',label:'To',t:'sel',opts:['Pitch','Pitch+VCF','VCF'],v:'Pitch'},
+    {k:'pmEnv',label:'F-Env',min:-1,max:1,step:.01,v:0,fmt:v=>Math.round(v*100)+'%'},
+    {k:'pmOsc',label:'DCO 2',min:0,max:1,step:.01,v:0,fmt:v=>Math.round(v*100)+'%'}]],
   ['Chorus','c',[
     {k:'chMode',label:'Mode',t:'chorus',opts:CHMODES,v:'I',on:()=>updChorus()},
     {k:'chMix',label:'Level',min:0,max:1,step:.01,v:.75,on:()=>updChorus()},
@@ -872,6 +877,16 @@ const PRESETS = {
     fc:900,fq:3,famt:2.2,fkey:.4,fA:.01,fD:.6,fS:.4,fR:.8,aA:.02,aD:.8,aS:.8,aR:1.2,lfoD:0,vib:0,pwMod:0,chMode:'II',dMix:.25,dFb:.45,rSize:4,rMix:.35},
   'Exclusive · Split Envelopes': {cSize:'7th',o1w:'square',o1o:0,o1d:0,o1l:.55,o2w:'sawtooth',o2o:1,o2d:7,o2l:.4,o3w:'triangle',o3o:-1,o3d:0,o3l:.4,subL:0,nzL:0,pw:.35,
     fc:260,fq:9,famt:4.5,fkey:.5,fA:.001,fD:.25,fS:0,fR:.2,aA:.005,aD:2,aS:.75,aR:1.5,lfoD:0,vib:0,pwMod:0,chMode:'I',dMix:.3,dFb:.55,rSize:3.5,rMix:.3},
+  'Poly-Mod · M1 House Organ': {cSize:'Triad',o1w:'sine',o1o:-1,o1s:0,o1d:0,o1l:.7,o2w:'square',o2o:1,o2s:0,o2d:0,o2l:.12,o3w:'sine',o3o:0,o3s:19,o3d:0,o3l:.42,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pmDest:'Pitch',pmEnv:.06,pmOsc:.12,fc:2200,fq:.8,fkey:.4,famt:1.4,fA:.001,fD:.08,fS:.45,fR:.1,aA:.002,aD:.5,aS:.75,aR:.12,chMode:'Off',dMode:'Stereo',div:'1/16',divR:'1/8',dFb:.12,dTone:2400,dMix:.1,rSize:1.2,rDamp:4500,rMix:.12},
+  'Poly-Mod · Glass Dub Bell': {cSize:'Triad',o1w:'sine',o1o:0,o1s:0,o1d:0,o1l:.85,o2w:'sine',o2o:1,o2s:10,o2d:0,o2l:0,o3w:'sine',o3o:0,o3s:0,o3d:0,o3l:0,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pmDest:'Pitch',pmEnv:0,pmOsc:.5,fc:700,fq:.7,fkey:.7,famt:3,fA:.001,fD:1.4,fS:0,fR:1.2,aA:.002,aD:2.6,aS:0,aR:1.6,chMode:'Off',dMode:'Ping-pong',div:'Dotted 1/8',divR:'= L',dFb:.35,dTone:3000,dMix:.18,rSize:2.4,rDamp:5000,rMix:.2},
+  'Poly-Mod · Tubular Chime': {cSize:'Triad',o1w:'sine',o1o:0,o1s:0,o1d:0,o1l:.85,o2w:'sine',o2o:0,o2s:6,o2d:0,o2l:0,o3w:'sine',o3o:1,o3s:0,o3d:3,o3l:.15,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pmDest:'Pitch',pmEnv:0,pmOsc:.42,fc:1100,fq:.7,fkey:.6,famt:2.2,fA:.001,fD:2.2,fS:.1,fR:2,aA:.002,aD:3.5,aS:0,aR:2.2,chMode:'Off',dMode:'Stereo',div:'1/4',divR:'= L',dFb:.25,dTone:2800,dMix:.12,rSize:3,rDamp:5000,rMix:.2},
+  'Poly-Mod · Steel Pan': {cSize:'Triad',o1w:'sine',o1o:0,o1s:0,o1d:0,o1l:.85,o2w:'sine',o2o:0,o2s:7,o2d:0,o2l:0,o3w:'sine',o3o:1,o3s:0,o3d:0,o3l:0,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pmDest:'Pitch',pmEnv:.04,pmOsc:.38,fc:1600,fq:.7,fkey:.6,famt:1.6,fA:.001,fD:.35,fS:.15,fR:.4,aA:.002,aD:.9,aS:0,aR:.5,chMode:'I',chMix:.4,dMode:'Ping-pong',div:'Dotted 1/8',divR:'= L',dFb:.3,dTone:3200,dMix:.14,rSize:1.6,rDamp:6000,rMix:.15},
+  'Poly-Mod · Metal Clang': {cSize:'Triad',o1w:'square',o1o:-1,o1s:0,o1d:0,o1l:.7,o2w:'sine',o2o:1,o2s:1,o2d:0,o2l:0,o3w:'sine',o3o:0,o3s:0,o3d:0,o3l:0,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pmDest:'Pitch+VCF',pmEnv:0,pmOsc:.75,fc:600,fq:2,fkey:.5,famt:2.4,fA:.001,fD:.6,fS:0,fR:1,aA:.001,aD:2.4,aS:0,aR:1.5,chMode:'Off',dMode:'Ping-pong',div:'Dotted 1/8',divR:'= L',dFb:.4,dTone:2200,dMix:.2,rSize:2.5,rDamp:4000,rMix:.18},
+  'Poly-Mod · Laser Zap Stab': {cSize:'Triad',o1w:'sawtooth',o1o:0,o1s:0,o1d:-5,o1l:.75,o2w:'square',o2o:0,o2s:0,o2d:5,o2l:.4,o3w:'sine',o3o:0,o3s:0,o3d:0,o3l:0,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pmDest:'Pitch',pmEnv:.8,pmOsc:0,fc:1800,fq:3,fkey:.4,famt:1.2,fA:.001,fD:.14,fS:0,fR:.15,aA:.001,aD:.3,aS:0,aR:.2,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.4,dTone:2600,dMix:.2,rSize:1.4,rDamp:4000,rMix:.1},
+  'Poly-Mod · Rubber Swoop': {cSize:'Triad',o1w:'square',o1o:0,o1s:0,o1d:0,o1l:.75,o2w:'sine',o2o:-1,o2s:0,o2d:0,o2l:.35,o3w:'sine',o3o:0,o3s:0,o3d:0,o3l:0,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pw:.35,pmDest:'Pitch',pmEnv:-.38,pmOsc:0,fc:900,fq:4,fkey:.4,famt:1.5,fA:.001,fD:.22,fS:0,fR:.2,aA:.002,aD:.45,aS:.2,aR:.2,chMode:'I',chMix:.5,dMode:'Stereo',div:'Dotted 1/8',divR:'= L',dFb:.3,dTone:2400,dMix:.15,rSize:1.4,rDamp:4000,rMix:.12},
+  'Poly-Mod · Talking Lead': {cSize:'Triad',o1w:'sawtooth',o1o:0,o1s:0,o1d:0,o1l:.8,o2w:'sawtooth',o2o:0,o2s:7,o2d:4,o2l:.2,o3w:'sine',o3o:0,o3s:0,o3d:0,o3l:0,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,porta:.06,pmDest:'Pitch+VCF',pmEnv:.22,pmOsc:.28,fc:1400,fq:4,fkey:.5,famt:1.8,fA:.02,fD:.9,fS:.25,fR:.4,aA:.004,aD:1,aS:.8,aR:.3,chMode:'Off',dMode:'Stereo',div:'Dotted 1/8',divR:'1/4',dFb:.35,dTone:3000,dMix:.16,rSize:2,rDamp:5000,rMix:.14},
+  'Poly-Mod · FM Dub Bass': {cSize:'Triad',o1w:'sine',o1o:-1,o1s:0,o1d:0,o1l:.95,o2w:'sine',o2o:-1,o2s:0,o2d:0,o2l:0,o3w:'sine',o3o:0,o3s:0,o3d:0,o3l:0,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pmDest:'Pitch',pmEnv:.05,pmOsc:.32,fc:420,fq:1.5,fkey:.3,famt:1.6,fA:.001,fD:.3,fS:.25,fR:.15,aA:.002,aD:.6,aS:.8,aR:.12,chMode:'Off',dMode:'Mono',div:'1/8',divR:'= L',dFb:.2,dTone:1500,dMix:0,rSize:1,rDamp:3000,rMix:.04},
+  'Poly-Mod · Tine Keys': {cSize:'7th',o1w:'sine',o1o:0,o1s:0,o1d:0,o1l:.85,o2w:'sine',o2o:0,o2s:0,o2d:2,o2l:0,o3w:'sine',o3o:1,o3s:0,o3d:0,o3l:.08,subW:'sine',subL:0,nzL:0,pw:.5,pwMod:0,lfoD:0,vib:0,hpf:20,strum:0,porta:0,pmDest:'Pitch',pmEnv:.05,pmOsc:.24,fc:900,fq:.8,fkey:.6,famt:2,fA:.001,fD:.6,fS:.25,fR:.4,aA:.002,aD:2.2,aS:.3,aR:.4,chMode:'II',chMix:.45,dMode:'Stereo',div:'Dotted 1/8',divR:'= L',dFb:.25,dTone:3000,dMix:.1,rSize:1.8,rDamp:5000,rMix:.14},
   'Exclusive · Octave Organ': {cSize:'Triad',o1w:'sine',o1o:0,o1d:0,o1l:.35,o2w:'triangle',o2o:1,o2d:2,o2l:.28,o3w:'square',o3o:2,o3d:-2,o3l:.11,subW:'sine',subL:.18,nzL:0,
     fc:3500,fq:1,famt:.5,fkey:.6,fA:.005,fD:.2,fS:.9,fR:.15,aA:.005,aD:.1,aS:1,aR:.15,lfoW:'sine',lfoR:6,lfoD:0,vib:8,pwMod:0,chMode:'I+II',dMix:.12,dFb:.3,rSize:2.5,rMix:.3},
   'Exclusive · Reverse Bloom': {cSize:'9th',o1w:'sawtooth',o1o:0,o1d:-9,o1l:.7,o2w:'sawtooth',o2o:0,o2d:9,o2l:.7,o3w:'square',o3o:-1,o3d:0,o3l:.35,pw:.3,subL:0,nzL:0,
@@ -1218,7 +1233,7 @@ function addControl(target,d){
 const scaleGrp=document.getElementById('scaleGrp');
 TOPDEFS.forEach(d=>addControl({top:scaleGrp,row:scaleGrp},d));
 const rowA=document.getElementById('rowA'), rowB=document.getElementById('rowB'), rowC=document.getElementById('rowC');
-const ROWA=new Set(['LFO','PWM','DCO 1','DCO 2','DCO 3','Sub / Noise','HPF','VCF','Filter env','VCA env']);   // row B: the effects
+const ROWA=new Set(['LFO','PWM','DCO 1','DCO 2','DCO 3','Sub / Noise','HPF','VCF','Filter env','VCA env','Poly-mod']);   // row B: the effects
 const ROWC=new Set(['Voice','Tune','Bender','Mod wheel','Out','Sidechain']);
 SECTIONS.forEach(([title,cls,defs])=>{
   const s=document.createElement('div'); s.className='sec '+cls;
@@ -3052,10 +3067,11 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     if(from!=null && P.porta>.001 && from!==to){ fr.setValueAtTime(from,t0); fr.exponentialRampToValueAtTime(to,t0+P.porta); }
     else fr.setValueAtTime(to,t0);
   };
+  const oscNode={};      // DCO nodes by number, for poly-mod
   for(let i=1;i<=3;i++){
     const lvl=P['o'+i+'l']; if(lvl<=0)continue;
     const oct=12*Math.round(P['o'+i+'o'])+(P['o'+i+'s']||0);
-    const o=ctx.createOscillator(), g=ctx.createGain(), wave=P['o'+i+'w'];
+    const o=ctx.createOscillator(), g=ctx.createGain(), wave=P['o'+i+'w']; oscNode[i]=o;
     glide(o.frequency, fromMidi!=null?mtof(fromMidi+oct):null, mtof(midi+oct));
     o.detune.value=P['o'+i+'d']+(i===1?-uni:i===2?uni:0);
     nodes.pitchBus.connect(o.detune); vfV.connect(o.detune); pitched.push(o);
@@ -3083,6 +3099,27 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     const ns=ctx.createBufferSource(), ng=ctx.createGain();
     ns.buffer=nodes.noiseBuf; ns.loop=true; ng.gain.value=P.nzL*0.3;
     ns.connect(ng); ng.connect(hp.inp); ns.start(t0,Math.random()*1.9); oscs.push(ns);
+  }
+
+  // POLY-MOD: F-Env follows the filter envelope's shape (0..1..sustain); pitch depth is curved (amount squared, up to 4 octaves) so small amounts stay fine.
+  // DCO 2 -> DCO 1 is linear FM on DCO 1's frequency (index up to 4 x DCO 1 / DCO 2): non-octave DCO 2 tunings give bells and metal. DCO 2 runs even at Level 0 when it only modulates.
+  let pmE=null;
+  if(P.pmEnv||P.pmOsc>0){
+    const toP=P.pmDest!=='VCF', toF=P.pmDest!=='Pitch', o1=oscNode[1];
+    if(P.pmEnv&&((o1&&toP)||toF)){
+      pmE=ctx.createConstantSource(); const e=pmE.offset; e.setValueAtTime(0,t0);
+      if(tR>=t0+fA){ e.linearRampToValueAtTime(1,t0+fA); e.setTargetAtTime(P.fS,t0+fA,Math.max(P.fD,.01)/3); } else e.linearRampToValueAtTime((tR-t0)/fA,tR);
+      if(o1&&toP){ const g=ctx.createGain(); g.gain.value=Math.sign(P.pmEnv)*P.pmEnv*P.pmEnv*4800; pmE.connect(g); g.connect(o1.detune); }
+      if(toF){ const g=ctx.createGain(); g.gain.value=P.pmEnv*2400; pmE.connect(g); g.connect(f.detune); }
+      pmE.start(t0); oscs.push(pmE);
+    }
+    if(P.pmOsc>0){
+      let o2=oscNode[2];
+      if(!o2){ o2=ctx.createOscillator(); o2.type=(P.o2w==='square'||P.o2w==='pulse')?'square':P.o2w; const oc2=12*Math.round(P.o2o)+(P.o2s||0);
+        glide(o2.frequency, fromMidi!=null?mtof(fromMidi+oc2):null, mtof(midi+oc2)); o2.detune.value=P.o2d; nodes.pitchBus.connect(o2.detune); pitched.push(o2); o2.start(t0); oscs.push(o2); }
+      if(o1&&toP){ const g=ctx.createGain(), oc1=12*Math.round(P.o1o)+(P.o1s||0); g.gain.value=P.pmOsc*P.pmOsc*4*mtof(midi+oc1); o2.connect(g); g.connect(o1.frequency); }
+      if(toF){ const g=ctx.createGain(); g.gain.value=P.pmOsc*3600; o2.connect(g); g.connect(f.detune); }
+    }
   }
 
   const nr={midi,t0,vel:noteVel,off:gateAt!=null?tR:null}; liveNotes.add(nr); if(recHook.onNote)recHook.onNote(nr);
@@ -3113,6 +3150,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
       if(nr.off==null)nr.off=t;
       hold(amp.gain,t); amp.gain.setTargetAtTime(0,t,R/3);
       hold(f.frequency,t); f.frequency.setTargetAtTime(base,t,fR/3);
+      if(pmE){ hold(pmE.offset,t); pmE.offset.setTargetAtTime(0,t,fR/3); }
       schedStop(t+R*2+.1);
     },
     kill(){   // fast fade-out (voice stealing, Poly 2 re-press, mono mode)
@@ -3126,7 +3164,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
   if(gateAt!=null){       // sequenced note: release scheduled now, on the audio clock (sample-accurate, no timers)
     released=true;
     const R=gate?.03:Math.max(P.aR,.01), fR=Math.max(P.fR,.01);
-    amp.gain.setTargetAtTime(0,tR,R/3); f.frequency.setTargetAtTime(base,tR,fR/3);
+    amp.gain.setTargetAtTime(0,tR,R/3); f.frequency.setTargetAtTime(base,tR,fR/3); if(pmE)pmE.offset.setTargetAtTime(0,tR,fR/3);
     schedStop(tR+R*2+.1);
   }
   allVoices.add(voice);
@@ -4807,7 +4845,7 @@ function junoTranslate(p){
   // and keeps the octave; the cutoff follows the pitch at about 3x the note, which trims the upper partials.
   const organ=softL/allL>=.6&&p.fc>=2000;
   if(organ){ pulse=Math.max(saw,pulse); saw=0; q.fc=1100; q.fkey=1; q.pw=1/3; q.pwMod=0; }
-  Object.assign(q,{o1w:'sawtooth',o1l:saw?.7*lvlK:0,o2w:'square',o2l:pulse?clamp(.7*lvlK*(organ?1.15:1),0,1):0,o3l:0,o1o:clamp(main,-1,1),o2o:clamp(main,-1,1),o3o:0,o1d:0,o2d:0,o3d:0,subL:sub});
+  Object.assign(q,{o1w:'sawtooth',o1l:saw?.7*lvlK:0,o2w:'square',o2l:pulse?clamp(.7*lvlK*(organ?1.15:1),0,1):0,o3l:0,o1o:clamp(main,-1,1),o2o:clamp(main,-1,1),o3o:0,o1d:0,o2d:0,o3d:0,subL:sub,pmEnv:0,pmOsc:0});
   const e=[['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']], split=e.some(([f,a])=>!near(p[f]+.02,p[a]+.02));
   // One ADSR for both. Normally it follows the amp. But when the filter envelope is the point of the patch (a real sweep that moves more than
   // the held volume) the Juno trick is used instead: the ADSR goes to the filter and the VCA is set to Gate, so the pluck survives and the note holds.
@@ -5047,7 +5085,7 @@ function dmTranslate(p){
   });
   gone.push(...[]);
   if(p.subL>.02)gone.push('sub oscillator (the DeepMind has none)');
-  Object.assign(q,{o1w:'sawtooth',o1l:saw,o1o:clamp(main,-1,1),o1d:0,o3w:'square',o3l:pulse,o3o:clamp(main,-1,1),o3d:0,subL:0});
+  Object.assign(q,{o1w:'sawtooth',o1l:saw,o1o:clamp(main,-1,1),o1d:0,o3w:'square',o3l:pulse,o3o:clamp(main,-1,1),o3d:0,subL:0,pmEnv:0,pmOsc:0});
   Object.assign(q,two?{o2w:'sawtooth',o2l:two.l,o2o:clamp(two.o,-1,1),o2d:clamp(two.d-A.d,-50,50)}:{o2w:'sawtooth',o2l:0});
   if(!saw&&!pulse&&!(two&&two.l))q.o1l=.6;
   if(osc.some(x=>Math.abs(x.o-main)>1)&&two&&Math.abs(two.o-main)>1)gone.push('OSC 2 more than an octave from OSC 1');

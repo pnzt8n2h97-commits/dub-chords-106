@@ -279,3 +279,8 @@ Tested (headless Chromium): iPhone 13 and iPhone SE sizes, scrolled (compact bar
 - `useFlats()` (key signature from the scale's relative major via MODE_TO_MAJOR) and `pcName()`; used by chordName, midiName and the keyboard labels (replaced the old root-only flat rule).
 - `chordName` matches CHORD_SHAPES (pitch-class sets), trying the bass as root first; other root -> slash chord. Unknown shapes fall back to `chordNameStacked` (the old logic).
 - Tested headless: D F Bb in Eb = Bb/D, Eb triad in Eb major and C minor = Eb, C E G A = C6, Cmaj9, Am9, C5, dub stack = Am7, E major keeps sharps; no page errors. Display only.
+
+## Poly-mod + 10 presets (2026-11-14)
+- Section 'Poly-mod' (row A after VCA env): pmDest Pitch / Pitch+VCF / VCF, pmEnv -1..1 (filter-env shape via a per-voice ConstantSource; pitch depth sign*a^2*4800 cents, VCF a*2400), pmOsc 0..1 (DCO 2 -> DCO 1 linear FM, gain a^2*4*f1; to VCF a*3600 cents). DCO 2 is created for modulation even at Level 0. 0/0 = unchanged. Juno/DeepMind translations set both to 0. Not in plugin/Mac app.
+- Presets (PRESETS tab): Poly-Mod · M1 House Organ, Glass Dub Bell, Tubular Chime, Steel Pan, Metal Clang, Laser Zap Stab, Rubber Swoop, Talking Lead, FM Dub Bass, Tine Keys. Delay/reverb sends <= .2. M1 recipe from research: root + octave + fifth, short filter click, dry.
+- Tested headless: all 10 sound, peaks -12..-18 dB (like existing presets), bells show inharmonic sidebands, no page errors; layout checked desktop + phone width. NOT listened to by the user yet ("will evaluate later").
