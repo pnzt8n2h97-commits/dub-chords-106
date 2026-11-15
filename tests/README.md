@@ -1,0 +1,19 @@
+# Tests (headless Chromium via Playwright)
+
+Not published (vercel.json copies only the site files). Written 15 Nov 2026. Run them before deploying a change to timing, the looper, the phone layout or drums.
+
+Setup once (on the Mac): `cd tests && npm init -y && npm i playwright && npx playwright install chromium`
+(In a Claude cloud session Playwright + Chromium are already installed.)
+
+Every script takes the path to index.html: `node tests/<script> "$PWD/index.html" [args]`
+
+| Script | What it checks | Good result |
+|---|---|---|
+| `smoke.js` | Computer + iPhone 13: page errors, all demos load and play, every patch in the tabs loads, view switch | `errors: none`, `demoErrors: []`, `patchErrors: []` |
+| `loop-tempo.js <plain\|tempo\|drag\|switch>` | Records a real 1-bar loop of a clap demo, then: tempo changes / BPM drag / demo switch + stop/start | every `...Ms` value 0 (or the loop length, e.g. 1935.48 = 0 folded) |
+| `phone-scroll.js` | Pinned sequencer on iPhone 13 + SE: slow scroll, jitter at the switch point, flicks | `maxJump` 0-1, jitter `toggles: 1` |
+| `phone-scroll-drumview.js` | Same in Drum / Kit view | `maxJump: 0`, `maxGap` <= 26, no toggle at y=0 |
+| `drums-no-strum.js` | Strum 60 ms: kit kick + clap together, synth chord still strums | `36@0.0ms 39@0.0ms`, `0,60,120` |
+| `clap-render.js` | Offline render of each clap / kick: where the sound starts and peaks | reference numbers in HANDOFF "Claps land on the beat" |
+
+Headless Chromium logs "The AudioContext encountered an error from the audio device" (no sound card): harmless.

@@ -19,6 +19,13 @@ Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated sec
 
 **Waiting on the owner:** confirm on the iPhone that claps sit on the loop again (re-record the loop if it was made after 15 Nov ~11:00 UTC with the short-lived tight claps); listen to the list above; enable Web Analytics in both Vercel projects; buy dubchords106.com; decide the phone layout for the REC | LOOP bar and FX displays; push the Mac plugin copy to GitHub (`dub-chords-106-plugin`) so it is current; owner wants **Windows VST3 + Linux VST3** alongside the Mac AU/VST3 (15 Nov), plan in IDEAS.md "Apps and plugin".
 
+**Next session, in this order (agreed 15 Nov 2026, owner moving to the terminal on the Mac):**
+1. Owner checks on iPhone: claps sit on the loop after tempo changes (fully close/reopen the app; re-record loops made 15 Nov ~11-12 UTC); phone scroll feels right.
+2. Small fixes suggested, not built: (a) demo load freezes the page ~0.3 s while `makeIR` rebuilds the reverb even when its settings didn't change - skip the rebuild when Size/Damp/Pre are unchanged; (b) `seqTick` silently drops a step if the timer is late by more than LOOK (0.12 s) - play it late instead of skipping.
+3. Plugins: Mac AU/VST3 stays on the Mac (see IDEAS.md "Apps and plugin"); owner pushes the Mac plugin copy, then Linux + Windows VST3.
+4. Owner listening session for the measured-only sounds (list above).
+**Tests:** `tests/` (README there): smoke, loop vs tempo, phone scroll, drums no strum, clap render. Run before deploying timing / looper / phone / drum changes.
+
 **How to deploy:** see "Deploying the web app" below (push `main` -> `dub-chords` auto-deploys; deploy `dub-chords-106` from GitHub). Notes-only changes (.md) need no deploy; Vercel never publishes them.
 
 ### Original goals (6 Nov), for history
