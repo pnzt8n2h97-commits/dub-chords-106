@@ -134,6 +134,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .phone .pbrand{display:inline-flex;flex-direction:column;justify-content:center;gap:4px;flex:none;font:italic 800 14px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.09em;white-space:nowrap;color:var(--fg)}
   .pbrand i{display:block;height:5px;border-radius:1px;background:linear-gradient(90deg,#f2b632 0 25%,var(--orange) 25% 50%,var(--red) 50% 75%,var(--blue) 75%)}
   .phone .seqtop>.seqdemo{font-size:0;gap:0;flex:1 1 120px;min-width:0}
+  .phone .seq:not(.compact) .seqtop>:not(.pbrand):not(.seqdemo):not(#pmeter){order:3}
   .phone .seqtop>.seqdemo select{width:100%;min-width:0}
   .phone header .logo{display:none}
   .phone .seq.compact .seqtop>.seqpages.show{display:inline-flex}
@@ -203,6 +204,10 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .phone .seq.compact .spitch{display:none}
   .phone .seq.compact .seqtop>#seqEdit.on{display:inline-block}
   .phone .seq.compact .seqtop>#seqUndo{display:inline-block}
+  /* phone level meter (15 Nov): its own thin row under the logo + Demo menu; in the shrunk bar it fills the space right of PLAY / UNDO. Same levels as #meter (drawMeter). */
+  .pmeter{display:none}
+  .phone .seqtop>#pmeter{display:block;order:2;flex:1 1 100%;min-width:0;height:14px;border-radius:4px;background:#0b0e10;box-shadow:0 0 0 1px #000b,inset 0 1px 4px #000c}
+  .phone .seq.compact .seqtop>#pmeter{display:block;order:9;flex:1 1 60px;height:24px;align-self:center}
   #seqUndo:disabled{opacity:.4}
   .phone .tabs{flex-wrap:wrap}
   .phone .tab{padding:9px 11px;font-size:11px;white-space:nowrap}
@@ -615,6 +620,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   <div class="seq" id="seq">
     <div class="seqtop">
       <span class="pbrand" aria-label="Dub Chords 106">DUB CHORDS 106<i></i></span>
+      <canvas id="pmeter" class="pmeter" width="300" height="22" title="Output level, left and right: red = clipping" aria-label="Output level meter"></canvas>
       <label class="seqdemo" title="Demos: each one loads its own pattern, sound and effects. Your tempo stays as you set it. Edits are live only; the demos themselves never change.">Demo<select id="demoSel"></select></label>
       <button id="seqPlay" class="led seqplay" title="Start / stop the sequence (starts on the next bar line)">PLAY</button>
       <button id="seqRec" class="led seqrec" title="Record into the sequencer: while it plays, notes and chords you play on the keyboard are written into the nearest step. Press again to stop recording.">REC</button>
@@ -6254,6 +6260,8 @@ function drawMeter(){
   const c=document.getElementById('meter'),g=c.getContext('2d'), sp=ctx.createChannelSplitter(2), an=[0,1].map(()=>{ const a=ctx.createAnalyser(); a.fftSize=1024; return a; });
   nodes.analyser.connect(sp); an.forEach((a,i)=>sp.connect(a,i));
   const bufs=an.map(a=>new Float32Array(a.fftSize)), N=24, FLOOR=-48, st=[{lvl:-99,pk:-99,pkT:0,clip:0},{lvl:-99,pk:-99,pkT:0,clip:0}];
+  const pc=document.getElementById('pmeter'), pg=pc.getContext('2d');
+  const ledColorN=(i,n,on)=>{ const db=FLOOR+(i+1)/n*-FLOOR; return db>-3?(on?'#ff3b30':'#3a1512'):db>-12?(on?'#f2c230':'#3a3216'):(on?'#3fd36a':'#173a22'); };
   const ledColor=(i,on)=>{ const db=FLOOR+(i+1)/N*-FLOOR; const col=db>-3?(on?'#ff3b30':'#3a1512'):db>-12?(on?'#f2c230':'#3a3216'):(on?'#3fd36a':'#173a22'); return col; };
   (function loop(){
     const now=performance.now(); g.clearRect(0,0,c.width,c.height);
@@ -6268,6 +6276,17 @@ function drawMeter(){
       for(let i=0;i<N;i++){ g.fillStyle=ledColor(i,i<lit||(i===pkI&&s.pk>FLOOR)); g.fillRect(18+i*w,y,w-2,h); }
       g.fillStyle=now-s.clip<1500?'#ff3b30':'#3a1512'; g.beginPath(); g.arc(c.width-8,y+h/2,5,0,7); g.fill();     // clip lamp: stays on for 1.5 s
     });
+    if(pc.offsetParent){      // phone strip: the same two levels as thin LED rows, L above R, clip lamp at the right
+      const dpr=window.devicePixelRatio||1, W=Math.round(pc.clientWidth*dpr), H=Math.round(pc.clientHeight*dpr);
+      if(pc.width!==W||pc.height!==H){ pc.width=W; pc.height=H; }
+      pg.clearRect(0,0,W,H);
+      const PN=pc.clientWidth<150?20:32, lamp=H*.9, pad=2*dpr, gap=Math.max(1,Math.round(dpr)), rh=(H-pad*2-gap)/2, w=(W-pad*2-lamp-3*dpr)/PN;
+      st.forEach((s,ch)=>{
+        const y=pad+ch*(rh+gap), lit=Math.max(0,Math.min(PN,Math.round((s.lvl-FLOOR)/-FLOOR*PN))), pkI=Math.max(0,Math.min(PN-1,Math.round((s.pk-FLOOR)/-FLOOR*PN)-1));
+        for(let i=0;i<PN;i++){ pg.fillStyle=ledColorN(i,PN,i<lit||(i===pkI&&s.pk>FLOOR)); pg.fillRect(pad+i*w,y,Math.max(1,w-gap),rh); }
+      });
+      pg.fillStyle=st.some(s=>now-s.clip<1500)?'#ff3b30':'#3a1512'; pg.beginPath(); pg.arc(W-pad-lamp/2,H/2,lamp*.32,0,7); pg.fill();
+    }
     requestAnimationFrame(loop);
   })();
 }

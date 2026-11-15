@@ -23,6 +23,7 @@ Every Claude session starts with no memory of earlier sessions. This file and HA
 - **Background audio:** hidden audio stream + Media Session (lock-screen controls) + 1.5 s scheduling while hidden (`bgKeepAlive`, `LOOK`); untested on a real iPhone.
 - **Drums:** kits, Voice / sample / "(synth)" drums, Drum view + Kit view editors; **drums never strum** (Strum ignored while a drum/kit is selected).
 - **Phone drum/kit view** has room: knobs hidden + shorter keys while `body.dv`/`body.kv` (15 Nov).
+- **Phone level meter** `#pmeter` (thin L/R LEDs in the phone top row and shrunk bar, from `drawMeter`, 15 Nov).
 - **Layouts:** Full view, Simple view, phone layout (pinned sequencer; shrinks/grows where the full bar's bottom meets the small bar's, `compHs`, 15 Nov), PWA, full screen **Phone / Simple view show the logo with the colour stripe beside the Demo menu** (`.pbrand`); Instagram link `#igLink`.
 - **Backup/sync:** one JSON bundle (patches + pattern + MIDI map); Mac app syncs via iCloud Drive folder.
 - **Other apps:** Mac (Electron) app in `desktop/` (rebuild to get web changes); **Linux app** from the same code (`npm run dist:linux` in `desktop/` -> AppImage, x64; backups go to ~/Documents/Dub Chords); AU/VST plugin (**Mac only, built on the owner's Mac - keep it there**, repo `dub-chords-106-plugin` on GitHub but behind the Mac copy at ~/Desktop/dub-chords-plugin; behind the web app). **No Linux/Windows plugin yet (owner wants them, IDEAS.md), no Windows app.** Mac/Linux apps and plugin lag until rebuilt: see HANDOFF.md START HERE table.
