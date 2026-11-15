@@ -179,7 +179,9 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .spitch{position:relative;height:96px;background:#00000060;border:1px solid #00000080;border-radius:3px;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
   .spitch b{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#7a8fb0,#4d6285);opacity:.85}
   .spitch span{position:absolute;left:0;right:0;top:3px;text-align:center;font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
-  .spad{height:30px;padding:0;border-radius:3px;background:#34373e}
+  .spad{height:30px;padding:0;border-radius:3px;background:#34373e;position:relative}
+  .spad[data-b]:not([data-b=""])::after{content:attr(data-b);position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font-size:9px;font-weight:800;color:#1a1208;text-align:center;pointer-events:none;line-height:1}
+  .phone .spad[data-b]:not([data-b=""])::after{font-size:7px}
   .sstep[data-s="1"] .spad{background:linear-gradient(#f0803f,#c9561f);box-shadow:0 0 8px #e8672a66}
   .sstep[data-s="2"] .spad{background:linear-gradient(#ffe29a,#f2b533);box-shadow:0 0 10px #f2b533aa}
   .sstep em{font-style:normal;text-align:center;font-size:9px;color:var(--dim)}
@@ -4922,7 +4924,7 @@ const seqNotes=x=>Array.isArray(x)&&x.length?x.slice(0,8).map(m=>clamp(Math.roun
 // Every visit opens on the opening pattern above (also in in-app browsers like Instagram's); edits are still saved for backup/sync, but not loaded at startup.
 
 seq.edit=false; seq.cur=0;
-const seqStep=x=>{ const o={s:x.s,d:x.d}; if(x.n)o.n=x.n.slice(); if(x.l>1)o.l=x.l; return o; };
+const seqStep=x=>{ const o={s:x.s,d:x.d}; if(x.n)o.n=x.n.slice(); if(x.l>1)o.l=x.l; if(x.p!=null&&x.p<100)o.p=x.p; if(x.r>1)o.r=x.r; return o; };      // p (chance %) and r (ratchet) only when set, so older patterns, links and slots are byte-identical
 const seqCore=()=>{ const o={steps:seq.steps.map(seqStep),len:seq.len,rate:seq.rate,gate:seq.gate,swing:seq.swing,oct:seq.oct}; if(seq.hum)o.hum=seq.hum; if(seq.vo&&seq.vo!=='off')o.vo=seq.vo; return o; };      // the live pattern only
 // seqState = the live pattern + (only when slots B-D / SONG are in use) `sl`: the four slots, which one is live, the SONG order. That is what backups, user patches and SHARE links carry; a plain one-pattern state looks exactly as before.
 const seqState=()=>{ const o=seqCore(); if(seq.slots&&(seq.slot||seq.slots.some(Boolean)))o.sl={cur:seq.slot,list:seq.slots.map((x,k)=>k===seq.slot?null:x),song:seq.song?1:0,chain:seq.chain.slice()}; return o; };      // hum / vo only when set, so older patterns and share links look exactly as before
@@ -4931,7 +4933,7 @@ function seqSave(){ try{ localStorage.setItem(SEQ_KEY,JSON.stringify(seqState())
 function seqClean(o){      // a sequencer pattern from a saved / imported preset, or null if it isn't one
   if(!o||typeof o!=='object'||!Array.isArray(o.steps)||!o.steps.length||o.steps.length>SEQ_STEPS)return null;
   const raw=o.steps.concat(Array.from({length:SEQ_STEPS-o.steps.length},()=>({s:0,d:0})));      // older 16-step patterns are padded with empty steps
-  return {steps:raw.map(x=>{ const st={s:clamp(Math.round(+(x&&x.s))||0,0,2),d:clamp(Math.round(+(x&&x.d))||0,SEQ_MIN,SEQ_MAX)}, n=seqNotes(x&&x.n); if(n)st.n=n; const l=clamp(Math.round(+(x&&x.l))||1,1,16); if(l>1)st.l=l; return st; }),
+  return {steps:raw.map(x=>{ const st={s:clamp(Math.round(+(x&&x.s))||0,0,2),d:clamp(Math.round(+(x&&x.d))||0,SEQ_MIN,SEQ_MAX)}, n=seqNotes(x&&x.n); if(n)st.n=n; const l=clamp(Math.round(+(x&&x.l))||1,1,16); if(l>1)st.l=l; if(x&&x.p!=null&&x.p!==''){ const p=clamp(Math.round(+x.p),0,100); if(p<100)st.p=p; } const r=clamp(Math.round(+(x&&x.r))||1,1,4); if(r>1)st.r=r; return st; }),
     len:clamp(Math.round(+o.len)||16,1,SEQ_STEPS), rate:ARP_RATES[o.rate]?o.rate:'1/16', gate:clamp(+o.gate||.55,.1,1), swing:clamp(+o.swing||50,50,72), oct:clamp(Math.round(+o.oct)||0,-2,2),
     hum:clamp(Math.round(+o.hum)||0,0,100), vo:SEQ_VOS.includes(o.vo)?o.vo:'off',
     sl:(o.sl&&typeof o.sl==='object'&&Array.isArray(o.sl.list))?{cur:clamp(Math.round(+o.sl.cur)||0,0,3),list:Array.from({length:4},(_,k)=>o.sl.list[k]?seqClean(Object.assign({},o.sl.list[k],{sl:null})):null),song:o.sl.song?1:0,chain:(Array.isArray(o.sl.chain)?o.sl.chain:[]).map(k=>Math.round(+k)).filter(k=>k>=0&&k<4).slice(0,16)}:null};
@@ -4950,7 +4952,7 @@ function seqDraw(){
   seqPagesDraw(pages);
   const held=new Set(); seq.steps.forEach((x,j)=>{ if(x.s&&x.l>1&&j<seq.len) for(let k=1;k<x.l&&j+k<seq.len;k++)held.add(j+k); });
   seqEl.cells.forEach((c,ci)=>{
-    const i=seq.page*16+ci, st=seq.steps[i]; c.el.classList.toggle('held',held.has(i)); c.el.classList.toggle('hold',!!(st.s&&st.l>1)); c.el.dataset.s=st.s; c.num.textContent=i+1; c.el.classList.toggle('off',i>=seq.len); c.el.classList.toggle('cur',seq.edit&&i===seq.cur);
+    const i=seq.page*16+ci, st=seq.steps[i]; c.el.classList.toggle('held',held.has(i)); c.el.classList.toggle('hold',!!(st.s&&st.l>1)); c.el.dataset.s=st.s; c.pad.dataset.b=st.s?((st.r>1?'\u00d7'+st.r:'')+(st.p!=null?(st.r>1?' ':'')+st.p+'%':'')):''; c.num.textContent=i+1; c.el.classList.toggle('off',i>=seq.len); c.el.classList.toggle('cur',seq.edit&&i===seq.cur);
     if(st.n){ c.bar.style.height=clamp((st.n[0]-BASE+7)/(SEQ_MAX-SEQ_MIN)*100,4,100)+'%'; c.name.textContent=chordName(st.n); }
     else{ c.bar.style.height=((st.d-SEQ_MIN)/(SEQ_MAX-SEQ_MIN)*100)+'%'; c.name.textContent=midiName(seqMidi(st.d)); }
   });
@@ -4969,7 +4971,7 @@ for(let i=0;i<16;i++){
     const d=clamp(d0+Math.round((y0-e.clientY)/per),SEQ_MIN,SEQ_MAX);
     if(d!==seq.steps[i].d||seq.steps[i].n){ seq.steps[i].d=d; delete seq.steps[i].n; seqDraw(); seqSave(); } });
   pad.addEventListener('click',()=>{ const i=seq.page*16+ci; seq.cur=i; seq.steps[i].s=(seq.steps[i].s+1)%3; seqDraw(); seqSave(); pad.blur(); });
-  seqEl.grid.appendChild(el); seqEl.cells.push({el,bar,name,num});
+  seqEl.grid.appendChild(el); seqEl.cells.push({el,bar,name,num,pad});
 }
 // BAR pages: shown when the pattern is longer than 16 steps
 function seqPagesDraw(pages){
@@ -5287,8 +5289,12 @@ function seqVoices(t,d,accent,gateAt,fixed){
     makeVoice(m,t+idx*strum+(h?Math.random()*.008*h:0),scale,isRoot,null,col.oct,gateAt,null); });
   np.textContent=chordName(notes);
 }
+const seqRnd=()=>typeof window.__seqRand==='function'?window.__seqRand():Math.random();      // tests can set window.__seqRand for a repeatable chance
 function seqFire(t,i,stepDur){
   const st=seq.steps[i]; if(!st.s)return;
+  if(st.p!=null&&seqRnd()*100>=st.p)return;      // PROB: this step plays p % of the time (nothing is drawn for a step without p)
+  const r=(st.l||1)>1?1:(st.r||1);      // RATCH: r hits inside the step (a held step stays one note)
+  if(r>1){ const sub=stepDur/r; for(let k=0;k<r;k++)seqVoices(t+k*sub,st.d,st.s===2&&k===0,t+k*sub+sub*seq.gate,st.n); return; }
   seqVoices(t,st.d,st.s===2,t+stepDur*((st.l||1)-1+seq.gate),st.n);      // the Gate slider sets how long each step's notes are held; HOLD adds whole steps (one note, no retrigger)
 }
 // ---- harmonic suggestions: click a step's pitch bar ----
@@ -5344,6 +5350,12 @@ function seqPopRender(){
       b.onclick=ev=>{ ev.stopPropagation(); const n=clamp((st.l||1)+dl,1,16); if(n>1)st.l=n; else delete st.l; seqDraw(); seqSave(); seqPopRender(); }; return b; };
     row.querySelector('b').append(mk('\u2212',-1),mk('+',1)); seqPopEl.appendChild(row);
   }
+  if(st.s){      // PROB + RATCH: chips, one tap each (phone friendly)
+    const chips=(label,hint,vals,cur,set)=>{ const row=document.createElement('div'); row.className='sopt sprob'; row.innerHTML='<b>'+label+'</b><span><small>'+hint+'</small></span><em></em>'; const box=row.querySelector('span');
+      vals.forEach(([v,txt])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=txt; b.style.cssText='padding:3px 8px;margin:3px 4px 0 0'+(v===cur?';box-shadow:inset 0 0 0 2px #f2b533':''); b.onclick=ev=>{ ev.stopPropagation(); set(v); seqDraw(); seqSave(); seqPopRender(); }; box.appendChild(b); }); seqPopEl.insertBefore(row,seqPopEl.querySelector('.sopt:not(.sprob)')||null); };      // above the suggestions: reachable without scrolling on a phone
+    chips('RATCH','Hits inside the step',[[1,'off'],[2,'2'],[3,'3'],[4,'4']],st.r||1,v=>{ if(v>1)st.r=v; else delete st.r; });
+    chips('PROB','Chance this step plays',[[100,'100'],[75,'75'],[50,'50'],[25,'25'],[10,'10']],st.p==null?100:st.p,v=>{ if(v<100)st.p=v; else delete st.p; });
+  }
   if(i>0&&i<seq.len){      // make this step the start of the pattern
     const b=document.createElement('button'); b.type='button'; b.className='sopt';
     b.innerHTML='<b>&#9664;&#9664;</b><span>START HERE<small>Move the pattern so this step becomes step 1</small></span><em></em>';
@@ -5392,7 +5404,7 @@ function seqEditKey(e){
     case 'Slash': seqPop(seq.cur); return true;
   }
   const dg=/^Digit([1-9])$/.exec(e.code);
-  if(dg&&seqPopStep>=0){ const b=seqPopEl.querySelectorAll('.sopt')[+dg[1]-1]; if(b)b.click(); return true; }
+  if(dg&&seqPopStep>=0){ const b=seqPopEl.querySelectorAll('.sopt:not(.sprob)')[+dg[1]-1]; if(b)b.click(); return true; }
   if(e.code in KEYMAP){
     seqEditNote(startMidi()+KEYMAP[e.code]); return true;
   }

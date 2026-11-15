@@ -512,13 +512,10 @@ Deploy dub-chords-106 with the Vercel tool `create_deployment` (project prj_2KvM
 |---|---|---|
 | 0 | Display growth bug on desktop | DONE f66a6a3, live |
 | 1 | Slots saved + backup + share links | DONE 2995e65, live (106 deploy started) |
-| 2 | **Effects restyle, A Studio rack** (Reverb + Delay first, then Chorus, Flanger/Phaser, Sidechain, Shimmer/Lush, compressor; phone board D) | own session on branch `claude/effects-studio-rack` (preview first, NOT merged until the owner approves) |
+| 2 | **Effects restyle, A Studio rack** | FIRST PASS DONE 15 Nov on branch `claude/effects-studio-rack` (preview only, NOT merged until the owner approves): all five effect sections as rack modules, desktop + phone. Not done: round ring knobs (they are faders), compressor/limiter has no section, REC\|LOOP bar in phone Simple view |
 | 3 | Welcome screen + install prompt | DONE 15 Nov (see "Launch extras") |
 | 4 | Screen wake lock | DONE 15 Nov (same section) |
-| 2 | **Effects restyle, A Studio rack** | FIRST PASS DONE 15 Nov on branch `claude/effects-studio-rack` (preview only, NOT merged until the owner approves): all five effect sections as rack modules, desktop + phone. Not done: round ring knobs (they are faders), compressor/limiter has no section, REC\|LOOP bar in phone Simple view |
-| 3 | Welcome screen + install prompt | queued |
-| 4 | Screen wake lock | queued |
-| 5 | Probability + ratchets | queued |
+| 5 | Probability + ratchets | DONE 15 Nov (see "Probability + ratchets") |
 | 6 | Euclid control + chord progression picker | queued |
 | 7 | XY pad / tilt + patch morph | queued |
 | 8 | Shorter share links (pack steps as numbers; preset name instead of values) - offered, owner has not said yes | offered |
@@ -546,3 +543,11 @@ Owner-only: push Mac plugin; rebuild Mac / Linux apps; listen to the measured-on
 - Layout like board A: title + subtitle, ON/OFF switch top right (`.fxon` restyled), display directly under the title (176 px tall), then knobs with value and name under each; Delay Mode is a Mono / Stereo / Ping-pong / Tape switch (drives the real menu). Phone: same, display under the title.
 - Differences from the mock-up that remain: titles are still Reverb / Dub delay (not "Dub Space" / "Dub Echo": the phone card matching reads the heading text), no reverb preset menu (none exists), Time L / R are still menus, not chips. Chorus / Flanger / Sidechain have no mock-up; same style.
 - New test `tests/rack-knobs.js` (drag, setter -> ring, Tape switch). All other tests pass; fx-size growth 0 (widths now 604 / 328).
+
+## Probability + ratchets (15 Nov 2026)
+- Each step may carry `p` (0-100, chance it plays; absent = always) and `r` (2-4 hits evenly inside the step; absent = 1). Set from the step popup (tap a step's pitch bar): RATCH off/2/3/4 and PROB 100/75/50/25/10 chips sit at the top, above the harmonic suggestions (digit shortcuts 1-9 still pick suggestions). The pad shows a badge such as "×3 50%".
+- `seqStep` / `seqClean` write / read them only when set, so old patterns, share links, slots (`sl`), backups and demos are unchanged; clamped on load (p 0-100, r 1-4). Share links carry them (steps travel as objects).
+- `seqFire`: chance test first (`seqRnd()`, uses `window.__seqRand` if a test sets it), then r calls of `seqVoices` at t + k*stepDur/r, each held `gate` of its sub-step; accent only on the first hit. A HOLD step (l>1) stays one note and ignores r. Ratchets go through `makeVoice`, so Human, Voicing, MIDI out all apply.
+- RANDOM / REC / MIDI IN build fresh steps, so they clear p and r. SHIFT moves them with the steps.
+- **Tested** (`tests/prob-ratchet.js`, headless): nothing extra saved for plain steps, round trip + clamps, slots, share link, p with fixed random (50% at .25 plays, .75 skips, 0 never, none always), ratchet timing 2/3/4, HOLD ignores r, 3 MIDI note-ons through a fake port, popup chips write / clear, badge. smoke, fx-size, phone-scroll (iPhone 13 still 560, SE 646), phone-scroll-drumview, drums-no-strum, reverb-late-step, seq-extras, slots-save, launch-extras all OK. iPhone 13 emulation screenshot at 2x checked.
+- **NOT tested:** by ear, a real iPhone, real MIDI hardware, the Mac / Linux apps and plugin (not rebuilt).
