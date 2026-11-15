@@ -394,5 +394,5 @@ Tested (headless Chromium): iPhone 13 and iPhone SE sizes, scrolled (compact bar
 ## Phone level meter (15 Nov 2026, on the branch, not deployed)
 - `#pmeter` canvas in `.seqtop` (phone only): thin L/R LED row under the logo + Demo menu; in the shrunk bar it fills the space right of PLAY / UNDO. Drawn in `drawMeter` from the same levels as the computer's `#meter` (peak hold, clip lamp); 20 LEDs when narrower than 150 px (iPhone SE), else 32. Full bar is 14 px taller.
 - Tested headless (iPhone 13 + SE): lights with sound, dark in silence, visible in drum view shrunk bar, no sideways scroll, no errors.
-- NOT yet run: tests/phone-scroll.js, phone-scroll-drumview.js, smoke.js (stopped to save tokens). Run them before deploying.
+- tests/phone-scroll.js: maxJump 1, jitter toggles 1 (iPhone 13 + SE); phone-scroll-drumview.js: maxJump 0, maxGap 24 (drum + kit); smoke.js: 44 demos, 163 patches, no errors (computer + iPhone 13). All pass. Not tested on a real iPhone.
 - Owner chose "both": LED meter now, analog VU needles (like mockup B) later with the effect redesign. Mockups: https://claude.ai/artifact/TwvdXYPU8G49E1jX4AtNA3
