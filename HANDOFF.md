@@ -294,7 +294,7 @@ Tested (headless Chromium): iPhone 13 and iPhone SE sizes, scrolled (compact bar
 - Graph: conv -> rDry -> rAir (highshelf 7 kHz, +3 dB x Lush) -> rOut; conv -> dub-lush (3 drifting taps per side, 11-29 ms, +-1.5 ms) -> rLushG -> rAir; conv -> dub-shimmer (octave-up 2-head pitch shifter, HP 300 Hz, LP 8 kHz, tanh) -> rShimFb (SHIM_FB .5 x sqrt) -> rIn (loop through rPre) and -> rShimOut (.7 x sqrt) -> rOut.
 - Tested headless: worst case Shimmer+Lush 100%, Size 8: tail always dies away. Sine test at 1.5 s: octave -19 dB under the note at 50%, equal at 100%. Layout fits desktop + phone. Not listened to; phone CPU not measured.
 
-## Looper time stretch fixed (2026-11-14 night, 90a3c35, local, NOT pushed/deployed)
+## Looper time stretch fixed (2026-11-14 night, 90a3c35; pushed, live on both sites since 15 Nov)
 - User: "time stretch a bit wonky". Measured the old lpStretch offline (node, synthetic loops 120 -> 100/114/126/140 BPM): hits up to 18 ms off (10 ms tolerance),
   clicks down to 1/3 level / doubled, 4 of 16 bass hits dropped at 140, loop join dipped 3-6 dB (forced unmatched last grain).
 - New lpStretch: hits detected (energy or sample-difference jump), each placed exactly at its new time and copied once (flat-start grain); WSOLA between hits
