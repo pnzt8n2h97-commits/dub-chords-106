@@ -505,3 +505,18 @@ Still not built (0 matches for ratchet / probability / devicemotion / morph / ge
 - `seqCore()` = the live pattern (old `seqState`); `seqState()` adds `sl` ({cur, list[4], song, chain}) only when a slot other than A is live or any slot holds a pattern, so one-pattern states, demos, old links are unchanged. `seqClean` validates `sl`; `seqApply` -> `slotsLoad(sl)` replaces the slots (a pattern without `sl` leaves them alone, as before). SONG toggle / order saved too. SHARE links carry each slot cut to its length (test link 717 characters for A + B).
 - Backup / user patches carry `sl` automatically (they store `snapshot().seq`). Note: the app still opens on the opening pattern each visit; slots come back through backup restore, a patch, or a link, not on a plain reload.
 - Test: `tests/slots-save.js` (plain state has no `sl`; state; restore into a fresh page; switch after restore; share link round trip; no page errors) OK. smoke, seq-extras, fx-size, phone-scroll re-run OK.
+
+## BUILD QUEUE (owner said "do it", 15 Nov 2026): one feature at a time, each: build -> test -> notes (CLAUDE.md "What already exists" + dated HANDOFF section) -> push main -> deploy BOTH sites
+Deploy dub-chords-106 with the Vercel tool `create_deployment` (project prj_2KvMdXs3K6qLHLNqR1NZzL6iEZKg, team team_5HIK8vpZJt01oTUwDPmcD5XL, gitSource github main + sha, target production) or from the Vercel dashboard; `dub-chords` deploys by itself on a push to `main`.
+| # | Item | State |
+|---|---|---|
+| 0 | Display growth bug on desktop | DONE f66a6a3, live |
+| 1 | Slots saved + backup + share links | DONE 2995e65, live (106 deploy started) |
+| 2 | **Effects restyle, A Studio rack** (Reverb + Delay first, then Chorus, Flanger/Phaser, Sidechain, Shimmer/Lush, compressor; phone board D) | own session on branch `claude/effects-studio-rack` (preview first, NOT merged until the owner approves) |
+| 3 | Welcome screen + install prompt | queued |
+| 4 | Screen wake lock | queued |
+| 5 | Probability + ratchets | queued |
+| 6 | Euclid control + chord progression picker | queued |
+| 7 | XY pad / tilt + patch morph | queued |
+| 8 | Shorter share links (pack steps as numbers; preset name instead of values) - offered, owner has not said yes | offered |
+Owner-only: push Mac plugin; rebuild Mac / Linux apps; listen to the measured-only sounds.
