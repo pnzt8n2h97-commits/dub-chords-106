@@ -490,3 +490,7 @@ Still not built (0 matches for ratchet / probability / devicemotion / morph / ge
 **Decisions (owner's answers)**
 
 - **15 Nov, owner said "push everything, back up first, push to the normal website":** tests passed (smoke, drums-no-strum, reverb-late-step, phone-scroll x2, seq-extras), backup branch made, `main` pushed (38f0aff). Slots / effects style / plugin questions are still unanswered. `dub-chords-106` was deployed afterwards (52ac7de, READY); Mac/Linux apps + plugin unchanged.
+
+## Effects displays kept growing on desktop (15 Nov 2026, fixed)
+- **Bug (owner):** on desktop the Reverb / Delay displays (`.fxview` canvases) "stretch forever": the canvas pixel buffer (`cv.width`, = CSS width x device pixel ratio) counted as its intrinsic width inside the shrink-to-fit `.sec` flex column, so each redraw read a bigger `clientWidth` and made a bigger buffer (reverb 491 -> 520 px and rising in 2 s at dpr 2, 1920 wide).
+- **Fix:** CSS only: `.fxview{width:240px;min-width:100%;max-width:100%}` (the old `.sec.d .fxview{min-width:240px}` rule is gone). Width now constant 472 / 416 px at every size, also after a window resize. New test `tests/fx-size.js` (growth 0). smoke, phone-scroll x2, seq-extras re-run: pass. Not checked on the Mac app / real hardware. Mac / Linux apps need a rebuild to get it.
