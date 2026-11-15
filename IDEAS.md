@@ -57,3 +57,21 @@ Built that day, so not listed as ideas: link previews, Vercel Web Analytics code
 - **Listening pass** on the start-up sound and the demos (most patches were tuned by measurement).
 - **Send to Juno 106 / DeepMind** have still never been tried on real hardware.
 - **Screen readers:** the app has one accessibility label in total.
+
+## From the 14 November 2026 evening session
+Built and live: sequencer 256 steps, chord labels (flats + slash chords), House Organ Sine, Poly-mod section + 10 Poly-Mod presets, rebuilt reverb fingerprint, Shimmer + Lush. Details in HANDOFF.md.
+
+### Waiting on the owner
+- **Listen to the 10 Poly-Mod presets** (PRESETS tab) and say which need changes. Tuned by measurement only.
+- House Organ Sine: "not bad"; possible tweaks: narrow pulse on DCO 2, key click, shorter decay, drier.
+
+### Ideas offered, not built
+- **Hard sync** (the Prophet sync lead; Talking Lead only approximates it).
+- **Drift** + gentle **saturation** (analog warmth), **master tone EQ** (Low / Mid / High, flat by default), **per-note stereo spread** (bass centred).
+- Poly-mod to pulse width; DCO 2 as a per-voice LFO (Prophet features we don't have).
+- Lush could be made stronger if it stays hard to hear.
+- Declined: cutting the reverb's low end / mono bass (user: people may use the low end creatively).
+
+### Housekeeping
+- Port to the plugin and rebuild the Mac app: 256 steps, o1s/o2s/o3s, chord labels, poly-mod, new reverb IR, Shimmer/Lush.
+- Not tested: sequencer playback past step 64; phone CPU of Shimmer/Lush (user: sounds OK on the phone).
