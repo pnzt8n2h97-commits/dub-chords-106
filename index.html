@@ -177,6 +177,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .phone .funrow{display:flex;justify-content:space-around;gap:4px}
   .phone .fstyle{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 4px 2px;font-size:10px;letter-spacing:.14em;color:var(--dim,#9aa0a8)}
   .phone .fstyle select{flex:0 1 200px;font-size:14px;padding:6px 8px}
+  #junoRow .sec.jx select.dstyle,html.jline #junoRow .jpanel select.dstyle{width:104px}      /* Juno / DeepMind Delay panel: the Echo style names need a little more room than the other compact menus */
   .phone .seq.compact .fstyle{display:none}
   .knob{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0}
   .kval{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;height:14px}
@@ -799,7 +800,8 @@ function dStyleMatch(){ for(const [n,st] of Object.entries(DELAY_STYLES)){ if(n=
     if(Object.entries(st).every(([k,v])=>typeof v==='number'?Math.abs(P[k]-v)<.006*Math.max(1,Math.abs(v)):P[k]===v))return n; }
   return 'Custom'; }
 function dStyleSync(){ const n=dStyleMatch(); dStyleEls.forEach(e=>{ e.value=n; }); }
-function dStyleSet(n){ const st=DELAY_STYLES[n]; if(!st)return; Object.entries(st).forEach(([k,v])=>{ if(setters[k])setters[k](v); }); updDelay(); dStyleSync(); }
+function dStyleSet(n){ const st=DELAY_STYLES[n]; if(!st)return; Object.entries(st).forEach(([k,v])=>{ if(setters[k])setters[k](v); }); updDelay(); dStyleSync(); if(typeof junoSync==='function')junoSync(); }      // junoSync: the Juno / DeepMind delay menus show the new Mode / Time too
+function jstyle(sec){ const w=document.createElement('div'); w.className='sel'; w.innerHTML='<span class="lab">Style</span>'; w.appendChild(dStyleMake()); sec.top.appendChild(w); }      // the Echo style menu in the Juno and DeepMind views' Delay panels
 function dStyleMake(){ const e=document.createElement('select'); e.className='dstyle'; e.setAttribute('aria-label','Echo style');
   ['Custom',...Object.keys(DELAY_STYLES)].forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; if(n==='Custom')o.disabled=true; e.appendChild(o); });
   e.onchange=()=>{ ensureAudio(); dStyleSet(e.value); e.blur(); }; dStyleEls.push(e); e.value=dStyleMatch(); return e; }
@@ -5329,7 +5331,7 @@ jrow.append(jstripe,jmain);
     jbtns(c,'',['I','II'].map(n=>({t:n,set:()=>{ const a=has('I')!==(n==='I'), b=has('II')!==(n==='II'); setters.chMode(a&&b?'I+II':a?'I':b?'II':'Off'); updChorus(); },on:()=>has(n)}))); } }
 // one on/off per effect: Off sets the send to 0 and remembers it; On brings back that value, or the patch's own, or a modest default
 function jfx_(c,k,label){ jbtns(c,'',[{t:label,txt:()=>label.toUpperCase()+(P[k]>0?' ON':' OFF'),set:()=>{ if(P[k]>0){jfxMem[k]=P[k];setters[k](0)} else setters[k](jfxMem[k]||(juno.base&&juno.base[k])||.3); DEFS[k].on&&DEFS[k].on(); },on:()=>P[k]>0}],'jfxb'); c.top.prepend(c.row.lastChild); }
-{ let c=jsec('Delay',jmain); c.row.parentNode.classList.add('jx'); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong','Tape']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
+{ let c=jsec('Delay',jmain); c.row.parentNode.classList.add('jx'); jstyle(c); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong','Tape']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
   jsl(c,['dFb','Feedbk'],['dTone','Tone'],['dMix','Send'],['dWidth','Width']); jfx_(c,'dMix','Delay');
   c=jsec('Reverb',jmain); c.row.parentNode.classList.add('jx'); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); jfx_(c,'rMix','Reverb'); }
 jrow.addEventListener('input',e=>{ if(e.target.tagName!=='SELECT')junoSync(); });   // not for a dropdown: its 'input' event comes BEFORE 'change', and re-reading P then put the old choice back (delay mode / times never changed)
@@ -5542,7 +5544,7 @@ const dmMain=document.createElement('div'); dmMain.className='jpanel jdm'; jrow.
   c=jsec('VCA',dmMain); jsl(c,['vol','Level']); jbtns(c,'',['Env','Gate'].map(v=>({t:v,set:()=>setters.vcaMode(v),on:()=>P.vcaMode===v})));
   c=jsec('Chorus',dmMain); { const has=n=>P.chMode==='I+II'||P.chMode===n;
     jbtns(c,'',['I','II'].map(n=>({t:n,set:()=>{ const a=has('I')!==(n==='I'), b=has('II')!==(n==='II'); setters.chMode(a&&b?'I+II':a?'I':b?'II':'Off'); updChorus(); },on:()=>has(n)}))); }
-  c=jsec('Delay',dmMain); c.row.parentNode.classList.add('jx'); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong','Tape']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
+  c=jsec('Delay',dmMain); c.row.parentNode.classList.add('jx'); jstyle(c); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong','Tape']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
   jsl(c,['dFb','Feedbk'],['dTone','Tone'],['dMix','Send'],['dWidth','Width']); jfx_(c,'dMix','Delay');
   c=jsec('Reverb',dmMain); c.row.parentNode.classList.add('jx'); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); jfx_(c,'rMix','Reverb'); }
 // One link panel serves both synths: the labels follow the open view
