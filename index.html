@@ -890,6 +890,13 @@ const SECTIONS = [
 
 const PRESETS = {
   'Basic stab': {},
+  // Bright Chord Stabs (15 Nov 2026, owner's patch sheet, panel values 0-10): 8' saw only (pulse, sub, noise off), no LFO / PWM, HPF lowest (flat, no cut), VCF Freq 5 -> 800 Hz and
+  // Res 1 -> 2.1 (positions on the app's own sliders, as for Electro Pluck), Env +6 -> +3.6 oct (positive half of the +-6 range), Kybd 4 -> 0.4, VCA Env, Level 7 -> 0.7,
+  // A 0 / D 4 / S 0 / R 2 on one envelope for filter and amp. Times use the Juno-style curve of Electro Pluck (D 3 = 0.14 s, R 2 = 0.05 s), so D 4 = about 0.39 s: the app's sliders are
+  // linear in seconds and a straight 40% would give a 1.2 s decay and 1 s release, a slow tail instead of the short stab asked for. Chorus I; no delay, reverb or drive.
+  'Bright Chord Stabs': {o1w:'sawtooth',o1o:0,o1d:0,o1l:.7,o2w:'square',o2o:0,o2d:0,o2l:0,o3w:'sawtooth',o3o:0,o3d:0,o3l:0,subL:0,nzL:0,pw:.5,pwMod:0,vib:0,lfoD:0,
+    hpf:20,hpfM:'Flat',fc:800,fq:2.1,famt:3.6,fkey:.4,fA:.001,fD:.39,fS:0,fR:.05,aA:.001,aD:.39,aS:0,aR:.05,vcaMode:'Env',vol:.7,
+    chMode:'I',chMix:.7,chDepth:1,chRate:1,dMix:0,rMix:0,flMix:0,strum:0},
   // Electro Pluck: saw + narrow pulse (35%), no sub or noise, HPF at the 240 Hz step, cutoff ~450 Hz (panel 4 of 10), resonance ~8.5 (4.25 of 10),
   // envelope +4.3 oct (7.25 of 10), keyboard tracking 60%, instant attack, ~0.14 s decay (3 of 10), no sustain, ~0.05 s release (2 of 10), VCA on the envelope, chorus I, no LFO, no glide.
   'Electro Pluck': {o1w:'sawtooth',o1o:0,o1d:0,o1l:.8,o2w:'square',o2o:0,o2d:0,o2l:.7,pw:.35,pwMod:0,o3l:0,subL:0,nzL:0,
@@ -5823,6 +5830,13 @@ const DEMOS={
   // Skyline 12: a four-bar (64-step) melody at 132 BPM, 1/16 notes, open bright filter, echoes and a big reverb. From the big-view Reel.
   'Skyline 12':{preset:null,chords:false,params:()=>({"rootKey":"C","chType":"Minor 7","pw":0.45,"o1d":0,"o1l":0.9,"o2w":"square","o2d":0,"o2l":0.25,"o3l":0,"subL":0.15,"hpfM":"Flat","fc":7157.3869,"fq":7.4,"fkey":0.5,"famt":2.2,"fA":0.002,"fD":0.2,"fS":0.15,"fR":0.06,"aA":0.002,"aD":0.25,"aS":0.45,"aR":0.06,"chMix":0.6,"chDepth":0.8,"bpm":132,"dFb":0.55,"dHp":300,"dTone":4000,"dMix":0.63,"dWidth":0.5,"rSize":4.8,"rDamp":5000,"rPre":0.02,"rMix":0.74,"modVib":0,"vol":1,"boost":4,"arpPlay":"Chord","arpSwing":59}),
     seq:()=>({"steps":[{"s":1,"d":0,"n":[56,68]},{"s":1,"d":0,"n":[63,75]},{"s":0,"d":0},{"s":1,"d":0,"n":[56,68]},{"s":1,"d":0,"n":[59,71]},{"s":0,"d":0},{"s":1,"d":0,"n":[56,68]},{"s":1,"d":0,"n":[61,73]},{"s":0,"d":0},{"s":1,"d":0,"n":[54,66]},{"s":1,"d":0,"n":[58,70]},{"s":0,"d":0},{"s":1,"d":0,"n":[54,66]},{"s":1,"d":0,"n":[59,71]},{"s":0,"d":0},{"s":1,"d":0,"n":[51,63]},{"s":1,"d":0,"n":[54,66]},{"s":0,"d":0},{"s":1,"d":0,"n":[51,63]},{"s":1,"d":0,"n":[54,66]},{"s":0,"d":0},{"s":1,"d":0,"n":[51,63]},{"s":1,"d":0,"n":[56,68]},{"s":0,"d":0},{"s":1,"d":0,"n":[52,64]},{"s":1,"d":0,"n":[56,68]},{"s":0,"d":0},{"s":1,"d":0,"n":[52,64]},{"s":1,"d":0,"n":[56,68]},{"s":0,"d":0},{"s":1,"d":0,"n":[56,68]},{"s":1,"d":0,"n":[63,75]},{"s":0,"d":0},{"s":1,"d":0,"n":[56,68]},{"s":1,"d":0,"n":[59,71]},{"s":0,"d":0},{"s":1,"d":0,"n":[56,68]},{"s":1,"d":0,"n":[61,73]},{"s":0,"d":0},{"s":1,"d":0,"n":[54,66]},{"s":1,"d":0,"n":[58,70]},{"s":0,"d":0},{"s":1,"d":0,"n":[54,66]},{"s":1,"d":0,"n":[59,71]},{"s":0,"d":0},{"s":1,"d":0,"n":[54,66]},{"s":1,"d":0,"n":[56,68]},{"s":0,"d":0},{"s":1,"d":0,"n":[51,63]},{"s":1,"d":0,"n":[54,66]},{"s":0,"d":0},{"s":1,"d":0,"n":[51,63]},{"s":1,"d":0,"n":[54,66]},{"s":0,"d":0},{"s":1,"d":0,"n":[52,64]},{"s":1,"d":0,"n":[56,68]},{"s":0,"d":0},{"s":1,"d":0,"n":[52,64]},{"s":1,"d":0,"n":[56,68]},{"s":0,"d":0},{"s":1,"d":0,"n":[52,64]},{"s":1,"d":0,"n":[56,68]},{"s":0,"d":0},{"s":1,"d":0,"n":[52,64]}],"len":64,"rate":"1/16","gate":1,"swing":50,"oct":0})},
+  // Bright Chord Stabs: four bars of 16ths at 122 BPM, straight (swing 0), gate half a step, every hit the full three-note chord at velocity 100 (normal steps), rests silent.
+  // Bm (59 62 66) / F#m (57 61 66) / Am (57 60 64) / Em (55 59 64). Hits on steps 1 4 7 11 14 in bars 1 and 3, 1 4 7 11 15 in bars 2 and 4. Sound: the 'Bright Chord Stabs' patch (Presets tab).
+  // ownTempo: unlike the other demos it brings its own 122 BPM when picked from the menu (the owner's sheet fixes the tempo).
+  'Bright Chord Stabs':{preset:'Bright Chord Stabs',chords:false,ownTempo:true,params:()=>Object.assign({},PRESETS['Bright Chord Stabs'],{bpm:122,vmode:'Poly 1',porta:0,strum:0}),
+    seq:()=>{ const steps=Array.from({length:64},()=>({s:0,d:0})), CH=[[59,62,66],[57,61,66],[57,60,64],[55,59,64]], A=[1,4,7,11,14], B=[1,4,7,11,15];
+      CH.forEach((n,bar)=>(bar%2?B:A).forEach(k=>{ steps[bar*16+k-1]={s:1,d:0,n:n.slice()}; }));
+      return {steps,len:64,rate:'1/16',gate:.5,swing:50,oct:0}; }},
   // Tape Dub 13: dark C minor fifths, one bar of dub chord stabs through the Tape delay (quarter-note echoes with wobble and grit), filter closed at about 150 Hz. From the dub Reel.
   'Tape Dub 13':{preset:null,chords:true,params:()=>({"scale":"Natural minor","rootKey":"C","cSize":"Triad","chType":"Fifth","pw":0.45,"o1d":0,"o1l":0.9,"o2w":"square","o2d":0,"o2l":0.25,"o3l":0,"subL":0.15,"hpfM":"Flat","fc":149.788,"fq":7.4,"fkey":0.5,"famt":2.2,"fA":0.002,"fD":0.2,"fS":0.15,"fR":0.06,"aA":0.002,"aD":0.25,"aS":0.45,"aR":0.06,"chMix":0.6,"chDepth":0.8,"dMode":"Tape","div":"1/4","divR":"1/8","bpm":114,"dFb":0.54,"dHp":140.3192,"dTone":5458.9069,"dMix":0.04,"dWidth":0.08,"rSize":4.8,"rDamp":5000,"rPre":0.02,"rMix":0.53,"modVib":0,"vol":1,"boost":4,"arpPlay":"Chord","arpSwing":59}),
     seq:()=>({"steps":[{"s":2,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":0},{"s":0,"d":-7},{"s":0,"d":0},{"s":1,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":3},{"s":0,"d":0},{"s":1,"d":4},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0}],"len":16,"rate":"1/16","gate":1,"swing":50,"oct":0})},
@@ -5870,7 +5884,7 @@ function demoLoad(name,keepTempo){      // keepTempo: picking a demo from the me
   document.getElementById('demoSel').value=name;
   const wasOn=seq.on;
   seqStop(); releaseAll(); seqPopClose(); fxFlush();
-  const dp=Object.assign({},DEFAULTS,d.params()); if(keepTempo)dp.bpm=bpm0;
+  const dp=Object.assign({},DEFAULTS,d.params()); if(keepTempo&&!d.ownTempo)dp.bpm=bpm0;      // ownTempo: a demo whose tempo is part of it (Bright Chord Stabs, 122 BPM)
   applyParams(dp);
   if(!!P.chordOn!==(d.chords!==false))toggleChords();      // Demo 01 plays chords, Acid 02 single notes
   if(d.preset){ presetSel.value=d.preset; } else presetSel.selectedIndex=-1;
@@ -5883,7 +5897,7 @@ function demoLoad(name,keepTempo){      // keepTempo: picking a demo from the me
 function demoInit(){
   const sel=document.getElementById('demoSel'); sel.innerHTML='';
   // shown in the menu; the others are kept in DEMOS (add their names here to bring them back)
-  const SHOWN=['Groove 04','Demo 01','Bass 05','Dark Keys 06','Motion Lead 07','Rolling Lead 08','Xpander Chords 09','Dancefloor 10','Arpeggiato Dreams 11','Skyline 12','Tape Dub 13'];
+  const SHOWN=['Groove 04','Demo 01','Bass 05','Dark Keys 06','Motion Lead 07','Rolling Lead 08','Xpander Chords 09','Dancefloor 10','Arpeggiato Dreams 11','Skyline 12','Tape Dub 13','Bright Chord Stabs'];
   Object.keys(DEMOS).filter(n=>DEMOS[n].drum).forEach(n=>SHOWN.push(n));
   SHOWN.forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); });
   sel.value='Groove 04';      // opening demo: loads on a first visit (a saved session from a refresh still comes back as it was)
