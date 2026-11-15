@@ -123,7 +123,11 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .seqslots button.on{color:#fff;background:var(--orange);border-color:var(--orange)}
   .seqslots button.next{box-shadow:inset 0 -3px 0 #fff9}
   .seqslots button.has::after{content:"";position:absolute;top:3px;right:3px;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7}
-  .phone .seqx{display:none}      /* phone: only the A-D slot buttons; Voicing / Human / SONG would make the pinned bar much taller (shrink point 482 -> 588 px) */
+  .phone .seqx:not(.songx){display:none}
+  .phone .songx input{display:none}      /* phone: just the SONG button (plays the slots that hold a pattern, A to D); the typed order stays on the full view */
+  .phone .songx{margin:0}
+  .phone .seqx.songx{display:inline-flex}
+  /* (old rule) */ .phone .seqx.none{display:none}      /* phone: only the A-D slot buttons; Voicing / Human / SONG would make the pinned bar much taller (shrink point 482 -> 588 px) */
   .seqtop input[type=text]{background:linear-gradient(#2f3238,#272a30);color:var(--fg);border:1px solid #000;border-radius:4px;padding:6px 8px;font:700 12px/1.2 -apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;box-shadow:inset 0 2px 5px #0008}
   .seqsong{padding:6px 9px;font-size:10px;letter-spacing:.1em}
   .seqsong.on{color:#fff;background:var(--orange);border-color:var(--orange)}
@@ -637,7 +641,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
       <label>Steps<select id="seqLen"></select></label>
       <span class="seqpages" id="seqPages" title="Patterns longer than 16 steps: choose which bar the pads show. While it plays, the view follows the playhead."></span>
       <span class="seqslots" id="seqSlots" title="Pattern slots A-D: tap one to switch pattern. While playing it waits for the end of the bar; when stopped it switches now. A slot you have not used yet starts as a copy of the current pattern, so you can make a variation. Slots last until you close the page."></span>
-      <label class="seqx" title="SONG plays the slots in the order you type (for example AABA), one pass each, then starts again"><button id="seqSong" class="seqsong">SONG</button><input type="text" id="seqChain" maxlength="16" value="AB" aria-label="Song order" style="width:70px"></label>
+      <label class="seqx songx" title="SONG plays the slots in the order you type (for example AABA), one pass each, then starts again"><button id="seqSong" class="seqsong">SONG</button><input type="text" id="seqChain" maxlength="16" value="AB" aria-label="Song order" style="width:70px"></label>
       <label>Gate<input type="range" id="seqGate" min="10" max="100" value="83"></label>
       <label class="seqx" title="Voicing for scale chords: Normal = as built; Smooth = the inversion nearest the last chord (notes barely move); Open = wider spread (drop 2). Chords written note by note on a step are left as written."><select id="seqVo"><option value="off">Normal voicing</option><option value="smooth">Smooth voicing</option><option value="open">Open voicing</option></select></label>
       <label class="seqx" title="Human: random timing (up to 15 ms) and loudness drift so the pattern stops sounding machine-made. 0 = exact.">Human<input type="range" id="seqHum" min="0" max="100" value="0"></label>
@@ -4927,7 +4931,9 @@ function slotPick(k){
   slotsDraw();
 }
 ['A','B','C','D'].forEach((L,k)=>{ const b=document.createElement('button'); b.textContent=L; b.title='Pattern '+L; b.onclick=()=>{ slotPick(k); b.blur(); }; slotsEl.appendChild(b); });
-songBtn.onclick=function(){ seq.song=!seq.song; seq.chainPos=0; slotsDraw(); seqSave(); this.blur(); };
+songBtn.onclick=function(){ seq.song=!seq.song; seq.chainPos=0;
+  if(seq.song&&document.documentElement.classList.contains('phone')){ const used=[0,1,2,3].filter(k=>k===seq.slot||seq.slots[k]); seq.chain=used.length>1?used:[0,1]; chainIn.value=seq.chain.map(k=>'ABCD'[k]).join(''); }      // phone: no order box, so SONG plays every slot that holds a pattern, A to D
+  slotsDraw(); seqSave(); this.blur(); };
 chainIn.oninput=()=>{ const c=[...chainIn.value.toUpperCase()].map(ch=>'ABCD'.indexOf(ch)).filter(k=>k>=0); seq.chain=c.length?c:[seq.slot]; seq.chainPos=0; seqSave(); };
 slotsDraw();
 document.getElementById('seqOctUp').onclick=function(){ seq.oct=Math.min(2,seq.oct+1); seqSync(); seqSave(); this.blur(); };
