@@ -26,6 +26,7 @@ Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated sec
 3b. Plugins: Mac AU/VST3 stays on the Mac (see IDEAS.md "Apps and plugin"); owner pushes the Mac plugin copy, then Linux + Windows VST3.
 4. Owner listening session for the measured-only sounds (list above).
 5. **Effects redesign: every effect to look like a premium plug-in** (owner wants it). Mock-ups A Studio rack / B Vintage hardware (VU needles) / C Graph-first / D Phone: **https://claude.ai/artifact/TwvdXYPU8G49E1jX4AtNA3** (15 Nov). **Style not chosen yet**; ask the owner. Details and what already exists: IDEAS.md "Effects redesign".
+**PLAN for the Mac terminal session: see the last section of this file, "Plan for the Mac terminal session (15 Nov 2026)".**
 **Mock-ups and designs live on claude.ai as artifacts, not in the repo.** When the owner mentions a mock-up, run the Artifact tool's `list` action before saying it doesn't exist.
 **Tests:** `tests/` (README there): smoke, loop vs tempo, phone scroll, drums no strum, clap render. Run before deploying timing / looper / phone / drum changes.
 
@@ -398,3 +399,38 @@ Tested (headless Chromium): iPhone 13 and iPhone SE sizes, scrolled (compact bar
 - Tested headless (iPhone 13 + SE): lights with sound, dark in silence, visible in drum view shrunk bar, no sideways scroll, no errors.
 - tests/phone-scroll.js: maxJump 1, jitter toggles 1 (iPhone 13 + SE); phone-scroll-drumview.js: maxJump 0, maxGap 24 (drum + kit); smoke.js: 44 demos, 163 patches, no errors (computer + iPhone 13). All pass. Not tested on a real iPhone.
 - Owner chose "both": LED meter now, analog VU needles (like mockup B) later with the effect redesign. Mockups: https://claude.ai/artifact/TwvdXYPU8G49E1jX4AtNA3
+
+## Plan for the Mac terminal session (15 Nov 2026)
+Written in the cloud session before the owner moved to the terminal on the Mac. Nothing here has been started. Order = the agreed list in START HERE; this adds the concrete commands and the open decisions.
+
+**0. Start**
+- `git pull` (web app on `main` = `bb32f27`, both Vercel sites have the latest `index.html`). Read START HERE, CLAUDE.md, then this section.
+
+**1. Owner checks on the iPhone (owner only, no code)**
+- Fully close and reopen the app; re-record loops made 15 Nov ~11-12 UTC. Check claps sit on the loop after tempo changes, and that the phone scroll feels right. Report back; if claps still sound off, next suspects are listed under "Claps still off on iPhone".
+
+**2. Rebuild the apps that lag the web app**
+- Mac app: `cd desktop && npm run sync && npm run dist` (or `npm run dist:universal`, set up 14 Nov, never built yet).
+- Linux app: `npm run dist:linux` (AppImage, x64).
+- Update the START HERE table afterwards.
+
+**3. Mac plugin (lives on the Mac only)**
+- In `~/Desktop/dub-chords-plugin`: check `git status`, push to `pnzt8n2h97-commits/dub-chords-106-plugin` so GitHub matches the Mac copy (d40a946 from 13 Nov is not pushed).
+- Then port the web changes it lacks: 256 steps (it has 64), o1s/o2s/o3s, poly-mod, new reverb IR, Shimmer/Lush, looper stretch, 15 Nov changes. Run `auval` after.
+- Then Windows VST3 + Linux VST3 (plan in IDEAS.md "Apps and plugin").
+
+**4. Listening session (owner)**
+- Echo styles, Bright Chord Stabs, Tape delay, looper time stretch, 10 Poly-Mod presets, new reverb, Shimmer/Lush, Classic Pads, claps on the loop. Note what is wrong; fix by ear, not by measurement.
+
+**5. Effects redesign: every effect like a premium plug-in**
+- Mock-ups A Studio rack / B Vintage hardware (VU needles) / C Graph-first / D Phone: https://claude.ai/artifact/TwvdXYPU8G49E1jX4AtNA3. **Style not chosen: ask the owner first.** Owner already chose LED meter now, VU needles later. Details in IDEAS.md "Effects redesign".
+
+**6. Hardware (owner keen)**
+- M-VAVE FM-1 "Dub Chords" firmware and Akai MPC plugin / .xpm export: IDEAS.md "Hardware platforms"; FM-1 screen mock-up approved (`docs/fm1-mockup.png`). Needs the owner to buy an FM-1 and the shared C++ engine from the Mac plugin (so step 3 comes first).
+
+**Open decisions for the owner**
+- Effects style A / B / C / D.
+- Phone layout for the REC | LOOP bar and FX displays.
+- Enable Web Analytics in both Vercel projects; buy dubchords106.com.
+
+**Rules that still apply:** run `tests/` before deploying timing / looper / phone / drum changes; deploy by pushing `main`; never force-push; update CLAUDE.md "What already exists" and add a dated section when done.
