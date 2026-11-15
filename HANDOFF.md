@@ -264,3 +264,8 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 ## Logo on the phone view (2026-11-14)
 The phone layout's first screen had no name on it (the header logo sat below the keys, plain white). Now `.pbrand` (first child of `.seqtop`): "DUB CHORDS 106" in italics with the four-colour stripe under it, beside the Demo menu. It takes no extra row: the word "Demo" is hidden on phone / Simple view (`.phone .seqtop>.seqdemo{font-size:0}`) and the menu fills the rest of the row. `.phone header .logo` is hidden so the name isn't shown twice. Hidden in the shrunk (compact) pinned bar and in Full view (which keeps its header logo).
 Tested (headless Chromium): iPhone 13 and iPhone SE sizes, scrolled (compact bar), Simple view on a computer, Full view and switching Full -> Simple in place; sequencer height unchanged (608 px on iPhone 13); no page errors. Not tested on a real iPhone.
+
+## Sequencer up to 256 steps (2026-11-14, 8adcef3)
+- `SEQ_STEPS` 64 -> 256; Steps menu adds 96/128/192/256; bar buttons show just numbers when >4 bars and wrap. MIDI import cuts only past 256 steps (toast uses SEQ_STEPS). Old saved patterns pad as before.
+- Tested headless (playwright-core in scratchpad + chromium-1148): a 192-step 1/16 .mid imported fully (len 192, 12 bar buttons, last step correct, no page errors). NOT tested: playback past step 64, phone layout of 16 bar buttons, real iPhone.
+- Plugin still 64 steps (to port later).
