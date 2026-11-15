@@ -90,13 +90,13 @@ Built and live: sequencer 256 steps, chord labels (flats + slash chords), House 
 - Draggable handles on the reverb / delay displays (drag the tail to change Size, drag echoes to change Feedback).
 - Phone layout for the merged REC / LOOP bar (see the earlier looper note).
 
-### Effects redesign: make every effect look like a premium plug-in (owner wants it, style NOT chosen yet, 15 Nov 2026)
+### Effects redesign: make every effect look like a premium plug-in (owner wants it; **style chosen 15 Nov 2026: A Studio rack**)
 - **Mock-ups (made 15 Nov, claude.ai Design canvas "Reverb & Delay plug-in mockups"): https://claude.ai/artifact/TwvdXYPU8G49E1jX4AtNA3**. To find it in a new session: Artifact tool, `action: "list"`; it is also linked here. Four boards:
   - **A · Studio rack**: dark metal, ring knobs.
   - **B · Vintage hardware**: cream panel, tape echo, analog VU needles.
   - **C · Graph-first**: drag the display itself (same idea as "Draggable handles" above).
   - **D · Phone**: style A on a 390x844 phone.
-- **The owner has NOT picked A, B or C yet.** Ask once, then write the choice here and in HANDOFF START HERE.
+- **Owner picked A (Studio rack) on 15 Nov 2026.** B and C are not wanted now (VU needles later).
 - Already built (do not rebuild): plugin-style live displays in Reverb and Dub delay (`fxvReverb`, `fxvDelay`, `fxvAdd`, ~line 3004 of index.html) and the phone LED meter `#pmeter`.
 - To do, in the chosen style: restyle the Reverb + Delay sections; then Chorus, Flanger / Phaser, Sidechain (and Shimmer / Lush, the master compressor / limiter); analog VU needle meter (owner asked for it "later with the effect redesign", like board B); phone version (board D).
 
