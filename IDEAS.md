@@ -92,7 +92,7 @@ Built and live: sequencer 256 steps, chord labels (flats + slash chords), House 
 
 ## Apps and plugin (state 15 Nov 2026)
 - **Linux plugin: not built, never planned.** The only plugin is the Mac AU/VST3 (repo `pnzt8n2h97-commits/dub-chords-106-plugin`, GitHub copy behind the Mac copy since 12 Nov). **Owner asked 15 Nov for Windows VST3 + Linux VST3 + Mac AU.** Plan: owner pushes the Mac copy; a session adds the repo (add_repo needs the owner's OK), checks the framework (JUCE/CMake?), makes it build on Linux + Windows, and adds a GitHub Actions workflow that builds all three (ubuntu / windows / macos runners) and attaches the plugin files to each run. Builds would be unsigned (Windows SmartScreen / macOS Gatekeeper warnings) and untested in a real DAW on Windows/Linux until the owner tries them.
-- **Plugin catch-up** (everything the web app has that the plugin doesn't): tighter claps + no strum on drums (15 Nov), 256 steps, o1s/o2s/o3s, chord labels, poly-mod, new reverb IR (14 and 15 Nov versions), Shimmer/Lush, looper time stretch, count-in/click, Classic Pads, Reel demos.
+- **Plugin catch-up** (everything the web app has that the plugin doesn't): no strum on drums (15 Nov), 256 steps, o1s/o2s/o3s, chord labels, poly-mod, new reverb IR (14 and 15 Nov versions), Shimmer/Lush, looper time stretch, count-in/click, Classic Pads, Reel demos.
 - **Linux app extras not made:** ARM64 build, .deb, Ableton Link bridge for Linux, auto-update.
 - **Windows app:** not built (electron-builder `--win` target would do it).
 - **Rebuild Mac + Linux apps** to get every change since 14 Nov (they bundle their own copy of index.html).
