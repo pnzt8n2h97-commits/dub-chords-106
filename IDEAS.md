@@ -118,13 +118,13 @@ Built and live: sequencer 256 steps, chord labels (flats + slash chords), House 
 Checked against index.html on the day. Nothing here is built. **Stems export was offered by mistake: it exists** (`#loopStems` = every layer as its own WAV in one zip, `#loopWav` = the mix). Never offer it again.
 
 ### Gaps (checked: not in the app)
-1. **MIDI out of the chords and the clock.** Today MIDI out only lights controller LEDs (VCI-400, Impulse). Send notes + clock so the chord engine and sequencer can drive a real Juno / DeepMind / Eurorack / a DAW. Also completes the Send to Juno 106 / DeepMind views (they send panel values only).
-2. **Song mode / pattern slots.** No A/B/C/D patterns or chaining. Tap-to-queue the next pattern on the next bar; phone-friendly.
+1. **MIDI out of the chords and the clock (BUILT 15 Nov, see HANDOFF).** Before this, MIDI out only went to controllers (VCI-400 LEDs, Impulse / Launchkey / nanoKONTROL lights) and the Juno / DeepMind panels. Sends notes + clock so the chord engine and sequencer can drive a real Juno / DeepMind / Eurorack / a DAW. Also completes the Send to Juno 106 / DeepMind views (they send panel values only).
+2. **Song mode / pattern slots (BUILT 15 Nov).** No A/B/C/D patterns or chaining. Tap-to-queue the next pattern on the next bar; phone-friendly.
 3. **Install prompt, welcome screen, screen wake lock:** already listed under "Launch (Instagram)"; owner likes them, move up (cheap, every new visitor sees them).
 
 ### Chords and sequencer
-4. **Voice leading and voicings:** no inversion / drop-2 logic. "Smooth" picks the closest inversion each step; "Open" spreads the notes.
-5. **Humanize, ratchets, probability:** none exist (ghost steps do). Per-step probability, retrigger / ratchet rolls, small timing + velocity drift.
+4. **Voice leading and voicings (BUILT 15 Nov):** no inversion / drop-2 logic. "Smooth" picks the closest inversion each step; "Open" spreads the notes.
+5. **Humanize (BUILT 15 Nov); ratchets and probability still open:** none exist (ghost steps do). Per-step probability, retrigger / ratchet rolls, small timing + velocity drift.
 6. **Euclidean control:** the Euclidean cell exists only inside RANDOM (`euclid`). Add hits / steps / rotate as a control.
 7. **Chord progression picker:** harmonic suggestions exist; add a circle-of-fifths wheel or "pick a mood, get 4 bars".
 

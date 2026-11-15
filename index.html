@@ -123,6 +123,8 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .seqslots button.on{color:#fff;background:var(--orange);border-color:var(--orange)}
   .seqslots button.next{box-shadow:inset 0 -3px 0 #fff9}
   .seqslots button.has::after{content:"";position:absolute;top:3px;right:3px;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7}
+  .phone .seqx{display:none}      /* phone: only the A-D slot buttons; Voicing / Human / SONG would make the pinned bar much taller (shrink point 482 -> 588 px) */
+  .seqtop input[type=text]{background:linear-gradient(#2f3238,#272a30);color:var(--fg);border:1px solid #000;border-radius:4px;padding:6px 8px;font:700 12px/1.2 -apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;box-shadow:inset 0 2px 5px #0008}
   .seqsong{padding:6px 9px;font-size:10px;letter-spacing:.1em}
   .seqsong.on{color:#fff;background:var(--orange);border-color:var(--orange)}
   .seqoct b{min-width:18px;text-align:center;font-size:13px}
@@ -635,10 +637,10 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
       <label>Steps<select id="seqLen"></select></label>
       <span class="seqpages" id="seqPages" title="Patterns longer than 16 steps: choose which bar the pads show. While it plays, the view follows the playhead."></span>
       <span class="seqslots" id="seqSlots" title="Pattern slots A-D: tap one to switch pattern. While playing it waits for the end of the bar; when stopped it switches now. A slot you have not used yet starts as a copy of the current pattern, so you can make a variation. Slots last until you close the page."></span>
-      <label title="SONG plays the slots in the order you type (for example AABA), one pass each, then starts again"><button id="seqSong" class="seqsong">SONG</button><input type="text" id="seqChain" maxlength="16" value="AB" aria-label="Song order" style="width:70px"></label>
+      <label class="seqx" title="SONG plays the slots in the order you type (for example AABA), one pass each, then starts again"><button id="seqSong" class="seqsong">SONG</button><input type="text" id="seqChain" maxlength="16" value="AB" aria-label="Song order" style="width:70px"></label>
       <label>Gate<input type="range" id="seqGate" min="10" max="100" value="83"></label>
-      <label title="Voicing for scale chords: Normal = as built; Smooth = the inversion nearest the last chord (notes barely move); Open = wider spread (drop 2). Chords written note by note on a step are left as written."><select id="seqVo"><option value="off">Normal voicing</option><option value="smooth">Smooth voicing</option><option value="open">Open voicing</option></select></label>
-      <label title="Human: random timing (up to 15 ms) and loudness drift so the pattern stops sounding machine-made. 0 = exact.">Human<input type="range" id="seqHum" min="0" max="100" value="0"></label>
+      <label class="seqx" title="Voicing for scale chords: Normal = as built; Smooth = the inversion nearest the last chord (notes barely move); Open = wider spread (drop 2). Chords written note by note on a step are left as written."><select id="seqVo"><option value="off">Normal voicing</option><option value="smooth">Smooth voicing</option><option value="open">Open voicing</option></select></label>
+      <label class="seqx" title="Human: random timing (up to 15 ms) and loudness drift so the pattern stops sounding machine-made. 0 = exact.">Human<input type="range" id="seqHum" min="0" max="100" value="0"></label>
       <label>Swing<input type="range" id="seqSwing" min="50" max="72" value="50"></label>
       <span class="seqoct"><button id="seqOctDn">&minus;</button><b id="seqOct">0</b><button id="seqOctUp">+</button><small>OCT</small></span>
       <span class="seqoct" title="Transpose every step: in a scale mode one step is one scale degree, so the melody stays in key. Recorded by REC like anything else."><button id="seqTrDn">&minus;</button><small>TRANSPOSE</small><button id="seqTrUp">+</button></span>
@@ -3388,7 +3390,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     if(drumBurst){ gateAt=t0+drumBurst.hold*M.decay; scale*=dp.lvl*drumBurst.lvl; } else { gateAt=t0+dp.hold*M.decay; scale*=dp.lvl; } }
   if(drumVoice){ if(isRoot||DRUM_KITS[drumVoice])drumHit(drumVoice,midi,t0,.9*noteVel/110); return {isReleased:()=>true,release(){},kill(){}}; }   // DRUMS tab: a one-shot, no synth voice
   if(ccTpl==='vci400'&&midiAccessMain)vciEv.push({m:midi,t0,t1:gateAt?gateAt+.04:t0+.12});     // the VCI-400 light show follows every note the engine starts
-  let moOff=null; if(mo.name&&midiAccessMain){ if(gateAt!=null){ const off=moOn(midi,t0,noteVel); if(off)off(Math.max(gateAt,t0+.01)); } else moOff=moOn(midi,t0,noteVel); }      // MIDI OUT (the sequencer and arp know their note length; a held key waits for release)
+  let moOff=null; if(mo.name&&midiAccessMain&&!drumPatch){ if(gateAt!=null){ const off=moOn(midi,t0,noteVel); if(off)off(Math.max(gateAt,t0+.01)); } else moOff=moOn(midi,t0,noteVel); }      // MIDI OUT (the sequencer and arp know their note length; a held key waits for release)
   const f=makeVCF();
   const hp=voiceHPF(f.input);                 // the 106's HPF, before this voice's filter
   const amp=ctx.createGain(); amp.gain.value=0;     // closed until the note starts
@@ -3971,7 +3973,11 @@ try{ const o=JSON.parse(localStorage.getItem(MO_KEY)||'{}'); mo.name=o.name||'';
 const midiOutSel=document.getElementById('midiOutSel'), midiOutCh=document.getElementById('midiOutCh'), midiClkOut=document.getElementById('midiClkOut');
 function moSave(){ try{ localStorage.setItem(MO_KEY,JSON.stringify({name:mo.name,ch:mo.ch,clock:mo.clock})); }catch(e){} }
 function moPort(){ if(!midiAccessMain||!mo.name)return null; for(const o of midiAccessMain.outputs.values())if(o.name===mo.name)return o; return null; }
-const moTs=t=>performance.now()+Math.max(0,(t-ctx.currentTime)*1000);
+const moTs=t=>{      // audio time -> MIDI timestamp. getOutputTimestamp pairs the audio clock with performance.now() exactly, so every message uses the same offset (ctx.currentTime only moves in blocks of ~3 ms)
+  let ts=null; try{ ts=ctx.getOutputTimestamp(); }catch(e){}
+  const base=ts&&ts.performanceTime>0?ts.performanceTime-ts.contextTime*1000:performance.now()-ctx.currentTime*1000;
+  return Math.max(base+t*1000,performance.now());
+};
 function moOn(midi,t0,vel){      // returns a function that sends the matching Note Off at a given audio time
   const o=moPort(); if(!o||!ctx)return null; const n=clamp(Math.round(midi),0,127), ch=mo.ch;
   try{ o.send([0x90|ch,n,clamp(Math.round(vel)||100,1,127)],moTs(t0)); }catch(e){ return null; }

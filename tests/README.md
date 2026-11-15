@@ -18,3 +18,4 @@ Every script takes the path to index.html: `node tests/<script> "$PWD/index.html
 | `clap-render.js` | Offline render of each clap / kick: where the sound starts and peaks | reference numbers in HANDOFF "Claps land on the beat" |
 
 Headless Chromium logs "The AudioContext encountered an error from the audio device" (no sound card): harmless.
+| `seq-extras.js` | Human, Voicing, pattern slots + SONG, MIDI OUT (fake port: notes, Note Off on release, clock / Start / Stop timing) | see HANDOFF "MIDI out, pattern slots, voicing, Human" |
