@@ -2542,8 +2542,34 @@ function getNotes(midi){
   for(let j=0;j<size;j++)out.push(noteAt(d+2*j));
   return out;
 }
+// Spelling: flats when the key signature has flats (worked out from the scale's relative major: F, Bb, Eb, Ab, Db, Gb major and their modes, e.g. C minor, G Dorian).
+const MODE_TO_MAJOR={'Major':0,'Dorian':2,'Phrygian':4,'Phrygian dominant':4,'Lydian':5,'Mixolydian':7,'Natural minor':9,'Harmonic minor':9,'Melodic minor':9,'Minor pentatonic':9};
+function useFlats(){
+  const r=NAMES.indexOf(P.rootKey); if(r<0)return false;
+  const off=MODE_TO_MAJOR[P.scale]; if(off===undefined)return !!KEY_FLAT[P.rootKey]||P.rootKey==='F';      // free / no scale: a black-key or F root reads as flats
+  return [5,10,3,8,1,6].includes(((r-off)%12+12)%12);
+}
+const pcName=(pc,flats)=>{ const n=NAMES[((pc%12)+12)%12]; return flats&&KEY_FLAT[n]?KEY_FLAT[n]:n; };
+// Chord names: the notes are matched against known chord shapes, trying the lowest note as the root first; when the root is another note,
+// the bass is added after a slash (D F Bb = Bb/D, not Dm). Shapes it does not know fall back to stacking from the lowest note.
+const CHORD_SHAPES=[['',[0,4,7]],['m',[0,3,7]],['dim',[0,3,6]],['+',[0,4,8]],['sus4',[0,5,7]],['sus2',[0,2,7]],
+  ['7',[0,4,7,10]],['maj7',[0,4,7,11]],['m7',[0,3,7,10]],['m7♭5',[0,3,6,10]],['dim7',[0,3,6,9]],['6',[0,4,7,9]],['m6',[0,3,7,9]],['7sus4',[0,5,7,10]],['m(maj7)',[0,3,7,11]],
+  ['7',[0,4,10]],['m7',[0,3,10]],['maj7',[0,4,11]],
+  ['add9',[0,2,4,7]],['m(add9)',[0,2,3,7]],['9',[0,2,4,7,10]],['maj9',[0,2,4,7,11]],['m9',[0,2,3,7,10]],['11',[0,2,4,5,7,10]],['m11',[0,2,3,5,7,10]],['13',[0,2,4,5,7,9,10]],['m13',[0,2,3,5,7,9,10]],
+  ['5',[0,7]]].map(([q,iv])=>[q,iv.join(',')]);
 function chordName(notes){
-  if(notes.length<3)return NAMES[notes[0]%12];
+  const flats=useFlats();
+  if(!notes||!notes.length)return '';
+  const bass=Math.min(...notes)%12, pcs=[...new Set(notes.map(n=>n%12))];
+  if(pcs.length===1)return pcName(bass,flats);
+  const roots=[bass,...pcs.filter(x=>x!==bass).sort((a,b)=>((a-bass+12)%12)-((b-bass+12)%12))];
+  for(const r of roots) for(const [q,key] of CHORD_SHAPES){      // root order first, so C E G A is C6 rather than Am7/C
+    if(pcs.map(x=>(x-r+12)%12).sort((a,b)=>a-b).join(',')===key) return pcName(r,flats)+q+(r!==bass?'/'+pcName(bass,flats):'');
+  }
+  return chordNameStacked(notes,flats);
+}
+function chordNameStacked(notes,flats){
+  if(notes.length<3)return pcName(notes[0],flats);
   const r=notes[0], iv=notes.map(n=>(n-r)%12), t=iv[1], f=iv[2], s=iv[3], size=notes.length;
   let q;
   if(t===3) q=f===6?'dim':'m'; else if(t===4) q=f===8?'+':''; else if(t===2) q='sus2'; else if(t===5) q='sus4'; else q='';
@@ -2553,7 +2579,7 @@ function chordName(notes){
     else if(s===11) q+='maj'+ext;
     else q+=ext;
   }
-  return NAMES[r%12]+q;
+  return pcName(r,flats)+q;
 }
 
 // ---------- on-screen piano: 3 octaves + top C, follows the octave setting ----------
@@ -2592,7 +2618,7 @@ function refreshKeys(){
     const inScale=sc&&sc.includes(((m-kpc)%12+12)%12);
     el.classList.toggle('in',!!inScale);
     const letter=i<=15&&!PHONE?LETTER[i]:'';      // computer-key letter: only where there's a computer keyboard
-    const flats=['F','A#','D#','G#','C#','F#'].includes(P.rootKey)&&!/Lydian/.test(P.scale);   // flat keys (like Bb) spell black keys as flats
+    const flats=useFlats();   // flat keys (like Bb, C minor) spell black keys as flats
     const pc=m%12, nm=(flats&&KEY_FLAT[NAMES[pc]])?KEY_FLAT[NAMES[pc]]:NAMES[pc];
     const name=pc===0?'C'+(Math.floor(m/12)-1):nm;  // every key shows its note; C also shows the octave
     el.innerHTML=`<i></i><small>${letter}</small><b class="${pc===0?'kc':''}">${name}</b>`;
@@ -4299,7 +4325,7 @@ function seqMidi(d){      // a step's pitch: scale steps from the tonic, around 
   if(!isScaleMode()){ const root=NAMES.indexOf(P.rootKey); return base+((root-base%12+12)%12)+d; }
   return noteAt(degreeFor(base)+d);
 }
-const midiName=m=>NAMES[m%12]+(Math.floor(m/12)-1);
+const midiName=m=>pcName(m,useFlats())+(Math.floor(m/12)-1);
 function seqDraw(){
   const pages=Math.ceil(seq.len/16); if(seq.edit)seq.page=Math.floor(seq.cur/16); if(seq.page>=pages)seq.page=0;
   seqPagesDraw(pages);

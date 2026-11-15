@@ -274,3 +274,8 @@ Tested (headless Chromium): iPhone 13 and iPhone SE sizes, scrolled (compact bar
 - New KEYS patch **House Organ Sine** (90s house organ tutorial recipe: sine -1 oct + sine +19 semis, filter open, chorus I, 1/16 slap, rMix .4 short).
 - New hidden params `o1s/o2s/o3s` (-24..24 semitones): setter + DEFAULTS + RANGE, no knob; applyParamsRaw resets to 0 when a patch sets that osc's wave/oct without it. Ignored by Juno/DeepMind translate. Not in plugin yet.
 - Tested headless: C4 gives 131 Hz + 784 Hz peaks; next patch resets o3s to 0; no page errors. User listened locally: "not bad", fine for now. Possible later tweaks: narrow pulse on osc 2, key click, shorter decay, drier.
+
+## Chord labels: flats + slash chords (2026-11-14)
+- `useFlats()` (key signature from the scale's relative major via MODE_TO_MAJOR) and `pcName()`; used by chordName, midiName and the keyboard labels (replaced the old root-only flat rule).
+- `chordName` matches CHORD_SHAPES (pitch-class sets), trying the bass as root first; other root -> slash chord. Unknown shapes fall back to `chordNameStacked` (the old logic).
+- Tested headless: D F Bb in Eb = Bb/D, Eb triad in Eb major and C minor = Eb, C E G A = C6, Cmaj9, Am9, C5, dub stack = Am7, E major keeps sharps; no page errors. Display only.

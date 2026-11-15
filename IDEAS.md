@@ -19,7 +19,6 @@ Let the filter envelope and a second oscillator modulate oscillator 1's pitch an
 
 ## Sequencer and recording
 
-- **Fix chord labels on step pads:** show flats in flat keys (Eb, not D#) and name slash chords correctly (Bb/D, not Dm).
 - **Move the looper up on phone:** the whole LOOP bar under the four knobs would be cramped (seven buttons, a length picker and a status line). Agreed direction: put only the ● LOOP button under the knobs and show + LAYER, STOP, UNDO and the rest once a loop exists. Send a phone-size screenshot before it goes live.
 
 ## Mac app
