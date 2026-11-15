@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#e9e6df;font-family:"Helvetica Neue",Arial,sans-serif;padding:22px}
+h1{font-size:15px;margin:0 0 4px;color:#222;letter-spacing:.02em} p.n{margin:0 0 16px;color:#555;font-size:12px}
+.row{display:flex;gap:22px;flex-wrap:wrap}
+.cell{display:flex;flex-direction:column;align-items:center;gap:8px}
+.bezel{background:#111;border-radius:14px;padding:14px;box-shadow:0 6px 18px #0004}
+.scr{width:240px;height:240px;background:#121316;position:relative;overflow:hidden;color:#eee;font-family:"Helvetica Neue",Arial,sans-serif}
+.cap{font-size:12px;color:#333;font-weight:600}
+.stripe{display:flex;height:4px}.stripe i{flex:1}
+.y{background:#f2b230}.o{background:#e8672a}.r{background:#d6372f}.b{background:#2f7fc1}
+.top{display:flex;justify-content:space-between;align-items:center;padding:7px 10px 0;font-size:11px;letter-spacing:.08em;color:#9aa0a8}
+.logo{font-style:italic;font-weight:800;color:#fff;letter-spacing:.04em;font-size:12px}
+.big{font-size:56px;font-weight:800;text-align:center;margin-top:16px;letter-spacing:-.01em}
+.sub{text-align:center;font-size:14px;color:#c9c9c4;margin-top:2px}
+.patch{text-align:center;font-size:13px;color:#e8672a;margin-top:10px;font-weight:700;letter-spacing:.04em}
+.steps{position:absolute;left:10px;right:10px;bottom:12px;display:grid;grid-template-columns:repeat(16,1fr);gap:3px}
+.steps i{height:12px;border-radius:2px;background:#2a2d33}.steps i.on{background:#e8672a}.steps i.now{background:#f6d27a;box-shadow:0 0 6px #f6d27a}
+.knobs{display:grid;grid-template-columns:1fr 1fr;gap:6px 6px;padding:12px 10px}
+.k{background:#1c1e22;border:1px solid #2c2f35;border-radius:8px;padding:6px 6px 8px;text-align:center}
+.k svg{display:block;margin:0 auto}
+.k b{display:block;font-size:10px;letter-spacing:.12em;color:#9aa0a8;margin-top:2px}
+.k span{display:block;font-size:14px;font-weight:700;margin-top:1px}
+.lbl{font-size:10px;letter-spacing:.14em;color:#9aa0a8;padding:0 12px}
+.val{font-size:26px;font-weight:800;padding:0 12px;margin-top:2px}
+.taps{position:relative;height:74px;margin:10px 12px 0;border-top:1px solid #2a2d33;border-bottom:1px solid #2a2d33}
+.taps i{position:absolute;bottom:37px;width:5px;border-radius:2px}
+.mid{position:absolute;left:0;right:0;top:37px;height:1px;background:#2a2d33}
+.foot{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;font-size:11px;color:#9aa0a8}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:10px}
+.grid div{background:#1c1e22;border-radius:4px;height:34px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#555}
+.grid div.on{background:#3a2a20;color:#ffb27a;border:1px solid #e8672a}
+.grid div.now{outline:2px solid #f6d27a}
+</style></head><body>
+<h1>Dub Chords 106 on the M-VAVE FM-1: four screens at true pixel size (240 × 240)</h1>
+<p class="n">Rough mock-up. Assumes the 1.54" screen is 240 × 240 and four knobs. On the real device each square is about 2.7 cm wide.</p>
+<div class="row">
+
+<div class="cell"><div class="bezel"><div class="scr">
+ <div class="stripe"><i class="y"></i><i class="o"></i><i class="r"></i><i class="b"></i></div>
+ <div class="top"><span class="logo">DUB CHORDS 106</span><span>▶ 122</span></div>
+ <div class="big">Bm</div>
+ <div class="sub">B D F♯ · B minor</div>
+ <div class="patch">BRIGHT CHORD STABS</div>
+ <div class="steps"><i class="on"></i><i></i><i></i><i class="on now"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i></div>
+</div></div><div class="cap">1 · PLAY (chord you hear, big)</div></div>
+
+<div class="cell"><div class="bezel"><div class="scr">
+ <div class="stripe"><i class="y"></i><i class="o"></i><i class="r"></i><i class="b"></i></div>
+ <div class="top"><span>SOUND</span><span>Bright Stabs</span></div>
+ <div class="knobs" id="kn"></div>
+</div></div><div class="cap">2 · KNOBS (what the 4 knobs do)</div></div>
+
+<div class="cell"><div class="bezel"><div class="scr">
+ <div class="stripe"><i class="y"></i><i class="o"></i><i class="r"></i><i class="b"></i></div>
+ <div class="top"><span>ECHO</span><span>◀ ▶</span></div>
+ <div style="height:10px"></div>
+ <div class="lbl">STYLE</div><div class="val">Roots dub</div>
+ <div class="taps" id="tp"><div class="mid"></div></div>
+ <div class="foot"><span>TAPE · 3/16</span><span>FB 72%</span><span>SEND 45%</span></div>
+</div></div><div class="cap">3 · ECHO STYLE (turn to change)</div></div>
+
+<div class="cell"><div class="bezel"><div class="scr">
+ <div class="stripe"><i class="y"></i><i class="o"></i><i class="r"></i><i class="b"></i></div>
+ <div class="top"><span>PATTERN · BAR 1/4</span><span>▶</span></div>
+ <div class="grid" id="gr"></div>
+</div></div><div class="cap">4 · STEPS (bar 1 of 4)</div></div>
+
+</div>
+<script>
+const kn=document.getElementById('kn');
+[['CUTOFF','800 Hz',.5],['RES','2.1',.1],['ENV','+3.6',.8],['DECAY','0.39 s',.3]].forEach(([l,v,n])=>{
+ const a0=-135,a=a0+270*n,pt=d=>{const r=(d-90)*Math.PI/180;return[22+17*Math.cos(r),22+17*Math.sin(r)]},[x0,y0]=pt(a0),[x1,y1]=pt(a),[x2,y2]=pt(135);
+ kn.insertAdjacentHTML('beforeend',`<div class="k"><svg width="44" height="40" viewBox="0 0 44 44"><path d="M${x0} ${y0} A17 17 0 1 1 ${x2} ${y2}" stroke="#2f3238" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M${x0} ${y0} A17 17 0 ${270*n>180?1:0} 1 ${x1} ${y1}" stroke="#e8672a" stroke-width="5" fill="none" stroke-linecap="round"/></svg><b>${l}</b><span>${v}</span></div>`)});
+const tp=document.getElementById('tp'); for(let i=0;i<9;i++){ const h=34*Math.pow(.72,i), x=8+i*24; tp.insertAdjacentHTML('beforeend',`<i style="left:${x}px;height:${h}px;background:${i%2?'#d6372f':'#2f9c8f'};${i%2?'top:38px;bottom:auto':''}"></i>`); }
+const gr=document.getElementById('gr'); const on=[1,4,7,11,14]; for(let k=1;k<=16;k++)gr.insertAdjacentHTML('beforeend',`<div class="${on.includes(k)?'on':''}${k===4?' now':''}">${on.includes(k)?'Bm':k}</div>`);
+</script></body></html>
