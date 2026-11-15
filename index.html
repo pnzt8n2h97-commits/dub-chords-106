@@ -4839,7 +4839,9 @@ const seqNotes=x=>Array.isArray(x)&&x.length?x.slice(0,8).map(m=>clamp(Math.roun
 
 seq.edit=false; seq.cur=0;
 const seqStep=x=>{ const o={s:x.s,d:x.d}; if(x.n)o.n=x.n.slice(); if(x.l>1)o.l=x.l; return o; };
-const seqState=()=>{ const o={steps:seq.steps.map(seqStep),len:seq.len,rate:seq.rate,gate:seq.gate,swing:seq.swing,oct:seq.oct}; if(seq.hum)o.hum=seq.hum; if(seq.vo&&seq.vo!=='off')o.vo=seq.vo; return o; };      // hum / vo only when set, so older patterns and share links look exactly as before
+const seqCore=()=>{ const o={steps:seq.steps.map(seqStep),len:seq.len,rate:seq.rate,gate:seq.gate,swing:seq.swing,oct:seq.oct}; if(seq.hum)o.hum=seq.hum; if(seq.vo&&seq.vo!=='off')o.vo=seq.vo; return o; };      // the live pattern only
+// seqState = the live pattern + (only when slots B-D / SONG are in use) `sl`: the four slots, which one is live, the SONG order. That is what backups, user patches and SHARE links carry; a plain one-pattern state looks exactly as before.
+const seqState=()=>{ const o=seqCore(); if(seq.slots&&(seq.slot||seq.slots.some(Boolean)))o.sl={cur:seq.slot,list:seq.slots.map((x,k)=>k===seq.slot?null:x),song:seq.song?1:0,chain:seq.chain.slice()}; return o; };      // hum / vo only when set, so older patterns and share links look exactly as before
 const DEMO01_SEQ=seqState();      // Demo 01: the opening pattern, exactly as defined above (never changed by edits)
 function seqSave(){ try{ localStorage.setItem(SEQ_KEY,JSON.stringify(seqState())); }catch(e){} syncSoon(); }
 function seqClean(o){      // a sequencer pattern from a saved / imported preset, or null if it isn't one
@@ -4847,9 +4849,10 @@ function seqClean(o){      // a sequencer pattern from a saved / imported preset
   const raw=o.steps.concat(Array.from({length:SEQ_STEPS-o.steps.length},()=>({s:0,d:0})));      // older 16-step patterns are padded with empty steps
   return {steps:raw.map(x=>{ const st={s:clamp(Math.round(+(x&&x.s))||0,0,2),d:clamp(Math.round(+(x&&x.d))||0,SEQ_MIN,SEQ_MAX)}, n=seqNotes(x&&x.n); if(n)st.n=n; const l=clamp(Math.round(+(x&&x.l))||1,1,16); if(l>1)st.l=l; return st; }),
     len:clamp(Math.round(+o.len)||16,1,SEQ_STEPS), rate:ARP_RATES[o.rate]?o.rate:'1/16', gate:clamp(+o.gate||.55,.1,1), swing:clamp(+o.swing||50,50,72), oct:clamp(Math.round(+o.oct)||0,-2,2),
-    hum:clamp(Math.round(+o.hum)||0,0,100), vo:SEQ_VOS.includes(o.vo)?o.vo:'off'};
+    hum:clamp(Math.round(+o.hum)||0,0,100), vo:SEQ_VOS.includes(o.vo)?o.vo:'off',
+    sl:(o.sl&&typeof o.sl==='object'&&Array.isArray(o.sl.list))?{cur:clamp(Math.round(+o.sl.cur)||0,0,3),list:Array.from({length:4},(_,k)=>o.sl.list[k]?seqClean(Object.assign({},o.sl.list[k],{sl:null})):null),song:o.sl.song?1:0,chain:(Array.isArray(o.sl.chain)?o.sl.chain:[]).map(k=>Math.round(+k)).filter(k=>k>=0&&k<4).slice(0,16)}:null};
 }
-function seqApply(o){ const c=seqClean(o); if(!c)return; Object.assign(seq,c); if(seq.page*16>=seq.len)seq.page=0; seqSync(); seqSave(); }   // keeps playing, if it was
+function seqApply(o){ const c=seqClean(o); if(!c)return; const sl=c.sl; delete c.sl; Object.assign(seq,c); if(sl)slotsLoad(sl); if(seq.page*16>=seq.len)seq.page=0; seqSync(); seqSave(); }   // keeps playing, if it was
 const seqEl={grid:document.getElementById('seqGrid'),play:document.getElementById('seqPlay'),rate:document.getElementById('seqRate'),len:document.getElementById('seqLen'),
   gate:document.getElementById('seqGate'),swing:document.getElementById('seqSwing'),hum:document.getElementById('seqHum'),vo:document.getElementById('seqVo'),oct:document.getElementById('seqOct'),cells:[]};
 function seqMidi(d){      // a step's pitch: scale steps from the tonic, around C3 (+ the sequencer's own octave)
@@ -4907,10 +4910,14 @@ seqEl.vo.onchange=()=>{ seq.vo=seqEl.vo.value; seq.vlPrev=null; seqSave(); seqEl
 seq.slot=0; seq.slots=[null,null,null,null]; seq.queue=null; seq.song=false; seq.chain=[0,1]; seq.chainPos=0;
 const slotsEl=document.getElementById('seqSlots'), songBtn=document.getElementById('seqSong'), chainIn=document.getElementById('seqChain');
 function slotsDraw(){ [...slotsEl.children].forEach((b,k)=>{ b.classList.toggle('on',k===seq.slot); b.classList.toggle('next',seq.queue===k); b.classList.toggle('has',k!==seq.slot&&!!seq.slots[k]); }); songBtn.classList.toggle('on',seq.song); }
+function slotsLoad(sl){      // a saved / shared / backed-up set of slots replaces the current ones (a pattern without `sl` leaves the slots alone)
+  seq.slots=sl.list.slice(); seq.slot=sl.cur; seq.slots[seq.slot]=null; seq.song=!!sl.song; seq.chain=sl.chain.length?sl.chain.slice():[sl.cur]; seq.chainPos=0; seq.queue=null; seq.vlPrev=null;
+  chainIn.value=seq.chain.map(k=>'ABCD'[k]).join(''); slotsDraw();
+}
 function slotGo(k){      // switch now (the caller has decided when)
   if(k===seq.slot)return;
-  seq.slots[seq.slot]=seqState();
-  const o=seq.slots[k]||seqState(); seq.slot=k; seq.slots[k]=null;
+  seq.slots[seq.slot]=seqCore();
+  const o=seq.slots[k]||seqCore(); seq.slot=k; seq.slots[k]=null;
   seq.vlPrev=null; seqApply(o); slotsDraw();
 }
 function slotPick(k){
@@ -4920,8 +4927,8 @@ function slotPick(k){
   slotsDraw();
 }
 ['A','B','C','D'].forEach((L,k)=>{ const b=document.createElement('button'); b.textContent=L; b.title='Pattern '+L; b.onclick=()=>{ slotPick(k); b.blur(); }; slotsEl.appendChild(b); });
-songBtn.onclick=function(){ seq.song=!seq.song; seq.chainPos=0; slotsDraw(); this.blur(); };
-chainIn.oninput=()=>{ const c=[...chainIn.value.toUpperCase()].map(ch=>'ABCD'.indexOf(ch)).filter(k=>k>=0); seq.chain=c.length?c:[seq.slot]; seq.chainPos=0; };
+songBtn.onclick=function(){ seq.song=!seq.song; seq.chainPos=0; slotsDraw(); seqSave(); this.blur(); };
+chainIn.oninput=()=>{ const c=[...chainIn.value.toUpperCase()].map(ch=>'ABCD'.indexOf(ch)).filter(k=>k>=0); seq.chain=c.length?c:[seq.slot]; seq.chainPos=0; seqSave(); };
 slotsDraw();
 document.getElementById('seqOctUp').onclick=function(){ seq.oct=Math.min(2,seq.oct+1); seqSync(); seqSave(); this.blur(); };
 document.getElementById('seqOctDn').onclick=function(){ seq.oct=Math.max(-2,seq.oct-1); seqSync(); seqSave(); this.blur(); };
@@ -6137,6 +6144,7 @@ demoInit();
     const snap=snapshot(), o={v:1};
     Object.keys(setters).forEach(k=>{ if(JSON.stringify(snap[k])!==JSON.stringify(DEFAULTS[k]))o[k]=snap[k]; });
     o.chordOn=!!P.chordOn; o.groove=snap.groove; o.seq=Object.assign({},snap.seq,{steps:snap.seq.steps.slice(0,snap.seq.len)});
+    if(snap.seq.sl)o.seq.sl=Object.assign({},snap.seq.sl,{list:snap.seq.sl.list.map(x=>x&&Object.assign({},x,{steps:x.steps.slice(0,x.len)}))});      // slots B-D travel in the link too, each cut to its length
     o.view=juno.on?'juno':dm.on?'deepmind':'normal';
     return o;
   }
