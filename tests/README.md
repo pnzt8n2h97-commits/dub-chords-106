@@ -14,6 +14,7 @@ Every script takes the path to index.html: `node tests/<script> "$PWD/index.html
 | `phone-scroll.js` | Pinned sequencer on iPhone 13 + SE: slow scroll, jitter at the switch point, flicks | `maxJump` 0-1, jitter `toggles: 1` |
 | `phone-scroll-drumview.js` | Same in Drum / Kit view | `maxJump: 0`, `maxGap` <= 26, no toggle at y=0 |
 | `drums-no-strum.js` | Strum 60 ms: kit kick + clap together, synth chord still strums | `36@0.0ms 39@0.0ms`, `0,60,120` |
+| `reverb-late-step.js` | Reverb impulse rebuilt only when Size / Damp change (flush copies the cache); sequencer plays late steps instead of dropping them (main thread blocked 200 ms x6) | `sameSettingsRebuilds: 0`, `skippedSteps: 0` |
 | `clap-render.js` | Offline render of each clap / kick: where the sound starts and peaks | reference numbers in HANDOFF "Claps land on the beat" |
 
 Headless Chromium logs "The AudioContext encountered an error from the audio device" (no sound card): harmless.

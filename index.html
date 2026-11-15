@@ -2920,7 +2920,7 @@ function fxFlush(){
   const d=nodes.dOut.gain; d.cancelScheduledValues(t); d.setValueAtTime(d.value,t); d.linearRampToValueAtTime(0,t+.02); d.setValueAtTime(0,t+hold); d.linearRampToValueAtTime(1,t+hold+.04);
   clearTimeout(fxFlushTimer); fxFlushTimer=setTimeout(()=>{ try{ updDelay(); }catch(e){} },hold*1000+60);       // feedback comes back
   const r=nodes.rOut.gain; r.cancelScheduledValues(t); r.setValueAtTime(r.value,t); r.linearRampToValueAtTime(0,t+.02); r.setValueAtTime(0,t+.07); r.linearRampToValueAtTime(REV_OUT,t+.16);
-  clearTimeout(fxIRTimer); fxIRTimer=setTimeout(()=>{ try{ makeIR(); }catch(e){} },35);
+  clearTimeout(fxIRTimer); fxIRTimer=setTimeout(()=>{ try{ makeIR(true); }catch(e){} },35);
 }
 // Tape delay mode: soft-clip drive (ceiling = 1/drive), output make-up after the loop (the clip makes the echoes quieter), feedback scale (1: the loop filters already peak about +2 dB at the Tone frequency, so Feedbk above ~0.8 runs away, as in the other modes, but here the soft clip holds it) and the wobble oscillators [Hz, seconds of delay-time swing]
 const TAPE_DRIVE=9, TAPE_OUT=2.2, TAPE_FB=1, TAPE_WOW=[[.43,.0022],[1.1,.0006],[6.3,.00006]];
@@ -2951,12 +2951,19 @@ function updDelay(instant){
   nodes.dSide.forEach(sd=>{ sd.lp.frequency.setTargetAtTime(P.dTone,now,g); sd.hp.frequency.setTargetAtTime(P.dHp,now,g); });
 }
 let irTimer;
-function queueIR(){ if(!ctx)return; clearTimeout(irTimer); irTimer=setTimeout(makeIR,200); }
+function queueIR(){ if(!ctx)return; clearTimeout(irTimer); irTimer=setTimeout(()=>makeIR(),200); }      // unchanged Size / Damp: nothing to rebuild (a demo load used to freeze the page ~0.3 s here)
 // Lush reverb: a generated stereo impulse response. Early reflections (a different set for each ear) give the room its size, then a diffuse tail builds up softly (the
 // "bloom"), two noise layers slowly cross-fade so it shimmers instead of ringing, and it gets darker as it fades (Damp = how bright it starts). The same seed every time,
 // so a size or damp setting always sounds the same. REV_OUT is the level after the convolver: it was 0.8 for the old thin tail; the new one is denser and about 5 dB louder.
 function irRng(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
-function makeIR(){
+var irKey='', irCache=null;
+function makeIR(flush){      // flush: swap the buffer even when nothing changed (it empties the convolver's tail); the cached impulse is copied, not generated again
+  const key=ctx.sampleRate+'|'+P.rSize+'|'+P.rDamp;
+  if(key===irKey&&irCache&&nodes.conv.buffer){
+    if(!flush)return;
+    const cp=ctx.createBuffer(2,irCache.length,irCache.sampleRate); for(let c=0;c<2;c++)cp.copyToChannel(irCache.getChannelData(c),c);
+    nodes.conv.buffer=cp; irStamp++; return;
+  }
   const sr=ctx.sampleRate, size=P.rSize, len=Math.floor(sr*(size+.1)), buf=ctx.createBuffer(2,len,sr);
   const damp=P.rDamp, rt=size*1.2, bloom=.025+size*.012, TWO_PI=2*Math.PI;
   for(let c=0;c<2;c++){
@@ -2982,7 +2989,9 @@ function makeIR(){
       d[i]+=v*env*dens*(rnd()<dens?1:.35);
     }
   }
-  nodes.conv.buffer=buf; irStamp++;
+  irKey=key; irCache=buf;
+  const out=ctx.createBuffer(2,len,sr); for(let c=0;c<2;c++)out.copyToChannel(buf.getChannelData(c),c);
+  nodes.conv.buffer=out; irStamp++;
 }
 var irStamp=0;
 
@@ -5196,7 +5205,7 @@ function seqTick(){
     seq.startN=n; seq.lastT=-1; seq.lastN=-Infinity; seq.minStart=0;
     if(redo){ lpCancel('Loop restarted to line up with the pattern.'); lpStart('first'); }   // now re-arms on the pattern's step 1
   }
-  for(let n=Math.ceil((now+.003-beatAnchor)/stepDur);;n++){
+  for(let n=Math.max(seq.startN,Math.ceil((now-.15-beatAnchor)/stepDur));;n++){      // a step the timer was late for (up to .15 s) still plays, a little late, instead of being dropped
     const t0=beatAnchor+n*stepDur; if(t0>now+LOOK())break;
     if(n<seq.startN||n<=seq.lastN)continue;      // step numbers, not times: a tempo change moves the grid, and a time test fired a step twice when slowing down
     const i=((n-seq.startN)%seq.len+seq.len)%seq.len, sw=straight&&n%2!==0?(seq.swing/100-.5)*2*stepDur:0, t=Math.max(t0+sw,now+.002);
