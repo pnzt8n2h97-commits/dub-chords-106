@@ -515,6 +515,9 @@ Deploy dub-chords-106 with the Vercel tool `create_deployment` (project prj_2KvM
 | 2 | **Effects restyle, A Studio rack** (Reverb + Delay first, then Chorus, Flanger/Phaser, Sidechain, Shimmer/Lush, compressor; phone board D) | own session on branch `claude/effects-studio-rack` (preview first, NOT merged until the owner approves) |
 | 3 | Welcome screen + install prompt | DONE 15 Nov (see "Launch extras") |
 | 4 | Screen wake lock | DONE 15 Nov (same section) |
+| 2 | **Effects restyle, A Studio rack** | FIRST PASS DONE 15 Nov on branch `claude/effects-studio-rack` (preview only, NOT merged until the owner approves): all five effect sections as rack modules, desktop + phone. Not done: round ring knobs (they are faders), compressor/limiter has no section, REC\|LOOP bar in phone Simple view |
+| 3 | Welcome screen + install prompt | queued |
+| 4 | Screen wake lock | queued |
 | 5 | Probability + ratchets | queued |
 | 6 | Euclid control + chord progression picker | queued |
 | 7 | XY pad / tilt + patch morph | queued |
@@ -531,3 +534,15 @@ Owner-only: push Mac plugin; rebuild Mac / Linux apps; listen to the measured-on
 
 ## SONG on the phone (15 Nov 2026)
 - Phone shows a compact SONG button in the A-D row (`.songx`; the typed order box stays hidden). On the phone, turning SONG on plays every slot that holds a pattern, A to D (chain rebuilt at the toggle). Same row, iPhone 13 shrink point still 560 (SE 646). smoke, phone-scroll, seq-extras, slots-save OK. Not tested on a real iPhone.
+## Effects restyle: Studio rack, first pass (15 Nov 2026, branch claude/effects-studio-rack, NOT merged)
+- **Looks only, CSS + one JS line.** `.sec.rack` is added (end of the SECTIONS build, next to `fxvAdd`) to Chorus, Dub delay, Reverb, Flanger / Phaser, Sidechain: dark-metal module, rounded, lit LED beside the title in the module colour (Reverb teal, Delay + Flanger amber, Chorus coral, Sidechain blue), fader caps and readouts in that colour (mono), recessed bezel round the Reverb / Delay displays. Shimmer / Lush live inside Reverb so they are covered.
+- **Phone:** inside the Effects card each module is full width and the display sits right under the title (CSS `order`). The displays were never zero-size when the card is open; they are only hidden while the card is folded (`offsetParent` null), by design.
+- `.fxview` sizing untouched (472 / 416 px, growth 0).
+- **Not done (decide with the owner):** round ring knobs (the effects are vertical faders; ring knobs would replace the controls, so I left them), a compressor / limiter panel (no such section exists; the limiter is internal), the REC | LOOP bar in phone Simple view, mock-up details like the Mono/Stereo/Ping-pong/Tape segmented switch.
+- **Tests (all pass):** smoke, fx-size, phone-scroll, phone-scroll-drumview, seq-extras, slots-save, reverb-late-step. Screenshots checked: desktop 1440x900 @2, iPhone 13 @3 (Effects card, Reverb). Not seen on a real device.
+
+### Update, same day: ring knobs + mock-up layout (owner: "I WANT round", "exactly like the mockups")
+- Each fader in the five rack sections is replaced by a **ring knob** (`.rk`, built after the SECTIONS loop): drag up/down (Shift = fine, arrow keys, double-click = default). It drives the hidden real slider's `oninput`, so P, presets, MIDI, saving are unchanged; a 120 ms poll keeps rings in step with presets/MIDI. Big knobs: Size, Send (reverb), Feedbk, Send (delay).
+- Layout like board A: title + subtitle, ON/OFF switch top right (`.fxon` restyled), display directly under the title (176 px tall), then knobs with value and name under each; Delay Mode is a Mono / Stereo / Ping-pong / Tape switch (drives the real menu). Phone: same, display under the title.
+- Differences from the mock-up that remain: titles are still Reverb / Dub delay (not "Dub Space" / "Dub Echo": the phone card matching reads the heading text), no reverb preset menu (none exists), Time L / R are still menus, not chips. Chorus / Flanger / Sidechain have no mock-up; same style.
+- New test `tests/rack-knobs.js` (drag, setter -> ring, Tape switch). All other tests pass; fx-size growth 0 (widths now 604 / 328).
