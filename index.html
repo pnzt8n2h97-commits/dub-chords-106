@@ -123,7 +123,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .seqhint{margin-left:auto;font-size:10px;color:var(--dim);letter-spacing:.04em;display:none}
   body.showhelp .seqhint{display:inline}   /* how-to text for the steps: shown with the ? help */
   .seqgrid{display:grid;grid-template-columns:repeat(16,1fr);gap:5px}
-  .seqpages{display:none;gap:4px;align-items:center}
+  .seqpages{display:none;gap:4px;align-items:center;flex-wrap:wrap}
   .seqpages.show{display:inline-flex}
   .seqpages button{padding:6px 9px;font-size:10px;letter-spacing:.1em}
   .seqpages button.on{color:#fff;background:var(--orange);border-color:var(--orange)}
@@ -4267,8 +4267,8 @@ packInfoUpd();
 // so it follows the tempo and a Link / MIDI clock, and starts on the next bar line.
 const SEQ_KEY='dubChords106.seq.v4', SEQ_MIN=-7, SEQ_MAX=14;
 const seq={on:false,len:16,rate:'1/4',gate:.83,swing:50,oct:0,startN:null,lastT:-1,marks:[],
-  steps:Array.from({length:64},()=>({s:0,d:0})), page:0};      // up to 64 steps (four bars of 16ths); the pads show one 16-step page at a time
-const SEQ_STEPS=64;
+  steps:Array.from({length:256},()=>({s:0,d:0})), page:0};      // up to 256 steps (sixteen bars of 16ths); the pads show one 16-step page at a time
+const SEQ_STEPS=256;
 // A step can also hold an exact chord (n: MIDI notes) instead of a scale step; it then plays those notes as written and rings until the next sounding step.
 const seqNotes=x=>Array.isArray(x)&&x.length?x.slice(0,8).map(m=>clamp(Math.round(+m)||0,0,127)):null;
 // The opening pattern: three held chords, Eb on step 1, Dm7 on step 9, Bb/D on step 13. [step, MIDI notes]
@@ -4325,12 +4325,12 @@ for(let i=0;i<16;i++){
 function seqPagesDraw(pages){
   const box=document.getElementById('seqPages'); box.classList.toggle('show',pages>1);
   if(box.children.length!==pages){ box.innerHTML='';
-    for(let p=0;p<pages;p++){ const b=document.createElement('button'); b.type='button'; b.textContent='BAR '+(p+1); b.onclick=()=>{ seqPopClose(); seq.page=p; seq.follow=false; seqDraw(); b.blur(); }; box.appendChild(b); } }
+    for(let p=0;p<pages;p++){ const b=document.createElement('button'); b.type='button'; b.textContent=pages>4?String(p+1):'BAR '+(p+1); b.title='Bar '+(p+1); b.onclick=()=>{ seqPopClose(); seq.page=p; seq.follow=false; seqDraw(); b.blur(); }; box.appendChild(b); } }
   [...box.children].forEach((b,p)=>b.classList.toggle('on',p===seq.page));
 }
 const seqCell=i=>Math.floor(i/16)===seq.page?seqEl.cells[i%16]:null;      // the pad showing step i, if its page is in view
 Object.keys(ARP_RATES).forEach(r=>{ const o=document.createElement('option'); o.textContent=r; seqEl.rate.appendChild(o); });
-[...Array.from({length:16},(_,k)=>k+1),20,24,32,48,64].forEach(n=>{ const o=document.createElement('option'); o.textContent=n; seqEl.len.appendChild(o); });
+[...Array.from({length:16},(_,k)=>k+1),20,24,32,48,64,96,128,192,256].forEach(n=>{ const o=document.createElement('option'); o.textContent=n; seqEl.len.appendChild(o); });
 function seqSync(){ seqEl.rate.value=seq.rate; seqEl.len.value=seq.len; seqEl.gate.value=Math.round(seq.gate*100); seqEl.swing.value=seq.swing; seqEl.oct.textContent=seq.oct; seqEl.play.classList.toggle('on',seq.on); seqDraw(); }
 seqEl.rate.onchange=()=>{ seq.rate=seqEl.rate.value; seqSave(); seqEl.rate.blur(); };
 seqEl.len.onchange=()=>{ seq.len=+seqEl.len.value; seqDraw(); seqSave(); seqEl.len.blur(); };
@@ -4343,7 +4343,7 @@ document.getElementById('seqClr').onclick=function(){ seq.steps.forEach(x=>{ x.s
 // Reads a Standard MIDI File (type 0 or 1), takes every note (drums on channel 10 are skipped when there is anything else), and writes it into the steps:
 // notes starting together become one step's exact chord (up to 8), a note's length becomes HOLD steps, loud notes (velocity 110+) become accents,
 // the file's first tempo sets the BPM. The pattern starts on the bar of the first note. Rate: the coarsest of 1/4, 1/8, 1/16 that keeps every note
-// on its own step (off-grid playing is rounded to 1/16); longer files are cut to the first 64 steps. UNDO brings back the old pattern.
+// on its own step (off-grid playing is rounded to 1/16); longer files are cut to the first 256 steps. UNDO brings back the old pattern.
 function midiFileParse(buf){
   const b=new Uint8Array(buf); let p=0;
   const str=n=>{ let s=''; for(let k=0;k<n&&p+k<b.length;k++)s+=String.fromCharCode(b[p+k]); p+=n; return s; };
@@ -4423,7 +4423,7 @@ function seqMidiLoad(file){
   if(!file)return;
   file.arrayBuffer().then(buf=>{
     const r=seqImportMidi(buf);
-    seqMidiToast('Imported '+file.name+': '+r.steps+' step'+(r.steps===1?'':'s')+' with notes, '+r.len+' × '+r.rate+(r.bpm?' at '+r.bpm+' BPM':'')+(r.cut?' (cut to the first 64 steps)':'')+'. UNDO to go back.');
+    seqMidiToast('Imported '+file.name+': '+r.steps+' step'+(r.steps===1?'':'s')+' with notes, '+r.len+' × '+r.rate+(r.bpm?' at '+r.bpm+' BPM':'')+(r.cut?' (cut to the first '+SEQ_STEPS+' steps)':'')+'. UNDO to go back.');
   }).catch(e=>seqMidiToast('Could not import '+file.name+': '+(e&&e.message||e)));
 }
 const seqMidiFile=document.getElementById('seqMidiFile');
