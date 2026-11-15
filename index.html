@@ -118,6 +118,13 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .seqrec.on{color:#fff;background:#b8322a;border-color:#e0453a}
   .seqrec.on::before{background:#ff5a4a;box-shadow:0 0 8px #ff5a4a}
   .seqoct{display:flex;align-items:center;gap:6px}
+  .seqslots{display:inline-flex;gap:4px;align-items:center}
+  .seqslots button{padding:7px 11px;font-size:11px;letter-spacing:.1em;position:relative}
+  .seqslots button.on{color:#fff;background:var(--orange);border-color:var(--orange)}
+  .seqslots button.next{box-shadow:inset 0 -3px 0 #fff9}
+  .seqslots button.has::after{content:"";position:absolute;top:3px;right:3px;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7}
+  .seqsong{padding:6px 9px;font-size:10px;letter-spacing:.1em}
+  .seqsong.on{color:#fff;background:var(--orange);border-color:var(--orange)}
   .seqoct b{min-width:18px;text-align:center;font-size:13px}
   .seqoct small{font-size:9.5px;letter-spacing:.18em;color:var(--dim)}
   .seqhint{margin-left:auto;font-size:10px;color:var(--dim);letter-spacing:.04em;display:none}
@@ -627,7 +634,11 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
       <label>Rate<select id="seqRate"></select></label>
       <label>Steps<select id="seqLen"></select></label>
       <span class="seqpages" id="seqPages" title="Patterns longer than 16 steps: choose which bar the pads show. While it plays, the view follows the playhead."></span>
+      <span class="seqslots" id="seqSlots" title="Pattern slots A-D: tap one to switch pattern. While playing it waits for the end of the bar; when stopped it switches now. A slot you have not used yet starts as a copy of the current pattern, so you can make a variation. Slots last until you close the page."></span>
+      <label title="SONG plays the slots in the order you type (for example AABA), one pass each, then starts again"><button id="seqSong" class="seqsong">SONG</button><input type="text" id="seqChain" maxlength="16" value="AB" aria-label="Song order" style="width:70px"></label>
       <label>Gate<input type="range" id="seqGate" min="10" max="100" value="83"></label>
+      <label title="Voicing for scale chords: Normal = as built; Smooth = the inversion nearest the last chord (notes barely move); Open = wider spread (drop 2). Chords written note by note on a step are left as written."><select id="seqVo"><option value="off">Normal voicing</option><option value="smooth">Smooth voicing</option><option value="open">Open voicing</option></select></label>
+      <label title="Human: random timing (up to 15 ms) and loudness drift so the pattern stops sounding machine-made. 0 = exact.">Human<input type="range" id="seqHum" min="0" max="100" value="0"></label>
       <label>Swing<input type="range" id="seqSwing" min="50" max="72" value="50"></label>
       <span class="seqoct"><button id="seqOctDn">&minus;</button><b id="seqOct">0</b><button id="seqOctUp">+</button><small>OCT</small></span>
       <span class="seqoct" title="Transpose every step: in a scale mode one step is one scale degree, so the melody stays in key. Recorded by REC like anything else."><button id="seqTrDn">&minus;</button><small>TRANSPOSE</small><button id="seqTrUp">+</button></span>
@@ -1352,6 +1363,9 @@ SECTIONS.forEach(([title,cls,defs])=>{
   m.innerHTML='<h2>MIDI</h2><div class="midi"><button id="midiBtn">Enable MIDI</button><div id="midiStatus">Not enabled</div>'
     +'<div class="midipick"><select id="midiInSel" title="Which MIDI input plays the synth. The tempo clock and the Juno / DeepMind links always listen to every input."><option value="">All inputs</option></select>'
     +'<select id="midiChSel" title="Which MIDI channel plays the synth (the Vestax VCI-400 setup always listens to all, its pads use channels 3-6)"><option value="0">Omni (all channels)</option>'+[...Array(16)].map((_,i)=>'<option value="'+(i+1)+'">Channel '+(i+1)+'</option>').join('')+'</select></div>'
+    +'<div class="midipick"><select id="midiOutSel" title="MIDI OUT: send everything this synth plays (chords, the sequencer, the arp, your keys) to a hardware synth or a DAW. Drums are not sent."><option value="">MIDI out: off</option></select>'
+    +'<select id="midiOutCh" title="Channel the notes are sent on">'+[...Array(16)].map((_,i)=>'<option value="'+i+'">Out ch '+(i+1)+'</option>').join('')+'</select></div>'
+    +'<div class="midipick"><button id="midiClkOut" class="led" title="Also send MIDI clock (24 per beat) and Start / Stop while the sequencer plays, so a hardware synth or drum machine follows this tempo">Send clock</button></div>'
     +'<select id="ccTemplate" title="CC layout for your controller"></select>'
     +'<button id="learnBtn" class="led" title="Click, then click a slider, then move a knob on your controller">MIDI Learn</button>'
     +'<select id="knobMode" title="How your knobs send values"><option value="abs">Knobs: absolute</option><option value="pickup">Absolute, pickup</option><option value="rel2">Endless: 2\'s complement</option><option value="rel64">Endless: offset 64</option></select>'
@@ -3374,6 +3388,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     if(drumBurst){ gateAt=t0+drumBurst.hold*M.decay; scale*=dp.lvl*drumBurst.lvl; } else { gateAt=t0+dp.hold*M.decay; scale*=dp.lvl; } }
   if(drumVoice){ if(isRoot||DRUM_KITS[drumVoice])drumHit(drumVoice,midi,t0,.9*noteVel/110); return {isReleased:()=>true,release(){},kill(){}}; }   // DRUMS tab: a one-shot, no synth voice
   if(ccTpl==='vci400'&&midiAccessMain)vciEv.push({m:midi,t0,t1:gateAt?gateAt+.04:t0+.12});     // the VCI-400 light show follows every note the engine starts
+  let moOff=null; if(mo.name&&midiAccessMain){ if(gateAt!=null){ const off=moOn(midi,t0,noteVel); if(off)off(Math.max(gateAt,t0+.01)); } else moOff=moOn(midi,t0,noteVel); }      // MIDI OUT (the sequencer and arp know their note length; a held key waits for release)
   const f=makeVCF();
   const hp=voiceHPF(f.input);                 // the 106's HPF, before this voice's filter
   const amp=ctx.createGain(); amp.gain.value=0;     // closed until the note starts
@@ -3503,7 +3518,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
   const voice={
     isReleased:()=>released,
     release(){
-      if(released||killed)return; released=true;
+      if(released||killed)return; released=true; if(moOff){ moOff(Math.max(ctx.currentTime,t0)); moOff=null; }
       const t=Math.max(ctx.currentTime,t0), R=gate?.03:Math.max(P.aR,.01), fR=Math.max(P.fR,.01);
       if(nr.off==null)nr.off=t;
       hold(amp.gain,t); amp.gain.setTargetAtTime(0,t,R/3);
@@ -3512,7 +3527,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
       schedStop(t+R*2+.1);
     },
     kill(){   // fast fade-out (voice stealing, Poly 2 re-press, mono mode)
-      if(killed)return; killed=true; allVoices.delete(voice);
+      if(killed)return; killed=true; allVoices.delete(voice); if(moOff){ moOff(Math.max(ctx.currentTime,t0)); moOff=null; }
       const t=Math.max(ctx.currentTime,t0);
       if(nr.off==null)nr.off=t;
       hold(amp.gain,t); amp.gain.setTargetAtTime(0,t,.008);
@@ -3943,10 +3958,45 @@ async function enableMidi(){
     if(!navigator.requestMIDIAccess){ midiStatus.textContent='MIDI not supported in this browser'; return; }
     const access=await navigator.requestMIDIAccess(); midiAccessMain=access;
     const hook=()=>{ let n=0; access.inputs.forEach(inp=>{ inp.onmidimessage=onMidi; n++; }); detectController(access.inputs);
-      fillMidiIns(access); midiStatus.textContent=(n?('MIDI on: '+n+' input'+(n>1?'s':'')):'MIDI on: no devices found')+midiPickNote(); midiBtn.textContent='MIDI enabled'; };
+      fillMidiIns(access); moFillOuts(); midiStatus.textContent=(n?('MIDI on: '+n+' input'+(n>1?'s':'')):'MIDI on: no devices found')+midiPickNote(); midiBtn.textContent='MIDI enabled'; };
     access.onstatechange=hook; hook();
   }catch(err){ midiStatus.textContent='MIDI blocked here ('+((err&&err.name)||'error')+'). Try the page in its own tab or the downloaded file.'; }
 }
+// ---------- MIDI OUT: notes (every voice the engine starts) and clock / Start / Stop ----------
+// Notes are stamped with the audio time they sound at (converted to the MIDI clock), so a sequenced chord leaves exactly when it plays. Sequenced and arp notes
+// know their length up front; a held key sends its Note Off when the voice is released. Same structure as the VCI-400 lights above.
+const MO_KEY='dubChords106.midiOut';
+const mo={name:'',ch:0,clock:false,running:false,nextT:0};
+try{ const o=JSON.parse(localStorage.getItem(MO_KEY)||'{}'); mo.name=o.name||''; mo.ch=o.ch|0; mo.clock=!!o.clock; }catch(e){}
+const midiOutSel=document.getElementById('midiOutSel'), midiOutCh=document.getElementById('midiOutCh'), midiClkOut=document.getElementById('midiClkOut');
+function moSave(){ try{ localStorage.setItem(MO_KEY,JSON.stringify({name:mo.name,ch:mo.ch,clock:mo.clock})); }catch(e){} }
+function moPort(){ if(!midiAccessMain||!mo.name)return null; for(const o of midiAccessMain.outputs.values())if(o.name===mo.name)return o; return null; }
+const moTs=t=>performance.now()+Math.max(0,(t-ctx.currentTime)*1000);
+function moOn(midi,t0,vel){      // returns a function that sends the matching Note Off at a given audio time
+  const o=moPort(); if(!o||!ctx)return null; const n=clamp(Math.round(midi),0,127), ch=mo.ch;
+  try{ o.send([0x90|ch,n,clamp(Math.round(vel)||100,1,127)],moTs(t0)); }catch(e){ return null; }
+  return t=>{ try{ o.send([0x80|ch,n,0],moTs(t)); }catch(e){} };
+}
+function moFillOuts(){
+  if(!midiOutSel)return; const names=midiAccessMain?[...midiAccessMain.outputs.values()].map(o=>o.name||''):[];
+  midiOutSel.innerHTML='<option value="">MIDI out: off</option>'+names.map(()=>'<option></option>').join('');
+  names.forEach((n,i)=>{ midiOutSel.options[i+1].value=n; midiOutSel.options[i+1].textContent='Out: '+n; });
+  if(mo.name&&!names.includes(mo.name)){ const o=document.createElement('option'); o.value=mo.name; o.textContent='Out: '+mo.name+' (not connected)'; midiOutSel.appendChild(o); }
+  midiOutSel.value=mo.name; midiOutCh.value=String(mo.ch); midiClkOut.classList.toggle('on',mo.clock);
+}
+function moPanic(){ const o=moPort(); if(!o)return; try{ for(let c=0;c<16;c++)o.send([0xB0|c,123,0]); }catch(e){} }      // All Notes Off
+midiOutSel.onchange=()=>{ moPanic(); mo.name=midiOutSel.value; moSave(); midiOutSel.blur(); if(!mo.name&&mo.running)moClockStop(); };
+midiOutCh.onchange=()=>{ moPanic(); mo.ch=+midiOutCh.value; moSave(); midiOutCh.blur(); };
+midiClkOut.onclick=function(){ mo.clock=!mo.clock; this.classList.toggle('on',mo.clock); moSave(); if(!mo.clock&&mo.running)moClockStop(); this.blur(); };
+function moClockStop(){ const o=moPort(); mo.running=false; if(o){ try{ o.send([0xFC]); }catch(e){} } }
+setInterval(()=>{      // clock: 24 ticks per beat from the sequencer's own start step, scheduled ahead on the audio clock; Start on the first step, Stop when the sequencer stops
+  const o=moPort(); if(!o||!mo.clock||!ctx||beatAnchor==null){ if(mo.running)moClockStop(); return; }
+  const playing=seq.on&&seq.startN!=null, now=ctx.currentTime;
+  if(!playing){ if(mo.running)moClockStop(); return; }
+  const tick=60/P.bpm/24, stepDur=60/P.bpm*ARP_RATES[seq.rate];
+  if(!mo.running){ mo.running=true; mo.nextT=beatAnchor+seq.startN*stepDur; try{ o.send([0xFA],moTs(mo.nextT)); }catch(e){} }
+  let guard=0; while(mo.nextT<now+LOOK()&&guard++<400){ try{ o.send([0xF8],moTs(Math.max(mo.nextT,now))); }catch(e){} mo.nextT+=tick; }
+},25);
 midiBtn.onclick=()=>{ensureAudio(); enableMidi(); midiBtn.blur()};
 // MIDI switches on by itself: always in the Mac app (it allows MIDI), and on the web when this browser already allowed it before (so no surprise permission popup).
 (async()=>{ try{
@@ -4771,7 +4821,8 @@ packInfoUpd();
 // with Chords on, each step is a chord stab; with Chords off, single notes. It runs on the same bar-locked beat grid as the sidechain and the recorder,
 // so it follows the tempo and a Link / MIDI clock, and starts on the next bar line.
 const SEQ_KEY='dubChords106.seq.v4', SEQ_MIN=-7, SEQ_MAX=14;
-const seq={on:false,len:16,rate:'1/4',gate:.83,swing:50,oct:0,startN:null,lastT:-1,lastN:-Infinity,minStart:0,recAt:0,marks:[],
+const SEQ_VOS=['off','smooth','open'];
+const seq={on:false,hum:0,vo:'off',vlPrev:null,len:16,rate:'1/4',gate:.83,swing:50,oct:0,startN:null,lastT:-1,lastN:-Infinity,minStart:0,recAt:0,marks:[],
   steps:Array.from({length:256},()=>({s:0,d:0})), page:0};      // up to 256 steps (sixteen bars of 16ths); the pads show one 16-step page at a time
 const SEQ_STEPS=256;
 // A step can also hold an exact chord (n: MIDI notes) instead of a scale step; it then plays those notes as written and rings until the next sounding step.
@@ -4782,18 +4833,19 @@ const seqNotes=x=>Array.isArray(x)&&x.length?x.slice(0,8).map(m=>clamp(Math.roun
 
 seq.edit=false; seq.cur=0;
 const seqStep=x=>{ const o={s:x.s,d:x.d}; if(x.n)o.n=x.n.slice(); if(x.l>1)o.l=x.l; return o; };
-const seqState=()=>({steps:seq.steps.map(seqStep),len:seq.len,rate:seq.rate,gate:seq.gate,swing:seq.swing,oct:seq.oct});
+const seqState=()=>{ const o={steps:seq.steps.map(seqStep),len:seq.len,rate:seq.rate,gate:seq.gate,swing:seq.swing,oct:seq.oct}; if(seq.hum)o.hum=seq.hum; if(seq.vo&&seq.vo!=='off')o.vo=seq.vo; return o; };      // hum / vo only when set, so older patterns and share links look exactly as before
 const DEMO01_SEQ=seqState();      // Demo 01: the opening pattern, exactly as defined above (never changed by edits)
 function seqSave(){ try{ localStorage.setItem(SEQ_KEY,JSON.stringify(seqState())); }catch(e){} syncSoon(); }
 function seqClean(o){      // a sequencer pattern from a saved / imported preset, or null if it isn't one
   if(!o||typeof o!=='object'||!Array.isArray(o.steps)||!o.steps.length||o.steps.length>SEQ_STEPS)return null;
   const raw=o.steps.concat(Array.from({length:SEQ_STEPS-o.steps.length},()=>({s:0,d:0})));      // older 16-step patterns are padded with empty steps
   return {steps:raw.map(x=>{ const st={s:clamp(Math.round(+(x&&x.s))||0,0,2),d:clamp(Math.round(+(x&&x.d))||0,SEQ_MIN,SEQ_MAX)}, n=seqNotes(x&&x.n); if(n)st.n=n; const l=clamp(Math.round(+(x&&x.l))||1,1,16); if(l>1)st.l=l; return st; }),
-    len:clamp(Math.round(+o.len)||16,1,SEQ_STEPS), rate:ARP_RATES[o.rate]?o.rate:'1/16', gate:clamp(+o.gate||.55,.1,1), swing:clamp(+o.swing||50,50,72), oct:clamp(Math.round(+o.oct)||0,-2,2)};
+    len:clamp(Math.round(+o.len)||16,1,SEQ_STEPS), rate:ARP_RATES[o.rate]?o.rate:'1/16', gate:clamp(+o.gate||.55,.1,1), swing:clamp(+o.swing||50,50,72), oct:clamp(Math.round(+o.oct)||0,-2,2),
+    hum:clamp(Math.round(+o.hum)||0,0,100), vo:SEQ_VOS.includes(o.vo)?o.vo:'off'};
 }
 function seqApply(o){ const c=seqClean(o); if(!c)return; Object.assign(seq,c); if(seq.page*16>=seq.len)seq.page=0; seqSync(); seqSave(); }   // keeps playing, if it was
 const seqEl={grid:document.getElementById('seqGrid'),play:document.getElementById('seqPlay'),rate:document.getElementById('seqRate'),len:document.getElementById('seqLen'),
-  gate:document.getElementById('seqGate'),swing:document.getElementById('seqSwing'),oct:document.getElementById('seqOct'),cells:[]};
+  gate:document.getElementById('seqGate'),swing:document.getElementById('seqSwing'),hum:document.getElementById('seqHum'),vo:document.getElementById('seqVo'),oct:document.getElementById('seqOct'),cells:[]};
 function seqMidi(d){      // a step's pitch: scale steps from the tonic, around C3 (+ the sequencer's own octave)
   const base=BASE+12*seq.oct;
   if(!isScaleMode()){ const root=NAMES.indexOf(P.rootKey); return base+((root-base%12+12)%12)+d; }
@@ -4836,11 +4888,35 @@ function seqPagesDraw(pages){
 const seqCell=i=>Math.floor(i/16)===seq.page?seqEl.cells[i%16]:null;      // the pad showing step i, if its page is in view
 Object.keys(ARP_RATES).forEach(r=>{ const o=document.createElement('option'); o.textContent=r; seqEl.rate.appendChild(o); });
 [...Array.from({length:16},(_,k)=>k+1),20,24,32,48,64,96,128,192,256].forEach(n=>{ const o=document.createElement('option'); o.textContent=n; seqEl.len.appendChild(o); });
-function seqSync(){ seqEl.rate.value=seq.rate; seqEl.len.value=seq.len; seqEl.gate.value=Math.round(seq.gate*100); seqEl.swing.value=seq.swing; seqEl.oct.textContent=seq.oct; seqEl.play.classList.toggle('on',seq.on); seqDraw(); }
+function seqSync(){ seqEl.rate.value=seq.rate; seqEl.len.value=seq.len; seqEl.gate.value=Math.round(seq.gate*100); seqEl.swing.value=seq.swing; seqEl.oct.textContent=seq.oct; seqEl.play.classList.toggle('on',seq.on); seqEl.hum.value=seq.hum||0; seqEl.vo.value=seq.vo||'off'; seqDraw(); }
 seqEl.rate.onchange=()=>{ seq.rate=seqEl.rate.value; seqSave(); seqEl.rate.blur(); };
 seqEl.len.onchange=()=>{ seq.len=+seqEl.len.value; seqDraw(); seqSave(); seqEl.len.blur(); };
 seqEl.gate.oninput=()=>{ seq.gate=seqEl.gate.value/100; seqSave(); };
 seqEl.swing.oninput=()=>{ seq.swing=+seqEl.swing.value; seqSave(); };
+seqEl.hum.oninput=()=>{ seq.hum=+seqEl.hum.value; seqSave(); };
+seqEl.vo.onchange=()=>{ seq.vo=seqEl.vo.value; seq.vlPrev=null; seqSave(); seqEl.vo.blur(); };
+// ---- pattern slots A-D and SONG order ----
+// The live pattern is always `seq`; the other slots are saved copies. Switching while playing waits for the pattern's last step, then re-anchors there
+// (seq.startN = that step), so a slot of another length stays in phase with the beat grid.
+seq.slot=0; seq.slots=[null,null,null,null]; seq.queue=null; seq.song=false; seq.chain=[0,1]; seq.chainPos=0;
+const slotsEl=document.getElementById('seqSlots'), songBtn=document.getElementById('seqSong'), chainIn=document.getElementById('seqChain');
+function slotsDraw(){ [...slotsEl.children].forEach((b,k)=>{ b.classList.toggle('on',k===seq.slot); b.classList.toggle('next',seq.queue===k); b.classList.toggle('has',k!==seq.slot&&!!seq.slots[k]); }); songBtn.classList.toggle('on',seq.song); }
+function slotGo(k){      // switch now (the caller has decided when)
+  if(k===seq.slot)return;
+  seq.slots[seq.slot]=seqState();
+  const o=seq.slots[k]||seqState(); seq.slot=k; seq.slots[k]=null;
+  seq.vlPrev=null; seqApply(o); slotsDraw();
+}
+function slotPick(k){
+  if(!seq.on||seq.startN==null){ seq.queue=null; slotGo(k); }
+  else if(k===seq.slot&&seq.queue==null){}
+  else seq.queue=seq.queue===k?null:k;
+  slotsDraw();
+}
+['A','B','C','D'].forEach((L,k)=>{ const b=document.createElement('button'); b.textContent=L; b.title='Pattern '+L; b.onclick=()=>{ slotPick(k); b.blur(); }; slotsEl.appendChild(b); });
+songBtn.onclick=function(){ seq.song=!seq.song; seq.chainPos=0; slotsDraw(); this.blur(); };
+chainIn.oninput=()=>{ const c=[...chainIn.value.toUpperCase()].map(ch=>'ABCD'.indexOf(ch)).filter(k=>k>=0); seq.chain=c.length?c:[seq.slot]; seq.chainPos=0; };
+slotsDraw();
 document.getElementById('seqOctUp').onclick=function(){ seq.oct=Math.min(2,seq.oct+1); seqSync(); seqSave(); this.blur(); };
 document.getElementById('seqOctDn').onclick=function(){ seq.oct=Math.max(-2,seq.oct-1); seqSync(); seqSave(); this.blur(); };
 document.getElementById('seqClr').onclick=function(){ seq.steps.forEach(x=>{ x.s=0; x.d=0; }); seqDraw(); seqSave(); this.blur(); };
@@ -5035,7 +5111,7 @@ function seqRandomPattern(){
   seq.steps=steps;
 }
 document.getElementById('seqRnd').onclick=function(){ seqRandomPattern(); seqDraw(); seqSave(); if(seqPopStep>=0)seqPopRender(); this.blur(); };
-function seqStop(){ seq.minStart=0; if(seq.rec||seq.recArm){ cdCancel(); seq.rec=false; seq.recArm=false; document.getElementById('seqRec').classList.remove('on','arm'); } seq.on=false; seq.startN=null; seq.marks.length=0; seqEl.cells.forEach(c=>c.el.classList.remove('now')); seqEl.play.classList.remove('on'); }
+function seqStop(){ seq.minStart=0; if(seq.rec||seq.recArm){ cdCancel(); seq.rec=false; seq.recArm=false; document.getElementById('seqRec').classList.remove('on','arm'); } seq.on=false; seq.startN=null; seq.vlPrev=null; seq.queue=null; seq.chainPos=0; if(typeof slotsDraw==='function')slotsDraw(); seq.marks.length=0; seqEl.cells.forEach(c=>c.el.classList.remove('now')); seqEl.play.classList.remove('on'); }
 // REC into the sequencer: each note played is snapped to the nearest step (swing ignored) and written there as an exact note.
 // Notes landing on the same step in the same pass build a chord; the first note on a step in a new pass replaces what was there.
 // A step that hasn't sounded yet in this pass is muted once, so the note you just played isn't heard twice.
@@ -5073,12 +5149,43 @@ seqEl.play.onclick=function(){
   else{ ensureAudio(); seq.on=true; seq.startN=null; seq.lastT=-1; seq.lastN=-Infinity; seq.follow=true; seqEl.play.classList.add('on'); }   // a fresh start follows the playhead again, even after a BAR was picked by hand
   this.blur();
 };
+// Voicing. 'smooth': of every inversion (and octave) of the chord, the one whose notes move least from the previous chord, kept near the written chord so it cannot wander;
+// 'open': a wider spread (a triad's middle note up an octave, a 4+ note chord drop-2). Pure function, tested on its own.
+function voiceLead(prev,notes,mode){
+  let n=notes.slice().sort((a,b)=>a-b);
+  if(n.length<2||mode==='off'||!mode)return n;
+  if(mode==='open'){
+    if(n.length===3)return [n[0],n[2],n[1]+12];
+    if(n.length>=4){ const k=n.length-2; n[k]-=12; return n.sort((a,b)=>a-b); }
+    return n;
+  }
+  if(mode!=='smooth'||!prev||!prev.length)return n;
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length, c0=avg(n), pv=prev.slice().sort((a,b)=>a-b);
+  let best=null, bestCost=Infinity, inv=n.slice();
+  for(let r=0;r<n.length;r++){
+    for(let o=-24;o<=24;o+=12){
+      const c=inv.map(m=>m+o); if(Math.abs(avg(c)-c0)>9)continue;
+      let cost=0; c.forEach((m,i)=>{ cost+=Math.abs(m-pv[Math.min(pv.length-1,Math.round(i*(pv.length-1)/Math.max(1,c.length-1)))]); });
+      cost+=Math.abs(avg(c)-c0)*.15;      // on a tie, stay near the chord as written
+      if(cost<bestCost-1e-9){ bestCost=cost; best=c; }
+    }
+    inv=inv.slice(1).concat(inv[0]+12);
+  }
+  return best||n;
+}
 function seqVoices(t,d,accent,gateAt,fixed){
-  const notes=fixed?fixed.map(m=>m+12*seq.oct):getNotes(seqMidi(d)), col=stepColour(accent?1.2:.8);
+  let notes=fixed?fixed.map(m=>m+12*seq.oct):getNotes(seqMidi(d)); const col=stepColour(accent?1.2:.8);
+  const rootPc=((notes[0]%12)+12)%12, vo=(!fixed&&!drumVoice&&!drumPatch)?seq.vo:'off';
+  if(vo!=='off')notes=voiceLead(seq.vlPrev,notes,vo);
+  if(seq.on&&!drumVoice&&!drumPatch)seq.vlPrev=notes.slice();      // the next chord leads from this one (a note-by-note chord counts too)
   noteVel=accent?118:100;
-  const scale=.55/Math.sqrt(notes.length)*col.amp;
+  let scale=.55/Math.sqrt(notes.length)*col.amp;
+  const h=(seq.hum||0)/100;
+  if(h){ const vj=1+(Math.random()-.5)*.5*h; scale*=vj; noteVel=clamp(Math.round(noteVel*vj),1,127); t=Math.max(t+(Math.random()-.5)*.03*h,ctx.currentTime+.002); }      // Human: the whole chord drifts up to 15 ms and a quarter in loudness
   const strum=drumVoice?0:P.strum/1000;      // drums never strum: a kick + clap step hits together (Strum from an earlier patch used to push the clap late)
-  notes.forEach((m,idx)=>makeVoice(m,t+idx*strum,scale,idx===0,null,col.oct,gateAt,null));
+  let rootDone=false;
+  notes.forEach((m,idx)=>{ let isRoot=idx===0; if(vo!=='off'){ isRoot=!rootDone&&((m%12)+12)%12===rootPc; if(isRoot)rootDone=true; }      // the sub follows the chord's real root, not the lowest note of an inversion
+    makeVoice(m,t+idx*strum+(h?Math.random()*.008*h:0),scale,isRoot,null,col.oct,gateAt,null); });
   np.textContent=chordName(notes);
 }
 function seqFire(t,i,stepDur){
@@ -5208,12 +5315,17 @@ function seqTick(){
       const Ls=lp.t0+Math.ceil((now+.05-lp.t0)/lp.period)*lp.period, ln=Math.round((Ls-beatAnchor)/stepDur);
       if(Math.abs(beatAnchor+ln*stepDur-Ls)<stepDur/2&&beatAnchor+ln*stepDur>now+.02&&beatAnchor+ln*stepDur>=(seq.minStart||0)-.01)n=ln;
     }
-    seq.startN=n; seq.lastT=-1; seq.lastN=-Infinity; seq.minStart=0;
+    seq.startN=n; seq.lastT=-1; seq.lastN=-Infinity; seq.minStart=0; seq.vlPrev=null;
+    if(seq.song){ seq.chainPos=0; if(seq.chain[0]!==seq.slot)slotGo(seq.chain[0]); }      // SONG begins on the first slot of the order
     if(redo){ lpCancel('Loop restarted to line up with the pattern.'); lpStart('first'); }   // now re-arms on the pattern's step 1
   }
   for(let n=Math.max(seq.startN,Math.ceil((now-.15-beatAnchor)/stepDur));;n++){      // a step the timer was late for (up to .15 s) still plays, a little late, instead of being dropped
     const t0=beatAnchor+n*stepDur; if(t0>now+LOOK())break;
     if(n<seq.startN||n<=seq.lastN)continue;      // step numbers, not times: a tempo change moves the grid, and a time test fired a step twice when slowing down
+    if(n>seq.startN&&(n-seq.startN)%seq.len===0){      // the pattern just came round: a queued slot or the next slot of the SONG takes over here
+      let go=null; if(seq.queue!=null){ go=seq.queue; seq.queue=null; } else if(seq.song&&seq.chain.length){ seq.chainPos=(seq.chainPos+1)%seq.chain.length; go=seq.chain[seq.chainPos]; }
+      if(go!=null&&go!==seq.slot){ slotGo(go); seq.startN=n; } else slotsDraw();
+    }
     const i=((n-seq.startN)%seq.len+seq.len)%seq.len, sw=straight&&n%2!==0?(seq.swing/100-.5)*2*stepDur:0, t=Math.max(t0+sw,now+.002);
     if(i===0&&seq.recArm&&n>seq.startN-1&&t0>=(seq.recAt||0)-.02){ seq.recArm=false; seq.rec=true; seq.recPass.clear(); seq.recSkip.clear(); seqRecBtn.classList.remove('arm'); seqRecBtn.classList.add('on'); }   // armed REC begins on the pattern's step 1
     if(seq.recSkip.delete(n)){}else seqFire(t,i,stepDur); seq.marks.push({t:t0,i}); if(seq.marks.length>4000)seq.marks.splice(0,seq.marks.length-2000); seq.lastT=t0; seq.lastN=n;      // (the screen trims the list as it plays; with the page hidden nothing does)
