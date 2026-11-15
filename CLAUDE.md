@@ -10,7 +10,7 @@ Every Claude session starts with no memory of earlier sessions. This file and HA
 5. Deploy: see HANDOFF.md "Deploying the web app". Push to `main` (deploys `dub-chords`), then deploy `dub-chords-106` from GitHub. Keep every version (git history; never force-push).
 
 ## What already exists (one line each — keep this list up to date)
-- **Sound:** 3 osc + sub + noise, PWM, Juno 24 dB filter (AudioWorklet), filter/amp ADSR, HPF, Poly 1/2/Unison, portamento, chords (scale-aware), strum, arp + groove maker, Drift NOT built (IDEAS.md).
+- **Sound:** 3 osc + sub + noise (hidden per-osc semitone offset o1s/o2s/o3s, patch-only, no knob), PWM, Juno 24 dB filter (AudioWorklet), filter/amp ADSR, HPF, Poly 1/2/Unison, portamento, chords (scale-aware), strum, arp + groove maker, Drift NOT built (IDEAS.md).
 - **Patches:** ~320 in tabs (Dub Stabs starts with **Tape Skank**, hand-added outside the generated block; Presets incl. Exclusive, Dub Stabs, Dub Pads, BASS, KEYS, Organs, MOTION incl. Envelope Maniac), USER patches, AUTO preview, Demo menu (pattern + tempo + sound per demo).
 - **Effects:** dual chorus, dub delay (throw, modes Mono / Stereo / Ping-pong / **Tape**), reverb, flanger/phaser, sidechain, safety limiter.
 - **Sequencer:** up to 256 steps (16 bars of 16ths; numbered bar buttons when >4 bars), rate/gate/swing/oct, accents, HOLD steps, exact chords per step, TRANSPOSE, SHIFT, RANDOM (theory-based), harmonic suggestions, keyboard/MIDI step EDIT (Tab), REC into steps (records the heard chord), START HERE, UNDO (everything, Ctrl/Cmd+Z), **MIDI IN: import .mid files** (button or drop).

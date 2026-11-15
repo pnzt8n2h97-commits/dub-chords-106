@@ -269,3 +269,8 @@ Tested (headless Chromium): iPhone 13 and iPhone SE sizes, scrolled (compact bar
 - `SEQ_STEPS` 64 -> 256; Steps menu adds 96/128/192/256; bar buttons show just numbers when >4 bars and wrap. MIDI import cuts only past 256 steps (toast uses SEQ_STEPS). Old saved patterns pad as before.
 - Tested headless (playwright-core in scratchpad + chromium-1148): a 192-step 1/16 .mid imported fully (len 192, 12 bar buttons, last step correct, no page errors). NOT tested: playback past step 64, phone layout of 16 bar buttons, real iPhone.
 - Plugin still 64 steps (to port later).
+
+## House Organ Sine + per-osc semitone offset (2026-11-14)
+- New KEYS patch **House Organ Sine** (90s house organ tutorial recipe: sine -1 oct + sine +19 semis, filter open, chorus I, 1/16 slap, rMix .4 short).
+- New hidden params `o1s/o2s/o3s` (-24..24 semitones): setter + DEFAULTS + RANGE, no knob; applyParamsRaw resets to 0 when a patch sets that osc's wave/oct without it. Ignored by Juno/DeepMind translate. Not in plugin yet.
+- Tested headless: C4 gives 131 Hz + 784 Hz peaks; next patch resets o3s to 0; no page errors. User listened locally: "not bad", fine for now. Possible later tweaks: narrow pulse on osc 2, key click, shorter decay, drier.
