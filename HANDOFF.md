@@ -445,3 +445,46 @@ Written in the cloud session before the owner moved to the terminal on the Mac. 
 - **NOT tested:** real MIDI hardware or a DAW (fake port only: the Note-Off-after-release and clock lock should be checked with a real synth), a real iPhone, by ear. Not in the Mac app / Linux app / plugin until rebuilt.
 - **Still open from the brainstorm:** probability, ratchets, Euclid control, progression picker, XY pad / tilt, patch morph, aftertouch / MPE, dub mixer, spring reverb / bit-crusher, audio input, themes, community patches, live jam. Slots in the backup bundle.
 
+
+## Plan after the 15 Nov feature batch (15 Nov 2026)
+Written in a cloud session on branch `claude/keen-edison-x9zccc` (tip 2dcd51d + this note; `origin/main` is still `bb32f27`, so the branch is 4 commits ahead). Nothing here is built. Every to-do below was checked against `index.html` (by UI words and ids) and this file on 15 Nov; things that already exist are listed under "Already exists" so nobody offers them again. Owner's answers are in "Decisions" at the end of this section.
+
+**1. Owner tests the preview (owner only)**
+- Preview of the branch: https://dub-chords-aare6gyvi-acm-corp.vercel.app (commit 2dcd51d). Try, in this order (details in "MIDI out, pattern slots, voicing, Human"):
+  1. **A-D slots + SONG:** write something in A, tap B (it starts as a copy), edit it, tap A/B while playing: the switch must wait for the end of the bar. SONG AB should alternate. On the phone only A-D are shown.
+  2. **Voicing** Normal / Smooth / Open on a scale-chord pattern: Smooth should move little between chords, Open should sound wider.
+  3. **Human** slider: 0 = exact, up = looser timing + loudness.
+  4. **MIDI OUT** (needs a MIDI device or a DAW's virtual port, desktop Chrome / Mac app): pick output + channel, play a pattern, check notes stop (Note Off) when keys are released; **Send clock** on: a drum machine / DAW should follow Start / Stop and tempo. Fake-port tested only.
+  5. Phone: does the pinned bar still feel right with the A-D row (it is about 78 px taller, see Decision 2).
+- Report what is wrong; fix by ear.
+
+**2. Get the branch onto main and deployed (after step 1, see Decision 4)**
+- Run the tests first (`tests/README.md`; one-time `cd tests && npm init -y && npm i playwright && npx playwright install chromium` on the Mac): from the repo root
+  `for t in smoke drums-no-strum reverb-late-step phone-scroll phone-scroll-drumview seq-extras; do node tests/$t.js "$PWD/index.html"; done` and `for m in plain tempo drag switch; do node tests/loop-tempo.js "$PWD/index.html" $m; done` (good results in the README table). All of these passed on 15 Nov on the branch.
+- **Option A, pull on the Mac:** `git fetch origin && git checkout main && git pull && git merge --no-ff origin/claude/keen-edison-x9zccc && git push origin main` (push to `main` deploys `dub-chords` automatically).
+- **Option B, PR:** open a PR from `claude/keen-edison-x9zccc` into `main` on GitHub, merge it there (squash is fine; history stays in git, never force-push).
+- Then deploy `dub-chords-106` from GitHub (see "Deploying the web app"; Vercel dashboard -> project dub-chords-106 -> Deploy from `main`). Open both sites, hard reload, check the A-D row and that the page shows no console errors.
+- Afterwards update START HERE (web app line, branch no longer ahead) and CLAUDE.md is already current for these features.
+
+**3. Rebuild the apps and plugin (owner on the Mac)**
+- Mac app: `cd desktop && npm run sync && npm run dist` (or `npm run dist:universal`, never built yet). Linux app: `npm run dist:linux`. Both bundle their own copy of `index.html`, so they lack everything since 14 Nov incl. MIDI out. Mac app has real Web MIDI, so it is the best place for the MIDI out test with real hardware.
+- Plugin: in `~/Desktop/dub-chords-plugin` run `git status`, then push to `pnzt8n2h97-commits/dub-chords-106-plugin` (d40a946 from 13 Nov is not on GitHub; **ask the owner whether this was done, see Decision 6**). Catch-up list (plugin lacks): 256 steps, o1s/o2s/o3s, chord labels, poly-mod, reverb IR (14+15 Nov), Shimmer/Lush, looper stretch, count-in/click, Classic Pads, Reel demos, no strum on drums, delay times + Echo styles, Bright Chord Stabs, **and now pattern slots A-D, voicing, Human** (MIDI out is not needed in a plugin; the host does that). Run `auval` after.
+- After that: Windows VST3 (GitHub Actions) + Linux VST3 (plan in IDEAS.md "Apps and plugin").
+
+**4. Open brainstorm ideas (IDEAS.md "Brainstorm 15 Nov 2026"), re-checked in index.html**
+Still not built (0 matches for ratchet / probability / devicemotion / morph / getUserMedia / bit-crush / crackle / theme / wakeLock / beforeinstallprompt / xpm / jam; nothing for MPE or channel aftertouch in `onMidi`):
+- Per-step **probability** and **ratchets** (retrigger rolls). Small, sequencer only. Extends `seq` steps.
+- **Euclid control**: the `euclid(k,n)` helper exists only inside RANDOM (~line 5074). Add hits / steps / rotate controls that write into the pattern. Small.
+- **Chord progression picker** (circle-of-fifths wheel or mood -> 4 bars). Harmonic suggestions (click a step's pitch bar) and RANDOM exist; the picker does not.
+- **XY pad / tilt** (no devicemotion code; tilt needs an iOS permission prompt). **Patch morph** (A <-> B knob interpolation). **Aftertouch / MPE**. **Spring reverb / bit-crusher / vinyl crackle** (tape hiss too). **Audio input** (no getUserMedia anywhere). **Themes** (only a `theme-color` meta tag). **Community patches**, **live jam** (big).
+- **Dub mixer**: partly different from what exists. Drum **kit pads** have MUTE / SOLO in Kit view (`p.mute` / `p.solo`, ~line 2625), but there are no big mute buttons for chords / drums / bass as groups, no drop-into-the-delay behaviour and no siren control (a "Dub Siren" *patch* exists). Build as an addition, not a rebuild.
+- Cheap launch items (all still 0 in code): welcome screen, install prompt, screen wake lock, analytics events, donation button, app download links (IDEAS.md "Launch").
+- Small follow-ups from this batch: slots saved + in backups / share links (Decision 3); MIDI out for drums (not sent today); arp-only playing sends no clock.
+
+**5. Effects redesign and hardware (already agreed, unchanged)**
+- Effects: every effect like a premium plug-in. Mock-ups https://claude.ai/artifact/TwvdXYPU8G49E1jX4AtNA3. Reverb + Delay live displays and the phone LED meter exist; the rest (Chorus, Flanger/Phaser, Sidechain, Shimmer/Lush, compressor/limiter, VU needles later, phone version) waits for the style choice (Decision 1).
+- Hardware: M-VAVE FM-1 firmware and Akai MPC plugin / `.xpm` export in PACK (`.xpm` not built: 0 matches). Both hang on the shared C++ engine from the Mac plugin, so the plugin push comes first. FM-1 screen mock-up `docs/fm1-mockup.png` approved.
+
+**Already exists (do not offer):** STEMS export (`#loopStems`) and WAV mix; controller-light / hello MIDI out (VCI-400, Impulse, Launchkey, nanoKONTROL; untouched by the new note + clock MIDI out); drum-pad MUTE / SOLO in Kit view; Euclidean rhythm inside RANDOM; harmonic suggestions per step; reverb / delay plug-in displays; phone level meter; Echo styles; looper time stretch; pattern slots, voicing, Human, MIDI out notes + clock (on the branch).
+
+**Decisions (owner's answers)**
