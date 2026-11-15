@@ -2814,14 +2814,27 @@ function updDelay(instant){
 let irTimer;
 function queueIR(){ if(!ctx)return; clearTimeout(irTimer); irTimer=setTimeout(makeIR,200); }
 function makeIR(){
+  // Reverb "fingerprint" (impulse response), built here rather than loaded. Room-like: early reflections (different on each side), then a dense tail
+  // that builds up over the first 15-40 ms, dies away exponentially (-60 dB at about 85% of Size) and darkens as it fades (Damp). A 2-pole smoothing
+  // filter makes the tail less grainy. The whole thing is scaled to the same energy as the earlier plain-noise version, so every patch keeps its level.
   const sr=ctx.sampleRate, len=Math.floor(sr*P.rSize), buf=ctx.createBuffer(2,len,sr);
+  let ref=0; { let lp=0; for(let i=0;i<len;i++){ const x=i/len, a=Math.exp(-2*Math.PI*P.rDamp*(1-.85*x)/sr), env=Math.pow(1-x,2.5)*Math.min(1,i/(sr*.01)); lp=(Math.random()*2-1)*env*(1-a)+lp*a; ref+=lp*lp; } }
+  const T60=Math.max(.3,P.rSize*.85), k=Math.log(1000)/T60, build=sr*(.015+.025*Math.min(1,P.rSize/4)), erEnd=Math.max(.01,Math.min(.08,P.rSize*.3));
   for(let c=0;c<2;c++){
-    const d=buf.getChannelData(c); let lp=0;
+    const d=buf.getChannelData(c); let l1=0,l2=0,e0=0,n0=0;
     for(let i=0;i<len;i++){
-      const x=i/len, cutoff=P.rDamp*(1-.85*x), a=Math.exp(-2*Math.PI*cutoff/sr);
-      const env=Math.pow(1-x,2.5)*Math.min(1,i/(sr*.01));
-      lp=(Math.random()*2-1)*env*(1-a)+lp*a; d[i]=lp;
+      const x=i/len, a=Math.exp(-2*Math.PI*Math.min(sr*.45,1.4*P.rDamp*(1-.85*x))/sr);
+      const env=Math.exp(-k*i/sr)*(1-Math.exp(-i/build))*Math.min(1,(len-i)/(sr*.05));
+      l1=(Math.random()*2-1)*(1-a)+l1*a; l2=l1*(1-a)+l2*a; d[i]=l2*env;
+      if(i>build*2&&i<build*2+sr*.05){ e0+=d[i]*d[i]; n0++; }
     }
+    const lvl=Math.sqrt(e0/Math.max(1,n0))*7;      // early reflections sit clearly above the tail as it starts
+    for(let j=0;j<12;j++){
+      const t0=Math.floor((.003+Math.random()*(erEnd-.003))*sr), amp=lvl*(1-.55*j/12)*(.6+.4*Math.random())*(Math.random()<.5?-1:1);
+      for(let m=0;m<10&&t0+m<len;m++)d[t0+m]+=amp*Math.exp(-m/2.5)*(m?.5:1);
+    }
+    let e=0; for(let i=0;i<len;i++)e+=d[i]*d[i];
+    const g=e>0?Math.sqrt(ref/e):1; for(let i=0;i<len;i++)d[i]*=g;
   }
   nodes.conv.buffer=buf;
 }
