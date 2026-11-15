@@ -512,7 +512,7 @@ Deploy dub-chords-106 with the Vercel tool `create_deployment` (project prj_2KvM
 |---|---|---|
 | 0 | Display growth bug on desktop | DONE f66a6a3, live |
 | 1 | Slots saved + backup + share links | DONE 2995e65, live (106 deploy started) |
-| 2 | **Effects restyle, A Studio rack** (Reverb + Delay first, then Chorus, Flanger/Phaser, Sidechain, Shimmer/Lush, compressor; phone board D) | own session on branch `claude/effects-studio-rack` (preview first, NOT merged until the owner approves) |
+| 2 | **Effects restyle, A Studio rack** | FIRST PASS DONE 15 Nov on branch `claude/effects-studio-rack` (preview only, NOT merged until the owner approves): all five effect sections as rack modules, desktop + phone. Not done: round ring knobs (they are faders), compressor/limiter has no section, REC\|LOOP bar in phone Simple view |
 | 3 | Welcome screen + install prompt | queued |
 | 4 | Screen wake lock | queued |
 | 5 | Probability + ratchets | queued |
@@ -520,3 +520,10 @@ Deploy dub-chords-106 with the Vercel tool `create_deployment` (project prj_2KvM
 | 7 | XY pad / tilt + patch morph | queued |
 | 8 | Shorter share links (pack steps as numbers; preset name instead of values) - offered, owner has not said yes | offered |
 Owner-only: push Mac plugin; rebuild Mac / Linux apps; listen to the measured-only sounds.
+
+## Effects restyle: Studio rack, first pass (15 Nov 2026, branch claude/effects-studio-rack, NOT merged)
+- **Looks only, CSS + one JS line.** `.sec.rack` is added (end of the SECTIONS build, next to `fxvAdd`) to Chorus, Dub delay, Reverb, Flanger / Phaser, Sidechain: dark-metal module, rounded, lit LED beside the title in the module colour (Reverb teal, Delay + Flanger amber, Chorus coral, Sidechain blue), fader caps and readouts in that colour (mono), recessed bezel round the Reverb / Delay displays. Shimmer / Lush live inside Reverb so they are covered.
+- **Phone:** inside the Effects card each module is full width and the display sits right under the title (CSS `order`). The displays were never zero-size when the card is open; they are only hidden while the card is folded (`offsetParent` null), by design.
+- `.fxview` sizing untouched (472 / 416 px, growth 0).
+- **Not done (decide with the owner):** round ring knobs (the effects are vertical faders; ring knobs would replace the controls, so I left them), a compressor / limiter panel (no such section exists; the limiter is internal), the REC | LOOP bar in phone Simple view, mock-up details like the Mono/Stereo/Ping-pong/Tape segmented switch.
+- **Tests (all pass):** smoke, fx-size, phone-scroll, phone-scroll-drumview, seq-extras, slots-save, reverb-late-step. Screenshots checked: desktop 1440x900 @2, iPhone 13 @3 (Effects card, Reverb). Not seen on a real device.
