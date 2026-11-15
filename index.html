@@ -175,6 +175,9 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .fun{display:none}
   .phone .fun{display:block;margin:10px 0 12px;padding:10px 6px 6px;border:1px solid var(--line);border-radius:8px;background:#23262b}
   .phone .funrow{display:flex;justify-content:space-around;gap:4px}
+  .phone .fstyle{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 4px 2px;font-size:10px;letter-spacing:.14em;color:var(--dim,#9aa0a8)}
+  .phone .fstyle select{flex:0 1 200px;font-size:14px;padding:6px 8px}
+  .phone .seq.compact .fstyle{display:none}
   .knob{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0}
   .kval{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;height:14px}
   .kdial{position:relative;width:68px;height:68px;touch-action:none;cursor:ns-resize}
@@ -772,7 +775,34 @@ const CHORDS = {
   'Major 7':[0,4,7,11],'Sus 4 (m7)':[0,5,7,10],'Fifth':[0,7,12],'Open minor':[0,7,15,22]
 };
 const SC_PATS = {'Four on floor':[0,4,8,12],'Half time':[0,8],'Backbeat (2 & 4)':[4,12],'Off-beat':[2,6,10,14],'Rolling 1/8':[0,2,4,6,8,10,12,14],'Broken':[0,3,6,10,12]};   // hit steps in a bar of 16ths
-const DIVS = {'1/2':2,'1/4':1,'Dotted 1/8':0.75,'1/8':0.5,'1/8 triplet':1/3,'1/16':0.25};
+// delay times in beats, longest first. 15 Nov 2026: added 1 bar, dotted 1/2, dotted 1/4 (3/8), 1/4 triplet, dotted 1/16 (3/32), 1/16 triplet, 1/32
+// ('Dotted 1/8' is the classic 3/16 dub delay, 3/4 of a beat). Existing names unchanged, so saved patches and share links still work.
+const DIVS = {'1 bar':4,'Dotted 1/2':3,'1/2':2,'Dotted 1/4':1.5,'1/4':1,'Dotted 1/8':0.75,'1/4 triplet':2/3,'1/8':0.5,'Dotted 1/16':0.375,'1/8 triplet':1/3,'1/16':0.25,'1/16 triplet':1/6,'1/32':0.125};
+// Echo styles: one tap sets the whole dub delay (mode, times, feedback, filters, send, width) to a genre's usual feel, in time with the tempo. Feedback stays at 0.75 or below.
+const DELAY_STYLES={
+  'Reggae skank':   {dMode:'Tape',div:'1/4',divR:'= L',dFb:.5,dHp:220,dTone:2200,dMix:.32,dSpread:0,dWidth:.6},
+  'Roots dub':      {dMode:'Tape',div:'Dotted 1/8',divR:'= L',dFb:.72,dHp:260,dTone:1800,dMix:.45,dSpread:0,dWidth:.7},
+  'Steppers':       {dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.55,dHp:300,dTone:2600,dMix:.35,dSpread:0,dWidth:.85},
+  'Dub techno':     {dMode:'Stereo',div:'Dotted 1/8',divR:'1/4',dFb:.7,dHp:300,dTone:2600,dMix:.4,dSpread:0,dWidth:.9},
+  'Techno':         {dMode:'Ping-pong',div:'Dotted 1/16',divR:'= L',dFb:.45,dHp:400,dTone:4500,dMix:.25,dSpread:0,dWidth:.8},
+  'House':          {dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.4,dHp:300,dTone:5000,dMix:.25,dSpread:0,dWidth:.8},
+  'Deep house':     {dMode:'Stereo',div:'Dotted 1/8',divR:'1/8',dFb:.45,dHp:250,dTone:3500,dMix:.28,dSpread:0,dWidth:.85},
+  'Garage shuffle': {dMode:'Ping-pong',div:'1/8 triplet',divR:'= L',dFb:.4,dHp:350,dTone:4500,dMix:.25,dSpread:0,dWidth:.8},
+  'Trance':         {dMode:'Ping-pong',div:'Dotted 1/8',divR:'= L',dFb:.55,dHp:350,dTone:7000,dMix:.3,dSpread:0,dWidth:.9},
+  'Slapback':       {dMode:'Mono',div:'1/16',divR:'= L',dFb:.12,dHp:150,dTone:6000,dMix:.3,dSpread:0,dWidth:.5},
+  'Lo-fi tape':     {dMode:'Tape',div:'1/4 triplet',divR:'= L',dFb:.5,dHp:200,dTone:1500,dMix:.32,dSpread:0,dWidth:.6},
+  'Ambient wash':   {dMode:'Stereo',div:'1/2',divR:'Dotted 1/2',dFb:.72,dHp:250,dTone:3000,dMix:.42,dSpread:0,dWidth:1},
+  'Off':            {dMix:0}
+};
+const dStyleEls=[];
+function dStyleMatch(){ for(const [n,st] of Object.entries(DELAY_STYLES)){ if(n==='Off'){ if(P.dMix<.005)return n; continue; }
+    if(Object.entries(st).every(([k,v])=>typeof v==='number'?Math.abs(P[k]-v)<.006*Math.max(1,Math.abs(v)):P[k]===v))return n; }
+  return 'Custom'; }
+function dStyleSync(){ const n=dStyleMatch(); dStyleEls.forEach(e=>{ e.value=n; }); }
+function dStyleSet(n){ const st=DELAY_STYLES[n]; if(!st)return; Object.entries(st).forEach(([k,v])=>{ if(setters[k])setters[k](v); }); updDelay(); dStyleSync(); }
+function dStyleMake(){ const e=document.createElement('select'); e.className='dstyle'; e.setAttribute('aria-label','Echo style');
+  ['Custom',...Object.keys(DELAY_STYLES)].forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; if(n==='Custom')o.disabled=true; e.appendChild(o); });
+  e.onchange=()=>{ ensureAudio(); dStyleSet(e.value); e.blur(); }; dStyleEls.push(e); e.value=dStyleMatch(); return e; }
 const CHMODES = ['Off','I','II','I+II'];
 
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -1409,8 +1439,13 @@ function phoneLayout(on){      // the phone layout's folded cards; built once, t
       setters[k](fromN(n)); d.on&&d.on(); });
     const up=()=>w.classList.remove('on'); dial.addEventListener('pointerup',up); dial.addEventListener('pointercancel',up);
     draw(); row.appendChild(w); });
+  { const fs=document.createElement('label'); fs.className='fstyle'; fs.innerHTML='<span>ECHO STYLE</span>'; fs.appendChild(dStyleMake()); fun.appendChild(fs); }   // one tap: reggae, dub, techno, house... (hidden in the shrunk bar)
   const sq=document.getElementById('seq'); sq.appendChild(fun);   // inside the pinned sequencer, so the knobs stay on screen while the page scrolls
 }
+// Echo style menu at the top of the Dub delay section; it follows the delay controls (shows Custom when they match no style)
+{ const sec=[...document.querySelectorAll('#grid .sec')].find(sc=>/^dub delay/i.test(((sc.querySelector('h2')||{}).textContent||'').trim()));
+  if(sec){ const w=document.createElement('div'); w.className='sel'; w.innerHTML='<span class="lab">Style</span>'; w.appendChild(dStyleMake()); (sec.querySelector('.stop')||sec).prepend(w); }
+  ['dMode','div','divR','dFb','dHp','dTone','dMix','dSpread','dWidth'].forEach(k=>{ const prev=setters[k]; if(prev)setters[k]=v=>{ prev(v); dStyleSync(); }; }); }
 if(PHONE)phoneLayout(true);
 // Phone: the sequencer stays pinned at the top while the page scrolls (CSS sticky). Once its own place in the page has scrolled out of view it shrinks to PLAY + the step pads, so it
 // doesn't cover the screen; a margin keeps the page from jumping when it shrinks or grows back.
