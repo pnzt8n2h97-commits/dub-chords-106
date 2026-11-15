@@ -2034,9 +2034,9 @@ function dHiss(hpf,dec,lvl,atk){ return {base:60,key:false,sweep:0,hold:dec*3+.0
 // snare: two sines (f1, and f2 an octave up) + noise through the HPF, one envelope; the tone starts `sweep` semitones high
 function dSnare(f1,sweep,w1,f2,w2,hpf,dec,lvl,wave,nz){ const pt=dPitch(f1);
   return {base:pt.base,key:false,sweep,hold:dec*3+.05,lvl,p:{o1w:wave,o2w:wave,o1d:pt.o1d,o2d:pt.o1d,o2o:1,o1l:w1,o2l:w2,nzL:nz,hpf,aD:+(dec*3/4).toFixed(4),porta:.03}}; }
-// clap: three quick noise bursts (0, 11, 22 ms) then the tail, each one its own short synth note (`bursts`: at s, hold s, level);
+// clap: three quick noise bursts (0, 6, 12 ms; were 11 ms apart until 15 Nov 2026, which made claps drag) then the tail, each one its own short synth note (`bursts`: at s, hold s, level);
 // the HPF + the filter make the band the old drum had as a band-pass
-function dClap(hpf,fc,fq,tail,lvl){ return {base:60,key:false,sweep:0,hold:0,lvl,bursts:[{at:0,hold:.005,lvl:.55},{at:.011,hold:.005,lvl:.55},{at:.022,hold:.005,lvl:.55},{at:.033,hold:tail*3,lvl:1.25}],
+function dClap(hpf,fc,fq,tail,lvl){ return {base:60,key:false,sweep:0,hold:0,lvl,bursts:[{at:0,hold:.005,lvl:.55},{at:.006,hold:.005,lvl:.55},{at:.012,hold:.005,lvl:.55},{at:.018,hold:tail*3,lvl:1.25}],
   p:{o1l:0,o2l:0,nzL:1,hpf,fc,fq,aA:.001,aD:+(tail*3/4).toFixed(4),aR:.01}}; }
 const DRUM_PATCH={
   '808 Kick (synth)':dTone(49,72,.06,1.1,1),
@@ -2100,8 +2100,8 @@ function drumHit(name,midi,t,vel){
   const tone=(f0,f1,sweep,dec,lvl,type)=>{ const g=dGain(L), o=dOsc(type||'sine',f0,t,t+dec*3,g); if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+sweep); dEnv(g,t,lvl,dec); };
   const noise=(type,f,q,dec,lvl,atk)=>{ const g=dGain(L); dNoise(t,t+dec*3+.05,dFilt(type,f,q,g)); dEnv(g,t,lvl,dec,atk); return g; };
   const clap=(f,tail)=>{ const g=dGain(L), bp=dFilt('bandpass',f,1.4,g); dNoise(t,t+tail*3+.1,bp);
-    g.gain.setValueAtTime(0,t); [0,.011,.022].forEach(d=>{ g.gain.setValueAtTime(1,t+d); g.gain.setTargetAtTime(.05,t+d+.001,.003); });
-    g.gain.setValueAtTime(.85,t+.033); g.gain.setTargetAtTime(0,t+.034,tail/4); };
+    g.gain.setValueAtTime(0,t); [0,.006,.012].forEach(d=>{ g.gain.setValueAtTime(1,t+d); g.gain.setTargetAtTime(.3,t+d+.001,.006); });      // tight bursts so the clap lands on the beat (15 Nov 2026; was 11 ms apart)
+    g.gain.setValueAtTime(.85,t+.018); g.gain.setTargetAtTime(0,t+.019,tail/4); };
   const hat=(dec,lvl,hp,bright)=>{ const g=dGain(L), h=dFilt('highpass',hp,.7,g), b=dFilt('bandpass',bright,.9,h); dMetal(t,t+dec*3+.05,b); dEnv(g,t,lvl*.35,dec);
     const n=dGain(L); dNoise(t,t+dec*3+.05,dFilt('highpass',hp+1500,.7,n)); dEnv(n,t,lvl*.12,dec*.8); };
   switch(name){
@@ -2163,7 +2163,7 @@ const dvKick=(fMax,fMid,s1,fEnd,s2,dec,click,drive,lvl)=>dvV({level:lvl||1,drive
   click:click?{pulse:click*.5,phz:fMax*4,ptau:.001,tick:drive?click*.6:0,ttau:.003}:null});
 const dvT=(f0,f1,sw,dec,lvl,w,hpf)=>({w:w||'sine',p:[f0,f1,sw,0,0],lvl,atk:.001,tau:dec/4,hpf:hpf||0});
 const dvN=(type,f,q,dec,lvl,atk)=>type==='highpass'?{hpf:f,f2:'off',f2hz:0,f2q:.7,lvl,atk:atk||.001,tau:dec/4}:{hpf:0,f2:type,f2hz:f,f2q:q,lvl,atk:atk||.001,tau:dec/4};
-const dvClap=(f,tail)=>({hpf:0,f2:'bandpass',f2hz:f,f2q:1.4,lvl:1,atk:.001,tau:tail/4,burst:{n:3,sp:.011,tau:.003,floor:.05,tail:.85}});
+const dvClap=(f,tail)=>({hpf:0,f2:'bandpass',f2hz:f,f2q:1.4,lvl:1,atk:.001,tau:tail/4,burst:{n:3,sp:.006,tau:.006,floor:.3,tail:.85}});   // 15 Nov 2026: bursts 6 ms apart, each rings a bit longer (was 11 ms / tau 3 ms / floor .05: the body landed 35-45 ms after the beat, so claps dragged behind the kick)
 const dvHat=(dec,lvl,hp,bright)=>({metal:{set:'808',mult:1,bpf:bright,bq:.9,hpf:hp,lvl:lvl*.35,atk:.001,tau:dec/4},noise:[{hpf:hp+1500,f2:'off',f2hz:0,f2q:.7,lvl:lvl*.12,atk:.001,tau:dec*.8/4}]});
 const DRUM_VOICE={
   '808 Kick (voice)':        dvKick(72,52,.012,49,.09,1.1,.12),
@@ -2478,8 +2478,8 @@ function drumViewRender(){
     vk(k,'DECAY',Y,part,null,{lo:.005,hi:4,log:1,fmt:fT,dflt:.2,get:P=>P.tau*6.9,set:(P,x)=>{ P.tau=x/6.9; }});
     vk(k,'LEVEL',Y,part,'lvl',{lo:0,hi:1.5,fmt:fPct,dflt:0}); }
   { const row=dvEl('div','dosc'+(v.noise[0]&&v.noise[0].burst?'':' off'),'<div class="tag">CLAP</div>',nw), k=dvEl('div','dks',null,row), part=(V,mk)=>V.noise[0]||(mk?(V.noise[0]=nNew()):null);
-    vk(k,'BURSTS',Y,part,null,{lo:1,hi:6,fmt:x=>Math.round(x)+'',dflt:1,get:P=>P.burst?P.burst.n:1,set:(P,x)=>{ const n=Math.round(x); if(n<=1)P.burst=null; else { if(!P.burst){ P.burst={n,sp:.011,tau:.003,floor:.05,tail:.85}; dvw.created=true; } P.burst.n=n; } }});
-    vk(k,'SPACING',Y,part,null,{lo:.003,hi:.04,log:1,fmt:fT,dflt:.011,get:P=>P.burst?P.burst.sp:.011,set:(P,x)=>{ if(P.burst)P.burst.sp=x; }}); }
+    vk(k,'BURSTS',Y,part,null,{lo:1,hi:6,fmt:x=>Math.round(x)+'',dflt:1,get:P=>P.burst?P.burst.n:1,set:(P,x)=>{ const n=Math.round(x); if(n<=1)P.burst=null; else { if(!P.burst){ P.burst={n,sp:.006,tau:.006,floor:.3,tail:.85}; dvw.created=true; } P.burst.n=n; } }});
+    vk(k,'SPACING',Y,part,null,{lo:.003,hi:.04,log:1,fmt:fT,dflt:.006,get:P=>P.burst?P.burst.sp:.006,set:(P,x)=>{ if(P.burst)P.burst.sp=x; }}); }
   // METAL: the 808's six squares or the cowbell pair
   const mNew=()=>({set:'808',mult:1,bpf:10000,bq:.9,hpf:7000,lvl:.3,atk:.001,tau:.05});
   const ms=dvPanel(r2,'METAL','var(--re)',!v.metal), mr=dvEl('div','dosc',null,ms);
@@ -3495,7 +3495,7 @@ const np=document.getElementById('nowPlaying');
 function trigger(id,midi,el){
   noteVel=100;
   const notes=getNotes(midi), scale=.55/Math.sqrt(notes.length), now=ctx.currentTime+.005, from=lastChord;
-  active[id]={el,midi,vs:notes.map((m,idx)=>makeVoice(m,now+idx*P.strum/1000,scale,idx===0,from?from[Math.min(idx,from.length-1)]:null))};
+  active[id]={el,midi,vs:notes.map((m,idx)=>makeVoice(m,now+idx*(drumVoice?0:P.strum)/1000,scale,idx===0,from?from[Math.min(idx,from.length-1)]:null))};
   lastChord=notes;
   el&&el.classList.add('act');
   np.textContent=chordName(notes);
@@ -4656,7 +4656,7 @@ async function packRun(){
       const t=ctx.currentTime+.08, S=Math.round(t*sr);
       rec.chunks=[]; rec.collect=true; rec.tap.port.postMessage(true);
       let ns=[m]; if(chords){ const was=P.chordOn; P.chordOn=true; try{ ns=getNotes(m); }finally{ P.chordOn=was; } }      // a chord: the same one the keyboard would play from this key
-      const sc=.55/Math.sqrt(ns.length); ns.forEach((mm,k)=>makeVoice(mm,t+k*P.strum/1000,sc,k===0,null,0,t+len,null));
+      const sc=.55/Math.sqrt(ns.length); ns.forEach((mm,k)=>makeVoice(mm,t+k*(drumVoice?0:P.strum)/1000,sc,k===0,null,0,t+len,null));
       let quiet=0; for(;;){ await packWait(30); const now=ctx.currentTime; if(pack.cancel)break; if(now>t+len+.25){ quiet=packQuiet()?quiet+1:0; if(quiet>=6||now>t+len+TAIL)break; } }
       const E=Math.round(ctx.currentTime*sr); await packWait(60);
       rec.collect=false; rec.tap.port.postMessage(false);
@@ -5017,7 +5017,8 @@ function seqVoices(t,d,accent,gateAt,fixed){
   const notes=fixed?fixed.map(m=>m+12*seq.oct):getNotes(seqMidi(d)), col=stepColour(accent?1.2:.8);
   noteVel=accent?118:100;
   const scale=.55/Math.sqrt(notes.length)*col.amp;
-  notes.forEach((m,idx)=>makeVoice(m,t+idx*P.strum/1000,scale,idx===0,null,col.oct,gateAt,null));
+  const strum=drumVoice?0:P.strum/1000;      // drums never strum: a kick + clap step hits together (Strum from an earlier patch used to push the clap late)
+  notes.forEach((m,idx)=>makeVoice(m,t+idx*strum,scale,idx===0,null,col.oct,gateAt,null));
   np.textContent=chordName(notes);
 }
 function seqFire(t,i,stepDur){

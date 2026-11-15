@@ -20,6 +20,7 @@ Every Claude session starts with no memory of earlier sessions. This file and HA
 - **MIDI:** input with device/channel pickers, CC learn/map, clock sync, controller templates (Akai MPK/MPC, Arturia, Novation, Korg, M-Audio, NI, Alesis, Nektar, M-VAVE, Vestax VCI-400) with lights/hellos, quick auto-map.
 - **Hardware views:** Juno view + Send to Juno 106 (SysEx, untested on hardware), DeepMind view (NRPN).
 - **Background audio:** hidden audio stream + Media Session (lock-screen controls) + 1.5 s scheduling while hidden (`bgKeepAlive`, `LOOK`); untested on a real iPhone.
+- **Drums:** kits, Voice / sample / "(synth)" drums, Drum view + Kit view editors; **claps tightened 15 Nov** (bursts 6 ms apart so they land on the beat: `dvClap`, `clap()`, `dClap`); **drums never strum** (Strum ignored while a drum/kit is selected).
 - **Phone drum/kit view** has room: knobs hidden + shorter keys while `body.dv`/`body.kv` (15 Nov).
 - **Layouts:** Full view, Simple view, phone layout (pinned sequencer; shrinks/grows where the full bar's bottom meets the small bar's, `compHs`, 15 Nov), PWA, full screen **Phone / Simple view show the logo with the colour stripe beside the Demo menu** (`.pbrand`); Instagram link `#igLink`.
 - **Backup/sync:** one JSON bundle (patches + pattern + MIDI map); Mac app syncs via iCloud Drive folder.
