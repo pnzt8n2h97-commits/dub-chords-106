@@ -2,10 +2,29 @@
 
 Single-file Web Audio synth (`index.html`, no dependencies). Juno-106-style panel, dub-techno chord engine, arpeggiator + smart groove maker. This file is the **sound reference**: any port (Electron/Tauri standalone, JUCE/Faust AU) should be A/B'd against it.
 
-## Goal for the next session
-1. Wrap the page as a standalone Mac/Windows app (Electron or Tauri), offline.
-2. Add MIDI clock sync (follow a DAW's tempo + start/stop). Desktop Chrome/Electron only, since Safari/iPad has no Web MIDI.
-3. Later, optional: AU/VST3 plugin (JUCE C++ or Faust), which means rewriting the DSP. Needs macOS to build/test.
+## START HERE: where everything stands (updated 15 Nov 2026)
+Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated section first). Older sections below are history.
+
+| Thing | State | Has the latest sound/features? |
+|---|---|---|
+| **Web app** (`index.html`, source of truth) | Live on **dub-chords.vercel.app** and **dub-chords-106.vercel.app** at `af635e9` (15 Nov). Later commits are notes only. | Yes |
+| **GitHub** `main` | Everything committed and pushed. No side branch holds unmerged work (`version/*`, `backup/*` are old snapshots from 8-12 Nov; keep them). | Yes |
+| **Mac app** (`desktop/`, Electron) | Exists, works. `npm run dist` (this Mac's chip) or `npm run dist:universal` (Apple Silicon + Intel, set up 14 Nov, never built yet). | **No** until rebuilt (`npm run sync` then build) |
+| **Linux app** (`desktop/`, same Electron code) | `npm run dist:linux` -> one `.AppImage` file (x86_64), double-click to run, backups in `~/Documents/Dub Chords`. Tested under Xvfb 14 Nov. Not made: ARM64, .deb, Ableton Link bridge, auto-update. | **No** until rebuilt |
+| **AU/VST plugin** | **Mac only.** Separate local repo on the owner's Mac, **not on GitHub**, so cloud sessions cannot see or build it. auval PASS. | **No**: still 64 steps; no o1s/o2s/o3s, poly-mod, new reverb IR, Shimmer/Lush, looper stretch, 15 Nov changes |
+| **Linux plugin** (VST3/LV2/CLAP) | **Does not exist, never planned.** See IDEAS.md "Apps and plugin". | - |
+| **Windows app** | Not built (Electron could do it with an electron-builder target). | - |
+
+**Tested by measurement only (headless Chromium), never by ear or on a real iPhone:** Tape delay (stronger tuning), looper time stretch, 10 Poly-Mod presets, new reverb, Shimmer/Lush, Classic Pads, background audio on iPhone, sequencer playback past step 64.
+
+**Waiting on the owner:** listen to the list above; enable Web Analytics in both Vercel projects; buy dubchords106.com; decide the phone layout for the REC | LOOP bar and FX displays; push the plugin repo to GitHub if cloud sessions should work on it.
+
+**How to deploy:** see "Deploying the web app" below (push `main` -> `dub-chords` auto-deploys; deploy `dub-chords-106` from GitHub). Notes-only changes (.md) need no deploy; Vercel never publishes them.
+
+### Original goals (6 Nov), for history
+1. Standalone app: done (Mac app, then Linux app).
+2. MIDI clock sync: done (`clockMsg`/`clockTick`; Ableton Link through `desktop/bridge/` on Mac).
+3. AU/VST3 plugin: done for Mac (local repo); behind the web app (see table).
 
 ## Signal flow
 per note: 3 oscillators (+ sub on chord root, + noise) -> per-voice 24 dB Juno-style VCF (AudioWorklet `juno-vcf`, TPT ladder, tanh input, self-oscillates; fallback = two chained biquads) -> amp ADSR -> synth bus -> global HPF -> double chorus (two BBD-style engines) -> bus -> stereo delay (Mono/Stereo/Ping-pong) + convolver reverb (generated IR) -> master -> compressor -> analyser -> out.
@@ -135,7 +154,7 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - Audio: Audio out panel -> BlackHole 2ch (works in the Mac app and Chrome via setSinkId); verified signal arrives, not yet tested into Logic / GarageBand / Ableton.
 - Notes / CC in: DAW MIDI track -> IAC Driver -> synth MIDI input. Tempo + Start/Stop in: DAW MIDI clock, or Ableton Link through `desktop/bridge/link_clock.py` (aalink -> virtual port "Dub Chords Link Clock"). The synth itself has no Link code. GarageBand sends neither clock nor Link.
 - No general MIDI note out yet (only VCI-400 / controller LEDs and Juno / DeepMind SysEx). Planned: output picker + channel, hook in `makeVoice`, timestamped sends, panic, block same port as input; optional clock out. Also planned: Sync source setting (Off / MIDI clock / Link), Link in the Mac app.
-- AU / VST3 plugin: not planned for now; it would be a C++ (JUCE) rewrite of the DSP.
+- AU / VST3 plugin: not planned for now; it would be a C++ (JUCE) rewrite of the DSP. (UPDATE: it was built later, Mac only, local repo; see START HERE.)
 
 ## Deploying the web app (2026-11-12)
 - UPDATE 2026-11-14: pushing to `main` now deploys `dub-chords` automatically (Git-linked). `dub-chords-106` does not auto-deploy; deploy it from GitHub (Vercel create_deployment with gitSource main). `vercel.json` copies only the 7 site files into `public/` and serves that, so HANDOFF.md, IDEAS.md and desktop/ are never published. Changes must land on `main`, not a side branch.
@@ -256,6 +275,7 @@ Playwright (python, headless Chromium) with analyser-based checks: pitch, bend, 
 - Not tested: by ear; MIDI clock from real hardware; the Mac app (needs a rebuild); loops longer than 1 bar in the app (the unit test covers 2 s of audio).
 
 ## Where things stand at the end of 2026-11-14
+- (OUT OF DATE: superseded by START HERE at the top. Everything later on 14 Nov and on 15 Nov is also committed and live, web code at `af635e9`.)
 - Live on both Vercel projects at commit 66fbe8e (web files): link previews + analytics script, Tape delay mode (second, stronger tuning), Tape Skank stab, looper time stretch. Later commits only change the .md files.
 - Everything from this day was checked by measurement in headless Chromium, nothing by ear. The owner's first report on Tape ("can't hear the difference on my phone") led to the stronger tuning; no report yet on that or on the time stretch.
 - Open items, owner decisions and follow-ups are in IDEAS.md under "From the 14 November 2026 session". Start there next session.
@@ -313,7 +333,7 @@ Tested (headless Chromium): iPhone 13 and iPhone SE sizes, scrolled (compact bar
 - **Classic Pads:** 18 patches, level-matched (RMS 0.10-0.16 vs 0.12-0.15 for existing pads). By measurement, not by ear.
 - **Background audio:** see CLAUDE.md. Headless test only.
 - **Visual upgrade:** CSS block at the end of the style sheet (brushed panel, wood side panels, buttons, glass meters).
-- **Not tested on:** a real iPhone, by ear. Not deployed; not committed.
+- **Not tested on:** a real iPhone, by ear. (Committed as `1cdf3a4`, merged in `af635e9`, live on both Vercel projects since 15 Nov ~05:20.)
 
 ## 15 Nov 2026 phone drum view fix
 - `.phone body.dv/.kv` hides `.seq.compact .fun`, shortens `.keys` (84-110 px), hides `.phoneOct`. Before this the Drum/Kit editor was cramped, not missing. Tested: iPhone 13 emulation (DRUM VIEW macros visible; KIT VIEW editor 542 px tall; Simple view OK), no JS errors. Not tested on a real iPhone.

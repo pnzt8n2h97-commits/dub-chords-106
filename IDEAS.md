@@ -89,3 +89,10 @@ Built and live: sequencer 256 steps, chord labels (flats + slash chords), House 
 ### Ideas
 - Draggable handles on the reverb / delay displays (drag the tail to change Size, drag echoes to change Feedback).
 - Phone layout for the merged REC / LOOP bar (see the earlier looper note).
+
+## Apps and plugin (state 15 Nov 2026)
+- **Linux plugin: not built, never planned.** The only plugin is the Mac AU/VST (local repo on the owner's Mac, not on GitHub). If it's a JUCE/CMake project it can likely build on Linux as VST3 (and LV2/CLAP with extra setup) for Bitwig / Reaper / Ardour; needs the repo pushed to GitHub (or a Linux machine) to check. Would also need the catch-up below first.
+- **Plugin catch-up** (everything the web app has that the plugin doesn't): 256 steps, o1s/o2s/o3s, chord labels, poly-mod, new reverb IR (14 and 15 Nov versions), Shimmer/Lush, looper time stretch, count-in/click, Classic Pads, Reel demos.
+- **Linux app extras not made:** ARM64 build, .deb, Ableton Link bridge for Linux, auto-update.
+- **Windows app:** not built (electron-builder `--win` target would do it).
+- **Rebuild Mac + Linux apps** to get every change since 14 Nov (they bundle their own copy of index.html).
