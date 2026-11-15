@@ -22,7 +22,8 @@ Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated sec
 **Next session, in this order (agreed 15 Nov 2026, owner moving to the terminal on the Mac):**
 1. Owner checks on iPhone: claps sit on the loop after tempo changes (fully close/reopen the app; re-record loops made 15 Nov ~11-12 UTC); phone scroll feels right.
 2. Small fixes suggested, not built: (a) demo load freezes the page ~0.3 s while `makeIR` rebuilds the reverb even when its settings didn't change - skip the rebuild when Size/Damp/Pre are unchanged; (b) `seqTick` silently drops a step if the timer is late by more than LOOK (0.12 s) - play it late instead of skipping.
-3. Plugins: Mac AU/VST3 stays on the Mac (see IDEAS.md "Apps and plugin"); owner pushes the Mac plugin copy, then Linux + Windows VST3.
+3. Hardware (owner keen, 15 Nov): M-VAVE FM-1 "Dub Chords" firmware and Akai MPC plugin / .xpm export - see IDEAS.md "Hardware platforms" (FM-1 screen mock-up approved as the starting design: docs/fm1-mockup.png). Needs: owner buys an FM-1; the shared C++ engine from the Mac plugin.
+3b. Plugins: Mac AU/VST3 stays on the Mac (see IDEAS.md "Apps and plugin"); owner pushes the Mac plugin copy, then Linux + Windows VST3.
 4. Owner listening session for the measured-only sounds (list above).
 **Tests:** `tests/` (README there): smoke, loop vs tempo, phone scroll, drums no strum, clap render. Run before deploying timing / looper / phone / drum changes.
 
