@@ -2319,8 +2319,10 @@ const DRUM_PATCH={
   '909 Clap Short (synth)':dClap(900,4400,1.2,.11,3.9),
   '909 Clap Long (synth)':dClap(900,4400,1.2,.45,3.9)
 };
-DRUMS.push(...Object.keys(DRUM_PATCH));
-DRUMS.forEach(n=>{ const o=document.createElement('option'); o.textContent=n; drumSel.appendChild(o); });
+// Drum list order (16 Nov, owner): the "106 engine" drums first (the synth's own voice; internally still named "... (synth)" so saved sessions, demos, share links and backups keep loading: only the label changes),
+// then the Voice drums, rides, samples, kits and My kits (below), and the OLD FIXED drums (no Drum view, not editable) at the very bottom.
+const dispDrum=n=>n.replace(/\(synth\)$/,'(106 engine)');
+{ const g=document.createElement('optgroup'); g.label='106 engine drums (the synth itself, editable)'; Object.keys(DRUM_PATCH).forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=dispDrum(n); g.appendChild(o); }); drumSel.appendChild(g); }
 let drumPatch=null, drumPatchName=null, drumBurst=null, drumMacOn=false;
 function drumBus(){ if(!nodes.drum){ nodes.drum=ctx.createGain(); nodes.drum.gain.value=1; nodes.drum.connect(nodes.synth); } return nodes.drum; }
 function dEnv(g,t,peak,dec,atk){ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+(atk||.001)); g.gain.setTargetAtTime(0,t+(atk||.001),dec/4); }
@@ -2593,6 +2595,7 @@ function kitHit(kit,midi,t,vel){
 // the Voice drums, the cymbal samples and the kits: their own groups at the END of the drum list (old drums and "(synth)" drums untouched)
 [['Voice',Object.keys(DRUM_VOICE).filter(n=>!DRUM_SAMPLE_PRESETS[n]&&!DRUM_RIDE_PRESETS[n])],['Rides (voice)',Object.keys(DRUM_RIDE_PRESETS)],['Cymbal & hat samples',Object.keys(DRUM_SAMPLE_PRESETS)],['Kits (each key a drum)',Object.keys(DRUM_KITS).filter(n=>!userKits[n])],['My kits',Object.keys(userKits)]].forEach(([lb,names])=>{
   const g=document.createElement('optgroup'); g.label=lb; if(lb==='My kits')g.id='myKitsGrp'; names.forEach(n=>{ const o=document.createElement('option'); o.textContent=n; g.appendChild(o); }); drumSel.appendChild(g); });
+{ const g=document.createElement('optgroup'); g.label='Old fixed drums (no Drum view, not editable)'; DRUMS.forEach(n=>{ const o=document.createElement('option'); o.textContent=n; g.appendChild(o); }); drumSel.appendChild(g); }      // the bottom of the list
 
 // ---------- DRUM VIEW + KIT VIEW (two buttons in the Drums tab, like JUNO VIEW / DEEPMIND VIEW) ----------
 // DRUM VIEW shapes one Voice drum: 6 macros on top (Tune, Decay, Tone, Snap, Drive, Level: the only ones the plugin will expose to the DAW), then the
@@ -2695,9 +2698,9 @@ function drumViewRender(){
   if(pad){ const bk=dvEl('button','db nl','◀ BACK TO KIT',top); bk.onclick=()=>{ dvw.sel=pad.slot; dvMode('kit'); }; }
   const off=dvEl('button','db on','DRUM VIEW',top); off.onclick=()=>dvMode(null);
   dvMacros(drumRow,'MACROS · WHOLE DRUM · AUTOMATABLE IN THE DAW (PLUGIN)');
-  if(!T&&drumPatch&&drumPatch.sweep>0){ const sp=dvPanel(drumRow,'PITCH START · THIS "(SYNTH)" DRUM','var(--or)'), k=dvEl('div','dks',null,sp), nm=drumPatchName, def=drumPatch.sweep;
+  if(!T&&drumPatch&&drumPatch.sweep>0){ const sp=dvPanel(drumRow,'PITCH START · THIS "(106 ENGINE)" DRUM','var(--or)'), k=dvEl('div','dks',null,sp), nm=drumPatchName, def=drumPatch.sweep;
     dvKnob(k,'SWEEP','#e8672a',62,{lo:0,hi:24,fmt:x=>'+'+x.toFixed(1)+' st',def,get:()=>sdSweep[nm]==null?def:sdSweep[nm],set:x=>{ sdSweep[nm]=Math.abs(x-def)<.05?undefined:+x.toFixed(2); if(sdSweep[nm]===undefined)delete sdSweep[nm]; },after:()=>{ dvJput(SD_KEY,sdSweep); dvAudition(); }}); }
-  if(!T){ dvEl('div','dnote',''+(drumPatch?'This is a "(synth)" drum: the six macros above work on it. Its details are the synth\'s own knobs (oscillators, filter, envelopes, HPF, glide): close DRUM VIEW to see them. Pick a Voice drum above for the Tone / Noise / Metal / Click panels.':'The drum picked in the Drums tab is not a Voice drum (an old fixed drum), so it has no Drum view. Pick a Voice drum above or in the Drums list; picking a kit? use KIT VIEW.')+'',drumRow); return; }
+  if(!T){ dvEl('div','dnote',''+(drumPatch?'This is a "(106 engine)" drum (the synth itself): the six macros above work on it. Its details are the synth\'s own knobs (oscillators, filter, envelopes, HPF, glide): close DRUM VIEW to see them. Pick a Voice drum above for the Tone / Noise / Metal / Click panels.':'The drum picked in the Drums tab is not a Voice drum (an old fixed drum), so it has no Drum view. Pick a Voice drum above or in the Drums list; picking a kit? use KIT VIEW.')+'',drumRow); return; }
   const v=T.v, r1=dvEl('div','drow2',null,drumRow), r2=dvEl('div','drow2',null,drumRow), O='#e8672a', Y='#f2b632', R='#d6372f', B='#2f7fc1', G='#9aa0a6';
   // TONE: up to 3 oscillators
   const ts=dvPanel(r1,'TONE','var(--or)',!v.tone.length), tw=dvEl('div',null,null,ts);
