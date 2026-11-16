@@ -16,6 +16,12 @@ const {chromium,devices}=require('playwright');
    const ig=await p.evaluate(()=>{ const a=document.getElementById('igLink'), r=a.getBoundingClientRect(), af=getComputedStyle(a,'::after'), s=document.getElementById('seq').getBoundingClientRect();
      return {vis:!!a.offsetParent&&r.width>0, inSeq:r.top>=s.top&&r.bottom<=s.bottom, href:a.href, tapW:r.width-2*parseFloat(af.left), tapH:r.height-2*parseFloat(af.top), right:r.right<=innerWidth}; });
    out[n+' instagram']=ig; ok(n+' instagramVisible',ig.vis&&ig.inSeq&&ig.right&&ig.href==='https://www.instagram.com/dubchords106/'&&ig.tapW>=44&&ig.tapH>=44);      // 16 Nov fix: always visible, no bar opened
+   if(n==='iPhone 13'){ const pm=await p.evaluate(async()=>{      // every synth section is in a phone card (Poly-mod was missing until 16 Nov) and its controls work
+       const orphans=[...document.querySelectorAll('#grid .sec, .grp .sec')].filter(sc=>!(sc.dataset.t||'').startsWith('J ')&&!sc.closest('.grp')).map(sc=>(sc.querySelector('h2')||{}).textContent);
+       const sec=[...document.querySelectorAll('.grp .sec')].find(sc=>/^poly-mod/i.test(((sc.querySelector('h2')||{}).textContent||'').trim())); const sel=sec&&sec.querySelector('select');
+       let set=false; if(sel){ const v=[...sel.options].map(o=>o.value).find(v=>v!==sel.value); sel.value=v; sel.dispatchEvent(new Event('change',{bubbles:true})); set=P.pmDest===v; }
+       return {orphans,inCard:!!sec&&/oscillators/i.test(sec.closest('.grp').querySelector('.gh').textContent),set}; });
+     out.polymod=pm; ok('polyModOnPhone',!pm.orphans.length&&pm.inCard&&pm.set); }
    ok(n+' clipInDrawer',!(await vis(p,'#clipBtn'))&&!(await vis(p,'#seqRate')));
    if(n!=='iPhone SE')ok(n+' keysOnFirstScreen',st.seqBottom<=st.keyTop+2);      // the piano keys are fully visible under the knobs (on iPhone 13 the OCT -/+ strip above them is covered); SE 1st gen (320x568): the knobs still cover the top of the keys (known)
    if(n!=='iPhone 15 Pro Max'){      // SCOPE: open by default, draws a real waveform while a demo plays, no drawing while folded or while the page is hidden

@@ -1563,7 +1563,8 @@ function phoneLayout(on){      // the phone layout's folded cards; built once, t
   if(!on){ phoneHome.forEach((mk,sc)=>mk.parentNode.insertBefore(sc,mk)); return; }
   if(phoneBuilt){ phoneCards.forEach(([body,secs])=>secs.forEach(sc=>body.appendChild(sc))); return; }
   phoneBuilt=true;
-  const GROUPS=[['Oscillators',['lfo','pwm','dco 1','dco 2','dco 3','sub']],['Filter & envelopes',['hpf','vcf','filter env','vca env']],
+  const GROUPS=[['Oscillators',['lfo','pwm','dco 1','dco 2','dco 3','sub','poly-mod']],      // poly-mod (14 Nov) was in no card, so the phone never showed it (fixed 16 Nov)
+    ['Filter & envelopes',['hpf','vcf','filter env','vca env']],
     ['Effects',['chorus','dub delay','reverb','flanger','sidechain']],['Arp / groove',['arp']],['Performance',['voice','tune','bender','mod wheel','out','midi','audio out']]];
   const secs=[...document.querySelectorAll('#grid .sec')], cards=[];
   GROUPS.forEach(([title,keys])=>{
