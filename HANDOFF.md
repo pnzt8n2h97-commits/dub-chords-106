@@ -21,6 +21,7 @@ Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated sec
 | **Mac app** (`desktop/`, Electron) | Exists, works. `npm run dist` (this Mac's chip) or `npm run dist:universal` (Apple Silicon + Intel, set up 14 Nov, never built yet). | **No** until rebuilt (`npm run sync` then build) |
 | **Linux app** (`desktop/`, same Electron code) | `npm run dist:linux` -> one `.AppImage` file (x86_64), double-click to run, backups in `~/Documents/Dub Chords`. Tested under Xvfb 14 Nov. Not made: ARM64, .deb, Ableton Link bridge, auto-update. | **No** until rebuilt |
 | **AU/VST plugin** | **Mac only.** Working copy on the owner's Mac (`~/Desktop/dub-chords-plugin`). GitHub repo **`pnzt8n2h97-commits/dub-chords-106-plugin`** exists (private) but was last pushed 12 Nov, so it is behind the Mac copy (e.g. d40a946 from 13 Nov not pushed). auval PASS. | **No**: still 64 steps; no o1s/o2s/o3s, poly-mod, new reverb IR, Shimmer/Lush, looper stretch, 15 Nov changes |
+| **Windows VST3 plugin** | **Exists** (found 16 Nov in the plugin repo's own notes): `.github/workflows/windows.yml` builds it with WebView2 static + the C++ runtime built in, runs pluginval (passes), null-param crash fixed 12 Nov (fc935b5); not yet confirmed working on the friend's PC. Same feature gap as the Mac plugin. | No |
 | **Linux plugin** (VST3/LV2/CLAP) | **Does not exist, never planned.** See IDEAS.md "Apps and plugin". | - |
 | **Windows app** | Not built (Electron could do it with an electron-builder target). | - |
 
