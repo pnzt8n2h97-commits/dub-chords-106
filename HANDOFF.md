@@ -3,6 +3,8 @@
 Single-file Web Audio synth (`index.html`, no dependencies). Juno-106-style panel, dub-techno chord engine, arpeggiator + smart groove maker. This file is the **sound reference**: any port (Electron/Tauri standalone, JUCE/Faust AU) should be A/B'd against it.
 
 ## START HERE: where everything stands (updated 16 Nov 2026, folding checkpoint)
+
+**FIRST THING EVERY NEW CHAT, until done: remind the owner to BUY THE DOMAIN dubchords106.com** (owner asked for the reminder 16 Nov; card already added; steps and what the owner must send are in the section "Domain + analytics status" at the bottom: Proton alias email, company name, contact name, phone +country, business / PO-box address). Also deploy the reverb styles + drum list (section "DEPLOY BLOCKED").
 Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated section first). Older sections below are history.
 
 | Thing | State | Has the latest sound/features? |
@@ -778,3 +780,9 @@ Owner: "remember the drum patterns we made for people to have fun? Upgrade them 
 - Owner said "deploy the reverb stuff and the drum stuff". `create_deployment` for dub-chords-106 at 6309f62 failed: **402 payment_required, `api-deployments-free-per-day` ("more than 100"), retryAfter 86400 s**. `dub-chords` did not auto-build 6309f62 either. Both sites still run 941b865. No `vercel` CLI / token in the cloud session. Nothing was changed on the account.
 - Probable cause: every push to a `claude/*` branch makes a Vercel PREVIEW deployment, and previews count towards the 100 per day. Pushing branches less often (or turning off preview builds for non-main branches in the Vercel project's Git settings, owner's call) avoids it.
 - Tomorrow (after the limit resets, ~24 h after 16 Nov ~19:30 UTC): check `main` is 6309f62 or newer + tests green, then `create_deployment` for dub-chords-106 (gitSource github main, that sha, target production, forceNew 1) AND for dub-chords (it only auto-deploys on a NEW push; none happened), check both READY, update the START HERE row.
+
+
+## Fix so the Vercel daily limit cannot happen again (16 Nov 2026, owner: "fix this so it never happens again")
+- Cause: the free plan allows 100 deployments a day, and `dub-chords` (connected to GitHub) built a PREVIEW for every push to a `claude/*` branch, plus production builds, plus our manual `create_deployment` calls.
+- Fix applied (Vercel API `update_project`, `previewDeploymentsDisabled: true` on `dub-chords`, prj_GecQFhq4CorIQAix9HyJeia14Jmj): branch pushes no longer build previews; pushes to `main` still deploy production. Domains of the project checked intact afterwards. `dub-chords-106` is deployed only by hand from `main` (it showed no preview builds), so it needed no change.
+- Rules to stay under the limit: push to `main` only when something should go live; deploy `dub-chords-106` once per release; never redeploy "to check"; if a 402 `api-deployments-free-per-day` appears again, stop and tell the owner (retryAfter 86400 s).
