@@ -1054,7 +1054,8 @@ const SECTIONS = [
     {k:'fc',label:'Freq',min:40,max:16000,log:true,v:380,fmt:v=>Math.round(v)+'Hz',on:()=>updCut()},
     {k:'fq',label:'Res',min:.1,max:20,step:.1,v:4,fmt:v=>v.toFixed(1),on:()=>updRes()},
     {k:'fkey',label:'Kybd',min:0,max:1,step:.01,v:.4},
-    {k:'famt',label:'Env',min:-6,max:6,step:.1,v:3,fmt:v=>(v>0?'+':'')+v.toFixed(1)+'oct'}]],
+    {k:'famt',label:'Env',min:-6,max:6,step:.1,v:3,fmt:v=>(v>0?'+':'')+v.toFixed(1)+'oct'},
+    {k:'fDrum',label:'Drums',t:'sel',opts:['Off','On'],v:'Off',on:()=>updDrumFilter()}]],
   ['Filter env','e',[
     {k:'fA',label:'A',min:.001,max:3,step:.001,v:.003,fmt:v=>v.toFixed(3)+'s'},
     {k:'fD',label:'D',min:.01,max:4,step:.01,v:.55,fmt:v=>v.toFixed(2)+'s'},
@@ -1738,7 +1739,7 @@ const OPTMAP={}, RANGE={}, ALIAS={};
 [...TOPDEFS,...SECTIONS.flatMap(sec=>sec[2]),...ARPDEFS].filter(d=>d.k).forEach(d=>{ if(d.opts)OPTMAP[d.k]=d.opts; if(d.alias)ALIAS[d.k]=d.alias; if(d.min!==undefined)RANGE[d.k]=[d.min,d.max]; });
 [1,2,3].forEach(i=>RANGE['o'+i+'s']=[-24,24]);
 // performance settings that patches/presets never overwrite
-const PERF=['vmode','porta','tune','bendDco','bendVcf','modVib','modVcf','bpm','flMode','flSync','flRate','flDepth','flFb','flMix','flPos','scOn','scPat','scTarget','scDepth','scAtk','scRel',...ARPDEFS.map(d=>d.k)];   // tempo + arp settings too
+const PERF=['fDrum','vmode','porta','tune','bendDco','bendVcf','modVib','modVcf','bpm','flMode','flSync','flRate','flDepth','flFb','flMix','flPos','scOn','scPat','scTarget','scDepth','scAtk','scRel',...ARPDEFS.map(d=>d.k)];   // tempo + arp settings too
 const withoutKeys=(o,ks)=>{const c=Object.assign({},o);ks.forEach(k=>delete c[k]);return c};
 
 function applyParamsRaw(set){
@@ -2347,7 +2348,11 @@ const DRUM_PATCH={
 const dispDrum=n=>n.replace(/\(synth\)$/,'(106 engine)');
 { const g=document.createElement('optgroup'); g.label='106 engine drums (the synth itself, editable)'; Object.keys(DRUM_PATCH).forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=dispDrum(n); g.appendChild(o); }); drumSel.appendChild(g); }
 let drumPatch=null, drumPatchName=null, drumBurst=null, drumMacOn=false;
-function drumBus(){ if(!nodes.drum){ nodes.drum=ctx.createGain(); nodes.drum.gain.value=1; nodes.drum.connect(nodes.synth); } return nodes.drum; }
+function drumBus(){ if(!nodes.drum){ nodes.drum=ctx.createGain(); nodes.drum.gain.value=1; nodes.drumF=ctx.createBiquadFilter(); nodes.drumF.type='lowpass'; nodes.drum.connect(nodes.drumF); nodes.drumF.connect(nodes.synth); updDrumFilter(); } return nodes.drum; }
+// FILTER DRUMS (Drums = On in the VCF group): the Freq and Res knobs also filter the old / Voice drums and kits (a low-pass on the drum bus). Off = wide open, nothing changes.
+// ((synth) drums are played by the synth voices, so they already follow the filter.) Res is scaled down for drums: the knob's top end would only whistle.
+function updDrumFilter(){ if(!ctx||!nodes.drumF)return; const on=P.fDrum==='On', t=ctx.currentTime;
+  nodes.drumF.frequency.setTargetAtTime(on?Math.min(P.fc,ctx.sampleRate*.45):ctx.sampleRate*.45,t,.015); nodes.drumF.Q.setTargetAtTime(on?Math.min(12,P.fq*.8):0,t,.015); }
 function dEnv(g,t,peak,dec,atk){ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+(atk||.001)); g.gain.setTargetAtTime(0,t+(atk||.001),dec/4); }
 function dOsc(type,f,t,end,dst){ const o=ctx.createOscillator(); o.type=type; o.frequency.setValueAtTime(f,t); o.connect(dst); o.start(t); o.stop(end); return o; }
 function dNoise(t,end,dst){ const s=ctx.createBufferSource(); s.buffer=nodes.noiseBuf; s.loop=true; s.connect(dst); s.start(t,Math.random()*1.5); s.stop(end); return s; }
@@ -3454,8 +3459,8 @@ function makeVCF(){
   }
   liveVCF.add(v); return v;
 }
-function updRes(){ if(ctx){ const k=resK(P.fq); liveVCF.forEach(v=>v.setRes(k)); } }
-function updCut(){ if(ctx&&nodes.fcBus)nodes.fcBus.offset.setTargetAtTime(1200*Math.log2(P.fc/VREF),ctx.currentTime,.015); }
+function updRes(){ if(ctx){ const k=resK(P.fq); liveVCF.forEach(v=>v.setRes(k)); updDrumFilter(); } }
+function updCut(){ if(ctx&&nodes.fcBus)nodes.fcBus.offset.setTargetAtTime(1200*Math.log2(P.fc/VREF),ctx.currentTime,.015); updDrumFilter(); }
 
 // ---------- FLANGER / PHASER (BPM aware) ----------
 // PHASER: six swept first-order all-pass stages per side with feedback, mixed with the dry sound: the smooth, watery dub swirl (the kind of sound
