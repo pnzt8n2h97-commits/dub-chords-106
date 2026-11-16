@@ -290,6 +290,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   #recProg i,#loopProg i{display:block;height:100%;width:0;background:var(--orange)}
   .recdl{flex:none;padding:9px 14px}
   .recdl:disabled{opacity:.35;cursor:default}
+  .fxwd{min-width:58px}.fxwd.dry{color:#7fd3ff;box-shadow:inset 0 0 0 2px #2c8fc0}      /* WET / DRY toggle next to WAV (REC and loop rows) */
   .packrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:-6px 0 12px;padding:8px 12px;background:#00000030;border:1px solid #00000050;border-radius:5px;font-size:12px;color:var(--dim)}
   .packrow label{display:flex;align-items:center;gap:6px}
   .lmix{display:flex;align-items:center;gap:8px;padding:2px 10px 2px 0;border-right:1px solid #00000050}
@@ -824,7 +825,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
     <select id="loopLen" class="m-loop recsel" title="How many bars the loop is. The first recording sets it; every layer after that matches it."><option value="1">1 bar</option><option value="2">2 bars</option><option value="4" selected>4 bars</option><option value="8">8 bars</option></select>
     <div class="recmid m-rec"><div id="recStatus">Press REC, then play. It starts on the next bar line after a count-in.</div><div id="recProg"><i></i></div></div>
     <div class="recmid m-loop"><div id="loopStatus">Press LOOP, then play. It records from the next bar line, then repeats; press + LAYER to add more.</div><div id="loopProg"><i></i></div></div>
-    <button id="recWav" class="m-rec recdl" disabled title="Download the audio loop">WAV</button>
+    <button id="recWav" class="m-rec recdl" disabled title="Download the audio loop">WAV</button><button id="recFx" class="m-rec recdl fxwd" title="WET: the WAV as you hear it. Tap for DRY: no chorus, flanger, delay or reverb (the .mid is the same either way)">WET</button>
     <button id="recMid" class="m-rec recdl" disabled title="Download the notes as a MIDI file">MIDI</button>
     <button id="packBtn" class="m-rec recdl" title="Make a sample pack of the sound you have now: one WAV per note (root note inside each file), plus an SFZ map, zipped. For MPC, Maschine, Kontakt auto-map, Sforzando and others.">PACK</button>
     <button id="loopPlay" class="m-loop recdl" disabled title="Stop or restart the loop">&#9632; STOP</button>
@@ -4349,7 +4350,9 @@ function setBpm(v){ setters.bpm(Math.round(clamp(v,BPM_MIN,BPM_MAX)*10)/10); upd
 const REC_LENS=[4,8,16,32], REC_LEN_KEY='dubChords106.recBars', REC_TAIL_MAX=12, REC_PPQ=480;   // rec.bars: the length of the take in progress (or the last one)
 const REC_SRC=`class RecTap extends AudioWorkletProcessor{
   constructor(){ super(); this.on=false; this.port.onmessage=e=>{ this.on=!!e.data; }; }
-  process(inputs){ const i=inputs[0]; if(this.on&&i&&i[0]){ const l=i[0].slice(), r=(i[1]||i[0]).slice(); this.port.postMessage({f:currentFrame,l,r},[l.buffer,r.buffer]); } return true; }
+  process(inputs){ const i=inputs[0], j=inputs[1]; if(this.on&&i&&i[0]){ const l=i[0].slice(), r=(i[1]||i[0]).slice(), m={f:currentFrame,l,r}, tr=[l.buffer,r.buffer];
+    if(j&&j[0]){ m.dl=j[0].slice(); m.dr=(j[1]||j[0]).slice(); tr.push(m.dl.buffer,m.dr.buffer); }      // input 2: the DRY tap (before chorus / flanger / delay / reverb), 16 Nov 2026
+    this.port.postMessage(m,tr); } return true; }
 }
 registerProcessor('rec-tap',RecTap);`;
 const rec={state:'idle',tap:null,collect:false,chunks:[],notes:[],pre:[],tempo:[],T0:0,Bt:0,E:0,timer:null,quiet:0,wav:null,mid:null,bpm0:120,bars:16,want:16};
@@ -4376,10 +4379,11 @@ async function ensureRecTap(){
   const load=url=>ctx.audioWorklet.addModule(url);
   let blobUrl=null; try{ blobUrl=URL.createObjectURL(new Blob([REC_SRC],{type:'application/javascript'})); }catch(e){}
   await (blobUrl?load(blobUrl):Promise.reject()).catch(()=>load('data:application/javascript;charset=utf-8,'+encodeURIComponent(REC_SRC)));
-  const n=new AudioWorkletNode(ctx,'rec-tap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
+  const n=new AudioWorkletNode(ctx,'rec-tap',{numberOfInputs:2,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
   n.port.onmessage=e=>{ if(rec.collect)rec.chunks.push(e.data); if(lp.collect)lp.chunks.push(e.data); };
   const mute=ctx.createGain(); mute.gain.value=0;           // keeps the tap in the graph; it makes no sound itself
   nodes.analyser.connect(n); n.connect(mute); mute.connect(ctx.destination);
+  nodes.hpf.connect(n,0,1);      // DRY: synth + drums after the HPF (and sidechain), before chorus, flanger, delay and reverb; recorded alongside every take
   return rec.tap=n;
 }
 // ---- COUNT-IN + CLICK: every recording (REC, LOOP, + LAYER, the sequencer's REC) starts after a full four-beat count-in, shown as a big 4-3-2-1-GO on the screen.
@@ -4445,7 +4449,7 @@ async function recStart(){
   const now=ctx.currentTime, bpm=P.bpm;
   if(beatAnchor==null)beatAnchor=now;
   const pl=cdPlan(); rec.Bt=pl.Bt; cdBegin(pl.T,bpm);      // the bar line after a full four-beat count-in, in the beat LED's own count
-  Object.assign(rec,{state:'armed',collect:false,chunks:[],notes:[],pre:[],tempo:[],wav:null,mid:null,quiet:0,bpm0:bpm,bars:rec.want});
+  Object.assign(rec,{state:'armed',collect:false,chunks:[],notes:[],pre:[],tempo:[],wav:null,mid:null,dry:null,wavDry:null,quiet:0,bpm0:bpm,bars:rec.want});
   recHook.onNote=null; rec.tap.port.postMessage(false);
   recUI(); recProg.style.width='0'; recSay('Count-in…  recording starts on the next bar line. Play now.');
   rec.timer=setInterval(recTick,25);
@@ -4481,10 +4485,19 @@ function recFinish(){
   const total=Math.min(Math.round((ctx.currentTime-rec.T0)*sr),Math.round((rec.E-rec.T0+REC_TAIL_MAX)*sr)); 
   const L=new Float32Array(Math.max(N,total)), R=new Float32Array(L.length);
   rec.chunks.forEach(c=>{ const off=c.f-S; for(let i=0;i<c.l.length;i++){ const j=off+i; if(j>=0&&j<L.length){ L[j]=c.l[i]; R[j]=c.r[i]; } } });
+  const hasDry=rec.chunks.some(c=>c.dl), dL=hasDry?new Float32Array(L.length):null, dR=hasDry?new Float32Array(L.length):null;
+  if(hasDry)rec.chunks.forEach(c=>{ if(!c.dl)return; const off=c.f-S; for(let i=0;i<c.dl.length;i++){ const j=off+i; if(j>=0&&j<dL.length){ dL[j]=c.dl[i]; dR[j]=c.dr[i]; } } });
   const oL=L.slice(0,N), oR=R.slice(0,N);
   // the tail rings into bar 1: a seamless loop. Only a real tail: if notes kept starting after the end (sequencer or drums still playing), that is the next bar
   // of music, and folding it in would play it on top of bar 1 (twice as loud); the take then simply ends on the bar line.
   if(lastNoteStart<rec.E-.005)for(let j=N;j<L.length&&j-N<N;j++){ oL[j-N]+=L[j]; oR[j-N]+=R[j]; }
+  rec.dry=null; rec.wavDry=null;
+  if(hasDry){      // the DRY copy: same bar line, same length, the same fold of what rings past the end (here only note releases), its own -1 dB normalising
+    const qL=dL.slice(0,N), qR=dR.slice(0,N);
+    if(lastNoteStart<rec.E-.005)for(let j=N;j<dL.length&&j-N<N;j++){ qL[j-N]+=dL[j]; qR[j-N]+=dR[j]; }
+    let dp=0; for(let i=0;i<N;i++)dp=Math.max(dp,Math.abs(qL[i]),Math.abs(qR[i]));
+    if(dp>1e-4){ const dg=Math.pow(10,-1/20)/dp; for(let i=0;i<N;i++){ qL[i]*=dg; qR[i]*=dg; } rec.dry={L:qL,R:qR,sr}; }
+  }
   let pk=0; for(let i=0;i<N;i++)pk=Math.max(pk,Math.abs(oL[i]),Math.abs(oR[i]));
   rec.chunks=[];
   if(pk<1e-4){ rec.state='idle'; recUI(); recProg.style.width='0'; recSay('Nothing was recorded. Play something while it records, and make sure the sound is on.'); return; }
@@ -4518,13 +4531,20 @@ function encodeMidi(){
   const hdr=[0x4D,0x54,0x68,0x64,0,0,0,6,0,0,0,1,REC_PPQ>>8,REC_PPQ&255], len=trk.length;
   return new Blob([new Uint8Array([...hdr,0x4D,0x54,0x72,0x6B,(len>>>24)&255,(len>>16)&255,(len>>8)&255,len&255,...trk])],{type:'audio/midi'});
 }
-function recDownload(blob,ext){
+function recDownload(blob,ext,tag){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-  a.download='dub-chords-'+Math.round(rec.bpm0)+'bpm-'+rec.bars+'bars.'+ext; document.body.appendChild(a); a.click();
+  a.download='dub-chords-'+Math.round(rec.bpm0)+'bpm-'+rec.bars+'bars'+(tag||'')+'.'+ext; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000);
 }
 recBtn.onclick=()=>{ if(lp.state!=='idle'){ recSay('The looper is recording. Wait for it, or press CANCEL there.'); recBtn.blur(); return; } if(pack.busy){ recSay('A sample pack is being made. Wait for it, or press CANCEL on the pack.'); recBtn.blur(); return; } if(rec.state==='idle')recStart(); else if(rec.state!=='tail')recCancel(); recBtn.blur(); };
-recWav.onclick=()=>{ if(rec.wav)recDownload(rec.wav,'wav'); recWav.blur(); };
+// WET / DRY (16 Nov 2026): one choice for the downloads, WET (as heard) by default each visit. DRY = the take from the dry tap. The loop row has the same button (fxDrySet keeps them in step).
+let fxDry=false;
+function fxDrySet(v){ fxDry=!!v; document.querySelectorAll('.fxwd').forEach(b=>{ b.textContent=fxDry?'DRY':'WET'; b.classList.toggle('dry',fxDry); b.setAttribute('aria-pressed',fxDry); }); }
+document.getElementById('recFx').onclick=function(){ fxDrySet(!fxDry); this.blur(); };
+recWav.onclick=()=>{
+  if(fxDry&&rec.dry){ if(!rec.wavDry)rec.wavDry=encodeWav24(rec.dry.L,rec.dry.R,rec.dry.sr); recDownload(rec.wavDry,'wav','-dry'); }
+  else if(rec.wav)recDownload(rec.wav,'wav');
+  recWav.blur(); };
 recMid.onclick=()=>{ if(rec.mid)recDownload(rec.mid,'mid'); recMid.blur(); };
 recUI();
 
