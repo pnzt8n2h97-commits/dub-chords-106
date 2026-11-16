@@ -39,3 +39,4 @@ Headless Chromium logs "The AudioContext encountered an error from the audio dev
 | `reverb-styles.js` | Reverb style menu: every style matches itself, Custom when moved, Off, shimmer cleared, delay / tempo untouched, menus in section / Juno / DeepMind / phone row; computer + iPhone 13 | `OK` |
 | `reverb-gate.js` | GATED reverb: Gate off renders bit-identical to the build without it (pass the old html as 2nd argument), Gate on cuts the tail at the hold time (offline render, seeded), no click, no runaway; gated styles in the menu, old patch / share link, the 80s demo; computer + iPhone 13 | `OK` |
 | `wide-layout.js` | WIDE layout on ultrawide / big screens: auto on at >= 2.1:1, off on 16:9, WIDE button flips + is remembered, Synth and Effects side by side, no overflow / errors; phone hidden | `OK` |
+| `effects-leak.js` | Effects stay inside the panel with SYNTH folded (Big view off + on, at load and after a resize / full screen) on MBP 14 / 16 / 13 + 1920 | `OK` |

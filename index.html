@@ -1719,7 +1719,9 @@ function mainFit(){
   if(PHONE||!de.classList.contains('jfold')||de.classList.contains('jline')){ fit(); return; }
   if(BIG){ fit(); return; }   // Big view: rows wrap at full size and the page scrolls (no zoom-out to fit the height)
   const gw=document.getElementById('grid').clientWidth;
-  rowA.style.width='max-content'; const natural=rowA.scrollWidth; rowA.style.width='';
+  // natural width = the widest row that is SHOWING (owner 16 Nov: with SYNTH folded rowA is display:none, its width read 0, the zoom jumped to 2x and the effects ran off the right edge)
+  const shown=rows.filter(r=>r.offsetParent!==null); if(!shown.length){ fit(); return; }
+  let natural=0; shown.forEach(r=>{ r.style.width='max-content'; natural=Math.max(natural,r.scrollWidth); r.style.width=''; });
   const set=z=>{ rows.forEach(r=>{ r.style.zoom=Math.abs(z-1)>.001?z.toFixed(3):''; r.style.width=((gw-2)/z)+'px'; }); rowB.style.justifyContent='space-between'; fit(); };
   const fits=z=>{ set(z); return de.scrollHeight<=innerHeight+1; };
   let hi=Math.max(.5,Math.min(2,(gw-2)/Math.max(1,natural))), lo=.5;
