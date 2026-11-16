@@ -29,5 +29,6 @@ Headless Chromium logs "The AudioContext encountered an error from the audio dev
 
 - `screens.js`: 7 screen sizes (13" laptop, 1440, 1920, iPad both ways, iPhone 13, iPhone 15 sideways) in both views: nothing off the side, Simple view never shrunk, readable effect labels.
 - `rack-knobs.js`: the Studio rack ring knobs drive the real controls; the delay mode switch.
+- `drum-demos.js`: every drum demo loads with Kit view / Drum view open, plays, no errors; kit demos carry slots A-D + SONG, chance, ratchets, Human; SONG switches only at a pattern's end; DRUM SOUNDS button; synth demo afterwards clears demo slots. Computer + iPhone 13. Good result: `OK`.
 | `rec-wetdry.js` | REC WET / DRY: 4-bar take of one chord with heavy delay + reverb; dry tail silent, wet rings, same length, file names | `OK` |
 | `loop-wetdry.js` | Loop WAV / STEMS WET / DRY: dry copy per new layer, old layer falls back to wet, tempo change, IndexedDB round trip with / without dry | `OK` |
