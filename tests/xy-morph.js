@@ -1,4 +1,4 @@
-// 16 Nov 2026: XY pad (filter cutoff / delay send / throw strip), RETURN, TILT (fake deviceorientation + iOS permission), patch MORPH; UNDO, SHARE, MIDI out and controller lights still work.
+// 16 Nov 2026 (axes swapped the same day: up / down = filter, left / right = send): XY pad (filter cutoff / delay send / throw strip), RETURN, TILT (fake deviceorientation + iOS permission), patch MORPH; UNDO, SHARE, MIDI out and controller lights still work.
 // node tests/xy-morph.js "$PWD/index.html"
 const {chromium}=require('playwright');
 (async()=>{
@@ -7,9 +7,11 @@ const {chromium}=require('playwright');
  await p.evaluate(()=>{const s=document.getElementById('start'); if(s)s.click();}); await p.waitForTimeout(800);
  const out={}, bad=[]; const ok=(n,c)=>{ out[n]=!!c; if(!c)bad.push(n); };
  await p.evaluate(()=>document.getElementById('xyBtn').click()); await p.waitForTimeout(200);
+ const dir=await p.evaluate(()=>{ const pad=document.getElementById('xyPad'), r=pad.getBoundingClientRect(), th=pad.querySelector('.xythrow').getBoundingClientRect(); const f0=P.fc, d0=P.dMix; setters.fc(16000); updCut(); setters.dMix(1); updDelay(); xyDraw(); const d=pad.querySelector('.xdot').getBoundingClientRect(); const o={dotLeftFrac:+((d.left+d.width/2-r.left)/r.width).toFixed(2), dotTopFrac:+((d.top+d.height/2-r.top)/r.height).toFixed(2), throwAtRight:Math.abs(th.right-r.right)<2&&th.height>r.height*.9}; setters.fc(f0); updCut(); setters.dMix(d0); updDelay(); return o; });
+ out.dir=dir; ok('openFilterTop', dir.dotTopFrac<=.02); ok('fullSendRight', dir.dotLeftFrac>=.86); ok('throwStripRight', dir.throwAtRight);
  ok('panelOpen', await p.evaluate(()=>xyEl.style.display==='block'&&!!document.getElementById('xyPad')));
  const box=await p.evaluate(()=>{ const r=document.getElementById('xyPad').getBoundingClientRect(); return {x:r.left,y:r.top,w:r.width,h:r.height}; });
- const at=(fx,fy)=>[box.x+fx*box.w, box.y+(1-fy)*box.h];
+ const at=(fx,fy)=>[box.x+fy*box.w, box.y+(1-fx)*box.h];      // value space (fx = cutoff, fy = send) -> pad; axes swapped 16 Nov: up = filter, right = send
  // drag to x .25, y .44 (= send .5)
  await p.mouse.move(...at(.5,.5)); await p.mouse.down(); await p.mouse.move(...at(.25,.44),{steps:5});
  const mid=await p.evaluate(()=>({fc:P.fc,dMix:P.dMix,thr:throwing,fcSlider:+(ctl.fc.r&&ctl.fc.r.value)||null}));
@@ -40,9 +42,9 @@ const {chromium}=require('playwright');
    fire(40,0); await new Promise(r=>setTimeout(r,50)); fire(40,25); await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));
    const g1=xyGet(); fire(15,25); await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30))); const g2=xyGet();
    const on=xy.tilt; xyEl.querySelector('[data-a="tilt"]').click(); fire(40,-40); await new Promise(r=>setTimeout(r,60));
-   return {asked,on,dx:+(g1.x-g0.x).toFixed(2),dy:+(g2.y-g0.y).toFixed(3),after:+xyGet().x.toFixed(2),g2x:+g2.x.toFixed(2)};
+   return {asked,on,sendUp:+(g1.y-g0.y).toFixed(2),filterSame:+(g1.x-g0.x).toFixed(2),filterUp:+(g2.x-g1.x).toFixed(2),after:+xyGet().y.toFixed(2),g2y:+g2.y.toFixed(2)};
  });
- out.tilt=t; ok('tiltPermission', t.asked===1&&t.on); ok('tiltX', Math.abs(t.dx-.5)<=.02); ok('tiltY', t.dy>.3); ok('tiltOffStops', t.after===t.g2x);
+ out.tilt=t; ok('tiltPermission', t.asked===1&&t.on); ok('tiltRightMoreSend', t.sendUp>.3&&t.filterSame===0); ok('tiltAwayOpensFilter', Math.abs(t.filterUp-.5)<=.02); ok('tiltOffStops', t.after===t.g2y);
  // MORPH
  const m=await p.evaluate(async()=>{
    const r={}; document.getElementById('morphBtn').click();
