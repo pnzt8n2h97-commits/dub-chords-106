@@ -23,3 +23,4 @@ Headless Chromium logs "The AudioContext encountered an error from the audio dev
 | `slots-save.js` | Slots A-D + SONG in snapshot / restore / SHARE link | `OK` |
 | `launch-extras.js` | Welcome line, install banner, wake lock (~35 s) | `OK` |
 | `prob-ratchet.js` | Per-step probability + ratchets: save / clean / slots / share link, seeded chance, ratchet timing, MIDI out, popup chips | `OK` |
+| `euclid-progression.js` | BUILD panel: Euclid hits / steps / rotate, moods + wheel progression, rhythm kept, state round trip | `OK` |
