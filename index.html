@@ -507,10 +507,19 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.big:not(.phone) header .stripe{min-width:60px}
   #seqRec.arm{animation:recArm 1s steps(2,jump-none) infinite;box-shadow:0 0 0 2px var(--orange) inset}
   @keyframes recArm{50%{opacity:.45}}
-  .phone #bigBtn,.phone #sizeCtl{display:none}
+  .phone #bigBtn,.phone #sizeCtl,.phone #wideBtn{display:none!important}
   #sizeCtl{display:inline-flex;align-items:center;gap:4px;flex:none}
   #sizeCtl i{font-style:normal;font-size:12px;color:var(--dim);min-width:30px;text-align:center}
   html.big #bigBtn{background:#4a4f58;box-shadow:0 -2px 0 var(--orange) inset}
+  html.wide #wideBtn{background:#4a4f58;box-shadow:0 -2px 0 var(--orange) inset}
+  /* WIDE layout (ultrawide, 16 Nov): SYNTH on the left, EFFECTS on the right, everything else full width; the whole interface in about one screen. Not in Juno / DeepMind view (jline), not on the phone. */
+  html.wide:not(.phone):not(.jline) #grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:18px;row-gap:18px;align-items:start}
+  html.wide:not(.phone):not(.jline) #grid>.fbar[data-d=synth]{grid-column:1;grid-row:1}
+  html.wide:not(.phone):not(.jline) #grid>#junoRow,html.wide:not(.phone):not(.jline) #grid>#rowA{grid-column:1;grid-row:2}
+  html.wide:not(.phone):not(.jline) #grid>.fbar[data-d=effects]{grid-column:2;grid-row:1}
+  html.wide:not(.phone):not(.jline) #grid>#rowB{grid-column:2;grid-row:2 / span 2}
+  html.wide:not(.phone):not(.jline) #grid>#drumRow{grid-column:1 / -1;grid-row:3}
+  html.wide:not(.phone):not(.jline) #grid>#rowC{grid-column:1 / -1;grid-row:4}
   /* JUNO VIEW: the panel laid out like a Juno-106 (left to right: controller, LFO, DCO, HPF, VCF, VCA, envelope, chorus), charcoal with white print */
   #junoRow{display:none}
 
@@ -809,6 +818,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
     <button id="shareBtn" class="fsTop" title="Make a link that carries your sound and pattern: anyone who opens it hears it">Share</button>
     <button id="clipBtn" class="fsTop" title="Record 10 seconds of what you hear into a vertical video with the site address on it, ready for Instagram">Clip 10s</button>
     <button id="bigBtn" class="fsTop" title="Big view: everything at full size, the rows wrap and the page scrolls">Big view</button>
+    <button id="wideBtn" class="fsTop" style="display:none" title="Wide layout for ultrawide screens: Synth and Effects side by side, so the whole interface shows at once. Off = stacked (bigger, scrolls). Remembered.">Wide</button>
     <span id="sizeCtl" title="Text size in Big view (keys - and =)"><button id="szDn" class="fsTop">A&minus;</button><button id="szUp" class="fsTop">A+</button><i id="szLbl">100%</i></span>
     <button id="viewBtn" class="fsTop" style="display:none"></button>
     <button id="resetBtn" class="fsTop" title="Forget the saved session and go back to the opening sound" style="display:none">Reset</button>
@@ -6005,19 +6015,27 @@ document.getElementById('szLbl').textContent=Math.round(SIZE_Z[sizeLvl]*100)+'%'
 function bigSet(on){ BIG_PREF=on?'1':'0'; try{ localStorage.setItem('dubChords106.big',BIG_PREF); }catch(e){} lockWidth(); }
 let bigAutoT=0; addEventListener('resize',()=>{ if(PHONE||(BIG_PREF!=='auto'&&!midPlan()))return; clearTimeout(bigAutoT); bigAutoT=setTimeout(()=>{ try{ lockWidth(); }catch(e){} },150); });   // auto: re-decide when the window changes size
 document.getElementById('bigBtn').onclick=function(){ bigSet(!BIG); this.blur(); };
+document.getElementById('wideBtn').onclick=function(){ wideSet(!wideOn()); this.blur(); };
 let bigSOver=0;   // foldView picks the scale on big screens (the biggest at which SYNTH + EFFECTS fit open); 0 = the default below
 // Monitors 1700-2399 px wide in Big view (folding step 3, ported from d7a5de0, 16 Nov): scale = width / 1536 (at least 1.25 = as before, A- / A+ multiply it), panel laid out at the width that fills the window (1920 -> 1.25x; it was 1280 px wide with ~240 px dark strips each side). Laptops (< 1700) and 2400+ (bigK) unchanged.
 const midPlan=()=>{ const VW=viewW(); if(!BIG||VW<1700||VW>=2400)return null; const s=Math.min(2,Math.max(1.25,VW/1536))*SIZE_Z[sizeLvl]; return {s,w:Math.round((VW-24)/s)}; };
 const isTablet=()=>Math.min(screen.width,screen.height)<1100&&navigator.maxTouchPoints>0;
-const bigK=VW=>VW>=2400?(bigSOver||Math.min(2,VW/1920)):0;   // scale of the big-screen layout (0 = not a big screen)
+const bigK=VW=>VW>=2400?(bigSOver||Math.min(2,VW/1920)):0;
+// WIDE layout (owner 16 Nov: "utilize the ultrawide ... a way to switch in between because I like both"): button WIDE (header, screens >= 2400 px wide). Auto: on when the window is at least 2.1 : 1 (3440x1440, 5120x1440, 2560x1080);
+// the person's choice is remembered (dubChords106.wide = 1 / 0). Synth + Effects side by side; scale from the window height (the whole page ~1650 css px tall), panel up to WIDE_MAX wide, centred.
+let WIDE_PREF='auto'; try{ const v=localStorage.getItem('dubChords106.wide'); if(v==='1'||v==='0')WIDE_PREF=v; }catch(e){}
+const wideOn=()=>!PHONE&&viewW()>=2400&&(WIDE_PREF==='1'||(WIDE_PREF==='auto'&&viewW()/innerHeight>=2.1));
+const WIDE_MAX=3700, wideScale=()=>Math.max(1,Math.min(2,innerHeight/1650,(viewW()-16)/3300)); let wideApplied=false;
+function wideSet(on){ WIDE_PREF=on?'1':'0'; try{ localStorage.setItem('dubChords106.wide',WIDE_PREF); }catch(e){} bigSOver=0; wideApplied=false; lockWidth(); foldView(); }   // scale of the big-screen layout (0 = not a big screen)
 function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.minWidth=''; synthEl.style.transform='none';
   const cl=document.body.classList, wasJ=cl.contains('juno'), wasD=cl.contains('dm'); let w=0;
   const de=document.documentElement, wasL=de.classList.contains('jline'), wasF=de.classList.contains('jfold'); de.classList.remove('jline','jfold','big');   // measure the normal layout
   [rowA,rowB].forEach(r=>{ r.style.zoom=''; r.style.width=''; });
   let w0=0; [[0,0],[1,0],[1,1]].forEach(([j,d])=>{ cl.toggle('juno',!!j); cl.toggle('dm',!!d); w=Math.max(w,synthEl.offsetWidth); if(!j&&!d)w0=synthEl.offsetWidth; }); cl.toggle('juno',wasJ); cl.toggle('dm',wasD);
   if(wasL)de.classList.add('jline'); if(wasF)de.classList.add('jfold');
-  BIG=BIG_PREF==='1'||(BIG_PREF==='auto'&&((viewW()-16)/(w0+80)<BIG_AUTO_BELOW||bigK(viewW())>0)); de.classList.toggle('big',BIG);
-  const mp=midPlan(); synthEl.style.width=(BIG?(bigK(viewW())?Math.min(BIG_PANEL_MAX,Math.round((viewW()-16)/bigK(viewW()))):mp?mp.w:Math.min(w+80,Math.round(PANEL_W/SIZE_Z[sizeLvl]))):w+80)+'px'; document.body.dataset.locked='1'; fit(); if(!wasL)mainFit(); }   // +80: headroom for text that grows later (chord name, status lines)
+  const W=wideOn(); if(W)bigSOver=wideScale(); else if(wideApplied)bigSOver=0; wideApplied=W;
+  BIG=BIG_PREF==='1'||(BIG_PREF==='auto'&&((viewW()-16)/(w0+80)<BIG_AUTO_BELOW||bigK(viewW())>0)); de.classList.toggle('big',BIG); de.classList.toggle('wide',W&&BIG); { const wb=document.getElementById('wideBtn'); if(wb)wb.style.display=(!PHONE&&viewW()>=2400)?'':'none'; }
+  const mp=midPlan(); synthEl.style.width=(BIG?(bigK(viewW())?Math.min(W?WIDE_MAX:BIG_PANEL_MAX,Math.round((viewW()-16)/bigK(viewW()))):mp?mp.w:Math.min(w+80,Math.round(PANEL_W/SIZE_Z[sizeLvl]))):w+80)+'px'; document.body.dataset.locked='1'; fit(); if(!wasL)mainFit(); }   // +80: headroom for text that grows later (chord name, status lines)
    // a fixed width: later text changes can't move the scale
 // Leaving Juno / DeepMind view puts the patch back: every control the view changed returns to the patch's own value, but a control you moved
 // yourself while in the view (it no longer matches what the view set) keeps your setting.
@@ -7223,7 +7241,8 @@ function foldView(){      // after load and after every Phone / Full view switch
   fold.D.filter(d=>!use(d)).forEach(d=>foldSet(d,true));      // blocks of the other layout: left open (their bars are hidden)
   const y=scrollY; scrollTo(0,0); list.forEach(d=>foldSet(d,false)); foldRefit();
   let bigFloor=false;
-  if(BIGSCR&&!('synth' in fold.mem)&&!('effects' in fold.mem)){      // big screen, nothing chosen yet: the largest scale at which SYNTH and EFFECTS both fit open on the first screen (2x down to a bit over 1x)
+  if(wideOn()){ bigSOver=wideScale(); lockWidth(); list.forEach(d=>foldSet(d,false)); foldRefit(); bigFloor=true; }      // WIDE layout: fixed scale, everything open (the page is about one screen)
+  else if(BIGSCR&&!('synth' in fold.mem)&&!('effects' in fold.mem)){      // big screen, nothing chosen yet: the largest scale at which SYNTH and EFFECTS both fit open on the first screen (2x down to a bit over 1x)
     const vw=viewW(), top=Math.min(2,vw/1920), BIGTALL=top>=1.5&&innerHeight>=1800, BIGWIDE=!BIGTALL, cand=(BIGWIDE?[Math.max(1.1,Math.min(top,innerHeight/1200))]:[top,1.7,1.5,1.35,1.2,1.1,1.05,1]).filter(x=>x<=top+.001&&(!BIGTALL||x>=1.5));      // 4K / 5K / 8K (>= 1.5x wide AND >= 1800 px tall): never below 1.5x, SYNTH + EFFECTS open even if the page then scrolls 1.5 screens (owner 16 Nov: "make both"); short wide screens keep the old fit rule
     bigFloor=true;      // short wide screens: everything open at a scale from the window height (innerHeight / 1200, 1.1x at least), the page scrolls like 4K
     for(const S of cand){ bigSOver=S; lockWidth(); list.forEach(d=>foldSet(d,false)); foldRefit(); ['synth','effects'].forEach(id=>{ const d=fold.D.find(x=>x.id===id); d&&foldSet(d,true); }); foldRefit(); if(foldFits(fold.D.find(x=>x.id==='effects')))break; }
