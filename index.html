@@ -257,6 +257,9 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .phone .funrow{display:flex;justify-content:space-around;gap:4px}
   .phone .fstyle{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 4px 2px;font-size:10px;letter-spacing:.14em;color:var(--dim,#9aa0a8)}
   .phone .fstyle select{flex:0 1 200px;font-size:14px;padding:6px 8px}
+  .phone .fstyle.two{gap:6px;margin:8px 0 2px}
+  .phone .fstyle.two span{flex:0 0 auto;letter-spacing:.08em}
+  .phone .fstyle.two select{flex:1 1 0;min-width:0;font-size:13px;padding:6px 4px}
   #junoRow .sec.jx select.dstyle,html.jline #junoRow .jpanel select.dstyle{width:104px}      /* Juno / DeepMind Delay panel: the Echo style names need a little more room than the other compact menus */
   .phone .seq.compact .fstyle{display:none}
   .knob{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0}
@@ -971,6 +974,32 @@ function jstyle(sec){ const w=document.createElement('div'); w.className='sel'; 
 function dStyleMake(){ const e=document.createElement('select'); e.className='dstyle'; e.setAttribute('aria-label','Echo style');
   ['Custom',...Object.keys(DELAY_STYLES)].forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; if(n==='Custom')o.disabled=true; e.appendChild(o); });
   e.onchange=()=>{ ensureAudio(); dStyleSet(e.value); e.blur(); }; dStyleEls.push(e); e.value=dStyleMatch(); return e; }
+// Reverb styles: one tap sets Size / Damp / Pre-dly / Send / Shimmer / Lush to a room or genre sound (never tempo or delay). Tuned by measurement only; the owner listens.
+const REVERB_STYLES={
+  'Tight room':     {rSize:.6,rDamp:6000,rPre:0,rMix:.25,rShim:0,rLush:0},
+  'Small studio':   {rSize:1.2,rDamp:7000,rPre:.008,rMix:.25,rShim:0,rLush:0},
+  'Plate':          {rSize:2,rDamp:9000,rPre:.01,rMix:.3,rShim:0,rLush:0},
+  'Dub chamber':    {rSize:2.8,rDamp:2800,rPre:.03,rMix:.4,rShim:0,rLush:0},
+  'Spring splash':  {rSize:1.1,rDamp:9500,rPre:0,rMix:.35,rShim:0,rLush:0},
+  'Big hall':       {rSize:5,rDamp:6000,rPre:.03,rMix:.35,rShim:0,rLush:0},
+  'Cathedral':      {rSize:8,rDamp:4500,rPre:.05,rMix:.35,rShim:0,rLush:0},
+  'Dub techno wash':{rSize:6.5,rDamp:2200,rPre:.04,rMix:.55,rShim:0,rLush:0},
+  'Shimmer pad':    {rSize:5,rDamp:6000,rPre:.03,rMix:.4,rShim:.6,rLush:0},
+  'Lush ambient':   {rSize:6,rDamp:5000,rPre:.04,rMix:.4,rShim:0,rLush:.6},
+  'Short bloom':    {rSize:.8,rDamp:8000,rPre:0,rMix:.6,rShim:0,rLush:0},
+  'Off':            {rMix:0}
+};
+const rStyleEls=[];
+function rStyleMatch(){ for(const [n,st] of Object.entries(REVERB_STYLES)){ if(n==='Off'){ if(P.rMix<.005)return n; continue; }
+    if(Object.entries(st).every(([k,v])=>Math.abs(P[k]-v)<.006*Math.max(1,Math.abs(v))))return n; }
+  return 'Custom'; }
+function rStyleSync(){ const n=rStyleMatch(); rStyleEls.forEach(e=>{ e.value=n; }); }
+function rStyleSet(n){ const st=REVERB_STYLES[n]; if(!st)return; Object.entries(st).forEach(([k,v])=>{ if(setters[k])setters[k](v); });
+  if(nodes.rSend)nodes.rSend.gain.value=P.rMix; if(nodes.rPre&&ctx)nodes.rPre.delayTime.setTargetAtTime(P.rPre,ctx.currentTime,.02); try{ queueIR(); updShine(); }catch(e){} rStyleSync(); if(typeof junoSync==='function')junoSync(); }
+function rStyleMake(){ const e=document.createElement('select'); e.className='dstyle'; e.setAttribute('aria-label','Reverb style');
+  ['Custom',...Object.keys(REVERB_STYLES)].forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; if(n==='Custom')o.disabled=true; e.appendChild(o); });
+  e.onchange=()=>{ ensureAudio(); rStyleSet(e.value); e.blur(); }; rStyleEls.push(e); e.value=rStyleMatch(); return e; }
+function jrstyle(sec){ const w=document.createElement('div'); w.className='sel'; w.innerHTML='<span class="lab">Style</span>'; w.appendChild(rStyleMake()); sec.top.appendChild(w); }      // the Reverb style menu in the Juno and DeepMind views' Reverb panels
 const CHMODES = ['Off','I','II','I+II'];
 
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -1612,13 +1641,18 @@ function phoneLayout(on){      // the phone layout's folded cards; built once, t
       setters[k](fromN(n)); d.on&&d.on(); });
     const up=()=>w.classList.remove('on'); dial.addEventListener('pointerup',up); dial.addEventListener('pointercancel',up);
     draw(); row.appendChild(w); });
-  { const fs=document.createElement('label'); fs.className='fstyle'; fs.innerHTML='<span>ECHO STYLE</span>'; fs.appendChild(dStyleMake()); fun.appendChild(fs); }   // one tap: reggae, dub, techno, house... (hidden in the shrunk bar)
+  { const fs=document.createElement('label'); fs.className='fstyle two'; fs.innerHTML='<span>ECHO</span>'; fs.appendChild(dStyleMake());
+    const sp=document.createElement('span'); sp.textContent='REVERB'; fs.appendChild(sp); fs.appendChild(rStyleMake()); fun.appendChild(fs); }   // one tap: Echo style (reggae, dub, techno, house...) and Reverb style (plate, hall, dub chamber...) on ONE row, so the pinned bar stays the same height (hidden in the shrunk bar)
   const sq=document.getElementById('seq'); sq.appendChild(fun);   // inside the pinned sequencer, so the knobs stay on screen while the page scrolls
 }
 // Echo style menu at the top of the Dub delay section; it follows the delay controls (shows Custom when they match no style)
 { const sec=[...document.querySelectorAll('#grid .sec')].find(sc=>/^dub delay/i.test(((sc.querySelector('h2')||{}).textContent||'').trim()));
   if(sec){ const w=document.createElement('div'); w.className='sel'; w.innerHTML='<span class="lab">Style</span>'; w.appendChild(dStyleMake()); (sec.querySelector('.stop')||sec).prepend(w); }
   ['dMode','div','divR','dFb','dHp','dTone','dMix','dSpread','dWidth'].forEach(k=>{ const prev=setters[k]; if(prev)setters[k]=v=>{ prev(v); dStyleSync(); }; }); }
+// Reverb style menu at the top of the Reverb section; it follows the reverb controls (shows Custom when they match no style)
+{ const sec=[...document.querySelectorAll('#grid .sec')].find(sc=>/^reverb/i.test(((sc.querySelector('h2')||{}).textContent||'').trim()));
+  if(sec){ const w=document.createElement('div'); w.className='sel'; w.innerHTML='<span class="lab">Style</span>'; w.appendChild(rStyleMake()); (sec.querySelector('.stop')||sec).prepend(w); }
+  ['rSize','rDamp','rPre','rMix','rShim','rLush'].forEach(k=>{ const prev=setters[k]; if(prev)setters[k]=v=>{ prev(v); rStyleSync(); }; }); }
 if(PHONE)phoneLayout(true);
 // Phone: the sequencer stays pinned at the top while the page scrolls (CSS sticky). Once its own place in the page has scrolled out of view it shrinks to PLAY + the step pads, so it
 // doesn't cover the screen; a margin keeps the page from jumping when it shrinks or grows back.
@@ -5794,7 +5828,7 @@ jrow.append(jstripe,jmain);
 function jfx_(c,k,label){ jbtns(c,'',[{t:label,txt:()=>label.toUpperCase()+(P[k]>0?' ON':' OFF'),set:()=>{ if(P[k]>0){jfxMem[k]=P[k];setters[k](0)} else setters[k](jfxMem[k]||(juno.base&&juno.base[k])||.3); DEFS[k].on&&DEFS[k].on(); },on:()=>P[k]>0}],'jfxb'); c.top.prepend(c.row.lastChild); }
 { let c=jsec('Delay',jmain); c.row.parentNode.classList.add('jx'); jstyle(c); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong','Tape']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
   jsl(c,['dFb','Feedbk'],['dTone','Tone'],['dMix','Send'],['dWidth','Width']); jfx_(c,'dMix','Delay');
-  c=jsec('Reverb',jmain); c.row.parentNode.classList.add('jx'); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); jfx_(c,'rMix','Reverb'); }
+  c=jsec('Reverb',jmain); c.row.parentNode.classList.add('jx'); jrstyle(c); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); jfx_(c,'rMix','Reverb'); }
 jrow.addEventListener('input',e=>{ if(e.target.tagName!=='SELECT')junoSync(); });   // not for a dropdown: its 'input' event comes BEFORE 'change', and re-reading P then put the old choice back (delay mode / times never changed)
 // ---------- SEND TO JUNO 106 (experimental, live control changes only: nothing is written to the synth's patch memory) ----------
 // Message layout is from the 106 MIDI implementation text: F0 41 32 0n cc vv F7, cc 0..15 the faders, 16 and 17 two bit-masked switch bytes.
@@ -6009,7 +6043,7 @@ const dmMain=document.createElement('div'); dmMain.className='jpanel jdm'; jrow.
     jbtns(c,'',['I','II'].map(n=>({t:n,set:()=>{ const a=has('I')!==(n==='I'), b=has('II')!==(n==='II'); setters.chMode(a&&b?'I+II':a?'I':b?'II':'Off'); updChorus(); },on:()=>has(n)}))); }
   c=jsec('Delay',dmMain); c.row.parentNode.classList.add('jx'); jstyle(c); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong','Tape']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
   jsl(c,['dFb','Feedbk'],['dTone','Tone'],['dMix','Send'],['dWidth','Width']); jfx_(c,'dMix','Delay');
-  c=jsec('Reverb',dmMain); c.row.parentNode.classList.add('jx'); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); jfx_(c,'rMix','Reverb'); }
+  c=jsec('Reverb',dmMain); c.row.parentNode.classList.add('jx'); jrstyle(c); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); jfx_(c,'rMix','Reverb'); }
 // One link panel serves both synths: the labels follow the open view
 function linkMode(m){
   const b=jrow.querySelector('.jsend'); if(!b)return; b.dataset.m=m;

@@ -36,3 +36,4 @@ Headless Chromium logs "The AudioContext encountered an error from the audio dev
 | `flanger-position.js` | Flanger POSITION switch: default Before, gain routing both ways, echoes only pass through the flanger in After, toggling while playing stays finite | `OK` |
 - `screens.js` now also covers MacBook Pro 14" (1512x982), 16" (1728x1117), 2560x1440 and 4K 3840x2160 (16 Nov).
 | `fold-computer.js` | Folding bars on computers: laptop windows folded, page short, keyboard not pinned, bars open / remembered per screen class, Juno panel in SYNTH, 4K unchanged | `OK` |
+| `reverb-styles.js` | Reverb style menu: every style matches itself, Custom when moved, Off, shimmer cleared, delay / tempo untouched, menus in section / Juno / DeepMind / phone row; computer + iPhone 13 | `OK` |
