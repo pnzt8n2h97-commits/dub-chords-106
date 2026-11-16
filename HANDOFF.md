@@ -513,14 +513,24 @@ Deploy dub-chords-106 with the Vercel tool `create_deployment` (project prj_2KvM
 | 0 | Display growth bug on desktop | DONE f66a6a3, live |
 | 1 | Slots saved + backup + share links | DONE 2995e65, live (106 deploy started) |
 | 2 | **Effects restyle, A Studio rack** | FIRST PASS DONE 15 Nov on branch `claude/effects-studio-rack` (preview only, NOT merged until the owner approves): all five effect sections as rack modules, desktop + phone. Not done: round ring knobs (they are faders), compressor/limiter has no section, REC\|LOOP bar in phone Simple view |
-| 3 | Welcome screen + install prompt | queued |
-| 4 | Screen wake lock | queued |
-| 5 | Probability + ratchets | queued |
-| 6 | Euclid control + chord progression picker | queued |
+| 3 | Welcome screen + install prompt | DONE 15 Nov (see "Launch extras") |
+| 4 | Screen wake lock | DONE 15 Nov (same section) |
+| 5 | Probability + ratchets | DONE 15 Nov (see "Probability + ratchets") |
+| 6 | Euclid control + chord progression picker | DONE 15 Nov (see "BUILD panel") |
 | 7 | XY pad / tilt + patch morph | queued |
 | 8 | Shorter share links (pack steps as numbers; preset name instead of values) - offered, owner has not said yes | offered |
 Owner-only: push Mac plugin; rebuild Mac / Linux apps; listen to the measured-only sounds.
 
+## Launch extras: welcome line, install banner, screen wake lock (15 Nov 2026)
+- **Welcome:** first visit only (`localStorage dubChords106.welcomed`), the start screen adds "A free Juno-style chord synth for dub techno. Tap, then press PLAY." Not shown on shared links, after a Phone / Full view switch, in the Mac / Linux app or the plugin.
+- **Install banner:** 25 s after the first tap, once per 14 days (`dubChords106.installSeen`), bottom of the screen, 20 s or x to close. Chrome / Edge / Android: INSTALL button through `beforeinstallprompt`. iPhone / iPad: tells people Share -> Add to Home Screen (or to open Safari first). Never in an installed app, in-app browsers (Instagram, Facebook, TikTok...) or on file://.
+- **Wake lock:** `navigator.wakeLock` while the sequencer, arp, loop or a recording runs; released when they stop; asked for again when the tab comes back (polled every 1.5 s). Not supported -> silently nothing.
+- **Tested** (`tests/launch-extras.js`, headless, fake wake lock object): welcome on 1st visit only, flag saved, no lock idle / lock on PLAY / released on stop, banner after 25 s + INSTALL calls prompt(), no banner on the second visit, shared link keeps its own text, no page errors. smoke, seq-extras, slots-save, fx-size, phone-scroll, drums-no-strum re-run OK.
+- **NOT tested:** a real iPhone / Android (the iOS banner text, real wake lock, whether Safari keeps the screen on with the lock-screen audio), the real install prompt. Mac / Linux apps unchanged.
+- **Share links and loops (owner asked 15 Nov):** a link carries every changed control at exact values + chord switch + groove + pattern + slots; **recorded loops are audio kept only in the browser (IndexedDB) and are NOT in links**; sharing them exactly needs a server (short links). Packing the pattern as numbers (row 8) is lossless and would come with a test that the decoded state equals the original.
+
+## SONG on the phone (15 Nov 2026)
+- Phone shows a compact SONG button in the A-D row (`.songx`; the typed order box stays hidden). On the phone, turning SONG on plays every slot that holds a pattern, A to D (chain rebuilt at the toggle). Same row, iPhone 13 shrink point still 560 (SE 646). smoke, phone-scroll, seq-extras, slots-save OK. Not tested on a real iPhone.
 ## Effects restyle: Studio rack, first pass (15 Nov 2026, branch claude/effects-studio-rack, NOT merged)
 - **Looks only, CSS + one JS line.** `.sec.rack` is added (end of the SECTIONS build, next to `fxvAdd`) to Chorus, Dub delay, Reverb, Flanger / Phaser, Sidechain: dark-metal module, rounded, lit LED beside the title in the module colour (Reverb teal, Delay + Flanger amber, Chorus coral, Sidechain blue), fader caps and readouts in that colour (mono), recessed bezel round the Reverb / Delay displays. Shimmer / Lush live inside Reverb so they are covered.
 - **Phone:** inside the Effects card each module is full width and the display sits right under the title (CSS `order`). The displays were never zero-size when the card is open; they are only hidden while the card is folded (`offsetParent` null), by design.
@@ -534,6 +544,20 @@ Owner-only: push Mac plugin; rebuild Mac / Linux apps; listen to the measured-on
 - Differences from the mock-up that remain: titles are still Reverb / Dub delay (not "Dub Space" / "Dub Echo": the phone card matching reads the heading text), no reverb preset menu (none exists), Time L / R are still menus, not chips. Chorus / Flanger / Sidechain have no mock-up; same style.
 - New test `tests/rack-knobs.js` (drag, setter -> ring, Tape switch). All other tests pass; fx-size growth 0 (widths now 604 / 328).
 
+## Probability + ratchets (15 Nov 2026)
+- Each step may carry `p` (0-100, chance it plays; absent = always) and `r` (2-4 hits evenly inside the step; absent = 1). Set from the step popup (tap a step's pitch bar): RATCH off/2/3/4 and PROB 100/75/50/25/10 chips sit at the top, above the harmonic suggestions (digit shortcuts 1-9 still pick suggestions). The pad shows a badge such as "×3 50%".
+- `seqStep` / `seqClean` write / read them only when set, so old patterns, share links, slots (`sl`), backups and demos are unchanged; clamped on load (p 0-100, r 1-4). Share links carry them (steps travel as objects).
+- `seqFire`: chance test first (`seqRnd()`, uses `window.__seqRand` if a test sets it), then r calls of `seqVoices` at t + k*stepDur/r, each held `gate` of its sub-step; accent only on the first hit. A HOLD step (l>1) stays one note and ignores r. Ratchets go through `makeVoice`, so Human, Voicing, MIDI out all apply.
+- RANDOM / REC / MIDI IN build fresh steps, so they clear p and r. SHIFT moves them with the steps.
+- **Tested** (`tests/prob-ratchet.js`, headless): nothing extra saved for plain steps, round trip + clamps, slots, share link, p with fixed random (50% at .25 plays, .75 skips, 0 never, none always), ratchet timing 2/3/4, HOLD ignores r, 3 MIDI note-ons through a fake port, popup chips write / clear, badge. smoke, fx-size, phone-scroll (iPhone 13 still 560, SE 646), phone-scroll-drumview, drums-no-strum, reverb-late-step, seq-extras, slots-save, launch-extras all OK. iPhone 13 emulation screenshot at 2x checked.
+- **NOT tested:** by ear, a real iPhone, real MIDI hardware, the Mac / Linux apps and plugin (not rebuilt).
+
+## BUILD panel: Euclid control + chord progression picker (15 Nov 2026)
+- New button **BUILD** (`#seqGen`) on the EDIT row (phone: no extra row, pinned-bar shrink point still iPhone 13 = 560, SE 646). Opens `.genpanel`: under the grid on desktop, a **bottom sheet** on the phone (fixed, so it stays when the bar shrinks while scrolling); x / Escape / tap outside closes. RANDOM and the harmonic suggestions are untouched.
+- **EUCLID tab:** Hits, Steps (cell length, up to 64 and the pattern length), Rotate. Every move writes into the live pattern (`genEuclid`) from the pattern as it was when the panel opened (or last edited by hand), so sliding back restores the old steps; UNDO also works. A step that was sounding keeps its chord, accent, ratchet and probability; a new hit takes the chord of the nearest sounding step before it (accent on the cell's first hit); steps that go off lose p / r / l. A cell shorter than the pattern repeats. Uses the existing `euclid(k,n)`.
+- **CHORDS tab:** `GEN_MOODS` (Dub techno i-bVII-bVI-bVII, Deep house, Melancholy, Hopeful, Sunrise, Dark, Rolling, Dreamy, Turnaround, Drift) as scale degrees; moods written for the other major / minor type are dimmed (they use the scale's own chords). The **wheel** has the seven chords of the key in fifths order (I V ii vi iii vii IV), tap four to write them (each tap is heard). `genProgWrite`: 4 bars (Steps becomes 4 bars at the current Rate), one chord per bar, octaves picked nearest the previous chord; bar 1's rhythm is kept (or one held chord, accent, per bar when the pattern is empty); chord mode off writes root notes; Free (fixed chord) scale uses semitone templates. Replaces the pattern (UNDO to go back). Not slot-aware: it writes the live slot.
+- **Tested** (`tests/euclid-progression.js`): panel opens without writing, Euclid 5/16 equals the cell, keeps notes, rotate, slide away and back restores, 5 in 8 repeats, p / r kept on kept hits and absent on off steps, moods + wheel count, Hopeful length / chord names, held chord, rhythm kept, wheel writes, state round trip, 1/4 rate (16 steps), Free scale, Escape. Full suite (smoke, fx-size, phone-scroll, drumview, drums-no-strum, reverb-late-step, seq-extras, slots-save, launch-extras, rack-knobs, prob-ratchet) OK. iPhone 13 emulation screenshots at 2x checked (both tabs).
+- **NOT tested:** by ear / real iPhone (bottom sheet over the keyboard, slider drag with a thumb); Euclid while the sequencer plays on hardware; the wheel for 5/6-note scales beyond "it writes something"; Mac / Linux apps and plugin not rebuilt.
 ## Layout clean-up on every screen size (16 Nov 2026, branch claude/effects-studio-rack, NOT merged)
 Owner: "big view and simple view look disorganized; simple view is tiny". Checked 13" laptop 1280x800, 1440x900, 1920x1080, iPad portrait + landscape, iPhone 13, iPhone 15 upright + sideways.
 - **Simple view is real size now** (`simpleFit`): it used to zoom the whole page down until it fitted one screen (63-78%, 50% with a card open). Now never below 100%, up to 125% on wide windows, and the page scrolls.
