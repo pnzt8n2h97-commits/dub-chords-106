@@ -6407,7 +6407,7 @@ const DEMOS={
   ].map(([name,drum,hits,acc,swing,ex])=>[name,{preset:null,chords:false,drum:drum.replace(/ \((Hard|Snappy)\)$/,' $1')+' (voice)',
     params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:.06,vol:1,strum:0,porta:0}),
     seq:()=>{ const steps=Array.from({length:64},()=>({s:0,d:0})); hits.forEach(k=>{ steps[k-1]=Object.assign({s:acc.includes(k)?2:1,d:0,n:[60]},ex&&ex[k]); });
-      return {steps,len:16,rate:'1/16',gate:.5,swing,oct:0}; }}]))
+      const o={steps,len:16,rate:'1/16',gate:.5,swing,oct:0}; if(!/^Clap/.test(name))o.hum=10; return o; }}]))      // a little Human, except on the clap demos (the clap-timing reference: tests/loop-tempo.js)
 };
 // Tuned tone: cutoff and envelope set for a bright attack that closes quickly; a slow triangle LFO sweeps the cutoff from about 430 Hz up to about 1.9 kHz
 // and back over 20 seconds (the notes don't change); no chorus or delay, a little short reverb; level set by peak measurement.

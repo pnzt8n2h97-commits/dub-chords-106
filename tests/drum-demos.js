@@ -18,6 +18,7 @@ const {chromium,devices}=require('playwright');
      if(!(d.drum in DRUM_KITS)&&!DRUM_VOICE[d.drum])out.bad.push(n+': not an editable drum ('+d.drum+')');
      if(dvw.mode!==(kit?'kit':'drum'))out.bad.push(n+': editor not open ('+dvw.mode+')');
      if(!kit&&drumRow.querySelector('.dnote')&&/not a Voice drum/.test(drumRow.textContent))out.bad.push(n+': Drum view has no panels');
+     if(!kit){ const T=dvTarget(); if(!T||T.name!==d.drum||!drumRow.textContent.includes('TONE'))out.bad.push(n+': Drum view not on its voice ('+(T&&T.name)+')'); if(!d.seq().hum!==/^Clap/.test(n))out.bad.push(n+': Human'); }
      if(kit&&!drumRow.textContent.includes('PADS'))out.bad.push(n+': Kit view has no pads');
      if(scrolled!==0)out.bad.push(n+': page scrolled');
      if(!seq.on)document.getElementById('seqPlay').click(); await W(kit?350:150);
