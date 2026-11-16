@@ -976,17 +976,20 @@ function dStyleMake(){ const e=document.createElement('select'); e.className='ds
   e.onchange=()=>{ ensureAudio(); dStyleSet(e.value); e.blur(); }; dStyleEls.push(e); e.value=dStyleMatch(); return e; }
 // Reverb styles: one tap sets Size / Damp / Pre-dly / Send / Shimmer / Lush to a room or genre sound (never tempo or delay). Tuned by measurement only; the owner listens.
 const REVERB_STYLES={
-  'Tight room':     {rSize:.6,rDamp:6000,rPre:0,rMix:.25,rShim:0,rLush:0},
-  'Small studio':   {rSize:1.2,rDamp:7000,rPre:.008,rMix:.25,rShim:0,rLush:0},
-  'Plate':          {rSize:2,rDamp:9000,rPre:.01,rMix:.3,rShim:0,rLush:0},
-  'Dub chamber':    {rSize:2.8,rDamp:2800,rPre:.03,rMix:.4,rShim:0,rLush:0},
-  'Spring splash':  {rSize:1.1,rDamp:9500,rPre:0,rMix:.35,rShim:0,rLush:0},
-  'Big hall':       {rSize:5,rDamp:6000,rPre:.03,rMix:.35,rShim:0,rLush:0},
-  'Cathedral':      {rSize:8,rDamp:4500,rPre:.05,rMix:.35,rShim:0,rLush:0},
-  'Dub techno wash':{rSize:6.5,rDamp:2200,rPre:.04,rMix:.55,rShim:0,rLush:0},
-  'Shimmer pad':    {rSize:5,rDamp:6000,rPre:.03,rMix:.4,rShim:.6,rLush:0},
-  'Lush ambient':   {rSize:6,rDamp:5000,rPre:.04,rMix:.4,rShim:0,rLush:.6},
-  'Short bloom':    {rSize:.8,rDamp:8000,rPre:0,rMix:.6,rShim:0,rLush:0},
+  'Tight room':     {rSize:.6,rDamp:6000,rPre:0,rMix:.25,rShim:0,rLush:0,rGate:0},
+  'Small studio':   {rSize:1.2,rDamp:7000,rPre:.008,rMix:.25,rShim:0,rLush:0,rGate:0},
+  'Plate':          {rSize:2,rDamp:9000,rPre:.01,rMix:.3,rShim:0,rLush:0,rGate:0},
+  'Dub chamber':    {rSize:2.8,rDamp:2800,rPre:.03,rMix:.4,rShim:0,rLush:0,rGate:0},
+  'Spring splash':  {rSize:1.1,rDamp:9500,rPre:0,rMix:.35,rShim:0,rLush:0,rGate:0},
+  'Big hall':       {rSize:5,rDamp:6000,rPre:.03,rMix:.35,rShim:0,rLush:0,rGate:0},
+  'Cathedral':      {rSize:8,rDamp:4500,rPre:.05,rMix:.35,rShim:0,rLush:0,rGate:0},
+  'Dub techno wash':{rSize:6.5,rDamp:2200,rPre:.04,rMix:.55,rShim:0,rLush:0,rGate:0},
+  'Shimmer pad':    {rSize:5,rDamp:6000,rPre:.03,rMix:.4,rShim:.6,rLush:0,rGate:0},
+  'Lush ambient':   {rSize:6,rDamp:5000,rPre:.04,rMix:.4,rShim:0,rLush:.6,rGate:0},
+  'Short bloom':    {rSize:.8,rDamp:8000,rPre:0,rMix:.6,rShim:0,rLush:0,rGate:0},
+  'Gated drums':    {rSize:2.2,rDamp:9000,rPre:0,rMix:.5,rShim:0,rLush:0,rGate:.2},      // GATED: the tail is held (open time = the hit's loud part + Gate), then cut in ~20 ms (see updGate)
+  '80s gated snare':{rSize:3,rDamp:11000,rPre:0,rMix:.6,rShim:0,rLush:0,rGate:.25},
+  'Big gated room': {rSize:4.5,rDamp:8000,rPre:.005,rMix:.55,rShim:0,rLush:0,rGate:.4},
   'Off':            {rMix:0}
 };
 const rStyleEls=[];
@@ -995,7 +998,7 @@ function rStyleMatch(){ for(const [n,st] of Object.entries(REVERB_STYLES)){ if(n
   return 'Custom'; }
 function rStyleSync(){ const n=rStyleMatch(); rStyleEls.forEach(e=>{ e.value=n; }); }
 function rStyleSet(n){ const st=REVERB_STYLES[n]; if(!st)return; Object.entries(st).forEach(([k,v])=>{ if(setters[k])setters[k](v); });
-  if(nodes.rSend)nodes.rSend.gain.value=P.rMix; if(nodes.rPre&&ctx)nodes.rPre.delayTime.setTargetAtTime(P.rPre,ctx.currentTime,.02); try{ queueIR(); updShine(); }catch(e){} rStyleSync(); if(typeof junoSync==='function')junoSync(); }
+  if(nodes.rSend)nodes.rSend.gain.value=P.rMix; if(nodes.rPre&&ctx)nodes.rPre.delayTime.setTargetAtTime(P.rPre,ctx.currentTime,.02); try{ queueIR(); updShine(); updGate(); }catch(e){} rStyleSync(); if(typeof junoSync==='function')junoSync(); }
 function rStyleMake(){ const e=document.createElement('select'); e.className='dstyle'; e.setAttribute('aria-label','Reverb style');
   ['Custom',...Object.keys(REVERB_STYLES)].forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; if(n==='Custom')o.disabled=true; e.appendChild(o); });
   e.onchange=()=>{ ensureAudio(); rStyleSet(e.value); e.blur(); }; rStyleEls.push(e); e.value=rStyleMatch(); return e; }
@@ -1082,6 +1085,7 @@ const SECTIONS = [
     {k:'rMix',label:'Send',min:0,max:1,step:.01,v:.35,on:()=>nodes.rSend&&(nodes.rSend.gain.value=P.rMix)},
     {k:'rShim',label:'Shimmer',min:0,max:1,step:.01,v:0,fmt:v=>Math.round(v*100)+'%',on:()=>updShine()},
     {k:'rLush',label:'Lush',min:0,max:1,step:.01,v:0,fmt:v=>Math.round(v*100)+'%',on:()=>updShine()},
+    {k:'rGate',label:'Gate',min:0,max:.6,step:.01,v:0,fmt:v=>v<.005?'Off':Math.round(v*1000)+'ms',on:()=>updGate()},
     {t:'fxon',fk:'rMix',label:'Reverb',on:()=>nodes.rSend&&(nodes.rSend.gain.value=P.rMix)}]],
   ['Flanger / Phaser','d',[
     {k:'flMode',label:'Type',t:'sel',opts:['Phaser','Flanger'],v:'Phaser',on:()=>updFlanger()},
@@ -1652,7 +1656,7 @@ function phoneLayout(on){      // the phone layout's folded cards; built once, t
 // Reverb style menu at the top of the Reverb section; it follows the reverb controls (shows Custom when they match no style)
 { const sec=[...document.querySelectorAll('#grid .sec')].find(sc=>/^reverb/i.test(((sc.querySelector('h2')||{}).textContent||'').trim()));
   if(sec){ const w=document.createElement('div'); w.className='sel'; w.innerHTML='<span class="lab">Style</span>'; w.appendChild(rStyleMake()); (sec.querySelector('.stop')||sec).prepend(w); }
-  ['rSize','rDamp','rPre','rMix','rShim','rLush'].forEach(k=>{ const prev=setters[k]; if(prev)setters[k]=v=>{ prev(v); rStyleSync(); }; }); }
+  ['rSize','rDamp','rPre','rMix','rShim','rLush','rGate'].forEach(k=>{ const prev=setters[k]; if(prev)setters[k]=v=>{ prev(v); rStyleSync(); }; }); }
 if(PHONE)phoneLayout(true);
 // Phone: the sequencer stays pinned at the top while the page scrolls (CSS sticky). Once its own place in the page has scrolled out of view it shrinks to PLAY + the step pads, so it
 // doesn't cover the screen; a margin keeps the page from jumping when it shrinks or grows back.
@@ -1721,7 +1725,7 @@ const withoutKeys=(o,ks)=>{const c=Object.assign({},o);ks.forEach(k=>delete c[k]
 function applyParamsRaw(set){
   set=Object.assign({},set); [1,2,3].forEach(i=>{ const k='o'+i+'s'; if(!(k in set)&&(('o'+i+'w') in set||('o'+i+'o') in set))set[k]=0; });
   Object.keys(set).forEach(k=>setters[k]&&setters[k](set[k]));
-  updLFO();updDelay();updChorus();if(typeof updShine==='function')updShine();updHPF();updPW();updTune();updBend();updCut();updRes();queueIR();refreshKeys();arpSync();
+  updLFO();updDelay();updChorus();if(typeof updShine==='function')updShine();if(typeof updGate==='function')updGate();updHPF();updPW();updTune();updBend();updCut();updRes();queueIR();refreshKeys();arpSync();
   if(nodes.master)nodes.master.gain.value=masterGain();
   if(nodes.rSend)nodes.rSend.gain.value=P.rMix;
   if(nodes.rPre)nodes.rPre.delayTime.value=P.rPre;
@@ -2558,6 +2562,7 @@ const DRUM_KITS={
   'Lo-fi Kit':['808 Kick Long (voice)','808 Rimshot (voice)','909 Snare (voice)','808 Clap (voice)','808 Low Conga (voice)','808 Mid Conga (voice)','Closed Hat Bonham (sample)','808 High Conga (voice)','Pedal Hat Skiba (sample)','Crash Zildjian (sample)','Open Hat Sizzle (sample)','Ride Dark Soft (sample)'],
   'Real Hats 808 Kit':['808 Kick (voice)','808 Rimshot (voice)','808 Snare (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','Closed Hat Skiba Tip (sample)','808 High Tom (voice)','Pedal Hat Skiba (sample)','Crash Meinl 18 (sample)','Open Hat Skiba (sample)','Ride Meinl Dry (sample)'],
   'Latin Kit':['808 Low Conga (voice)','808 Clave (voice)','808 Mid Conga (voice)','808 Maracas (voice)','Bongo Low (voice)','Bongo High (voice)','Tambourine (voice)','808 High Conga (voice)','808 Cowbell (voice)','Crash Meinl 16 (sample)','Open Hat Meinl Foot (sample)','Ride Pingy (sample)'],
+  'Gated 80s Kit':['909 Kick Hard (voice)','909 Rimshot (voice)','909 Snare Snappy (voice)','909 Clap (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','909 Closed Hat (voice)','909 High Tom (voice)','Tambourine (voice)','909 Crash (voice)','909 Open Hat (voice)','909 Ride (voice)'],   // for the gated reverb styles: tight kick, big snappy snare, a full set of toms for fills (16 Nov)
   'Steppers Dub Kit':['808 Kick Long (voice)','808 Rimshot (voice)','808 Rimshot (voice)','808 Snare (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','Closed Hat Gretsch (sample)','808 High Tom (voice)','Pedal Splash Skiba (sample)','Crash Zildjian (sample)','Open Hat Sizzle (sample)','Ride K Istanbul (sample)'],
   'Percussion Kit':['808 Low Conga (voice)','808 Clave (voice)','808 Mid Conga (voice)','808 Maracas (voice)','Bongo Low (voice)','Bongo High (voice)','Tambourine (voice)','808 High Conga (voice)','808 Cowbell (voice)','Ride Pingy (sample)','808 Open Hat (voice)','Ride Crisp (sample)']
 };
@@ -3044,7 +3049,7 @@ function ensureAudio(){
   n.rIn.connect(n.rPre); n.rPre.connect(n.conv); n.rOut.connect(n.master);
   // SHINE: Lush = the reverb tail through slowly drifting delays (+ a little air on top); Shimmer = the tail pitched up an octave and fed back into the reverb.
   n.rDry=ctx.createGain(); n.rAir=ctx.createBiquadFilter(); n.rAir.type='highshelf'; n.rAir.frequency.value=7000; n.rAir.gain.value=0;
-  n.conv.connect(n.rDry); n.rDry.connect(n.rAir); n.rAir.connect(n.rOut);
+  n.conv.connect(n.rDry); n.rDry.connect(n.rAir); n.rByp=ctx.createGain(); n.rAir.connect(n.rByp); n.rByp.connect(n.rOut); n.rGOut=ctx.createGain(); n.rGOut.gain.value=0; n.rGOut.connect(n.rOut);   // rByp = the normal path (gain 1 = bit-identical to before); rGOut = the GATED path, only open while Gate is on
   n.rLushG=ctx.createGain(); n.rLushG.gain.value=0; n.rLushG.connect(n.rAir);
   n.rShimFb=ctx.createGain(); n.rShimFb.gain.value=0; n.rShimFb.connect(n.rIn); n.rShimOut=ctx.createGain(); n.rShimOut.gain.value=0; n.rShimOut.connect(n.rOut);
   loadShine();
@@ -3526,13 +3531,33 @@ class DubLush extends AudioWorkletProcessor{      // three slowly drifting delay
     this.t+=n; return true;
   }
 }
-registerProcessor('dub-shimmer',DubShimmer); registerProcessor('dub-lush',DubLush);`;
+class DubGate extends AudioWorkletProcessor{      // GATED reverb: input 0 = the reverb tail, input 1 = the key (the dry mix before the reverb). The gate opens in ~1.5 ms when the key is above the threshold, stays open for 'hold' seconds after the LAST loud moment, then closes in ~20 ms (a straight ramp, so no click) instead of letting the tail decay.
+  static get parameterDescriptors(){ return [{name:'on',defaultValue:0,minValue:0,maxValue:1,automationRate:'k-rate'},{name:'hold',defaultValue:.25,minValue:.02,maxValue:2,automationRate:'k-rate'}]; }
+  constructor(){ super(); this.g=0; this.left=0; this.was=0; }
+  process(inp,out,prm){
+    const o=out[0]; if(!o||!o[0])return true; const n=o[0].length;
+    if(prm.on[0]<.5){ for(const ch of o)ch.fill(0); this.g=0; this.left=0; return true; }
+    const t=inp[0]||[], k=inp[1]||[], H=Math.round(prm.hold[0]*sampleRate), up=1/(.0015*sampleRate), dn=1/(.02*sampleRate), THR=.25;   // THR: only a real hit (a drum's attack is 0.5-1.2 on this bus, measured) opens / re-arms the gate, not the quiet end of its decay
+    let g=this.g, left=this.left;
+    const k0=k[0], k1=k[1]||k[0];
+    for(let i=0;i<n;i++){
+      const a=k0?Math.max(Math.abs(k0[i]),Math.abs(k1[i])):0;
+      if(a>THR)left=H;
+      if(left>0){ left--; g=g+up>1?1:g+up; } else { g=g-dn<0?0:g-dn; }
+      for(let c=0;c<o.length;c++){ const x=t[c]||t[0]; o[c][i]=x?x[i]*g:0; }
+    }
+    this.g=g; this.left=left; return true;
+  }
+}
+registerProcessor('dub-shimmer',DubShimmer); registerProcessor('dub-lush',DubLush); registerProcessor('dub-gate',DubGate);`;
 function loadShine(){
   if(!ctx.audioWorklet||typeof AudioWorkletNode==='undefined')return;
   const opt={numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'};
   const make=()=>{ const sh=new AudioWorkletNode(ctx,'dub-shimmer',opt), lu=new AudioWorkletNode(ctx,'dub-lush',opt);
     nodes.conv.connect(sh); sh.connect(nodes.rShimFb); sh.connect(nodes.rShimOut); nodes.conv.connect(lu); lu.connect(nodes.rLushG);
-    nodes.shimNode=sh; nodes.lushNode=lu; updShine(); };
+    nodes.shimNode=sh; nodes.lushNode=lu; updShine();
+    try{ const gt=new AudioWorkletNode(ctx,'dub-gate',{numberOfInputs:2,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
+      nodes.rAir.connect(gt,0,0); nodes.post.connect(gt,0,1); gt.connect(nodes.rGOut); nodes.gateNode=gt; updGate(); }catch(e){ console.warn('Gate unavailable',e); } };
   const tryUrl=url=>ctx.audioWorklet.addModule(url).then(make);
   let blobUrl=null;
   try{ blobUrl=URL.createObjectURL(new Blob([SH_SRC],{type:'application/javascript'})); }catch(e){}
@@ -3548,6 +3573,12 @@ function updShine(){
   nodes.rShimFb.gain.setTargetAtTime(okS?SHIM_FB*Math.sqrt(s):0,now,.05); nodes.rShimOut.gain.setTargetAtTime(okS?.7*Math.sqrt(s):0,now,.05);
   nodes.rDry.gain.setTargetAtTime(okL?1-.45*l:1,now,.05); nodes.rLushG.gain.setTargetAtTime(okL?.8*l:0,now,.05);
   nodes.rAir.gain.setTargetAtTime(3*l,now,.05);
+}
+// GATED reverb: P.rGate = hold time in seconds, 0 = off (default). Only the reverb return is gated, the dry sound is never touched. Off: the normal path (gain 1), the worklet outputs silence.
+function updGate(){
+  if(!ctx||!nodes.rByp)return; const gn=nodes.gateNode, on=!!gn&&(P.rGate||0)>.005, now=ctx.currentTime;
+  if(gn){ gn.parameters.get('on').setValueAtTime(on?1:0,now); if(on)gn.parameters.get('hold').setValueAtTime(clamp(P.rGate,.02,2),now); }
+  [[nodes.rByp,on?0:1],[nodes.rGOut,on?1:0]].forEach(([g,v])=>{ const p=g.gain; p.cancelScheduledValues(now); p.setValueAtTime(p.value,now); p.linearRampToValueAtTime(v,now+.03); });
 }
 let SHIM_FB=.5;      // shimmer feedback at 100%: the halo rings on but always dies away (measured)
 const FL_BEATS={'1/4':1,'1/2':2,'1 bar':4,'2 bars':8,'4 bars':16,'8 bars':32};
@@ -5831,7 +5862,7 @@ jrow.append(jstripe,jmain);
 function jfx_(c,k,label){ jbtns(c,'',[{t:label,txt:()=>label.toUpperCase()+(P[k]>0?' ON':' OFF'),set:()=>{ if(P[k]>0){jfxMem[k]=P[k];setters[k](0)} else setters[k](jfxMem[k]||(juno.base&&juno.base[k])||.3); DEFS[k].on&&DEFS[k].on(); },on:()=>P[k]>0}],'jfxb'); c.top.prepend(c.row.lastChild); }
 { let c=jsec('Delay',jmain); c.row.parentNode.classList.add('jx'); jstyle(c); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong','Tape']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
   jsl(c,['dFb','Feedbk'],['dTone','Tone'],['dMix','Send'],['dWidth','Width']); jfx_(c,'dMix','Delay');
-  c=jsec('Reverb',jmain); c.row.parentNode.classList.add('jx'); jrstyle(c); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); jfx_(c,'rMix','Reverb'); }
+  c=jsec('Reverb',jmain); c.row.parentNode.classList.add('jx'); jrstyle(c); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send'],['rGate','Gate']); jfx_(c,'rMix','Reverb'); }
 jrow.addEventListener('input',e=>{ if(e.target.tagName!=='SELECT')junoSync(); });   // not for a dropdown: its 'input' event comes BEFORE 'change', and re-reading P then put the old choice back (delay mode / times never changed)
 // ---------- SEND TO JUNO 106 (experimental, live control changes only: nothing is written to the synth's patch memory) ----------
 // Message layout is from the 106 MIDI implementation text: F0 41 32 0n cc vv F7, cc 0..15 the faders, 16 and 17 two bit-masked switch bytes.
@@ -6046,7 +6077,7 @@ const dmMain=document.createElement('div'); dmMain.className='jpanel jdm'; jrow.
     jbtns(c,'',['I','II'].map(n=>({t:n,set:()=>{ const a=has('I')!==(n==='I'), b=has('II')!==(n==='II'); setters.chMode(a&&b?'I+II':a?'I':b?'II':'Off'); updChorus(); },on:()=>has(n)}))); }
   c=jsec('Delay',dmMain); c.row.parentNode.classList.add('jx'); jstyle(c); jsel(c,'Mode','dMode',['Mono','Stereo','Ping-pong','Tape']); jsel(c,'Time L','div',Object.keys(DIVS)); jsel(c,'Time R','divR',['= L',...Object.keys(DIVS)]);
   jsl(c,['dFb','Feedbk'],['dTone','Tone'],['dMix','Send'],['dWidth','Width']); jfx_(c,'dMix','Delay');
-  c=jsec('Reverb',dmMain); c.row.parentNode.classList.add('jx'); jrstyle(c); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send']); jfx_(c,'rMix','Reverb'); }
+  c=jsec('Reverb',dmMain); c.row.parentNode.classList.add('jx'); jrstyle(c); jsl(c,['rSize','Size'],['rDamp','Damp'],['rMix','Send'],['rGate','Gate']); jfx_(c,'rMix','Reverb'); }
 // One link panel serves both synths: the labels follow the open view
 function linkMode(m){
   const b=jrow.querySelector('.jsend'); if(!b)return; b.dataset.m=m;
@@ -6463,6 +6494,17 @@ const DEMOS={
       {K:'x...x...x...x...',O:'..x...x...x...x.',R:'......x..x......',C:'....x.......x...',Y:'x...x...x...x...',H:'.x.x.x.x.x.x.x.x',A:'x...x.......x...','%':'.4.6.4.6.4.6.4.6'},
       {O:'..x...x...x.....',R:'......x..x......',H:'.x.x.x.xxxxxxxxx',K:'...............x',A:'...............x','%':'.4.6.4.6........',r:'.........2.2233.'}
     ],[0,0,1,2,0,3])},
+  // 80s gated: the "In the Air Tonight" kind of drum sound at 100 BPM. Gated 80s Kit, with the GATED reverb (80s gated snare style: Size 3 s, bright, Send 60%, Gate 250 ms)
+  // so every snare / tom / kick gets a huge room that is cut off dead about 350-400 ms after the hit. No hats (they would hold the gate open). B ends in a tom fall, C is a sparse
+  // half-time break with the toms rolling in, D is a snare roll into the crash.
+  'Gated 80s · big snare':{preset:null,chords:false,drum:'Gated 80s Kit',
+    params:()=>({bpm:100,chMode:'Off',dMode:'Mono',div:'1/4',divR:'= L',dFb:.25,dHp:500,dTone:3500,dMix:.05,dWidth:.6,rSize:3,rDamp:11000,rPre:0,rMix:.6,rShim:0,rLush:0,rGate:.25,vol:.45,strum:0,porta:0}),
+    seq:()=>kitSong({hum:10},[
+      {K:'x.......x.x..... x.......x.....x.',S:'....x.......x... ....x.......x...',A:'x...x.......x... x...x.......x...',X:'x...............'},
+      {K:'x.......x.x..... x.......x.......',S:'....x.......x... ....x.......x...',A:'x...x.......x... x...x.......x...',T:'................ ..............x.',M:'................ ...............x',L:'................ ............x...',X:'x...............'},
+      {K:'x.......x....... ........x.......',S:'........x....... ........x.......',A:'x.......x....... x.......x.......',T:'............x.x. ....x.x.........',M:'.............x.. ......x.x.......',L:'..............x. ........x.x.....','%':'............66.6 ......6...6.....',r:'................ ....2.....2.....'},
+      {K:'x...............',S:'x.x.x.x.xxxxxxxx',A:'x.......x.x.x.xx',T:'............x...',M:'.............x..',L:'..............x.',X:'...............x',r:'.......2....222.'}
+    ],[0,0,1,0,0,2,0,1,3])},
   // UK garage 2-step: shuffled (swing 62), kick on 1 and the "and" of 3 (the second bar pushes one in), snare + clap on 2 and 4, offbeat hats with
   // ghosts, tambourine and bongos that come and go. Garage Kit. C is a one-bar break, D a snare roll.
   'UK garage · 2-step':{preset:null,chords:false,drum:'Garage Kit',

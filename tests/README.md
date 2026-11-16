@@ -37,3 +37,4 @@ Headless Chromium logs "The AudioContext encountered an error from the audio dev
 - `screens.js` now also covers MacBook Pro 14" (1512x982), 16" (1728x1117), 2560x1440 and 4K 3840x2160 (16 Nov).
 | `fold-computer.js` | Folding bars on computers: laptop windows folded, page short, keyboard not pinned, bars open / remembered per screen class, Juno panel in SYNTH, 4K unchanged | `OK` |
 | `reverb-styles.js` | Reverb style menu: every style matches itself, Custom when moved, Off, shimmer cleared, delay / tempo untouched, menus in section / Juno / DeepMind / phone row; computer + iPhone 13 | `OK` |
+| `reverb-gate.js` | GATED reverb: Gate off renders bit-identical to the build without it (pass the old html as 2nd argument), Gate on cuts the tail at the hold time (offline render, seeded), no click, no runaway; gated styles in the menu, old patch / share link, the 80s demo; computer + iPhone 13 | `OK` |
