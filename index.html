@@ -66,8 +66,8 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .phone #tapBtn{height:38px;min-width:48px;font-size:11px}
   .phone .bpm .lab0{font-size:8.5px}
   .phone .sec .row{flex-wrap:wrap}
-  .phone .kbrow{position:sticky;bottom:0;z-index:6;background:#1c1e22;margin:0 -8px;padding:6px 8px max(6px,env(safe-area-inset-bottom));border-top:1px solid var(--line);align-items:stretch}
-  .phone .keys{height:clamp(110px,26vh,170px);margin:0}
+  .phone .kbrow{position:sticky;bottom:0;bottom:var(--kbLift,0px);z-index:6;background:#1c1e22;margin:0 -8px;padding:6px 8px max(6px,env(safe-area-inset-bottom));border-top:1px solid var(--line);align-items:stretch}
+  .phone .keys{height:clamp(110px,26vh,170px);height:clamp(110px,26svh,170px);margin:0}      /* svh: the height with Safari's bars showing (vh = bars hidden, so the keys ran under the bottom bar when not added to the home screen, 16 Nov) */
   .phone .wheels{gap:6px;margin-right:6px}
   .phone .wheel{width:26px;height:auto;min-height:100px}
   .phone .wlab span{font-size:8px}
@@ -83,7 +83,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   /* phone turned sideways (iPhone 15: 734 x 343): the pinned sequencer + keyboard filled the whole screen. Pinned bar without its knob row, lower keys. */
   @media (orientation:landscape) and (max-height:500px){
     .phone .seq.compact .fun{display:none}
-    .phone .keys{height:clamp(80px,28vh,140px)}
+    .phone .keys{height:clamp(80px,28vh,140px);height:clamp(80px,28svh,140px)}
     .phone .kbrow{padding-top:4px}
     .phone .wheel{min-height:72px}
     .phone .phoneOct button{padding:6px 6px}
@@ -114,7 +114,11 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .logo small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.35em;font-style:normal;color:var(--dim)}
   #igLink{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;color:#f08a62;text-decoration:none;white-space:nowrap;padding:6px 10px;border:1px solid rgba(240,138,98,.45);border-radius:999px}
   #igLink:hover{background:rgba(240,138,98,.12)}
-  .phone #igLink{font-size:12px;padding:8px 10px;align-self:center}
+  .phone #igLink{font-size:0;gap:0;padding:0;width:40px;height:31px;flex:none;justify-content:center;align-self:center;border-radius:9px;position:relative}      /* phones: the Instagram logo alone at the end of the logo + Demo row; drawn as tall as the Demo menu so the row keeps its height */
+  .phone #igLink::after{content:'';position:absolute;inset:-7px -2px}      /* the tap area is 44 x 44 */
+  @media (max-width:359px){ .phone .seq .seqtop>#igLink{order:4} }      /* iPhone SE 1st gen: no room beside the Demo menu; it goes at the end of the SHARE / PATTERN row */
+  .phone #igLink svg{width:22px;height:22px}
+  @media (min-width:600px){ .phone #igLink{font-size:12px;gap:6px;width:auto;padding:0 12px} .phone #igLink svg{width:16px;height:16px} }      /* wide phone layout (Simple view): logo + @dubchords106 */
   .stripe{flex:1;height:10px;border-radius:1px;background:linear-gradient(90deg,#f2b632 0 25%,var(--orange) 25% 50%,var(--red) 50% 75%,var(--blue) 75%)}
   .seq{margin:0 0 14px;padding:10px 12px 12px;background:#00000030;border:1px solid #00000050;border-radius:5px}
   .seqtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:10px}
@@ -156,7 +160,8 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .phone .pbrand{display:inline-flex;flex-direction:column;justify-content:center;gap:4px;flex:none;font:italic 800 14px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.09em;white-space:nowrap;color:var(--fg)}
   .pbrand i{display:block;height:5px;border-radius:1px;background:linear-gradient(90deg,#f2b632 0 25%,var(--orange) 25% 50%,var(--red) 50% 75%,var(--blue) 75%)}
   .phone .seqtop>.seqdemo{font-size:0;gap:0;flex:1 1 120px;min-width:0}
-  .phone .seq:not(.compact) .seqtop>:not(.pbrand):not(.seqdemo):not(#pmeter){order:3}
+  .phone .seq:not(.compact) .seqtop>:not(.pbrand):not(.seqdemo):not(#pmeter):not(#igLink){order:3}
+  .phone .seqtop>#igLink{order:1}      /* logo + Demo row */
   .phone .seqtop>.seqdemo select{width:100%;min-width:0}
   .phone header .logo{display:none}
   .phone .seq.compact .seqtop>.seqpages.show{display:inline-flex}
@@ -175,13 +180,13 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .seq{position:relative}
   .seqpop{position:absolute;z-index:40;width:330px;max-width:calc(100% - 16px);background:#1b1d23;border:1px solid #000;border-radius:6px;box-shadow:0 12px 34px #000c;padding:10px 10px 8px}
   .genpanel{width:420px;max-height:70vh;overflow:auto}
-  .phone .genpanel{position:fixed!important;top:auto!important;left:8px!important;right:8px;bottom:8px;width:auto;max-height:58vh;z-index:70}      /* phone: a bottom sheet, so it stays put when the pinned bar shrinks while you scroll */
+  .phone .genpanel{position:fixed!important;top:auto!important;left:8px!important;right:8px;bottom:8px;width:auto;max-height:58vh;max-height:58svh;z-index:70}      /* phone: a bottom sheet, so it stays put when the pinned bar shrinks while you scroll */
   .gclose{float:right;padding:1px 9px;font-size:13px}
   .xypanel{position:fixed!important;right:16px;bottom:16px;width:360px;max-height:80vh;overflow:auto;z-index:70}
-  .phone .xypanel{left:8px!important;right:8px;bottom:8px;width:auto;max-height:62vh}
+  .phone .xypanel{left:8px!important;right:8px;bottom:8px;width:auto;max-height:62vh;max-height:62svh}
   html.simple .xypanel{left:auto!important;right:16px;bottom:16px;width:420px!important;max-width:calc(100% - 16px)}      /* Simple view on a big screen: a panel, not a full-width sheet */
   .xypad{position:relative;height:230px;border-radius:6px;border:1px solid #000;background:radial-gradient(circle at 70% 30%,#2c3a44,#15181d 70%);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;cursor:crosshair;margin:2px 0 8px}
-  .phone .xypad{height:min(240px,34vh)}
+  .phone .xypad{height:min(240px,34vh);height:min(240px,34svh)}
   .xypad[data-edge=l] .xythrow{right:auto;left:0;border-left:0;border-right:1px dashed #f2b53340}
   .xypad[data-edge=t] .xythrow,.xypad[data-edge=b] .xythrow{left:0;right:0;width:auto;height:12%;writing-mode:horizontal-tb;border-left:0}.xypad[data-edge=t] .xythrow{top:0;bottom:auto;border-bottom:1px dashed #f2b53340}.xypad[data-edge=b] .xythrow{bottom:0;top:auto;border-top:1px dashed #f2b53340}
   .xypad .xythrow{position:absolute;top:0;bottom:0;right:0;width:12%;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;font-size:9.5px;letter-spacing:.16em;color:#f2b53399;background:#f2b5330d;border-left:1px dashed #f2b53340}
@@ -747,7 +752,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .seqdemo select,#preset,#junoSel,#dubSel,#padSel,#bassSel,#keysSel,#motSel,#drumSel,#userSel{background:linear-gradient(#2f3238,#272a30);box-shadow:inset 0 2px 5px #0008,0 1px 0 #ffffff14}
   /* phone, Drum / Kit view: the pinned sequencer knobs and the tall keyboard left about 170 px for the editor on an iPhone; drop the knobs and shorten the keys so the editor gets the screen */
   .phone body.dv .seq.compact .fun,.phone body.kv .seq.compact .fun{display:none}
-  .phone body.dv .keys,.phone body.kv .keys{height:clamp(84px,15vh,110px)}
+  .phone body.dv .keys,.phone body.kv .keys{height:clamp(84px,15vh,110px);height:clamp(84px,15svh,110px)}
   .phone body.dv .phoneOct,.phone body.kv .phoneOct{display:none}
 </style>
 </head>
@@ -1558,7 +1563,8 @@ function phoneLayout(on){      // the phone layout's folded cards; built once, t
   if(!on){ phoneHome.forEach((mk,sc)=>mk.parentNode.insertBefore(sc,mk)); return; }
   if(phoneBuilt){ phoneCards.forEach(([body,secs])=>secs.forEach(sc=>body.appendChild(sc))); return; }
   phoneBuilt=true;
-  const GROUPS=[['Oscillators',['lfo','pwm','dco 1','dco 2','dco 3','sub']],['Filter & envelopes',['hpf','vcf','filter env','vca env']],
+  const GROUPS=[['Oscillators',['lfo','pwm','dco 1','dco 2','dco 3','sub','poly-mod']],      // poly-mod (14 Nov) was in no card, so the phone never showed it (fixed 16 Nov)
+    ['Filter & envelopes',['hpf','vcf','filter env','vca env']],
     ['Effects',['chorus','dub delay','reverb','flanger','sidechain']],['Arp / groove',['arp']],['Performance',['voice','tune','bender','mod wheel','out','midi','audio out']]];
   const secs=[...document.querySelectorAll('#grid .sec')], cards=[];
   GROUPS.forEach(([title,keys])=>{
@@ -6538,7 +6544,7 @@ demoInit();
   const shareBtn=document.getElementById('shareBtn'), clipBtn=document.getElementById('clipBtn');
   { const home=[clipBtn,shareBtn].map(b=>({b,mk:(()=>{ const m=document.createComment('home'); b.parentNode.insertBefore(m,b); return m; })(),cls:b.className,css:b.style.cssText,txt:b.textContent}));
     window.shareBtnsForView=()=>{ const r=document.getElementById('seqRec'), ig=document.getElementById('igLink');
-      if(PHONE&&r){ [clipBtn,shareBtn].forEach(b=>{ b.className=r.className.replace(/\bon\b/,'').trim(); b.style.cssText=''; r.after(b); }); shareBtn.textContent='SHARE'; clipBtn.textContent='CLIP'; if(ig) clipBtn.after(ig); }   // phones: next to PLAY / REC, where they can be seen
+      if(PHONE&&r){ [clipBtn,shareBtn].forEach(b=>{ b.className=r.className.replace(/\bon\b/,'').trim(); b.style.cssText=''; r.after(b); }); shareBtn.textContent='SHARE'; clipBtn.textContent='CLIP'; if(ig){ const sd=document.querySelector('#seq .seqdemo'); (sd||clipBtn).after(ig); } }   // phones: SHARE / CLIP next to PLAY / REC; the Instagram link at the end of the logo + Demo row, always visible (16 Nov fix: it was folded away in PATTERN)
       else { home.forEach(h=>{ h.mk.parentNode.insertBefore(h.b,h.mk); h.b.className=h.cls; h.b.style.cssText=h.css; h.b.textContent=h.txt; }); if(ig){ const lg=document.querySelector('header .logo'); if(lg) lg.after(ig); } } };
     shareBtnsForView(); }
   const st=document.createElement('style');
@@ -7063,7 +7069,7 @@ function foldSet(d,on){ d.open=on; d.els().forEach(e=>e.classList.toggle('fz',!o
 function foldRefit(){ try{ fit(); }catch(e){} try{ simpleFit(); }catch(e){} }
 function foldMake(){
   if(fold.made)return; fold.made=true;
-  const seqtop=document.querySelector('#seq .seqtop'), KEEP=['.pbrand','#pmeter','.seqdemo','#seqPlay','#seqRec','#shareBtn','.fpat','#seqSnd'];
+  const seqtop=document.querySelector('#seq .seqtop'), KEEP=['.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#shareBtn','.fpat','#seqSnd'];
   const btn=document.createElement('button'); btn.type='button'; btn.className='fpat'; btn.title='Pattern tools: rate, steps, slots A-D, gate, swing, octave, transpose, shift, random, clear, MIDI in, undo, build, edit, CLIP';
   btn.innerHTML='PATTERN <span class="ftri">▸</span>';
   const share=document.getElementById('shareBtn'), rec=document.getElementById('seqRec'); (share&&share.parentNode===seqtop?share:rec).after(btn);
@@ -7117,6 +7123,11 @@ window.foldView=foldView;
 }
 { let t=0, w=innerWidth, h=innerHeight; addEventListener('resize',()=>{ if(!PHONE||(Math.abs(innerWidth-w)<2&&Math.abs(innerHeight-h)<120))return; w=innerWidth; h=innerHeight; clearTimeout(t); t=setTimeout(foldView,250); }); }      // not on the iPhone toolbar showing / hiding (a height change of ~80 px)
 setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ if(PHONE&&!Object.keys(fold.mem).length)setTimeout(foldView,50); });
+// Phone keyboard vs Safari's own bars (16 Nov fix): when Safari covers the bottom of the page (its bottom bar over the layout viewport), lift the pinned keyboard
+// by the covered part, so the keys end where the visible screen ends. visualViewport = what is visible; 0 everywhere else (home-screen app, computers, Chrome).
+{ const vv=window.visualViewport, de=document.documentElement;
+  const lift=()=>{ let l=0; if(PHONE&&vv&&Math.abs((vv.scale||1)-1)<.01)l=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)); de.style.setProperty('--kbLift',l+'px'); window.__kbLift=l; };
+  if(vv){ vv.addEventListener('resize',lift); vv.addEventListener('scroll',lift); } addEventListener('resize',lift); addEventListener('orientationchange',()=>setTimeout(lift,250)); lift(); }
 </script>
 </body>
 </html>
