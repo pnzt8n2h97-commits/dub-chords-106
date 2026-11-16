@@ -1674,6 +1674,13 @@ if(PHONE)phoneLayout(true);
     else if(compact){ const h=q.offsetHeight; if(h&&h!==compH){ compHs[ck()]=h; q.style.marginBottom=(14+fullH-h)+'px'; } } };   // drum/kit view switched while shrunk: keep the page from jumping
   addEventListener('scroll',()=>{ if(!queued){ queued=true; requestAnimationFrame(upd); } },{passive:true});
   addEventListener('resize',()=>{ if(!compact)fullH=0; });
+  // Phone held sideways (owner 16 Nov: "iPhone sideways is weird"): the full bar (433 px) is taller than the screen (342) and covered the keys, so the page starts scrolled just far enough for the
+  // shrunk bar (PLAY + pads + meter) to be showing with the keys under it; scrolling up brings the full bar (REC, SHARE, PATTERN, demo, knobs) back. Only when the page is at the top, on load and on turning the phone.
+  const land=()=>PHONE&&matchMedia('(orientation:landscape) and (max-height:500px)').matches; let wasLand=false;
+  const landStart=()=>{ const L=land(); if(!L){ wasLand=false; return true; } if(wasLand)return true; if(compact||scrollY>=4){ wasLand=true; return true; }      // the person already scrolled: leave it
+    const fh=q.offsetHeight, ch=compHs[ck()]; if(fh<=innerHeight*0.6){ wasLand=true; return true; } scrollTo(0,Math.max(0,fh-ch+24)); upd(); upd(); scrollTo(0,Math.max(0,fh-compHs[ck()]+40)); upd(); /* 2nd scroll with the shrunk bar's real height (the default 178 px is a portrait number), so it does not swap straight back */ if(scrollY>=4){ wasLand=true; return true; } return false; };      // false = the page could not scroll yet (start screen still up): try again
+  let landTry=0; const landPoll=()=>{ if(landStart()||++landTry>16)return; setTimeout(landPoll,500); };
+  addEventListener('resize',()=>{ wasLand=false; landTry=0; setTimeout(landPoll,250); }); addEventListener('orientationchange',()=>{ wasLand=false; landTry=0; setTimeout(landPoll,400); }); setTimeout(landPoll,900);
 }
 // Simple view on a computer: the one-line Juno panel is zoomed down to the window width when it would not fit (Chrome, Safari and current Firefox support zoom).
 function junoFit(){
