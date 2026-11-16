@@ -25,3 +25,4 @@ Headless Chromium logs "The AudioContext encountered an error from the audio dev
 | `prob-ratchet.js` | Per-step probability + ratchets: save / clean / slots / share link, seeded chance, ratchet timing, MIDI out, popup chips | `OK` |
 | `euclid-progression.js` | BUILD panel: Euclid hits / steps / rotate, moods + wheel progression, rhythm kept, state round trip | `OK` |
 | `xy-morph.js` | XY pad (cutoff / send / throw strip, RETURN), TILT with a fake deviceorientation + iOS permission, patch MORPH (A / B / log middle / choices at 50% / PERF kept), UNDO, SHARE, MIDI out + VCI lights | `OK` |
+| `share-v2.js` | Shorter SHARE links: v2 decodes to the same v1 payload for every demo / preset / extras case, old v1 links and new v2 links open in a fresh page, prints v1 vs v2 lengths | `OK`, total ~67% shorter |

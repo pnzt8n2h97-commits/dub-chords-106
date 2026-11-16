@@ -6398,7 +6398,55 @@ demoInit();
     o.view=juno.on?'juno':dm.on?'deepmind':'normal';
     return o;
   }
-  async function makeLink(){ return location.origin+location.pathname+'#p='+await pack(JSON.stringify(sharePayload())); }
+  // ---- shorter links (v2, 16 Nov 2026). A v1 payload (above) is turned into v2 before packing, and back into the same v1 object when a link is opened, so everything after
+  // that is the old code. v2: the sound is "the nearest bank patch" (b: 'P:Name' Presets, 'J' Juno 106, 'S' Dub Stabs, 'D' Dub Pads, 'B' Bass, 'K' Keys, 'M' Motion; none = the
+  // opening sound) plus only the values that differ from it (s); steps are numbers (0 = empty, [s,d] or [s,d,[notes],{l,p,r}]); the arp groove only when it is not the default;
+  // chordOn only when off; view only when not normal. Links made before this (v:1, or no v) still open through the old path. A bank patch that is later renamed or retuned
+  // changes what a v2 link built on it sounds like; the opening sound (DEFAULTS) changing would change v1 links the same way.
+  const SH_GRP={P:'Presets',J:'Juno 106',S:'Dub Stabs',D:'Dub Pads',B:'Bass',K:'Keys',M:'Motion'};
+  // 'X:Demo name' = a demo's own sound (DEFAULTS + its params, as demoLoad sets it); q:'X:Demo name' (a string) = that demo's pattern, unchanged
+  function shBases(){ const out=[]; xyBank(true).forEach(([g,m])=>{ const c=Object.keys(SH_GRP).find(k=>SH_GRP[k]===g); if(c)Object.keys(m).forEach(n=>out.push([c+':'+n,m[n]])); });
+    Object.keys(DEMOS).forEach(n=>out.push(['X:'+n,()=>DEMOS[n].params()])); return out; }
+  function shBase(id){ if(!id)return Object.assign({},DEFAULTS); const i=id.indexOf(':'), c=id.slice(0,i), n=id.slice(i+1);
+    if(c==='X')return Object.assign({},DEFAULTS,DEMOS[n]?DEMOS[n].params():{});
+    const g=SH_GRP[c], b=g&&xyBank(true).find(x=>x[0]===g); return Object.assign({},DEFAULTS,b&&b[1][n]?b[1][n]():{}); }
+  const shCut=q=>Object.assign({},q,{steps:q.steps.slice(0,q.len)});
+  function shDemoSeq(q){ if(!q||q.sl)return null; const me=JSON.stringify(seqClean(shCut(q)));
+    return Object.keys(DEMOS).find(n=>{ try{ const d=DEMOS[n].seq(); return JSON.stringify(seqClean(shCut(d)))===me; }catch(e){ return false; } })||null; }
+  const SH_GROOVE0=()=>JSON.stringify(cleanGroove({steps:parseGroove('X.xx.x.xX.x..xx.'),motif:[0,1,2,1,0,1,2,1,0]}));
+  const shSame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  function shStepsPack(st){ return st.map(x=>{ if(!x)return 0; const ex={}; ['l','p','r'].forEach(k=>{ if(x[k]!=null)ex[k]=x[k]; });
+    if(!x.s&&!x.d&&!x.n&&!Object.keys(ex).length)return 0; const a=[x.s,x.d]; if(x.n)a.push(x.n); if(Object.keys(ex).length)a.push(ex); return a; }); }
+  function shStepsUnpack(st){ return (Array.isArray(st)?st:[]).map(a=>{ if(!Array.isArray(a))return {s:0,d:0}; const o={s:a[0],d:a[1]};
+    a.slice(2).forEach(e=>{ if(Array.isArray(e))o.n=e; else if(e&&typeof e==='object')Object.assign(o,e); }); return o; }); }
+  function shSeqPack(q,unpack){ if(!q||typeof q!=='object')return q; const f=unpack?shStepsUnpack:shStepsPack, o=Object.assign({},q,{steps:f(q.steps)});
+    if(q.sl&&Array.isArray(q.sl.list))o.sl=Object.assign({},q.sl,{list:q.sl.list.map(x=>x&&Object.assign({},x,{steps:f(x.steps)}))}); return o; }
+  function shToV2(o1){
+    const ks=Object.keys(setters), full=Object.assign({},DEFAULTS); ks.forEach(k=>{ if(k in o1)full[k]=o1[k]; });
+    const diff=base=>{ const d={}; ks.forEach(k=>{ if(!shSame(full[k],base[k]))d[k]=full[k]; }); return d; };
+    let best=null, bestD=diff(DEFAULTS), bestN=JSON.stringify(bestD).length;
+    shBases().forEach(([id,mk])=>{ const d=diff(Object.assign({},DEFAULTS,mk())), n=JSON.stringify(d).length+id.length+6; if(n<bestN){ best=id; bestD=d; bestN=n; } });
+    const o={v:2}; if(best)o.b=best; if(Object.keys(bestD).length)o.s=bestD;
+    if(!o1.chordOn)o.c=0;
+    const gj=o1.groove&&JSON.stringify(cleanGroove(o1.groove)), gd=gj&&gj!==SH_GROOVE0()&&Object.keys(DEMOS).find(n=>DEMOS[n].groove&&JSON.stringify(cleanGroove(DEMOS[n].groove))===gj);
+    if(gd)o.g='X:'+gd;      // an arp demo's groove, unchanged
+    else if(o1.groove&&gj!==SH_GROOVE0())o.g=[o1.groove.motif,o1.groove.steps.map(x=>{ const a=[x.on?1:0,x.vel,x.len,x.oct]; if(x.n!=null)a.push(x.n); return a; })];
+    if(o1.seq){ const dn=shDemoSeq(o1.seq); o.q=dn?'X:'+dn:shSeqPack(o1.seq); }
+    if(o1.view&&o1.view!=='normal')o.w=o1.view;
+    return o;
+  }
+  function shFromV2(o){
+    const base=shBase(o.b), s=(o.s&&typeof o.s==='object')?o.s:{}, o1={v:1};
+    Object.keys(setters).forEach(k=>{ o1[k]=k in s?s[k]:base[k]; });
+    o1.chordOn=o.c!==0;
+    o1.groove=typeof o.g==='string'?(()=>{ const d=DEMOS[o.g.slice(2)]; if(!d||!d.groove)throw new Error('unknown demo'); return JSON.parse(JSON.stringify(d.groove)); })():Array.isArray(o.g)?{motif:o.g[0],steps:(o.g[1]||[]).map(a=>{ const x={on:!!a[0],vel:a[1],len:a[2],oct:a[3]}; if(a.length>4)x.n=a[4]; return x; })}:JSON.parse(SH_GROOVE0());
+    if(typeof o.q==='string'){ const d=DEMOS[o.q.slice(2)]; if(!d)throw new Error('unknown demo'); o1.seq=shCut(d.seq()); } else if(o.q)o1.seq=shSeqPack(o.q,true);
+    o1.view=o.w||'normal';
+    return o1;
+  }
+  async function makeLink(){ return location.origin+location.pathname+'#p='+await pack(JSON.stringify(shToV2(sharePayload()))); }
+  window.__share={sharePayload,shToV2,shFromV2,pack,unpack};      // for tests/share-v2.js
+
   function showText(url){ const ov=document.createElement('div'); ov.className='shOv';
     ov.innerHTML='<h2>COPY YOUR LINK</h2><p>Select it and copy.</p>'; const inp=document.createElement('input'); inp.readOnly=true; inp.value=url; inp.style.cssText='width:min(520px,90vw);font:14px monospace;padding:12px;border-radius:8px;border:0';
     const x=document.createElement('button'); x.className='sm'; x.textContent='CLOSE'; x.onclick=()=>ov.remove(); ov.append(inp,x); document.body.appendChild(ov); inp.focus(); inp.select(); }
@@ -6412,6 +6460,7 @@ demoInit();
     const m=/^#p=([A-Za-z0-9_-]+)$/.exec(location.hash||''); if(!m)return;
     let o; try{ o=JSON.parse(await unpack(m[1])); }catch(e){ toast('That link looks damaged, so the opening sound stays.'); return; }
     if(!o||typeof o!=='object')return;
+    if(o.v===2){ try{ o=shFromV2(o); }catch(e){ toast('That link looks damaged, so the opening sound stays.'); return; } }      // shorter links (16 Nov 2026); v1 links go straight on as before
     const c=cleanPatch(Object.assign({},DEFAULTS,o)); if(!c)return;
     window.__noSession=true;       // the shared sound must not overwrite this browser's own saved session
     try{ fxFlush(); }catch(e){}
@@ -6684,12 +6733,12 @@ function xySet(x,y,fromTilt){
   const th=y>XY_THROW&&(xy.drag||fromTilt); if(th!==throwing)setThrow(!!th); else updDelay();
   xyDraw();
 }
-function xyBank(){       // [group, {name: () => full params}]
+function xyBank(noUser){       // [group, {name: () => full params}]; noUser: banks only (share links)
   const base=()=>withoutKeys(DEFAULTS,PERF), j=o=>Object.assign({},JUNO_BASE,o), g=[];
   const add=(label,obj,mk)=>{ const m={}; Object.keys(obj).forEach(n=>m[n]=()=>mk(obj[n])); g.push([label,m]); };
   add('Presets',PRESETS,o=>Object.assign(base(),o)); add('Juno 106',JUNO_FLAT,j); add('Dub Stabs',DUB_STABS,j); add('Dub Pads',DUB_PADS,j);
   add('Bass',DUB_BASSES,j); add('Keys',DUB_KEYS,j); add('Motion',DUB_MOTION,j);
-  const u={}; Object.keys(userPatches).sort().forEach(n=>u[n]=()=>Object.assign({},userPatches[n])); if(Object.keys(u).length)g.push(['User',u]);
+  if(noUser)return g; const u={}; Object.keys(userPatches).sort().forEach(n=>u[n]=()=>Object.assign({},userPatches[n])); if(Object.keys(u).length)g.push(['User',u]);
   return g;
 }
 function xyNow(){ const o={}; Object.keys(setters).forEach(k=>o[k]=P[k]); return o; }
