@@ -15,8 +15,6 @@ Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated sec
 | **Linux plugin** (VST3/LV2/CLAP) | **Does not exist, never planned.** See IDEAS.md "Apps and plugin". | - |
 | **Windows app** | Not built (Electron could do it with an electron-builder target). | - |
 
-**On branch `claude/keen-edison-x9zccc`, NOT on main, NOT deployed (16 Nov):** BUILD QUEUE #7 XY pad / tilt / patch morph and #8 shorter share links. Waiting for the owner's yes to push main + deploy both sites.
-
 **Tested by measurement only (headless Chromium), never by ear or on a real iPhone:** Echo styles (15 Nov), Bright Chord Stabs (15 Nov), loop/tempo pivot fix (15 Nov), phone scroll fix (15 Nov), Tape delay (stronger tuning), looper time stretch, 10 Poly-Mod presets, new reverb, Shimmer/Lush, Classic Pads, background audio on iPhone, sequencer playback past step 64.
 
 **Waiting on the owner:** confirm on the iPhone that claps sit on the loop again (re-record the loop if it was made after 15 Nov ~11:00 UTC with the short-lived tight claps); listen to the list above; buy dubchords106.com; decide the phone layout for the REC | LOOP bar and FX displays; push the Mac plugin copy to GitHub (`dub-chords-106-plugin`) so it is current; owner wants **Windows VST3 + Linux VST3** alongside the Mac AU/VST3 (15 Nov), plan in IDEAS.md "Apps and plugin".
@@ -519,8 +517,10 @@ Deploy dub-chords-106 with the Vercel tool `create_deployment` (project prj_2KvM
 | 4 | Screen wake lock | DONE 15 Nov (same section) |
 | 5 | Probability + ratchets | DONE 15 Nov (see "Probability + ratchets") |
 | 6 | Euclid control + chord progression picker | DONE 15 Nov (see "BUILD panel") |
-| 7 | XY pad / tilt + patch morph | DONE 16 Nov on branch claude/keen-edison-x9zccc, NOT on main / not deployed (see "XY pad, tilt, patch morph") |
-| 8 | Shorter share links (owner said yes 16 Nov) | DONE 16 Nov on branch claude/keen-edison-x9zccc, NOT on main / not deployed (see "Shorter share links (v2)") |
+| 7 | XY pad / tilt + patch morph | DONE 16 Nov, live on both sites (main b01f617) (see "XY pad, tilt, patch morph") |
+| 8 | Shorter share links (owner said yes 16 Nov) | DONE 16 Nov, live on both sites (main b01f617) (see "Shorter share links (v2)") |
+| 9 | REC: WET / DRY toggle next to WAV (dry = tap before chorus / flanger / delay / reverb; WET default; .mid unchanged) | queued (owner, 16 Nov) |
+| 10 | Loop WAV / STEMS: WET / DRY toggle; dry copy recorded per new layer, stretched with it, saved in IndexedDB; old layers export wet quietly | queued (owner, 16 Nov) |
 Owner-only: push Mac plugin; rebuild Mac / Linux apps; listen to the measured-only sounds.
 
 ## Launch extras: welcome line, install banner, screen wake lock (15 Nov 2026)
@@ -569,7 +569,7 @@ Owner-only: push Mac plugin; rebuild Mac / Linux apps; listen to the measured-on
 - Still open from the launch list: analytics **events** (PLAY / SHARE / CLIP / REC), not only page views (IDEAS.md "Launch").
 
 
-## XY pad, tilt, patch morph (16 Nov 2026, branch claude/keen-edison-x9zccc, NOT merged / NOT deployed)
+## XY pad, tilt, patch morph (16 Nov 2026, live on both sites from main b01f617)
 - **Where:** two buttons **XY PAD** and **MORPH** in the tools row after DELAY THROW (phone: the same row in the body, below the pinned bar). Both open one floating panel `#xyPanel` with two tabs: bottom-right on desktop, a bottom sheet on the phone (`position:fixed`, so it stays put while the pinned bar shrinks). x / Escape closes; closing also switches TILT off.
 - **XY PAD:** X = filter cutoff (`P.fc`, log over the knob's 40-16000 Hz), Y = delay send (`P.dMix` 0-1). The top 12% is a **DELAY THROW** strip: while the finger is in it, `setThrow(true)` (same as the V key / button), off on release or leaving the strip. Values stay where you let go; **RETURN** on = filter and send spring back to where they were at touch-down. Moves go through `setters` + `updCut` / `updDelay`, so the knobs move, UNDO gets one step per drag (snapshot poll), SHARE / saving / MIDI CC see normal knob values. The dot follows presets / MIDI / undo (150 ms poll while open).
 - **TILT:** `deviceorientation`; on iPhone `DeviceOrientationEvent.requestPermission()` is asked from the TILT tap. The first reading is the middle (= the current dot): left / right tilt = filter, tilt forward / back = send, 50 degrees = the whole pad; landscape swaps axes via `screen.orientation.angle`. Tilting into the top strip throws the delay. Message in the panel if permission is refused or no readings come in 1.5 s.
@@ -577,7 +577,7 @@ Owner-only: push Mac plugin; rebuild Mac / Linux apps; listen to the measured-on
 - **Tested** (`tests/xy-morph.js`, headless desktop): drag sets cutoff / send to the expected values and the knob follows, throw strip on / off on release, values stay, one UNDO step goes back, RETURN springs back, TILT asks permission once (fake iOS API), +25 degrees = half the pad on X, forward tilt raises Y, TILT off stops, MORPH at 0 = A and at 1 = B on every morphed key, 50% cutoff = geometric middle, waveform switches at 50 not 49, tempo / arp / scale / voice mode unchanged, Juno view no errors, SHARE link carries the XY / morphed cutoff into a fresh page, MIDI out note + VCI-400 lights through a fake port after XY moves, Escape closes, no page errors. phone-scroll: iPhone 13 still 560, SE 646, maxJump 0. Screenshots: iPhone 13 (bottom sheet) and desktop 1440x900 checked.
 - **NOT tested:** a real phone (tilt feel, iOS permission prompt, thumb drag over the sheet), by ear (zipper noise on fast cutoff moves; the filter uses the existing 15 ms smoothing), real MIDI hardware. Mac / Linux apps and the plugin not rebuilt.
 
-## Shorter share links (v2) (16 Nov 2026, branch claude/keen-edison-x9zccc, NOT merged / NOT deployed)
+## Shorter share links (v2) (16 Nov 2026, live on both sites from main b01f617)
 - **How:** `sharePayload()` (the old v1 object) is unchanged; `makeLink` now packs `shToV2(v1)` (same deflate + base64url, same `#p=`). `openShared` turns `{v:2}` back into the exact v1 object with `shFromV2` and goes on through the old code; **v1 links (and older links without v) open exactly as before** (decoder untouched).
 - **v2 fields:** `b` = base sound, the one with the fewest differences: a bank patch (`P:` Presets, `J:` Juno 106, `S:` Dub Stabs, `D:` Dub Pads, `B:` Bass, `K:` Keys, `M:` Motion; USER patches never, others don't have them) or a demo's own sound (`X:Demo name`), or none = the opening sound. `s` = only the values that differ from `b`. `q` = pattern: `'X:Demo name'` when it is that demo's pattern unchanged (no slots), else the pattern with steps as numbers (0 = empty step, `[s,d]`, `[s,d,[notes]]`, extras `{l,p,r}` last). `g` = arp groove only when not the default (`'X:Demo'` for an arp demo's groove, else `[motif, [[on,vel,len,oct,n?]...]]`). `c:0` only when Chords is off, `w` only for Juno / DeepMind view. Values stay exact (no rounding).
 - **Lengths** on https://dub-chords.vercel.app (`tests/share-v2.js`): unchanged demos 637-749 -> 74-132 characters (~85% shorter); a preset 568 -> 140; preset + 2 knobs 566 -> 174; Juno patch 574 -> 156; edited pattern with prob / ratchet / hold / slot B / groove / chords off / Juno view 778 -> 538; drum demos ~350 -> ~270. All 46 cases: 20502 -> 6837 (67% shorter).
@@ -597,3 +597,7 @@ Owner: "big view and simple view look disorganized; simple view is tiny". Checke
 
 ### Live (16 Nov 2026)
 - Owner said "push it, I want to see": branch merged with main (main had launch extras, probability + ratchets, BUILD panel from another session; HANDOFF / tests README conflicts kept both sides), all 12 tests pass after the merge (screens, rack-knobs, smoke, fx-size, phone-scroll x2, seq-extras, slots-save, reverb-late-step, euclid-progression, prob-ratchet, launch-extras). main fast-forwarded to f2d0b18 (dub-chords auto-deploys); dub-chords-106 production deploy dpl_ANjcjAz7noHzjiEyvPqiE4YgwbQ9 from f2d0b18. Mac / Linux apps need a rebuild to get it.
+
+## #7 + #8 deployed (16 Nov 2026)
+- Owner said "push and deploy both sites". main merged into the branch first (Studio rack, layout clean-up, tests/screens.js; notes conflicts only), full suite re-run on the merge: all OK (smoke 44 demos / 163 patches, xy-morph, share-v2 67% shorter, phone-scroll 560 / 646, drumview, rack-knobs, fx-size growth 0, slots-save, prob-ratchet, seq-extras, euclid-progression, launch-extras, drums-no-strum, reverb-late-step 0 skipped, loop-tempo all 0, screens.js OK). main fast-forwarded to b01f617; dub-chords auto-deployed READY; dub-chords-106 deployed from GitHub main b01f617.
+- Queued next (relayed from the owner by the coordinating session): #9 REC WET / DRY toggle, #10 loop WAV / STEMS WET / DRY. Not started in code.
