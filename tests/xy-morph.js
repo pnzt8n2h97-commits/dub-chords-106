@@ -1,4 +1,5 @@
 // 16 Nov 2026 (axes swapped the same day: up / down = filter, left / right = send): XY pad (filter cutoff / delay send / throw strip), RETURN, TILT (fake deviceorientation + iOS permission), patch MORPH; UNDO, SHARE, MIDI out and controller lights still work.
+// + pad LAYOUT (SWAP / flips, 16 Nov): every combination for drag, throw strip, captions, tilt, remembered, RESET.
 // node tests/xy-morph.js "$PWD/index.html"
 const {chromium}=require('playwright');
 (async()=>{
@@ -45,6 +46,51 @@ const {chromium}=require('playwright');
    return {asked,on,sendUp:+(g1.y-g0.y).toFixed(2),filterSame:+(g1.x-g0.x).toFixed(2),filterUp:+(g2.x-g1.x).toFixed(2),after:+xyGet().y.toFixed(2),g2y:+g2.y.toFixed(2)};
  });
  out.tilt=t; ok('tiltPermission', t.asked===1&&t.on); ok('tiltRightMoreSend', t.sendUp>.3&&t.filterSame===0); ok('tiltAwayOpensFilter', Math.abs(t.filterUp-.5)<=.02); ok('tiltOffStops', t.after===t.g2y);
+ // LAYOUT: SWAP / flip left-right / flip up-down, all 8 combinations, for drag, throw strip, labels, tilt; remembered per browser
+ const combos=[]; for(const swap of [0,1])for(const fx of [0,1])for(const fy of [0,1])combos.push({swap,fx,fy});
+ for(const c of combos){
+   const st=await p.evaluate(c=>{ xy.map={swap:false,fx:false,fy:false}; xyRender();
+     const click=a=>xyEl.querySelector('[data-a="'+a+'"]').click(); if(c.swap)click('swap'); if(c.fx)click('fx'); if(c.fy)click('fy');
+     const pad=document.getElementById('xyPad'), r=pad.getBoundingClientRect(), th=pad.querySelector('.xythrow').getBoundingClientRect();
+     const lx=pad.querySelector('.xlx').textContent, ly=pad.querySelector('.xly').textContent;
+     const edge=th.width<r.width*.5?(Math.abs(th.right-r.right)<2?'r':'l'):(Math.abs(th.top-r.top)<2?'t':'b');
+     let saved=null; try{ saved=JSON.parse(localStorage.getItem('dubChords106.xyMap')); }catch(e){}
+     return {box:{x:r.left,y:r.top,w:r.width,h:r.height},edge,lx,ly,saved,map:JSON.stringify(xy.map)}; },c);
+   const B=st.box, scr=(sx,sy)=>[B.x+sx*B.w, B.y+(1-sy)*B.h];
+   // expected values from the screen point, worked out independently
+   const sx=.7, sy=.3, hx=c.fx?1-sx:sx, vy=c.fy?1-sy:sy, f=c.swap?hx:vy, sd=c.swap?vy:hx;
+   await p.mouse.move(...scr(sx,sy)); await p.mouse.down(); await p.mouse.move(...scr(sx+.001,sy),{steps:2});
+   const got=await p.evaluate(()=>({fc:P.fc,dMix:P.dMix}));
+   const wantFc=40*Math.pow(400,f), wantMix=Math.round(Math.min(sd/.88,1)*100)/100;
+   // drag into the throw strip: the edge where the send is highest
+   const sendHi=c.swap?{sx,sy:c.fy?.03:.97}:{sx:c.fx?.03:.97,sy};
+   await p.mouse.move(...scr(sendHi.sx,sendHi.sy),{steps:3}); const thr=await p.evaluate(()=>throwing); await p.mouse.up();
+   const wantEdge=c.swap?(c.fy?'b':'t'):(c.fx?'l':'r');
+   // labels: the horizontal caption names what left / right does
+   const lblOk=(c.swap?/FILTER/.test(st.lx)&&/SEND/.test(st.ly):/SEND/.test(st.lx)&&/FILTER/.test(st.ly))&&(c.fx?/^←/.test(st.lx):/→$/.test(st.lx));
+   // tilt: the dot moves the way the phone tilts, in every layout
+   const tl=await p.evaluate(async()=>{
+     xy.tilt=false; window.DeviceOrientationEvent.requestPermission=async()=>'granted'; setters.fc(400); updCut(); setters.dMix(.4); updDelay(); xyDraw();
+     const pad=document.getElementById('xyPad'), r=pad.getBoundingClientRect(), dot=()=>{ const d=pad.querySelector('.xdot').getBoundingClientRect(); return {sx:(d.left+d.width/2-r.left)/r.width, sy:1-(d.top+d.height/2-r.top)/r.height}; };
+     const fire=(beta,gamma)=>{ const e=new Event('deviceorientation'); Object.assign(e,{beta,gamma,alpha:0}); dispatchEvent(e); };
+     const tick=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));
+     xyEl.querySelector('[data-a="tilt"]').click(); await new Promise(r=>setTimeout(r,40));
+     fire(40,0); await tick(); const d0=dot(); fire(40,10); await tick(); const d1=dot(); fire(30,10); await tick(); const d2=dot();
+     xyEl.querySelector('[data-a="tilt"]').click(); if(throwing)setThrow(false);
+     return {right:+(d1.sx-d0.sx).toFixed(2), rightSy:+(d1.sy-d0.sy).toFixed(2), up:+(d2.sy-d1.sy).toFixed(2), upSx:+(d2.sx-d1.sx).toFixed(2)};
+   });
+   const n='layout '+(c.swap?'S':'-')+(c.fx?'X':'-')+(c.fy?'Y':'-');
+   ok(n+' drag', Math.abs(got.fc-wantFc)<=wantFc*.03&&Math.abs(got.dMix-wantMix)<=.02); ok(n+' throw', thr); ok(n+' edge', st.edge===wantEdge); ok(n+' labels', lblOk);
+   const sv=st.saved||{swap:false,fx:false,fy:false}; ok(n+' saved', !!sv.swap===!!c.swap&&!!sv.fx===!!c.fx&&!!sv.fy===!!c.fy);
+   ok(n+' tilt', Math.abs(tl.right-.2)<=.02&&Math.abs(tl.rightSy)<=.01&&Math.abs(tl.up-.2)<=.02&&Math.abs(tl.upSx)<=.01);
+   (out.layouts=out.layouts||{})[n]={fc:Math.round(got.fc),wantFc:Math.round(wantFc),dMix:got.dMix,wantMix,thr,edge:st.edge,lx:st.lx,ly:st.ly,tilt:tl};
+ }
+ // remembered after a reload; RESET goes back to the standard layout
+ await p.evaluate(()=>{ xy.map={swap:true,fx:true,fy:false}; xyMapSave(); });
+ await p.reload(); await p.waitForTimeout(1500); const p3=p;
+ const rl=await p3.evaluate(()=>{ const s=document.getElementById('start'); if(s)s.click(); document.getElementById('xyBtn').click(); const a=JSON.stringify(xy.map); xyEl.querySelector('[data-a="mapreset"]').click(); return {a,b:JSON.stringify(xy.map),edge:document.getElementById('xyPad').dataset.edge}; });
+ ok('layoutRemembered', rl.a==='{"swap":true,"fx":true,"fy":false}'); ok('layoutReset', rl.b==='{"swap":false,"fx":false,"fy":false}'&&rl.edge==='r'); await p.waitForTimeout(500);
+ await p.evaluate(()=>{ xy.map={swap:false,fx:false,fy:false}; xyMapSave(); xyRender(); });
  // MORPH
  const m=await p.evaluate(async()=>{
    const r={}; document.getElementById('morphBtn').click();
