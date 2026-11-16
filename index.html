@@ -182,9 +182,10 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .genpanel{width:420px;max-height:70vh;overflow:auto}
   .phone .genpanel{position:fixed!important;top:auto!important;left:8px!important;right:8px;bottom:8px;width:auto;max-height:58vh;max-height:58svh;z-index:70}      /* phone: a bottom sheet, so it stays put when the pinned bar shrinks while you scroll */
   .gclose{float:right;padding:1px 9px;font-size:13px}
-  .xypanel{position:fixed!important;right:16px;bottom:16px;width:360px;max-height:80vh;overflow:auto;z-index:70}
-  .phone .xypanel{left:8px!important;right:8px;bottom:8px;width:auto;max-height:62vh;max-height:62svh}
-  html.simple .xypanel{left:auto!important;right:16px;bottom:16px;width:420px!important;max-width:calc(100% - 16px)}      /* Simple view on a big screen: a panel, not a full-width sheet */
+  .xypanel{position:fixed!important;right:16px;top:clamp(96px,15vh,170px);bottom:auto;width:clamp(360px,28vw,520px);max-height:calc(100vh - clamp(96px,15vh,170px) - 90px);overflow:auto;z-index:70}      /* up under the title row, big: it used to sit on the keyboard */
+  html:not(.phone) .xypanel .xypad{height:clamp(230px,42vh,440px)}
+  .phone .xypanel{left:8px!important;right:8px;top:auto;bottom:8px;width:auto;max-height:62vh;max-height:62svh}
+  html.simple .xypanel{left:auto!important;right:16px;top:auto;bottom:16px;width:420px!important;max-width:calc(100% - 16px)}      /* Simple view on a big screen: a panel, not a full-width sheet */
   .xypad{position:relative;height:230px;border-radius:6px;border:1px solid #000;background:radial-gradient(circle at 70% 30%,#2c3a44,#15181d 70%);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;cursor:crosshair;margin:2px 0 8px}
   .phone .fun .knob:has(.kdrum){position:relative}
   .phone .fun .kdrum{position:absolute;bottom:17px;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;font:800 8px/1 'Helvetica Neue',Arial,sans-serif;letter-spacing:.06em;color:#9aa0a6;background:#23262b;border:1px solid #3a3e44;border-radius:999px;padding:4px 5px;cursor:pointer}
