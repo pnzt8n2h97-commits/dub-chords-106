@@ -13,18 +13,18 @@ Read first: CLAUDE.md "What already exists" and HANDOFF.md START HERE. This file
 
 ## Catch-up list (what the plugin lacks, from the HANDOFF notes)
 Group A, parameters and data only (mechanical, low risk):
-1. 256 steps (plugin is 64): pattern storage, UI scroll / bar buttons, state save.
-2. Hidden per-oscillator semitone offsets `o1s/o2s/o3s` (patch-only, no knob).
-3. Chord labels, Classic Pads (18), Bright Chord Stabs, the 4 Reel demos, Poly-Mod presets (10).
-4. Pattern slots A-D + SONG order, voicing menu (Normal / Smooth / Open), Human slider, probability + ratchets per step.
-5. Echo style menu (`DELAY_STYLES`), reverb style menu (`REVERB_STYLES`), 13 delay times, Tape delay mode.
-6. Drums never strum while a drum / kit is selected; kit demos; Gated 80s Kit.
+1. 256 steps (plugin is 64): pattern storage, UI scroll / bar buttons, state save. **[Sonnet medium: touches state save, easy to break old projects]**
+2. Hidden per-oscillator semitone offsets `o1s/o2s/o3s` (patch-only, no knob). **[Sonnet low]**
+3. Chord labels, Classic Pads (18), Bright Chord Stabs, the 4 Reel demos, Poly-Mod presets (10). **[Sonnet low: copying data]**
+4. Pattern slots A-D + SONG order, voicing menu (Normal / Smooth / Open), Human slider, probability + ratchets per step. **[Sonnet medium: sequencer timing]**
+5. Echo style menu (`DELAY_STYLES`), reverb style menu (`REVERB_STYLES`), 13 delay times, Tape delay mode. **[Sonnet low for the menus, medium for Tape mode]**
+6. Drums never strum while a drum / kit is selected; kit demos; Gated 80s Kit. **[Sonnet low]**
 Group B, DSP (needs measuring against the web app, medium risk):
-7. POLY-MOD (pmDest / pmEnv / pmOsc): filter env + DCO 2 into DCO 1 pitch / VCF.
-8. New lush reverb IR (`makeIR`, `REV_OUT`) + SHIMMER (octave-up feedback) + LUSH (drifting delays).
-9. Gate on the reverb return (`rGate`, worklet `dub-gate`): opens 1.5 ms on a hit above 0.25, holds, closes 20 ms.
-10. Flanger / Phaser POSITION switch (Before / After delay), click-free 30 ms ramps.
-11. Count-in + click, looper time stretch (WSOLA, `lpStretch`) and loop follows tempo (plugin looper currently follows host PPQ with no stretch).
+7. POLY-MOD (pmDest / pmEnv / pmOsc): filter env + DCO 2 into DCO 1 pitch / VCF. **[Sonnet high or Opus medium]**
+8. New lush reverb IR (`makeIR`, `REV_OUT`) + SHIMMER (octave-up feedback) + LUSH (drifting delays). **[Opus medium: biggest sound change]**
+9. Gate on the reverb return (`rGate`, worklet `dub-gate`): opens 1.5 ms on a hit above 0.25, holds, closes 20 ms. **[Sonnet high]**
+10. Flanger / Phaser POSITION switch (Before / After delay), click-free 30 ms ramps. **[Sonnet medium]**
+11. Count-in + click, looper time stretch (WSOLA, `lpStretch`) and loop follows tempo (plugin looper currently follows host PPQ with no stretch). **[Opus high; count-in + click alone: Sonnet low]**
 Not for the plugin: MIDI out (the host does it), SHARE links, PWA / install banner, folding bars and every screen-size layout, XY pad / TILT (maybe later), WET / DRY take recording (the host records).
 
 ## How to check each DSP item (do not trust by ear alone)
@@ -44,3 +44,8 @@ Not for the plugin: MIDI out (the host does it), SHARE links, PWA / install bann
 | 6 | Windows + Linux VST3 via GitHub Actions | after steps 1-5, new session |
 
 Rules for every session: one item per commit, A/B number in the commit message, update HANDOFF START HERE plugin row, never overwrite the Mac copy without a backup.
+
+## Planning in the terminal session (can it plan like the cloud session?)
+- Yes. Claude Code on the Mac reads CLAUDE.md + HANDOFF.md the same way, has plan mode (`/plan` or Shift+Tab) and can write dated notes into the repo. It does NOT have this cloud session's extras by default (Vercel deployment tools, GitHub connector, headless-browser screenshots): deploys and the web repo stay here, the plugin build / auval / DAW checks stay on the Mac.
+- Plan quality follows effort: at low effort the plans are shorter and skip checks. Use medium or higher for step 1 (inventory + the table) and for every plan before a Group B item; low is fine for executing an already-written plan item.
+- Habit that makes it work: end every session by adding a dated section to HANDOFF.md (what was ported, the A/B numbers, what is untested) and updating the plugin row in START HERE, so the next session, on any model, starts from the notes.
