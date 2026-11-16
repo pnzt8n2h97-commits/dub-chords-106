@@ -437,6 +437,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.big:not(.phone):not(.jline) #rowB>.sec{grid-column:span 2;margin:0!important;min-width:0}
   html.big:not(.phone):not(.jline) #rowB>.sec[data-t="Dub delay"],html.big:not(.phone):not(.jline) #rowB>.sec[data-t="Reverb"]{grid-column:span 3;order:-1}
   html:not(.phone) #rowB>.sec.rack{border-left:1px solid #3a434a!important;padding:12px 16px 14px!important}
+  html.big.npanel:not(.phone):not(.jline) #rowB>.sec{grid-column:span 3}html.big.npanel:not(.phone):not(.jline) #rowB>.sec[data-t="Dub delay"],html.big.npanel:not(.phone):not(.jline) #rowB>.sec[data-t="Reverb"]{grid-column:span 6}      /* narrow panel (iPad at real size, step 3): Delay and Reverb a row each, the small modules two per row */
   .sec.f{--cap:#8fc1ee}.sec.e{--cap:#f2b632}.sec.c{--cap:#f08a7a}.sec.d{--cap:#b9e3a8}
   .sel{display:flex;flex-direction:column;align-items:center;gap:3px}
   .sel .lab{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
@@ -5921,8 +5922,19 @@ document.getElementById('szDn').onclick=function(){ setSize(sizeLvl-1); this.blu
 document.getElementById('szUp').onclick=function(){ setSize(sizeLvl+1); this.blur(); };
 document.getElementById('szLbl').textContent=Math.round(SIZE_Z[sizeLvl]*100)+'%';
 function bigSet(on){ BIG_PREF=on?'1':'0'; try{ localStorage.setItem('dubChords106.big',BIG_PREF); }catch(e){} lockWidth(); }
-let bigAutoT=0; addEventListener('resize',()=>{ if(PHONE||BIG_PREF!=='auto')return; clearTimeout(bigAutoT); bigAutoT=setTimeout(()=>{ try{ lockWidth(); }catch(e){} },150); });   // auto: re-decide when the window changes size
+let bigAutoT=0; addEventListener('resize',()=>{ if(PHONE||(BIG_PREF!=='auto'&&!screenPlan()))return; clearTimeout(bigAutoT); bigAutoT=setTimeout(()=>{ try{ lockWidth(); }catch(e){} },150); });   // auto: re-decide when the window changes size
 document.getElementById('bigBtn').onclick=function(){ bigSet(!BIG); this.blur(); };
+// SCREEN PLAN (folding step 3, 16 Nov 2026): monitors and iPads get the panel at a real, readable size that fills the screen.
+//  - iPad (touch, short side under 1100 px) in Full view: real size (1x), the panel laid out at the screen's width (it used to be shrunk to 62-83 %).
+//  - monitors 1700-2999 CSS px wide in Big view: scale = width / 1536, at least 1.25 (as before), at most 2; the panel is laid out at the width that fills the
+//    window at that scale (1920 -> 1.25x, 2560 -> 1.67x; it used to be 1280 px at 1.25x with dark sides). A- / A+ (SIZE_Z) multiply the scale as before.
+//  Laptops (under 1700) and 4K (3000+) are unchanged here.
+const isTablet=()=>Math.min(screen.width,screen.height)<1100&&navigator.maxTouchPoints>0;
+function screenPlan(){ if(PHONE)return null; const VW=viewW(), z=SIZE_Z[sizeLvl];
+  if(isTablet())return {w:Math.max(744,VW-16), s:1};
+  if(BIG&&VW>=1700&&VW<3000){ const s=Math.min(2,Math.max(1.25,VW/1536))*z; return {w:Math.round((VW-24)/s), s}; }
+  return null; }
+// npanel class (set in lockWidth): a narrow panel (iPad at real size), the effect modules stack
 function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.minWidth=''; synthEl.style.transform='none';
   const cl=document.body.classList, wasJ=cl.contains('juno'), wasD=cl.contains('dm'); let w=0;
   const de=document.documentElement, wasL=de.classList.contains('jline'), wasF=de.classList.contains('jfold'); de.classList.remove('jline','jfold','big');   // measure the normal layout
@@ -5930,7 +5942,7 @@ function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.min
   let w0=0; [[0,0],[1,0],[1,1]].forEach(([j,d])=>{ cl.toggle('juno',!!j); cl.toggle('dm',!!d); w=Math.max(w,synthEl.offsetWidth); if(!j&&!d)w0=synthEl.offsetWidth; }); cl.toggle('juno',wasJ); cl.toggle('dm',wasD);
   if(wasL)de.classList.add('jline'); if(wasF)de.classList.add('jfold');
   BIG=BIG_PREF==='1'||(BIG_PREF==='auto'&&(viewW()-16)/(w0+80)<BIG_AUTO_BELOW); de.classList.toggle('big',BIG);
-  synthEl.style.width=(BIG?Math.min(w+80,Math.round(PANEL_W/SIZE_Z[sizeLvl])):w+80)+'px'; document.body.dataset.locked='1'; fit(); if(!wasL)mainFit(); }   // +80: headroom for text that grows later (chord name, status lines)
+  const plan=screenPlan(), pw=plan?plan.w:BIG?Math.min(w+80,Math.round(PANEL_W/SIZE_Z[sizeLvl])):w+80; synthEl.style.width=pw+'px'; de.classList.toggle('npanel',BIG&&pw<1150); document.body.dataset.locked='1'; fit(); if(!wasL)mainFit(); }   // +80: headroom for text that grows later (chord name, status lines)
    // a fixed width: later text changes can't move the scale
 // Leaving Juno / DeepMind view puts the patch back: every control the view changed returns to the patch's own value, but a control you moved
 // yourself while in the view (it no longer matches what the view set) keeps your setting.
@@ -6833,7 +6845,7 @@ function fit(){
   // the width to fit: on a tablet the page's own width (innerWidth) grew with the panel itself (iPad: 945 px on an 810 px screen, cut off both sides), so use the screen's width there;
   // a gap bigger than a scrollbar is that case, a computer keeps innerWidth exactly as before
   const VW=viewW();
-  const w=synthEl.offsetWidth, sc=Math.min(BIG?1.25*SIZE_Z[sizeLvl]:1,(VW-16)/w); let h=synthEl.offsetHeight;
+  const plan=screenPlan(), w=synthEl.offsetWidth, sc=Math.min(plan?plan.s:BIG?1.25*SIZE_Z[sizeLvl]:1,(VW-16)/w); let h=synthEl.offsetHeight;
   const extra=Math.min(560,Math.floor(H/sc-h));
   if(extra>6){ de.style.setProperty('--kbH',(160+extra)+'px'); h=synthEl.offsetHeight; }
   synthEl.style.transform='scale('+sc+')';
