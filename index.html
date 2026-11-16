@@ -80,6 +80,14 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
     .phone .phoneOct button{flex:1;padding:8px 6px}
     .phone .keys{order:1;flex:1 0 100%}
   }
+  /* phone turned sideways (iPhone 15: 734 x 343): the pinned sequencer + keyboard filled the whole screen. Pinned bar without its knob row, lower keys. */
+  @media (orientation:landscape) and (max-height:500px){
+    .phone .seq.compact .fun{display:none}
+    .phone .keys{height:clamp(80px,28vh,140px)}
+    .phone .kbrow{padding-top:4px}
+    .phone .wheel{min-height:72px}
+    .phone .phoneOct button{padding:6px 6px}
+  }
   .phoneOct{display:none}
   .phone #rowA,.phone #rowB,.phone #rowC{display:none!important}
   html:not(.phone) .grp{display:none}
@@ -319,8 +327,8 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   /* mock-up layout: title row, then the display, then the knobs with value and name under each; ON switch top right; big knobs for the main controls */
   .sec.rack{position:relative}
   .sec.rack h2{order:-3;padding-right:56px;margin-bottom:22px}
-  .sec.rack .row{flex:none}
-  .sec.rack .stop{min-height:0}
+  .sec.rack .row{flex:none;justify-content:space-around}
+  .sec.rack .stop{min-height:0;flex-wrap:wrap;row-gap:8px;align-items:flex-end}
   .sec.rack .sl .lab{white-space:nowrap}
   .sec.rack h2 small{font-size:9px;letter-spacing:.2em;color:#9fb0b8;font-weight:500;margin-left:2px}
   .sec.rack canvas.fxview{order:-2;height:176px;margin:2px 0 12px}
@@ -336,7 +344,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .sec.rack .btns.fxon button.on::after{content:"ON";color:var(--ac)}
   .sec.rack .btns.fxon button .led,.sec.rack .btns.fxon button::before{display:none}
   .seg{display:flex;border:1px solid #47525a;border-radius:7px;overflow:hidden;align-self:flex-end;margin-bottom:6px}
-  .seg button{height:30px;padding:0 8px;border:0;border-radius:0;background:#161b1e;color:#9fb0b8;font:500 11px "Helvetica Neue",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;box-shadow:none}
+  .seg button{white-space:nowrap;height:30px;padding:0 8px;border:0;border-radius:0;background:#161b1e;color:#9fb0b8;font:500 11px "Helvetica Neue",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;box-shadow:none}
   .seg button.on{background:var(--ac);color:#1a1406;font-weight:700}
   .sec.rack .sel[data-k="dMode"]{display:none}
   .sec.rack .val,.sec.rack .kval{color:var(--ac);font-family:ui-monospace,Menlo,Consolas,monospace}
@@ -347,6 +355,22 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .phone .sec.rack .sl{width:46px}
   .phone .sec.rack .rk{width:50px;height:50px}
   .phone .sec.rack .rk i{inset:9px}
+  /* Simple view on a wide screen: the effect modules in a grid inside the Effects card (Delay + Reverb side by side, the others three across) */
+  @media (min-width:760px){
+    html.simple .grp .gb{gap:12px;padding:6px 10px 14px}
+    html.simple .sec.rack{width:auto;flex:1 1 30%;min-width:260px}
+    html.simple .sec.rack[data-t="Dub delay"],html.simple .sec.rack[data-t="Reverb"]{flex-basis:45%;order:-1}
+    html.simple .sec.rack canvas.fxview{height:150px}
+    html.simple .gb .sec.rack .sel[data-k="div"],html.simple .gb .sec.rack .sel[data-k="divR"]{width:auto;flex:1 1 110px}
+    html.simple .gb .sec.rack .stop{flex-wrap:wrap;align-items:flex-end;gap:8px}
+  }
+  /* Full view, effects row: a tidy grid of equal modules. Big view (rows wrap): Delay + Reverb on top, Chorus / Flanger / Sidechain three across below.
+     Compact one-line view: same order, every module the same height. */
+  html:not(.phone) #rowB{align-items:stretch}
+  html.big:not(.phone):not(.jline) #rowB{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px!important;row-gap:16px!important}
+  html.big:not(.phone):not(.jline) #rowB>.sec{grid-column:span 2;margin:0!important;min-width:0}
+  html.big:not(.phone):not(.jline) #rowB>.sec[data-t="Dub delay"],html.big:not(.phone):not(.jline) #rowB>.sec[data-t="Reverb"]{grid-column:span 3;order:-1}
+  html:not(.phone) #rowB>.sec.rack{border-left:1px solid #3a434a!important;padding:12px 16px 14px!important}
   .sec.f{--cap:#8fc1ee}.sec.e{--cap:#f2b632}.sec.c{--cap:#f08a7a}.sec.d{--cap:#b9e3a8}
   .sel{display:flex;flex-direction:column;align-items:center;gap:3px}
   .sel .lab{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
@@ -816,7 +840,8 @@ document.documentElement.classList.toggle('phone',PHONE);
 // Big view: 'auto' (default) turns it on by itself when the normal panel would be shrunk too small to use (laptops); the button pins it on or off.
 let BIG_PREF='auto'; try{ const v=localStorage.getItem('dubChords106.big'); if(v==='1'||v==='0')BIG_PREF=v; }catch(e){}
 let BIG=BIG_PREF==='1'; document.documentElement.classList.toggle('big',BIG);
-const BIG_AUTO_BELOW=.8;   // auto: Big view when the normal panel would be scaled below 80%
+const BIG_AUTO_BELOW=.8;
+function viewW(){ const c=document.documentElement.clientWidth; return innerWidth-c>30?c:innerWidth; }      // the screen's width: on a tablet / phone innerWidth grows with a too-wide panel (iPad: 945 on an 810 screen), a computer keeps innerWidth   // auto: Big view when the normal panel would be scaled below 80%
 document.documentElement.classList.toggle('simple',PHONE&&!DEVICE_PHONE); document.documentElement.classList.toggle('jline',PHONE&&!DEVICE_PHONE);   // the phone layout on a big screen: fills the window, horizontal
 "use strict";
 const P = {};
@@ -1481,7 +1506,7 @@ function phoneLayout(on){      // the phone layout's folded cards; built once, t
     const card=document.createElement('div'); card.className='grp';
     card.innerHTML='<button class="gh" type="button">'+title+'<span>▾</span></button><div class="gb"></div>';
     const body=card.querySelector('.gb');
-    const mine=secs.filter(sc=>{ const h=(sc.querySelector('h2')||{}).textContent||''; return keys.some(k=>h.trim().toLowerCase().startsWith(k)); });
+    const mine=secs.filter(sc=>{ if((sc.dataset.t||'').startsWith('J '))return false; const h=(sc.querySelector('h2')||{}).textContent||''; return keys.some(k=>h.trim().toLowerCase().startsWith(k)); });
     mine.forEach(sc=>{ const mk=document.createComment('home'); sc.parentNode.insertBefore(mk,sc); phoneHome.set(sc,mk); body.appendChild(sc); }); phoneCards.push([body,mine]);
     if(body.children.length===1)card.classList.add('solo');   // a one-panel card already has its title (hidden by CSS only while inside the card, so the full view keeps it)
     card.querySelector('.gh').onclick=()=>{ const open=!card.classList.contains('open'); cards.forEach(c=>c.classList.remove('open')); card.classList.toggle('open',open); setTimeout(fit,0); };
@@ -5694,7 +5719,7 @@ function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.min
   [rowA,rowB].forEach(r=>{ r.style.zoom=''; r.style.width=''; });
   let w0=0; [[0,0],[1,0],[1,1]].forEach(([j,d])=>{ cl.toggle('juno',!!j); cl.toggle('dm',!!d); w=Math.max(w,synthEl.offsetWidth); if(!j&&!d)w0=synthEl.offsetWidth; }); cl.toggle('juno',wasJ); cl.toggle('dm',wasD);
   if(wasL)de.classList.add('jline'); if(wasF)de.classList.add('jfold');
-  BIG=BIG_PREF==='1'||(BIG_PREF==='auto'&&(innerWidth-16)/(w0+80)<BIG_AUTO_BELOW); de.classList.toggle('big',BIG);
+  BIG=BIG_PREF==='1'||(BIG_PREF==='auto'&&(viewW()-16)/(w0+80)<BIG_AUTO_BELOW); de.classList.toggle('big',BIG);
   synthEl.style.width=(BIG?Math.min(w+80,Math.round(PANEL_W/SIZE_Z[sizeLvl])):w+80)+'px'; document.body.dataset.locked='1'; fit(); if(!wasL)mainFit(); }   // +80: headroom for text that grows later (chord name, status lines)
    // a fixed width: later text changes can't move the scale
 // Leaving Juno / DeepMind view puts the patch back: every control the view changed returns to the patch's own value, but a control you moved
@@ -6422,20 +6447,22 @@ function fit(){
   // Computer: scaled to fit the width, as before. If that leaves room below (full screen on a 16:10 MacBook leaves a strip), the keyboard grows to fill it.
   const de=document.documentElement; de.style.removeProperty('--kbH');
   const bs=getComputedStyle(document.body), H=innerHeight-(parseFloat(bs.paddingTop)||0)-(parseFloat(bs.paddingBottom)||0)-12;
-  const w=synthEl.offsetWidth, sc=Math.min(BIG?1.25*SIZE_Z[sizeLvl]:1,(innerWidth-16)/w); let h=synthEl.offsetHeight;
+  // the width to fit: on a tablet the page's own width (innerWidth) grew with the panel itself (iPad: 945 px on an 810 px screen, cut off both sides), so use the screen's width there;
+  // a gap bigger than a scrollbar is that case, a computer keeps innerWidth exactly as before
+  const VW=viewW();
+  const w=synthEl.offsetWidth, sc=Math.min(BIG?1.25*SIZE_Z[sizeLvl]:1,(VW-16)/w); let h=synthEl.offsetHeight;
   const extra=Math.min(560,Math.floor(H/sc-h));
   if(extra>6){ de.style.setProperty('--kbH',(160+extra)+'px'); h=synthEl.offsetHeight; }
   synthEl.style.transform='scale('+sc+')';
   fitbox.style.width=(w*sc)+'px'; fitbox.style.height=(h*sc)+'px';
 }
-// Simple view on a computer: scale the whole phone layout up (CSS zoom on the body) so it FILLS the window, as big as it can be while everything still fits without scrolling.
-// Panels that are opened make the page taller, so it zooms down to keep fitting (down to half size; below that it scrolls).
+// Simple view on a computer / iPad: real size, never shrunk (it used to zoom down to fit one screen without scrolling, which made it tiny: 50-78%).
+// Wide windows get a little bigger (up to 125%); the page scrolls like any web page.
 function simpleFit(){
   const de=document.documentElement; document.body.style.zoom='';
   if(!de.classList.contains('simple'))return;
-  let lo=.5, hi=Math.max(1,innerWidth/760), set=z=>{ document.body.style.zoom=Math.abs(z-1)>.001?z.toFixed(3):''; };
-  const fits=z=>{ set(z); try{ junoFit(); }catch(e){} return de.scrollHeight<=innerHeight+1; };
-  if(!fits(hi)){ for(let i=0;i<10;i++){ const m=(lo+hi)/2; if(fits(m))lo=m; else hi=m; } fits(lo); }
+  const z=Math.max(1,Math.min(1.25,innerWidth/1150)); document.body.style.zoom=z>1.001?z.toFixed(3):'';
+  try{ junoFit(); }catch(e){}
   if(PHONE&&keyEls.length!==keysFor())refreshKeys();
 }
 let simpleFitT=0; const simpleFitSoon=()=>{ clearTimeout(simpleFitT); simpleFitT=setTimeout(simpleFit,60); };

@@ -21,3 +21,6 @@ Headless Chromium logs "The AudioContext encountered an error from the audio dev
 | `seq-extras.js` | Human, Voicing, pattern slots + SONG, MIDI OUT (fake port: notes, Note Off on release, clock / Start / Stop timing) | see HANDOFF "MIDI out, pattern slots, voicing, Human" |
 | `fx-size.js` | Reverb / Delay displays keep a constant width (no feedback from the canvas pixel buffer), also after a window resize | `growth 0`, `OK` |
 | `slots-save.js` | Slots A-D + SONG in snapshot / restore / SHARE link | `OK` |
+
+- `screens.js`: 7 screen sizes (13" laptop, 1440, 1920, iPad both ways, iPhone 13, iPhone 15 sideways) in both views: nothing off the side, Simple view never shrunk, readable effect labels.
+- `rack-knobs.js`: the Studio rack ring knobs drive the real controls; the delay mode switch.
