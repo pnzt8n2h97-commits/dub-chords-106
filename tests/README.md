@@ -33,3 +33,5 @@ Headless Chromium logs "The AudioContext encountered an error from the audio dev
 | `rec-wetdry.js` | REC WET / DRY: 4-bar take of one chord with heavy delay + reverb; dry tail silent, wet rings, same length, file names | `OK` |
 | `loop-wetdry.js` | Loop WAV / STEMS WET / DRY: dry copy per new layer, old layer falls back to wet, tempo change, IndexedDB round trip with / without dry | `OK` |
 | `fold-phone.js` | Folding bars on phones: folded on opening, SHARE visible, drawers open on tap and are remembered, Full view / computers untouched | `OK` |
+| `flanger-position.js` | Flanger POSITION switch: default Before, gain routing both ways, echoes only pass through the flanger in After, toggling while playing stays finite | `OK` |
+- `screens.js` now also covers MacBook Pro 14" (1512x982), 16" (1728x1117), 2560x1440 and 4K 3840x2160 (16 Nov).

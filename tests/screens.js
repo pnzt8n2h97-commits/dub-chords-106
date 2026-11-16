@@ -2,7 +2,7 @@
 // node tests/screens.js "$PWD/index.html"            (add a folder as the 2nd argument to also save a screenshot of each)
 const {chromium,devices}=require('playwright');
 const f='file://'+process.argv[2], shots=process.argv[3];
-const SIZES=[['laptop 13"',{viewport:{width:1280,height:800}}],['1440x900',{viewport:{width:1440,height:900}}],['1920x1080',{viewport:{width:1920,height:1080}}],
+const SIZES=[['laptop 13"',{viewport:{width:1280,height:800}}],['1440x900',{viewport:{width:1440,height:900}}],['MacBook Pro 14"',{viewport:{width:1512,height:982}}],['MacBook Pro 16"',{viewport:{width:1728,height:1117}}],['1920x1080',{viewport:{width:1920,height:1080}}],['2560x1440',{viewport:{width:2560,height:1440}}],['4K 3840x2160',{viewport:{width:3840,height:2160}}],
   ['iPad portrait',devices['iPad (gen 7)']],['iPad landscape',devices['iPad (gen 7) landscape']],['iPhone 13',devices['iPhone 13']],
   ['iPhone 15 landscape',devices['iPhone 15 landscape']]];
 (async()=>{ const b=await chromium.launch(); let bad=0;

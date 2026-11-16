@@ -1055,6 +1055,7 @@ const SECTIONS = [
     {k:'flDepth',label:'Depth',min:0,max:1,step:.01,v:.8,on:()=>updFlanger()},
     {k:'flFb',label:'Feedbk',min:-.7,max:.7,step:.01,v:.45,on:()=>updFlanger()},
     {k:'flMix',label:'Mix',min:0,max:1,step:.01,v:0,on:()=>updFlanger()},
+    {k:'flPos',label:'Position',t:'sel',opts:['Before delay','After delay'],v:'Before delay',on:()=>updFlanger()},
     {t:'fxon',fk:'flMix',label:'Sweep',on:()=>updFlanger()}]],
   ['Voice','',[
     {k:'vmode',label:'Mode',t:'sel',opts:['Poly 1','Poly 2','Unison'],v:'Poly 1'},
@@ -1674,7 +1675,7 @@ const OPTMAP={}, RANGE={}, ALIAS={};
 [...TOPDEFS,...SECTIONS.flatMap(sec=>sec[2]),...ARPDEFS].filter(d=>d.k).forEach(d=>{ if(d.opts)OPTMAP[d.k]=d.opts; if(d.alias)ALIAS[d.k]=d.alias; if(d.min!==undefined)RANGE[d.k]=[d.min,d.max]; });
 [1,2,3].forEach(i=>RANGE['o'+i+'s']=[-24,24]);
 // performance settings that patches/presets never overwrite
-const PERF=['vmode','porta','tune','bendDco','bendVcf','modVib','modVcf','bpm','flMode','flSync','flRate','flDepth','flFb','flMix','scOn','scPat','scTarget','scDepth','scAtk','scRel',...ARPDEFS.map(d=>d.k)];   // tempo + arp settings too
+const PERF=['vmode','porta','tune','bendDco','bendVcf','modVib','modVcf','bpm','flMode','flSync','flRate','flDepth','flFb','flMix','flPos','scOn','scPat','scTarget','scDepth','scAtk','scRel',...ARPDEFS.map(d=>d.k)];   // tempo + arp settings too
 const withoutKeys=(o,ks)=>{const c=Object.assign({},o);ks.forEach(k=>delete c[k]);return c};
 
 function applyParamsRaw(set){
@@ -2958,8 +2959,9 @@ function ensureAudio(){
   n.comp=ctx.createDynamicsCompressor(); n.comp.threshold.value=-8; n.comp.knee.value=8; n.comp.ratio.value=2.5; n.comp.attack.value=.008; n.comp.release.value=.25;   /* gentle: only the loudest hits are pulled down a few dB */
   n.duck.connect(n.comp); n.comp.connect(n.limPre); n.limPre.connect(n.lim);   /* then the soft limiter catches whatever is left */ n.lim.connect(n.limPost); n.limPost.connect(n.analyser); n.analyser.connect(ctx.destination);   // n.duck: sidechain, whole output
 
-  n.synth=ctx.createGain(); n.bus=ctx.createGain(); n.flDry=ctx.createGain(); n.bus.connect(n.flDry); n.post=ctx.createGain(); n.flDry.connect(n.post); n.post.connect(n.master);
-  n.flWet=ctx.createGain(); n.flWet.gain.value=0; n.flWet.connect(n.post); loadFlanger();   // flanger / phaser sits before the delay and reverb: n.post (dry + wet) feeds the master and both sends
+  n.synth=ctx.createGain(); n.bus=ctx.createGain(); n.flDry=ctx.createGain(); n.bus.connect(n.flDry); n.post=ctx.createGain(); n.flDry.connect(n.post); n.mDryA=ctx.createGain(); n.post.connect(n.mDryA); n.mDryA.connect(n.master);
+  n.flWet=ctx.createGain(); n.flWet.gain.value=0; n.flToPost=ctx.createGain(); n.flToMaster=ctx.createGain(); n.flToMaster.gain.value=0; n.flWet.connect(n.flToPost); n.flToPost.connect(n.post); n.flWet.connect(n.flToMaster); n.flToMaster.connect(n.master);
+  n.flSrcPre=ctx.createGain(); n.flSrcPost=ctx.createGain(); n.flSrcPost.gain.value=0; n.bus.connect(n.flSrcPre); n.bus.connect(n.flSrcPost); n.mDryB=ctx.createGain(); loadFlanger();   // POSITION: Before delay (default) = the flanger takes the dry bus and feeds n.post (exactly as always); After delay = it takes the dry bus + the echoes (n.dOut) and goes straight to the master, so the echoes sweep too   // flanger / phaser sits before the delay and reverb: n.post (dry + wet) feeds the master and both sends
   loadVCF();
   n.fcBus=ctx.createConstantSource(); n.fcBus.offset.value=1200*Math.log2(P.fc/VREF); n.fcBus.start();   // Freq slider, live
   // global high-pass (Juno HPF) sits between the voices and the chorus
@@ -2990,7 +2992,7 @@ function ensureAudio(){
   });
   n.dWow=TAPE_WOW.map(([hz,sec])=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=hz; g.gain.value=sec; o.connect(g); n.dSide.forEach(sd=>g.connect(sd.wob)); o.start(); return o; });
   { const [L,R]=n.dSide; L.self.connect(L.del); R.self.connect(R.del); L.cross.connect(R.del); R.cross.connect(L.del); }
-  n.dOut.connect(n.master);
+  n.dOut.connect(n.mDryB); n.mDryB.connect(n.master); n.dOut.connect(n.flSrcPost);
 
   n.rSend=ctx.createGain(); n.rSend.gain.value=P.rMix; n.rIn=ctx.createGain(); n.conv=ctx.createConvolver(); n.rOut=ctx.createGain(); n.rOut.gain.value=REV_OUT;
   n.dToR=ctx.createGain(); n.dToR.gain.value=.5;
@@ -3510,7 +3512,7 @@ let flOffT=null;
 function loadFlanger(){
   if(!ctx.audioWorklet||typeof AudioWorkletNode==='undefined')return;
   const make=()=>{ const f=new AudioWorkletNode(ctx,'dub-flanger',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
-    nodes.bus.connect(f); f.connect(nodes.flWet); nodes.flNode=f; updFlanger(); };
+    nodes.flSrcPre.connect(f); nodes.flSrcPost.connect(f); f.connect(nodes.flWet); nodes.flNode=f; updFlanger(); };
   const tryUrl=url=>ctx.audioWorklet.addModule(url).then(make);
   let blobUrl=null;
   try{ blobUrl=URL.createObjectURL(new Blob([FL_SRC],{type:'application/javascript'})); }catch(e){}
@@ -3523,8 +3525,12 @@ function updFlanger(){
   if(!ctx||!nodes.flDry)return;
   const m=P.flMix, on=m>.001&&!!nodes.flNode, now=ctx.currentTime;
   const e=Math.sqrt(m);                                         // square-root curve: the sweep is clearly audible well before Mix 1
-  nodes.flDry.gain.setTargetAtTime(on?1-.5*e:1,now,.03);       // dry and wet meet at equal level at Mix 1: deepest notches, about the same loudness
-  nodes.flWet.gain.setTargetAtTime(on?.5*e:0,now,.03);
+  const after=P.flPos==='After delay', dry=on?1-.5*e:1, T=.03;
+  nodes.flDry.gain.setTargetAtTime(after?1:dry,now,T);          // dry and wet meet at equal level at Mix 1: deepest notches, about the same loudness
+  nodes.mDryA.gain.setTargetAtTime(after?dry:1,now,T); nodes.mDryB.gain.setTargetAtTime(after?dry:1,now,T);   // After delay: the dry synth and the echoes are thinned on their way to the master instead
+  nodes.flWet.gain.setTargetAtTime(on?.5*e:0,now,T);
+  nodes.flToPost.gain.setTargetAtTime(after?0:1,now,T); nodes.flToMaster.gain.setTargetAtTime(after?1:0,now,T);
+  nodes.flSrcPre.gain.setTargetAtTime(after?0:1,now,T); nodes.flSrcPost.gain.setTargetAtTime(after?1:0,now,T);
   if(!nodes.flNode)return;
   clearTimeout(flOffT);
   const msg={mode:P.flMode,rate:flRateHz(),depth:P.flDepth,fb:P.flFb,anchor:beatAnchor!=null?beatAnchor:0};
