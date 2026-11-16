@@ -32,3 +32,4 @@ Headless Chromium logs "The AudioContext encountered an error from the audio dev
 - `drum-demos.js`: every drum demo loads with Kit view / Drum view open, plays, no errors; kit demos carry slots A-D + SONG, chance, ratchets, Human; SONG switches only at a pattern's end; DRUM SOUNDS button; synth demo afterwards clears demo slots. Computer + iPhone 13. Good result: `OK`.
 | `rec-wetdry.js` | REC WET / DRY: 4-bar take of one chord with heavy delay + reverb; dry tail silent, wet rings, same length, file names | `OK` |
 | `loop-wetdry.js` | Loop WAV / STEMS WET / DRY: dry copy per new layer, old layer falls back to wet, tempo change, IndexedDB round trip with / without dry | `OK` |
+| `fold-phone.js` | Folding bars on phones: folded on opening, SHARE visible, drawers open on tap and are remembered, Full view / computers untouched | `OK` |

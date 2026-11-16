@@ -194,6 +194,20 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .xymap{gap:4px}.xymap>span{flex:1;font-size:10px;letter-spacing:.12em;color:#9aa0a6;text-transform:uppercase}.xymap button{min-width:34px;padding:4px 8px}
   .mrow{display:flex;gap:8px;align-items:center;margin:0 0 6px}.mrow b{width:14px;color:#f2b533}.mrow select{flex:1;min-width:0}
   .mslide{display:flex;gap:8px;align-items:center;margin:8px 0}.mslide input{flex:1}
+  /* FOLDING BARS (phones, 16 Nov 2026): a block folds to its bar (.fz = folded away) */
+  .fz{display:none!important}
+  .fbar,.fpat{display:none}
+  html.fold .fbar{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:12px 14px;background:#23262b;border:1px solid var(--line);border-radius:8px;color:#f4f4ef;font:700 12px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;text-align:left}
+  html.fold .fbar .ftri{color:var(--orange);letter-spacing:0;width:10px}
+  html.fold .fbar .fsum{color:var(--dim);font-weight:400;letter-spacing:.1em;font-size:10px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.fold .fbar .fled{width:9px;height:9px;border-radius:50%;background:#3a1a12;box-shadow:inset 0 1px 2px #000;flex:none}
+  html.fold .fbar.on .fled{background:var(--orange);box-shadow:0 0 6px var(--orange)}
+  html.fold .fpat{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .phone .seqtop>.fpat{padding-left:9px;padding-right:9px;letter-spacing:.06em}      /* a little narrower than the other buttons, so it shares the PLAY / REC / SHARE row on wider phones (15 Pro Max, Pixel 7) */      /* compact, so it can share the PLAY / REC / SHARE row */
+  html.fold .fpat .ftri{color:var(--orange)}
+  html.fold .fpat.on{box-shadow:inset 0 0 0 2px var(--orange)}
+  .phone .seq.compact .seqtop>.fpat{display:none}
+  .phone .seq.compact .seqtop>#seqUndo.fz{display:inline-block!important}.phone .seq.compact .seqtop>#seqEdit.on.fz{display:inline-block!important}.phone .seq.compact .seqtop>.seqpages.show.fz{display:inline-flex!important}      /* the shrunk bar keeps its UNDO / EDIT / bar buttons */
   .gtabs{display:flex;gap:6px;margin:0 0 8px}.gtabs button{flex:1;padding:6px 0}.gtabs button.on{box-shadow:inset 0 0 0 2px #f2b533}
   .grow{display:grid;grid-template-columns:62px 1fr 34px;align-items:center;gap:8px;margin:0 0 6px;font-size:11px;color:var(--dim)}.grow input{width:100%;accent-color:#e8672a}.grow b{color:var(--fg);text-align:right}
   .gdots{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0 8px}.gdots i{width:14px;height:14px;border-radius:50%;background:#34373e}.gdots i.h{background:linear-gradient(#f0803f,#c9561f);box-shadow:0 0 6px #e8672a66}
@@ -6218,7 +6232,7 @@ if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').sty
       if(PHONE){ de.classList.remove('jfold','big'); de.classList.toggle('jline',sim); [rowA,rowB].forEach(r=>{ r.style.zoom=''; r.style.width=''; });
         synthEl.style.width=''; synthEl.style.minWidth=''; synthEl.style.transform='none'; delete document.body.dataset.locked; }
       else { document.body.style.zoom=''; de.classList.remove('jline'); }
-      phoneLayout(PHONE); seqEditLabel(); try{ jhpfLabel(); }catch(e){} ccTemplatesForView(); try{ shareBtnsForView(); }catch(e){}
+      phoneLayout(PHONE); seqEditLabel(); try{ jhpfLabel(); }catch(e){} ccTemplatesForView(); try{ shareBtnsForView(); }catch(e){} try{ foldView(); }catch(e){}
       if(!PHONE){ de.classList.add('jfold'); updJline(juno.on||dm.on); placeSections(juno.on||dm.on); }
       refreshKeys(); label(); const fb=document.getElementById('phoneBtn'); if(fb)fb.remove();
       if(!PHONE&&DEVICE_PHONE){ viewBtn.style.display='none'; phoneFloat(); } else viewBtn.style.display='';
@@ -7035,6 +7049,47 @@ document.getElementById('xyBtn').onclick=function(){ xyOpen('xy'); this.blur(); 
 document.getElementById('morphBtn').onclick=function(){ xyOpen('morph'); this.blur(); };
 document.addEventListener('keydown',e=>{ if(e.key==='Escape')xyClose(); });
 setInterval(()=>{ if(xy.open&&!xy.drag)xyDraw(); },150);      // presets / MIDI / undo move the dot too
+// ---- FOLDING BARS, step 1: phones (owner, 16 Nov 2026; plan: HANDOFF "Folding bars"). Phone layout only (iPhone / Android, and Simple view, which is the phone layout on a
+// bigger screen). Three blocks fold: PATTERN (the sequencer's tool rows; PLAY, REC, SHARE, the demo menu, the logo and the meter stay), SOUND (the tools row: scale, key, chords,
+// patches, XY / morph...) and RECORD (REC / LOOP bar, loop mixer, pack row). On opening, each block is opened, in that order, only if it still fits on the first screen with
+// the keyboard; a tap on its bar opens / closes it and that choice is remembered per browser and screen type (dubChords106.fold.<phone|phoneSide|simple>). Computers: untouched.
+const fold={D:[],made:false,mem:{},key:''};
+function foldBucket(){ return !DEVICE_PHONE?'simple':(innerWidth>innerHeight?'phoneSide':'phone'); }
+function foldSet(d,on){ d.open=on; d.els().forEach(e=>e.classList.toggle('fz',!on)); const b=d.bar||d.btn; if(b){ b.classList.toggle('on',on); b.setAttribute('aria-expanded',on); const t=b.querySelector('.ftri'); if(t)t.textContent=on?'▾':'▸'; } }
+function foldRefit(){ try{ fit(); }catch(e){} try{ simpleFit(); }catch(e){} }
+function foldMake(){
+  if(fold.made)return; fold.made=true;
+  const seqtop=document.querySelector('#seq .seqtop'), KEEP=['.pbrand','#pmeter','.seqdemo','#seqPlay','#seqRec','#shareBtn','.fpat','#seqSnd'];
+  const btn=document.createElement('button'); btn.type='button'; btn.className='fpat'; btn.title='Pattern tools: rate, steps, slots A-D, gate, swing, octave, transpose, shift, random, clear, MIDI in, undo, build, edit, CLIP';
+  btn.innerHTML='PATTERN <span class="ftri">▸</span>';
+  const share=document.getElementById('shareBtn'), rec=document.getElementById('seqRec'); (share&&share.parentNode===seqtop?share:rec).after(btn);
+  const pat={id:'pattern',btn,open:true,els:()=>PHONE?[...seqtop.children].filter(c=>!KEEP.some(s=>c.matches(s))):[]};
+  btn.onclick=()=>{ foldTap(pat); btn.blur(); }; fold.D.push(pat);
+  const bar=(id,title,sum,els,before)=>{ const b=document.createElement('button'); b.type='button'; b.className='fbar'; b.dataset.d=id;
+    b.innerHTML='<span class="ftri">▸</span><b>'+title+'</b><span class="fsum">'+sum+'</span><i class="fled"></i>'; before.parentNode.insertBefore(b,before);
+    const d={id,bar:b,open:true,els}; b.onclick=()=>{ foldTap(d); b.blur(); }; fold.D.push(d); };
+  const tools=document.querySelector('.tools'), rb=document.getElementById('recBarBox');
+  bar('sound','Sound','Scale · key · chords · patches · XY · morph',()=>[tools],tools);
+  bar('record','Record','REC · LOOP · WAV · MIDI · PACK',()=>[rb,document.getElementById('loopMix'),document.getElementById('packRow')].filter(Boolean),rb);
+}
+function foldTap(d){ foldSet(d,!d.open); fold.mem[d.id]=d.open; try{ localStorage.setItem(fold.key,JSON.stringify(fold.mem)); }catch(e){} foldRefit(); }
+function foldFits(d){
+  const H=innerHeight, kb=document.querySelector('.kbrow'), kbTop=kb?H-kb.getBoundingClientRect().height:H;
+  if(d.id==='pattern')return document.getElementById('seq').getBoundingClientRect().bottom<=kbTop-8;
+  const r=d.els()[0]&&d.els()[0].getBoundingClientRect(); return !!r&&r.height>0&&r.bottom<=kbTop;
+}
+function foldView(){      // after load and after every Phone / Full view switch
+  foldMake();
+  const de=document.documentElement; de.classList.toggle('fold',PHONE);
+  if(!PHONE){ fold.D.forEach(d=>foldSet(d,true)); return; }      // computers: everything as before (the bars are hidden by CSS)
+  fold.key='dubChords106.fold.'+foldBucket(); fold.mem={}; try{ fold.mem=JSON.parse(localStorage.getItem(fold.key)||'{}')||{}; }catch(e){}
+  const y=scrollY; scrollTo(0,0); fold.D.forEach(d=>foldSet(d,false)); foldRefit();
+  fold.D.forEach(d=>{ if(d.id in fold.mem){ foldSet(d,!!fold.mem[d.id]); foldRefit(); return; } foldSet(d,true); foldRefit(); if(!foldFits(d)){ foldSet(d,false); foldRefit(); } });
+  scrollTo(0,y); window.__fold=fold.D.map(d=>d.id+':'+(d.open?'open':'shut')).join(' ');
+}
+window.foldView=foldView;
+{ let t=0, w=innerWidth, h=innerHeight; addEventListener('resize',()=>{ if(!PHONE||(Math.abs(innerWidth-w)<2&&Math.abs(innerHeight-h)<120))return; w=innerWidth; h=innerHeight; clearTimeout(t); t=setTimeout(foldView,250); }); }      // not on the iPhone toolbar showing / hiding (a height change of ~80 px)
+setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ if(PHONE&&!Object.keys(fold.mem).length)setTimeout(foldView,50); });
 </script>
 </body>
 </html>

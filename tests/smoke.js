@@ -11,6 +11,7 @@ const {chromium,devices}=require('playwright');
    for(const d of Object.keys(DEMOS)){ try{ demoLoad(d,true); if(!seq.on)document.getElementById('seqPlay').click(); await W(150); }catch(e){ bad.push(d+': '+e.message); } }
    if(seq.on)document.getElementById('seqPlay').click(); o.demoErrors=bad;
    // patches: every option of every tab
+   if(typeof fold!=='undefined'){ const d=fold.D.find(x=>x.id==='sound'); if(d&&!d.open)foldSet(d,true); }      // phone (16 Nov): the patch tabs live in the folded SOUND drawer; open it like a person would
    const tabs=['pre','juno','dub','pad','bass','drum']; let n=0; const pbad=[];
    for(const t of tabs){ try{ showTab(t); }catch(e){ pbad.push('tab '+t+': '+e.message); continue; }
      const sels=[...document.querySelectorAll('select')].filter(s=>s.offsetParent&&s.id!=='demoSel'&&s.options.length>3&&/preset|patch|drum|bank/i.test(s.id+s.className));
