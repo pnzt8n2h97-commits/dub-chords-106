@@ -1,0 +1,19 @@
+{
+  "name": "dub-chords-106-web",
+  "version": "4.2.0",
+  "description": "Juno-106 style dub-techno synth with arpeggiator and groove maker",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild analytics.js --bundle --format=esm --outfile=analytics.bundle.js && rm -rf public && mkdir public && cp -R index.html drum-samples.js sw.js manifest.webmanifest icons analytics.bundle.js public/ && mv public/analytics.bundle.js public/analytics.js"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  },
+  "homepage": "https://dub-chords-106.vercel.app",
+  "author": {
+    "name": "Dub Chords 106"
+  }
+}
