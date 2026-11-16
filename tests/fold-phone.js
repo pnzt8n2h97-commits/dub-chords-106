@@ -12,6 +12,15 @@ const {chromium,devices}=require('playwright');
    const st=await p.evaluate(()=>({fold:window.__fold, seqBottom:Math.round(document.getElementById('seq').getBoundingClientRect().bottom), kbH:Math.round(document.querySelector('.kbrow').getBoundingClientRect().height), keyTop:Math.round(keyEls[0].getBoundingClientRect().top), vh:innerHeight}));
    out[n]=st; ok(n+' foldedOnOpen',st.fold==='pattern:shut scope:open sound:shut record:shut');
    ok(n+' playRecShareVisible',await vis(p,'#seqPlay')&&await vis(p,'#seqRec')&&await vis(p,'#shareBtn')&&await vis(p,'.fpat'));
+   const ig=await p.evaluate(()=>{ const a=document.getElementById('igLink'), r=a.getBoundingClientRect(), af=getComputedStyle(a,'::after'), s=document.getElementById('seq').getBoundingClientRect();
+     return {vis:!!a.offsetParent&&r.width>0, inSeq:r.top>=s.top&&r.bottom<=s.bottom, href:a.href, tapW:r.width-2*parseFloat(af.left), tapH:r.height-2*parseFloat(af.top), right:r.right<=innerWidth}; });
+   out[n+' instagram']=ig; ok(n+' instagramVisible',ig.vis&&ig.inSeq&&ig.right&&ig.href==='https://www.instagram.com/dubchords106/'&&ig.tapW>=44&&ig.tapH>=44);      // 16 Nov fix: always visible, no bar opened
+   if(n==='iPhone 13'){ const pm=await p.evaluate(async()=>{      // every synth section is in a phone card (Poly-mod was missing until 16 Nov) and its controls work
+       const orphans=[...document.querySelectorAll('#grid .sec, .grp .sec')].filter(sc=>!(sc.dataset.t||'').startsWith('J ')&&!sc.closest('.grp')).map(sc=>(sc.querySelector('h2')||{}).textContent);
+       const sec=[...document.querySelectorAll('.grp .sec')].find(sc=>/^poly-mod/i.test(((sc.querySelector('h2')||{}).textContent||'').trim())); const sel=sec&&sec.querySelector('select');
+       let set=false; if(sel){ const v=[...sel.options].map(o=>o.value).find(v=>v!==sel.value); sel.value=v; sel.dispatchEvent(new Event('change',{bubbles:true})); set=P.pmDest===v; }
+       return {orphans,inCard:!!sec&&/oscillators/i.test(sec.closest('.grp').querySelector('.gh').textContent),set}; });
+     out.polymod=pm; ok('polyModOnPhone',!pm.orphans.length&&pm.inCard&&pm.set); }
    ok(n+' clipInDrawer',!(await vis(p,'#clipBtn'))&&!(await vis(p,'#seqRate')));
    if(n!=='iPhone SE')ok(n+' keysOnFirstScreen',st.seqBottom<=st.keyTop+2);      // the piano keys are fully visible under the knobs (on iPhone 13 the OCT -/+ strip above them is covered); SE 1st gen (320x568): the knobs still cover the top of the keys (known)
    if(n!=='iPhone 15 Pro Max'){      // SCOPE: open by default, draws a real waveform while a demo plays, no drawing while folded or while the page is hidden
@@ -36,7 +45,17 @@ const {chromium,devices}=require('playwright');
    ok(n+' fullViewHasComputerBars',await p.evaluate(()=>!document.documentElement.classList.contains('phone')&&!!document.querySelector('.fbar[data-d=synth]').offsetParent&&!document.querySelector('.fbar[data-d=scope]').offsetParent));      // since step 2 the full view folds too
    await c.close();
  }
- { const c=await b.newContext({viewport:{width:1440,height:900}}); const p=await open(c,'?phone=1'); out.simple=await p.evaluate(()=>window.__fold); ok('simplePatternOpen',/pattern:open/.test(out.simple)&&/scope:open/.test(out.simple)); await c.close(); }
+ // KEYBOARD INSIDE THE VISIBLE SCREEN (16 Nov fix): iPhone 15 added to the home screen (393x852) and in Safari with its bars (393x659 / 393x739 / landscape 852x330),
+ // iPhone SE 375x548 and 15 Pro Max 430x740 with bars: the keys end at or above the visible bottom, at the top of the page, mid-scroll, at the end, and in Drum view.
+ for(const [n,w,h,dev] of [['iPhone 15 home screen',393,852,'iPhone 15'],['iPhone 15 Safari bars',393,659,'iPhone 15'],['iPhone 15 Safari bars small',393,739,'iPhone 15'],['iPhone 15 landscape Safari',852,330,'iPhone 15 landscape'],['iPhone SE Safari',375,548,'iPhone SE (3rd gen)'],['iPhone 15 Pro Max Safari',430,740,'iPhone 15 Pro Max']]){
+   const d=devices[dev]||devices['iPhone 15']; const c=await b.newContext({...d,viewport:{width:w,height:h}}); const p=await open(c);
+   const kb=await p.evaluate(async()=>{ const sleep=ms=>new Promise(r=>setTimeout(r,ms)), r=[], H=innerHeight;
+     const m=tag=>{ const k=document.querySelector('.kbrow').getBoundingClientRect(), key=keyEls[0].getBoundingClientRect(); r.push({tag,kbBottom:Math.round(k.bottom),keyBottom:Math.round(key.bottom),keyH:Math.round(key.height),H}); };
+     m('top'); scrollTo(0,document.documentElement.scrollHeight/2); await sleep(250); m('mid'); scrollTo(0,1e6); await sleep(250); m('end');
+     scrollTo(0,0); demoLoad('Kick · 909 four on the floor',true); await sleep(400); m('drum view'); return r; });
+   out[n+' keyboard']=kb; ok(n+' keysInside',kb.every(x=>x.kbBottom<=x.H+1&&x.keyBottom<=x.H&&x.keyH>=60)); await c.close();
+ }
+ { const c=await b.newContext({viewport:{width:1440,height:900}}); const p=await open(c,'?phone=1'); out.simple=await p.evaluate(()=>window.__fold); ok('simpleInstagramVisible',await p.evaluate(()=>{ const a=document.getElementById('igLink'); return !!a.offsetParent&&/@dubchords106/.test(a.textContent)&&getComputedStyle(a).fontSize!=='0px'; })); ok('simplePatternOpen',/pattern:open/.test(out.simple)&&/scope:open/.test(out.simple)); await c.close(); }
  { const c=await b.newContext({viewport:{width:1440,height:900}}); const p=await open(c,'?phone=0');
    ok('computerHasNoScopeBar',await p.evaluate(()=>!document.querySelector('.fbar[data-d=scope]').offsetParent&&!document.getElementById('pscope').offsetParent)); await c.close(); }      // computers: see tests/fold-computer.js
  ok('noErrors',!errs.length);
