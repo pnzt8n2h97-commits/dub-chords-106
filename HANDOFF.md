@@ -7,7 +7,7 @@ Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated sec
 
 | Thing | State | Has the latest sound/features? |
 |---|---|---|
-| **Web app** (`index.html`, source of truth) | **Both sites live on `main` 59d4cb5 (16 Nov):** includes XY pad LAYOUT row (SWAP / flip / RESET), loop KEEP DRY + WET / DRY, REC WET / DRY, drum demos, share v2, welcome line, layout 12b810f. **Backup of exactly this state: branch `backup/main-live-2026-11-16-before-folding`.** Before any deploy: git fetch, deploy only a sha containing origin/main's tip. | Yes |
+| **Web app** (`index.html`, source of truth) | **Both sites live on app commit 6151395 (16 Nov):** phone folding bars + oscilloscope bar + XY LAYOUT row + loop / REC WET / DRY + drum demos + share v2 + welcome line + layout 12b810f. `main` has later NOTES-ONLY commits on top (app code identical to 6151395). **Backup of exactly this app: branch `backup/app-6151395-live-2026-11-16`.** See the section "PLAYBOOK + RECOVERY (16 Nov 2026)" at the end for everything else (rollback, deploy steps, who is who, what is unfinished). | Yes |
 | **GitHub** `main` | **15 Nov: branch claude/keen-edison-x9zccc (MIDI out, slots A-D + SONG, voicing, Human) fast-forwarded into `main` at 38f0aff on the owner's order; the old main (bb32f27) is kept as `backup/main-before-15nov-batch`. `dub-chords` auto-deploys; `dub-chords-106` deployed from main 52ac7de the same day (production READY).** Everything committed and pushed. No side branch holds unmerged work (`version/*`, `backup/*` are old snapshots from 8-12 Nov; keep them). | Yes |
 | **Mac app** (`desktop/`, Electron) | Exists, works. `npm run dist` (this Mac's chip) or `npm run dist:universal` (Apple Silicon + Intel, set up 14 Nov, never built yet). | **No** until rebuilt (`npm run sync` then build) |
 | **Linux app** (`desktop/`, same Electron code) | `npm run dist:linux` -> one `.AppImage` file (x86_64), double-click to run, backups in `~/Documents/Dub Chords`. Tested under Xvfb 14 Nov. Not made: ARM64, .deb, Ableton Link bridge, auto-update. | **No** until rebuilt |
@@ -678,3 +678,39 @@ Owner: "remember the drum patterns we made for people to have fun? Upgrade them 
 - Pinned bar unchanged vs step 1 (shrinks at iPhone 13 300, SE 302; maxJump 1).
 - `tests/fold-phone.js` extended (iPhone 13 + SE): scope open by default, canvas size = CSS size x min(2, dpr), a real waveform while a demo plays (lit pixels on > 6 rows), ~15 frames in 0.5 s while open, 0 while folded, 0 while the page is hidden, fold remembered. phone-scroll, phone-scroll-drumview, screens, smoke, xy-morph, drum-demos, launch-extras OK. Screenshots with a demo playing: SE, 13, 15 Pro Max.
 - SE 1st gen (320x568): recommendation to the owner: yes, fold the knob panel there by default (keys first; the knobs are one tap away) - not built, waiting for a yes.
+
+## PLAYBOOK + RECOVERY (16 Nov 2026, written by the coordinator "so if anything goes bad you know")
+**READ THIS FIRST if something looks wrong.**
+
+### 1. What is live right now
+- Both sites run app commit **6151395**: dub-chords.vercel.app (auto-deploys from `main`) and dub-chords-106.vercel.app (deployed by hand from GitHub). Vercel deployments: dub-chords `dpl_Gx3qeLzqTz1KMbg42K6qebuTeFpp`, dub-chords-106 `dpl_ATkyK7mccegEAGGKb269uSGLeMF3`.
+- Vercel IDs: team ACM CORP `team_5HIK8vpZJt01oTUwDPmcD5XL`; projects `dub-chords` = `prj_GecQFhq4CorIQAix9HyJeia14Jmj`, `dub-chords-106` = `prj_2KvMdXs3K6qLHLNqR1NZzL6iEZKg`. Web Analytics is ON in both (page views).
+
+### 2. Backups (branches on GitHub, never delete; made 16 Nov 2026)
+- `backup/app-6151395-live-2026-11-16` = the live app. Older live states: `backup/main-live-2026-11-16-before-folding` (= 59d4cb5, the version BEFORE the phone folding), `backup/main-before-15nov-batch`, `backup/main-before-effects-restyle`, `backup/before-*` (early demos).
+- Unfinished work, frozen: `backup/builder-laptops-step2-3cdc7f4` (folding STEP 2 laptops, NOT deployed), `backup/fix-phone-dd38cd8` (Instagram quick fix, first of three), `backup/wip-demo-levels-f1ab186` (clipping-demo trims, 8 demos still hot), `backup/folding-mockups-8da539e` (plan + prototype `mockups/fold.js`), `backup/screen-size-ideas-af9e820` (screen audit + owner choices), `backup/main-notes-bb970e3` (notes state).
+
+### 3. Rollback in 2 minutes (if a deploy broke something)
+1. Find a good deployment id. Known good app versions and their Vercel deployments: **6151395** (current) above; **59d4cb5** (before phone folding): dub-chords `dpl_2kiKEcuF6vSL54FKVMJ2tmXRKwR6`, dub-chords-106 `dpl_5uZvMjDCNT2mcVizrzoebC1gg5Au`; **119b28e**: dub-chords `dpl_A48GviCU5n82KMHE1tDdRoqgqsoo`, dub-chords-106 `dpl_EJbqBtxMSWmFLTKBC2kzq6kA7Rpm`; **3dea0a8** (drum demos): `dpl_CMkMn888Rhtz6eDycbdXSVed9f1D` / `dpl_8wG8ySvA2Gmk6CJsR3r6fgvH7yzR`.
+2. Vercel tool `create_deployment` with `requestBody {name, project, target:"production", deploymentId:"<dpl id>"}` and `forceNew:"1"` redeploys that exact build to production (aliases follow). Or dashboard: project > Deployments > the good one > Promote / Redeploy.
+3. Then fix `main`: `git revert <bad sha>` and push (never force-push). dub-chords redeploys from `main` automatically, so ALSO make `main` match, otherwise the next push re-breaks it.
+
+### 4. How to deploy safely (the coordinator's routine; owner says "yes deploy" in the coordinator chat)
+1. `git fetch`; the sha to ship must CONTAIN `origin/main`'s tip (`git merge-base --is-ancestor origin/main <sha>`): deploying an older sha once rolled the owner's approved layout back.
+2. Test that exact sha in a throwaway worktree: `node tests/<name>.js "$PWD/index.html"` (loop-tempo takes the mode AFTER the path): fold-phone, fold-computer (when merged), phone-scroll, phone-scroll-drumview, screens, smoke, xy-morph, drum-demos, loop-wetdry, rec-wetdry, share-v2, launch-extras, drums-no-strum, reverb-late-step, loop-tempo plain / tempo / drag / switch (all 0 ms).
+3. `git push origin <sha>:main` (fast-forward), then deploy dub-chords-106 with `create_deployment` (gitSource github org pnzt8n2h97-commits, repo dub-chords-106, ref main, sha, target production, forceNew 1); dub-chords deploys itself. Check both READY with `list_deployments`.
+4. Tell the builder the new main sha; update START HERE + CLAUDE.md.
+
+### 5. Sessions (Claude Code web chats) and rules
+- Coordinator (talks to the owner, relays "yes deploy", deploys, checks, notes; no feature code): `session_01GXQwuLUmr48WLUJGYH1B4Z` (Sonnet; very long, a fresh one is planned).
+- Builder (the ONLY session that writes app code, Opus): `session_01GXQwuKyyjrMmCJYVnh6Smj`, branch `claude/keen-edison-x9zccc`, quick-fix branch `claude/fix-phone-instagram`.
+- Done / idle: mockup session `session_01GXQwuNZeMancZpZmVKJmbw`; archived: drum demos `...LaLTkSPmncPsWeRjx`, screen-size discussion `...NeouMt68HogxgKdWL`, planning `...JdEnh3kG7gb537Cdt`.
+- The 5-hour usage limit is SHARED by all chats; two Opus chats in parallel stalled at 02:14 UTC and resumed 05:30 UTC. One builder at a time, no work lost (everything is pushed as it goes).
+- Owner: they/them; a musician, not a developer: plain language; approvals only in the coordinator chat; never ask them to paste a card (they add cards in the Vercel dashboard themself); welcome line stays "Make music on your phone..." / "A free Juno-style chord synth..." (no "dub techno"); layout 12b810f is loved: refine, never redesign.
+
+### 6. What is UNFINISHED right now (nothing here is live)
+- Quick fixes on `claude/fix-phone-instagram` (builder): (1) Instagram logo always visible on phones (committed dd38cd8), (2) keyboard too tall / under Safari's bars on iPhone 15 (vh -> svh / dvh, safe area, test with bars: 393x659 / 739), (3) Poly-mod section missing on phones (add to the Oscillators card). Ship all three together after testing.
+- Folding: STEP 2 laptops built (3cdc7f4, not deployed, show the owner the page first); STEP 1c iPhone SE knob fold (owner yes); STEP 4 4K "Big + folding" about 2x, whole synth bar fits AND readable (owner: do 4K first); STEP 3 1920-2560 + iPads + ultrawide + big tablets + sideways phones; ONE regression sweep + one before / after page; STEP 3b foldable iPhone LAST (+ later a photo-style render mockup by a Sonnet chat). Plan: branch `claude/folding-mockups` HANDOFF "Folding bars plan" + mockup page https://claude.ai/artifact/QLiRbLnPDJ2ffwDMJMHUnQ.
+- After the folding, in a Sonnet chat (details in IDEAS.md "Queued by the owner, 16 Nov 2026"): reverb presets ("Reverb style" menu), gated-reverb drums + 80s demo, "Poly-Mod · Prophet Metallic Poly" patch, finish taming the clipping demos (branch `claude/wip-demo-levels`), drum cleanup ("(synth)" drums to the bottom of the Drums tab; remove only old fixed singles with a voice twin; old names stay loadable).
+- Owner-only: listen to everything tuned by measurement; test on a real iPhone (tilt, folding, scope, WET / DRY, Safari bars); buy dubchords106.com (add card in Vercel; IDEAS.md has the steps) + choose email; push the Mac plugin copy; rebuild Mac / Linux apps.
+
