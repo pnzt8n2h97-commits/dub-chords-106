@@ -3,6 +3,8 @@
 Single-file Web Audio synth (`index.html`, no dependencies). Juno-106-style panel, dub-techno chord engine, arpeggiator + smart groove maker. This file is the **sound reference**: any port (Electron/Tauri standalone, JUCE/Faust AU) should be A/B'd against it.
 
 ## START HERE: where everything stands (updated 16 Nov 2026, folding checkpoint)
+
+**FIRST THING EVERY NEW CHAT, until done: remind the owner to BUY THE DOMAIN dubchords106.com** (owner asked for the reminder 16 Nov; card already added; steps and what the owner must send are in the section "Domain + analytics status" at the bottom: Proton alias email, company name, contact name, phone +country, business / PO-box address). Also deploy the reverb styles + drum list (section "DEPLOY BLOCKED").
 Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated section first). Older sections below are history.
 
 | Thing | State | Has the latest sound/features? |
@@ -792,3 +794,9 @@ Built on `main` a3a6c8b. One push of the branch at the end (Vercel's 100 deploym
 - **Not built:** a drums-only key (so chords do not hold the gate), a separate gate threshold / close-time control, a gate display in the Reverb graph (the decay picture does not show the cut), a Gate knob on the phone's knob row.
 - Smoke test pictures were restored with `git checkout -- smoke_computer.png smoke_iPhone13.png`.
 
+
+
+## Fix so the Vercel daily limit cannot happen again (16 Nov 2026, owner: "fix this so it never happens again")
+- Cause: the free plan allows 100 deployments a day, and `dub-chords` (connected to GitHub) built a PREVIEW for every push to a `claude/*` branch, plus production builds, plus our manual `create_deployment` calls.
+- Fix applied (Vercel API `update_project`, `previewDeploymentsDisabled: true` on `dub-chords`, prj_GecQFhq4CorIQAix9HyJeia14Jmj): branch pushes no longer build previews; pushes to `main` still deploy production. Domains of the project checked intact afterwards. `dub-chords-106` is deployed only by hand from `main` (it showed no preview builds), so it needed no change.
+- Rules to stay under the limit: push to `main` only when something should go live; deploy `dub-chords-106` once per release; never redeploy "to check"; if a 402 `api-deployments-free-per-day` appears again, stop and tell the owner (retryAfter 86400 s).
