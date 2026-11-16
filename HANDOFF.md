@@ -2,12 +2,12 @@
 
 Single-file Web Audio synth (`index.html`, no dependencies). Juno-106-style panel, dub-techno chord engine, arpeggiator + smart groove maker. This file is the **sound reference**: any port (Electron/Tauri standalone, JUCE/Faust AU) should be A/B'd against it.
 
-## START HERE: where everything stands (updated 15 Nov 2026)
+## START HERE: where everything stands (updated 16 Nov 2026)
 Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated section first). Older sections below are history.
 
 | Thing | State | Has the latest sound/features? |
 |---|---|---|
-| **Web app** (`index.html`, source of truth) | Live on **dub-chords.vercel.app** and **dub-chords-106.vercel.app** with the 15 Nov phone scroll fix (see the newest section at the bottom; `git log -1 -- index.html` gives the commit). | Yes |
+| **Web app** (`index.html`, source of truth) | **Both sites live on `main` 2022627 (16 Nov):** dub-chords.vercel.app (auto-deploy) and dub-chords-106.vercel.app (deployed from GitHub 16 Nov, `dpl_66iRyRxkkZp6MbUDvYrW1nno2sam`). Includes MIDI out, slots A-D + SONG, voicing, Human, launch extras, Studio rack effects, probability / ratchets, Euclid + progression picker. **Web Analytics ON in both projects (16 Nov)**, see the newest section at the bottom. | Yes |
 | **GitHub** `main` | **15 Nov: branch claude/keen-edison-x9zccc (MIDI out, slots A-D + SONG, voicing, Human) fast-forwarded into `main` at 38f0aff on the owner's order; the old main (bb32f27) is kept as `backup/main-before-15nov-batch`. `dub-chords` auto-deploys; `dub-chords-106` deployed from main 52ac7de the same day (production READY).** Everything committed and pushed. No side branch holds unmerged work (`version/*`, `backup/*` are old snapshots from 8-12 Nov; keep them). | Yes |
 | **Mac app** (`desktop/`, Electron) | Exists, works. `npm run dist` (this Mac's chip) or `npm run dist:universal` (Apple Silicon + Intel, set up 14 Nov, never built yet). | **No** until rebuilt (`npm run sync` then build) |
 | **Linux app** (`desktop/`, same Electron code) | `npm run dist:linux` -> one `.AppImage` file (x86_64), double-click to run, backups in `~/Documents/Dub Chords`. Tested under Xvfb 14 Nov. Not made: ARM64, .deb, Ableton Link bridge, auto-update. | **No** until rebuilt |
@@ -17,7 +17,7 @@ Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated sec
 
 **Tested by measurement only (headless Chromium), never by ear or on a real iPhone:** Echo styles (15 Nov), Bright Chord Stabs (15 Nov), loop/tempo pivot fix (15 Nov), phone scroll fix (15 Nov), Tape delay (stronger tuning), looper time stretch, 10 Poly-Mod presets, new reverb, Shimmer/Lush, Classic Pads, background audio on iPhone, sequencer playback past step 64.
 
-**Waiting on the owner:** confirm on the iPhone that claps sit on the loop again (re-record the loop if it was made after 15 Nov ~11:00 UTC with the short-lived tight claps); listen to the list above; enable Web Analytics in both Vercel projects; buy dubchords106.com; decide the phone layout for the REC | LOOP bar and FX displays; push the Mac plugin copy to GitHub (`dub-chords-106-plugin`) so it is current; owner wants **Windows VST3 + Linux VST3** alongside the Mac AU/VST3 (15 Nov), plan in IDEAS.md "Apps and plugin".
+**Waiting on the owner:** confirm on the iPhone that claps sit on the loop again (re-record the loop if it was made after 15 Nov ~11:00 UTC with the short-lived tight claps); listen to the list above; buy dubchords106.com; decide the phone layout for the REC | LOOP bar and FX displays; push the Mac plugin copy to GitHub (`dub-chords-106-plugin`) so it is current; owner wants **Windows VST3 + Linux VST3** alongside the Mac AU/VST3 (15 Nov), plan in IDEAS.md "Apps and plugin".
 
 **Next session, in this order (agreed 15 Nov 2026, owner moving to the terminal on the Mac):**
 1. Owner checks on iPhone: claps sit on the loop after tempo changes (fully close/reopen the app; re-record loops made 15 Nov ~11-12 UTC); phone scroll feels right.
@@ -431,7 +431,7 @@ Written in the cloud session before the owner moved to the terminal on the Mac. 
 **Open decisions for the owner**
 - Effects style A / B / C / D.
 - Phone layout for the REC | LOOP bar and FX displays.
-- Enable Web Analytics in both Vercel projects; buy dubchords106.com.
+- ~~Enable Web Analytics in both Vercel projects~~ DONE 16 Nov; buy dubchords106.com.
 
 **Rules that still apply:** run `tests/` before deploying timing / looper / phone / drum changes; deploy by pushing `main`; never force-push; update CLAUDE.md "What already exists" and add a dated section when done.
 
@@ -558,3 +558,11 @@ Owner-only: push Mac plugin; rebuild Mac / Linux apps; listen to the measured-on
 - **CHORDS tab:** `GEN_MOODS` (Dub techno i-bVII-bVI-bVII, Deep house, Melancholy, Hopeful, Sunrise, Dark, Rolling, Dreamy, Turnaround, Drift) as scale degrees; moods written for the other major / minor type are dimmed (they use the scale's own chords). The **wheel** has the seven chords of the key in fifths order (I V ii vi iii vii IV), tap four to write them (each tap is heard). `genProgWrite`: 4 bars (Steps becomes 4 bars at the current Rate), one chord per bar, octaves picked nearest the previous chord; bar 1's rhythm is kept (or one held chord, accent, per bar when the pattern is empty); chord mode off writes root notes; Free (fixed chord) scale uses semitone templates. Replaces the pattern (UNDO to go back). Not slot-aware: it writes the live slot.
 - **Tested** (`tests/euclid-progression.js`): panel opens without writing, Euclid 5/16 equals the cell, keeps notes, rotate, slide away and back restores, 5 in 8 repeats, p / r kept on kept hits and absent on off steps, moods + wheel count, Hopeful length / chord names, held chord, rhythm kept, wheel writes, state round trip, 1/4 rate (16 steps), Free scale, Escape. Full suite (smoke, fx-size, phone-scroll, drumview, drums-no-strum, reverb-late-step, seq-extras, slots-save, launch-extras, rack-knobs, prob-ratchet) OK. iPhone 13 emulation screenshots at 2x checked (both tabs).
 - **NOT tested:** by ear / real iPhone (bottom sheet over the keyboard, slider drag with a thumb); Euclid while the sequencer plays on hardware; the wheel for 5/6-note scales beyond "it writes something"; Mac / Linux apps and plugin not rebuilt.
+
+## Web Analytics on + dub-chords-106 brought up to main (16 Nov 2026)
+- **Owner enabled Web Analytics** in both Vercel projects (dashboard, Analytics tab; the Vercel MCP tools can read analytics but cannot switch it on). Both production deployments were then redeployed unchanged so `/_vercel/insights/script.js` is served (dub-chords `dpl_9kYuLKb8w5JMs51fChmPcwv7tN86`, dub-chords-106 `dpl_GJqCjoic4S7z1jGdx97LuYHL6fas`).
+- **Checked via the Vercel API (`count_pageviews`):** dub-chords-106 records visits (2 visitors / 6 page views on 16 Nov). dub-chords showed 0 at the time, most likely not visited since the redeploy (same page code); re-check before assuming it is broken. The page code itself is unchanged since 14 Nov (index.html line ~29, https only, skipped in Electron / file://).
+- **dub-chords-106 deployed from `main` 2022627** (`dpl_66iRyRxkkZp6MbUDvYrW1nno2sam`, READY, aliased to dub-chords-106.vercel.app); it had been left on 45e3f9f. Both sites now serve the same version.
+- **Tests run on 2022627 before that deploy, all pass:** smoke (44 demos, 163 patches, computer + iPhone 13, no errors), seq-extras, prob-ratchet, euclid-progression, launch-extras, drums-no-strum, loop-tempo plain / tempo / drag / switch (all 0), phone-scroll (iPhone 13 shrink 560, SE 646, maxJump 0, 1 toggle), phone-scroll-drumview (maxJump 0, maxGap 25), reverb-late-step (0 skipped).
+- Still open from the launch list: analytics **events** (PLAY / SHARE / CLIP / REC), not only page views (IDEAS.md "Launch").
+
