@@ -5995,9 +5995,12 @@ document.getElementById('szDn').onclick=function(){ setSize(sizeLvl-1); this.blu
 document.getElementById('szUp').onclick=function(){ setSize(sizeLvl+1); this.blur(); };
 document.getElementById('szLbl').textContent=Math.round(SIZE_Z[sizeLvl]*100)+'%';
 function bigSet(on){ BIG_PREF=on?'1':'0'; try{ localStorage.setItem('dubChords106.big',BIG_PREF); }catch(e){} lockWidth(); }
-let bigAutoT=0; addEventListener('resize',()=>{ if(PHONE||BIG_PREF!=='auto')return; clearTimeout(bigAutoT); bigAutoT=setTimeout(()=>{ try{ lockWidth(); }catch(e){} },150); });   // auto: re-decide when the window changes size
+let bigAutoT=0; addEventListener('resize',()=>{ if(PHONE||(BIG_PREF!=='auto'&&!midPlan()))return; clearTimeout(bigAutoT); bigAutoT=setTimeout(()=>{ try{ lockWidth(); }catch(e){} },150); });   // auto: re-decide when the window changes size
 document.getElementById('bigBtn').onclick=function(){ bigSet(!BIG); this.blur(); };
 let bigSOver=0;   // foldView picks the scale on big screens (the biggest at which SYNTH + EFFECTS fit open); 0 = the default below
+// Monitors 1700-2399 px wide in Big view (folding step 3, ported from d7a5de0, 16 Nov): scale = width / 1536 (at least 1.25 = as before, A- / A+ multiply it), panel laid out at the width that fills the window (1920 -> 1.25x; it was 1280 px wide with ~240 px dark strips each side). Laptops (< 1700) and 2400+ (bigK) unchanged.
+const midPlan=()=>{ const VW=viewW(); if(!BIG||VW<1700||VW>=2400)return null; const s=Math.min(2,Math.max(1.25,VW/1536))*SIZE_Z[sizeLvl]; return {s,w:Math.round((VW-24)/s)}; };
+const isTablet=()=>Math.min(screen.width,screen.height)<1100&&navigator.maxTouchPoints>0;
 const bigK=VW=>VW>=2400?(bigSOver||Math.min(2,VW/1920)):0;   // scale of the big-screen layout (0 = not a big screen)
 function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.minWidth=''; synthEl.style.transform='none';
   const cl=document.body.classList, wasJ=cl.contains('juno'), wasD=cl.contains('dm'); let w=0;
@@ -6006,7 +6009,7 @@ function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.min
   let w0=0; [[0,0],[1,0],[1,1]].forEach(([j,d])=>{ cl.toggle('juno',!!j); cl.toggle('dm',!!d); w=Math.max(w,synthEl.offsetWidth); if(!j&&!d)w0=synthEl.offsetWidth; }); cl.toggle('juno',wasJ); cl.toggle('dm',wasD);
   if(wasL)de.classList.add('jline'); if(wasF)de.classList.add('jfold');
   BIG=BIG_PREF==='1'||(BIG_PREF==='auto'&&((viewW()-16)/(w0+80)<BIG_AUTO_BELOW||bigK(viewW())>0)); de.classList.toggle('big',BIG);
-  synthEl.style.width=(BIG?(bigK(viewW())?Math.round((viewW()-16)/bigK(viewW())):Math.min(w+80,Math.round(PANEL_W/SIZE_Z[sizeLvl]))):w+80)+'px'; document.body.dataset.locked='1'; fit(); if(!wasL)mainFit(); }   // +80: headroom for text that grows later (chord name, status lines)
+  const mp=midPlan(); synthEl.style.width=(BIG?(bigK(viewW())?Math.round((viewW()-16)/bigK(viewW())):mp?mp.w:Math.min(w+80,Math.round(PANEL_W/SIZE_Z[sizeLvl]))):w+80)+'px'; document.body.dataset.locked='1'; fit(); if(!wasL)mainFit(); }   // +80: headroom for text that grows later (chord name, status lines)
    // a fixed width: later text changes can't move the scale
 // Leaving Juno / DeepMind view puts the patch back: every control the view changed returns to the patch's own value, but a control you moved
 // yourself while in the view (it no longer matches what the view set) keeps your setting.
@@ -6923,8 +6926,8 @@ function fit(){
   const w=synthEl.offsetWidth; let h=synthEl.offsetHeight;
   // 4K / very large screens (3840 px wide at 100%): everything used to stay at real size, 3200 px wide and tiny. From 2400 px wide up (and Big view on auto) the synth is laid out ~1900 px wide
   // and scaled up by bigK() (up to 2x), so it is readable; the page scrolls. Laptops and 1920 screens are unchanged.
-  const cap=BIG?(bigK(VW)||1.25*SIZE_Z[sizeLvl]):1, sc=Math.min(cap,(VW-16)/w);
-  const extra=Math.min(560,Math.floor(H/sc-h));
+  const mp=midPlan(), cap=BIG?(bigK(VW)||(mp?mp.s:1.25*SIZE_Z[sizeLvl])):1, sc=Math.min(cap,(VW-16)/w);
+  let extra=Math.min(560,Math.floor(H/sc-h)); if(isTablet())extra=Math.min(extra,60);      // iPad: the keys filled all the leftover height (447 px tall, 41 % of the screen, 16 Nov test); capped to ~220 px
   if(extra>6){ de.style.setProperty('--kbH',(160+extra)+'px'); h=synthEl.offsetHeight; }
   synthEl.style.transform='scale('+sc+')';
   fitbox.style.width=(w*sc)+'px'; fitbox.style.height=(h*sc)+'px';
