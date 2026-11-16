@@ -1,4 +1,4 @@
-// 16 Nov 2026: loop WAV / STEMS WET / DRY. A 2-bar loop layer of one short chord with heavy delay + reverb: DRY export (dry copy recorded with the layer) is silent
+// 16 Nov 2026: loop WAV / STEMS WET / DRY + KEEP DRY (opt-in, off by default: no dry copy, no extra memory). With KEEP DRY on, a 2-bar loop layer of one short chord with heavy delay + reverb: DRY export (dry copy recorded with the layer) is silent
 // away from the chord, WET rings; a layer without a dry copy (as recorded before 16 Nov) exports wet quietly; after a tempo change the dry export is stretched
 // to the new length; IndexedDB save / restore keeps the dry copy, and an old-style record (no DL / DR) still loads.
 // node tests/loop-wetdry.js "$PWD/index.html"
@@ -13,9 +13,19 @@ const {chromium}=require('playwright');
    applyParams({aA:.002,aD:.1,aS:0,aR:.05,fA:.002,fD:.1,fS:.3,fR:.05,dMode:'Stereo',dMix:.8,dFb:.6,div:'1/8',rMix:.8,rSize:3,chMode:'II',chMix:.8});
    const steps=Array.from({length:32},()=>({s:0,d:0})); steps[0]={s:2,d:0};
    seqApply({steps,len:32,rate:'1/16',gate:.1,swing:50,oct:0}); P.bpm=150; clickOn=false;
-   document.getElementById('seqPlay').click(); await sleep(300);
-   lp.want=2; await lpStart('first'); for(let i=0;i<120&&!lp.playing;i++)await sleep(100);
-   document.getElementById('seqPlay').click(); await sleep(200);
+   const rec2=async()=>{ document.getElementById('seqPlay').click(); await sleep(300);
+     lp.want=2; await lpStart('first'); for(let i=0;i<120&&!lp.playing;i++)await sleep(100);
+     document.getElementById('seqPlay').click(); await sleep(200); };
+   // KEEP DRY is off by default: a layer is recorded wet only (no extra memory), DRY download gives the wet file
+   const kb=document.getElementById('loopKeep'); out.keepDefaultOff=!lpKeepDry&&kb.getAttribute('aria-pressed')==='false';
+   await rec2(); out.offPlaying=lp.playing; out.offNoDry=lp.layers.length===1&&!lp.layers[0].dobuf;
+   lpPersist(); await sleep(900);
+   { const dbh=await lpDb(); out.offDbNoDry=await new Promise(ok=>{ const q=dbh.transaction('kv').objectStore('kv').get('loop'); q.onsuccess=()=>ok(!!q.result&&q.result.layers.every(d=>!('DL' in d))); q.onerror=()=>ok(false); }); dbh.close(); }
+   { const n0=[]; const s0=window.lpSave; window.lpSave=(b,name)=>n0.push(name); fxDrySet(true); await loopWav.onclick(); fxDrySet(false); window.lpSave=s0; out.offDryName=n0[0]; }
+   lpClear(); await sleep(200);
+   // KEEP DRY on (remembered per browser): new layers keep a dry copy
+   kb.click(); out.keepOn=lpKeepDry&&kb.getAttribute('aria-pressed')==='true'; try{ out.keepSaved=localStorage.getItem('dubChords106.loopKeepDry')==='1'; }catch(e){}
+   await rec2();
    out.playing=lp.playing; out.layers=lp.layers.length; out.hasDry=!!(lp.layers[0]&&lp.layers[0].dobuf); if(!out.hasDry)return out;
    const sr=ctx.sampleRate, dec=async blob=>{ const v=new DataView(await blob.arrayBuffer()), n=(v.byteLength-44)/6, L=new Float32Array(n); for(let i=0;i<n;i++){ const o=44+i*6; let q=v.getUint8(o)|v.getUint8(o+1)<<8|v.getUint8(o+2)<<16; if(q&0x800000)q-=0x1000000; L[i]=q/8388607; } return L; };
    const db=v=>+(20*Math.log10(v+1e-12)).toFixed(1);
@@ -52,6 +62,8 @@ const {chromium}=require('playwright');
    return out;
  });
  const bad=[], ok=(n,c)=>{ if(!c)bad.push(n); };
+ ok('keepDefaultOff',r.keepDefaultOff); ok('offRecords',r.offPlaying); ok('offNoDryCopy',r.offNoDry); ok('offDbNoDry',r.offDbNoDry); ok('offDryDownloadIsWet',/bars\.wav$/.test(r.offDryName||''));
+ ok('keepOn',r.keepOn&&r.keepSaved);
  ok('looping',r.playing&&r.layers===1); ok('layerHasDry',r.hasDry);
  if(r.a){ ok('lengthA',r.a.N===r.wantN); ok('dryChord',r.a.dryHeadDb>-35); ok('dryTailSilent',r.a.dryTailDb<-70); ok('wetTailRings',r.a.wetTailDb>-45);
    ok('buttonsInStep',r.btn[0]==='DRY'&&r.btn[1]==='DRY'); ok('oldLayerWet',r.oldLayerWet&&!/-dry/.test(r.oldLayerName)); ok('noMessage',r.noMessage);

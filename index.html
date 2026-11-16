@@ -290,7 +290,10 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   #recProg i,#loopProg i{display:block;height:100%;width:0;background:var(--orange)}
   .recdl{flex:none;padding:9px 14px}
   .recdl:disabled{opacity:.35;cursor:default}
-  .fxwd{min-width:58px}.fxwd.dry{color:#7fd3ff;box-shadow:inset 0 0 0 2px #2c8fc0}      /* WET / DRY toggle next to WAV (REC and loop rows) */
+  .keepdry.on{color:#7fd3ff;box-shadow:inset 0 0 0 2px #2c8fc0}
+  .fxwd{min-width:44px}
+  .recbar .fxwd,.recbar .keepdry{padding-left:6px;padding-right:6px;letter-spacing:.03em}      /* compact: the loop row must not wrap (owner) */
+  .phone .recbar .fxwd,.phone .recbar .keepdry{font-size:11px;letter-spacing:0;padding-left:5px;padding-right:5px}.phone .recbar .fxwd{min-width:38px}.fxwd.dry{color:#7fd3ff;box-shadow:inset 0 0 0 2px #2c8fc0}      /* WET / DRY toggle next to WAV (REC and loop rows) */
   .packrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:-6px 0 12px;padding:8px 12px;background:#00000030;border:1px solid #00000050;border-radius:5px;font-size:12px;color:var(--dim)}
   .packrow label{display:flex;align-items:center;gap:6px}
   .lmix{display:flex;align-items:center;gap:8px;padding:2px 10px 2px 0;border-right:1px solid #00000050}
@@ -832,7 +835,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
     <button id="loopUndo" class="m-loop recdl" disabled title="Remove the last layer">UNDO</button>
     <button id="loopClear" class="m-loop recdl" disabled title="Remove the whole loop">CLEAR</button>
     <button id="loopWav" class="m-loop recdl" disabled title="Download all layers mixed together (at the mixer levels) as one WAV">WAV</button>
-    <button id="loopStems" class="m-loop recdl" disabled title="Download every layer as its own WAV, in one zip, at the level it was recorded">STEMS</button><button id="loopFx" class="m-loop recdl fxwd" title="WET: WAV / STEMS as you hear them. Tap for DRY: no chorus, flanger, delay or reverb. Dry needs layers recorded after 16 Nov; older layers stay wet">WET</button>
+    <button id="loopStems" class="m-loop recdl" disabled title="Download every layer as its own WAV, in one zip, at the level it was recorded">STEMS</button><button id="loopFx" class="m-loop recdl fxwd" title="WET: WAV / STEMS as you hear them. Tap for DRY: no chorus, flanger, delay or reverb. Only layers recorded with KEEP DRY on have a dry copy; the others stay wet">WET</button><button id="loopKeep" class="m-loop recdl keepdry" aria-pressed="false" title="KEEP DRY: while on, every new layer also keeps a dry copy (no chorus, flanger, delay or reverb) for a DRY download. Off by default: it doubles the memory a layer takes">KEEP DRY</button>
     <button id="clickBtn" class="recdl on" title="Click: a metronome you hear while you record (REC, LOOP and the sequencer's REC). The count-in before a recording always plays. The click is never in the recording.">CLICK</button>
   </div>
   <div id="loopMix" class="packrow" style="display:none"></div>
@@ -4542,6 +4545,11 @@ let fxDry=false;
 function fxDrySet(v){ fxDry=!!v; document.querySelectorAll('.fxwd').forEach(b=>{ b.textContent=fxDry?'DRY':'WET'; b.classList.toggle('dry',fxDry); b.setAttribute('aria-pressed',fxDry); }); }
 document.getElementById('recFx').onclick=function(){ fxDrySet(!fxDry); this.blur(); };
 document.getElementById('loopFx').onclick=function(){ fxDrySet(!fxDry); this.blur(); };
+// KEEP DRY (owner, 16 Nov): opt-in, remembered per browser. Off = layers are recorded wet only, exactly as before (no extra memory).
+let lpKeepDry=false; try{ lpKeepDry=localStorage.getItem('dubChords106.loopKeepDry')==='1'; }catch(e){}
+function lpKeepDrySet(v){ lpKeepDry=!!v; const b=document.getElementById('loopKeep'); b.classList.toggle('on',lpKeepDry); b.setAttribute('aria-pressed',lpKeepDry); try{ localStorage.setItem('dubChords106.loopKeepDry',lpKeepDry?'1':'0'); }catch(e){} }
+lpKeepDrySet(lpKeepDry);
+document.getElementById('loopKeep').onclick=function(){ lpKeepDrySet(!lpKeepDry); this.blur(); };
 recWav.onclick=()=>{
   if(fxDry&&rec.dry){ if(!rec.wavDry)rec.wavDry=encodeWav24(rec.dry.L,rec.dry.R,rec.dry.sr); recDownload(rec.wavDry,'wav','-dry'); }
   else if(rec.wav)recDownload(rec.wav,'wav');
@@ -4662,7 +4670,7 @@ function lpFinish(){
   const sr=ctx.sampleRate, S=Math.round(lp.start*sr), N=Math.round(lp.period*sr), T=Math.round(LOOP_TAIL*sr);
   const L=new Float32Array(N+T), R=new Float32Array(N+T);
   lp.chunks.forEach(c=>{ const off=c.f-S; for(let i=0;i<c.l.length;i++){ const j=off+i; if(j>=0&&j<L.length){ L[j]=c.l[i]; R[j]=c.r[i]; } } });
-  const hasDry=lp.chunks.some(c=>c.dl), dL=hasDry?new Float32Array(N+T):null, dR=hasDry?new Float32Array(N+T):null;      // the DRY copy of this layer (16 Nov 2026), from the rec-tap's 2nd input
+  const hasDry=lpKeepDry&&lp.chunks.some(c=>c.dl), dL=hasDry?new Float32Array(N+T):null, dR=hasDry?new Float32Array(N+T):null;      // the DRY copy of this layer (16 Nov 2026), from the rec-tap's 2nd input; only while KEEP DRY is on (it doubles the layer's memory)
   if(hasDry)lp.chunks.forEach(c=>{ if(!c.dl)return; const off=c.f-S; for(let i=0;i<c.dl.length;i++){ const j=off+i; if(j>=0&&j<dL.length){ dL[j]=c.dl[i]; dR[j]=c.dr[i]; } } });
   lp.chunks=[];
   if(lastNoteStart<lp.start+lp.period-.005){ for(let j=N;j<N+T&&j-N<N;j++){ L[j-N]+=L[j]; R[j-N]+=R[j]; } if(hasDry)for(let j=N;j<N+T&&j-N<N;j++){ dL[j-N]+=dL[j]; dR[j-N]+=dR[j]; } }      // the tail rings into the start of the loop, so the join is seamless; skipped when the music kept playing past the end (see recFinish)
