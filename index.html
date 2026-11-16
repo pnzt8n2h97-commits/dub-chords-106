@@ -5995,6 +5995,7 @@ function junoPanel(on){ updJline(on||dm.on); document.body.classList.toggle('jun
 // Both views get the same natural width (the wider of the two), so switching never changes the scale or the space the page uses
 // Desktop panel width cap: the rows wrap inside it, so on a laptop the page is ~full size and scrolls down (it used to be ~1800-2700 px wide and shrank to about half).
 const PANEL_W=1280;
+const BIG_PANEL_MAX=2300;      // ultrawide: the panel is never laid out wider than this (css px); the rest is dark wood on both sides, centred (16 Nov: 5120x1440 stretched the synth row across 5000 px)
 // Text size in Big view: A- / A+ (and the - / = keys). A level z narrows the panel to PANEL_W/z (rows wrap more) and lets the page scale up to 1.25*z.
 const SIZE_Z=[.8,.9,1,1.15,1.3,1.5,1.75]; let sizeLvl=2; try{ const v=+localStorage.getItem('dubChords106.sizeLvl'); if(v>=0&&v<SIZE_Z.length&&localStorage.getItem('dubChords106.sizeLvl')!==null)sizeLvl=v; }catch(e){}
 function setSize(l){ sizeLvl=Math.max(0,Math.min(SIZE_Z.length-1,l)); try{ localStorage.setItem('dubChords106.sizeLvl',sizeLvl); }catch(e){} document.getElementById('szLbl').textContent=Math.round(SIZE_Z[sizeLvl]*100)+'%'; if(BIG_PREF!=='1')bigSet(true); else lockWidth(); }
@@ -6016,7 +6017,7 @@ function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.min
   let w0=0; [[0,0],[1,0],[1,1]].forEach(([j,d])=>{ cl.toggle('juno',!!j); cl.toggle('dm',!!d); w=Math.max(w,synthEl.offsetWidth); if(!j&&!d)w0=synthEl.offsetWidth; }); cl.toggle('juno',wasJ); cl.toggle('dm',wasD);
   if(wasL)de.classList.add('jline'); if(wasF)de.classList.add('jfold');
   BIG=BIG_PREF==='1'||(BIG_PREF==='auto'&&((viewW()-16)/(w0+80)<BIG_AUTO_BELOW||bigK(viewW())>0)); de.classList.toggle('big',BIG);
-  const mp=midPlan(); synthEl.style.width=(BIG?(bigK(viewW())?Math.round((viewW()-16)/bigK(viewW())):mp?mp.w:Math.min(w+80,Math.round(PANEL_W/SIZE_Z[sizeLvl]))):w+80)+'px'; document.body.dataset.locked='1'; fit(); if(!wasL)mainFit(); }   // +80: headroom for text that grows later (chord name, status lines)
+  const mp=midPlan(); synthEl.style.width=(BIG?(bigK(viewW())?Math.min(BIG_PANEL_MAX,Math.round((viewW()-16)/bigK(viewW()))):mp?mp.w:Math.min(w+80,Math.round(PANEL_W/SIZE_Z[sizeLvl]))):w+80)+'px'; document.body.dataset.locked='1'; fit(); if(!wasL)mainFit(); }   // +80: headroom for text that grows later (chord name, status lines)
    // a fixed width: later text changes can't move the scale
 // Leaving Juno / DeepMind view puts the patch back: every control the view changed returns to the patch's own value, but a control you moved
 // yourself while in the view (it no longer matches what the view set) keeps your setting.
@@ -7223,8 +7224,8 @@ function foldView(){      // after load and after every Phone / Full view switch
   const y=scrollY; scrollTo(0,0); list.forEach(d=>foldSet(d,false)); foldRefit();
   let bigFloor=false;
   if(BIGSCR&&!('synth' in fold.mem)&&!('effects' in fold.mem)){      // big screen, nothing chosen yet: the largest scale at which SYNTH and EFFECTS both fit open on the first screen (2x down to a bit over 1x)
-    const vw=viewW(), top=Math.min(2,vw/1920), BIGTALL=top>=1.5&&innerHeight>=1800, cand=[top,1.7,1.5,1.35,1.2,1.1,1.05,1].filter(x=>x<=top+.001&&(!BIGTALL||x>=1.5));      // 4K / 5K / 8K (>= 1.5x wide AND >= 1800 px tall): never below 1.5x, SYNTH + EFFECTS open even if the page then scrolls 1.5 screens (owner 16 Nov: "make both"); short wide screens keep the old fit rule
-    bigFloor=BIGTALL;
+    const vw=viewW(), top=Math.min(2,vw/1920), BIGTALL=top>=1.5&&innerHeight>=1800, BIGWIDE=!BIGTALL, cand=(BIGWIDE?[Math.max(1.1,Math.min(top,innerHeight/1200))]:[top,1.7,1.5,1.35,1.2,1.1,1.05,1]).filter(x=>x<=top+.001&&(!BIGTALL||x>=1.5));      // 4K / 5K / 8K (>= 1.5x wide AND >= 1800 px tall): never below 1.5x, SYNTH + EFFECTS open even if the page then scrolls 1.5 screens (owner 16 Nov: "make both"); short wide screens keep the old fit rule
+    bigFloor=true;      // short wide screens: everything open at a scale from the window height (innerHeight / 1200, 1.1x at least), the page scrolls like 4K
     for(const S of cand){ bigSOver=S; lockWidth(); list.forEach(d=>foldSet(d,false)); foldRefit(); ['synth','effects'].forEach(id=>{ const d=fold.D.find(x=>x.id===id); d&&foldSet(d,true); }); foldRefit(); if(foldFits(fold.D.find(x=>x.id==='effects')))break; }
     list.forEach(d=>foldSet(d,false)); foldRefit();
   }
