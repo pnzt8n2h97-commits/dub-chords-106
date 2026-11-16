@@ -186,6 +186,9 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .phone .xypanel{left:8px!important;right:8px;bottom:8px;width:auto;max-height:62vh;max-height:62svh}
   html.simple .xypanel{left:auto!important;right:16px;bottom:16px;width:420px!important;max-width:calc(100% - 16px)}      /* Simple view on a big screen: a panel, not a full-width sheet */
   .xypad{position:relative;height:230px;border-radius:6px;border:1px solid #000;background:radial-gradient(circle at 70% 30%,#2c3a44,#15181d 70%);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;cursor:crosshair;margin:2px 0 8px}
+  .phone .fun .knob:has(.kdrum){position:relative}
+  .phone .fun .kdrum{position:absolute;bottom:17px;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;font:800 8px/1 'Helvetica Neue',Arial,sans-serif;letter-spacing:.06em;color:#9aa0a6;background:#23262b;border:1px solid #3a3e44;border-radius:999px;padding:4px 5px;cursor:pointer}
+  .phone .fun .kdrum.on{color:#fff;background:#e8672a;border-color:#e8672a}
   .phone .xypad{height:min(240px,34vh);height:min(240px,34svh)}
   .xypad[data-edge=l] .xythrow{right:auto;left:0;border-left:0;border-right:1px dashed #f2b53340}
   .xypad[data-edge=t] .xythrow,.xypad[data-edge=b] .xythrow{left:0;right:0;width:auto;height:12%;writing-mode:horizontal-tb;border-left:0}.xypad[data-edge=t] .xythrow{top:0;bottom:auto;border-bottom:1px dashed #f2b53340}.xypad[data-edge=b] .xythrow{bottom:0;top:auto;border-top:1px dashed #f2b53340}
@@ -1655,6 +1658,12 @@ function phoneLayout(on){      // the phone layout's folded cards; built once, t
       const n=n0+((y0-e.clientY)+(e.clientX-x0))/180;      // about 180 px of drag = full turn
       setters[k](fromN(n)); d.on&&d.on(); });
     const up=()=>w.classList.remove('on'); dial.addEventListener('pointerup',up); dial.addEventListener('pointercancel',up);
+    if(k==='fc'){      // DRUMS pill under the big FILTER knob: the filter also darkens the drums (the VCF group's Drums switch, which is not on this screen)
+      const pill=document.createElement('button'); pill.type='button'; pill.className='kdrum'; pill.textContent='DRUMS'; pill.title='Also filter the drums with this knob';
+      const sync=()=>pill.classList.toggle('on',P.fDrum==='On'); sync();
+      pill.onclick=()=>{ const v=P.fDrum==='On'?'Off':'On'; (setters.fDrum||(x=>{P.fDrum=x}))(v); updDrumFilter(); sync(); pill.blur(); };
+      const pf=setters.fDrum; setters.fDrum=pf?(v=>{pf(v);sync()}):(v=>{P.fDrum=v;sync()});
+      w.appendChild(pill); }
     draw(); row.appendChild(w); });
   { const fs=document.createElement('label'); fs.className='fstyle two'; fs.innerHTML='<span>ECHO</span>'; fs.appendChild(dStyleMake());
     const sp=document.createElement('span'); sp.textContent='REVERB'; fs.appendChild(sp); fs.appendChild(rStyleMake()); fun.appendChild(fs); }   // one tap: Echo style (reggae, dub, techno, house...) and Reverb style (plate, hall, dub chamber...) on ONE row, so the pinned bar stays the same height (hidden in the shrunk bar)
