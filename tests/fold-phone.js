@@ -13,6 +13,9 @@ const {chromium,devices}=require('playwright');
    const st=await p.evaluate(()=>({fold:window.__fold, seqBottom:Math.round(document.getElementById('seq').getBoundingClientRect().bottom), kbH:Math.round(document.querySelector('.kbrow').getBoundingClientRect().height), keyTop:Math.round(keyEls[0].getBoundingClientRect().top), vh:innerHeight}));
    out[n]=st; ok(n+' foldedOnOpen',st.fold==='pattern:shut scope:open sound:shut record:shut');
    ok(n+' playRecShareVisible',await vis(p,'#seqPlay')&&await vis(p,'#seqRec')&&await vis(p,'#shareBtn')&&await vis(p,'.fpat'));
+   const ig=await p.evaluate(()=>{ const a=document.getElementById('igLink'), r=a.getBoundingClientRect(), af=getComputedStyle(a,'::after'), s=document.getElementById('seq').getBoundingClientRect();
+     return {vis:!!a.offsetParent&&r.width>0, inSeq:r.top>=s.top&&r.bottom<=s.bottom, href:a.href, tapW:r.width-2*parseFloat(af.left), tapH:r.height-2*parseFloat(af.top), right:r.right<=innerWidth}; });
+   out[n+' instagram']=ig; ok(n+' instagramVisible',ig.vis&&ig.inSeq&&ig.right&&ig.href==='https://www.instagram.com/dubchords106/'&&ig.tapW>=44&&ig.tapH>=44);      // 16 Nov fix: always visible, no bar opened
    ok(n+' clipInDrawer',!(await vis(p,'#clipBtn'))&&!(await vis(p,'#seqRate')));
    if(n!=='iPhone SE')ok(n+' keysOnFirstScreen',st.seqBottom<=st.keyTop+2);      // the piano keys are fully visible under the knobs (on iPhone 13 the OCT -/+ strip above them is covered); SE 1st gen (320x568): the knobs still cover the top of the keys (known)
    if(n!=='iPhone 15 Pro Max'){      // SCOPE: open by default, draws a real waveform while a demo plays, no drawing while folded or while the page is hidden
@@ -37,7 +40,7 @@ const {chromium,devices}=require('playwright');
    ok(n+' fullViewUnfolded',await p.evaluate(()=>!document.querySelector('.fz')&&[...document.querySelectorAll('.fbar,.fpat')].every(e=>!e.offsetParent)));
    await c.close();
  }
- { const c=await b.newContext({viewport:{width:1440,height:900}}); const p=await open(c,'?phone=1'); out.simple=await p.evaluate(()=>window.__fold); ok('simplePatternOpen',/pattern:open/.test(out.simple)&&/scope:open/.test(out.simple)); await c.close(); }
+ { const c=await b.newContext({viewport:{width:1440,height:900}}); const p=await open(c,'?phone=1'); out.simple=await p.evaluate(()=>window.__fold); ok('simpleInstagramVisible',await p.evaluate(()=>{ const a=document.getElementById('igLink'); return !!a.offsetParent&&/@dubchords106/.test(a.textContent)&&getComputedStyle(a).fontSize!=='0px'; })); ok('simplePatternOpen',/pattern:open/.test(out.simple)&&/scope:open/.test(out.simple)); await c.close(); }
  { const c=await b.newContext({viewport:{width:1440,height:900}}); const p=await open(c,'?phone=0');
    ok('computerUntouched',await p.evaluate(()=>!document.querySelector('.fz')&&[...document.querySelectorAll('.fbar,.fpat')].every(e=>!e.offsetParent)&&!!document.getElementById('seqRate').offsetParent)); await c.close(); }
  ok('noErrors',!errs.length);

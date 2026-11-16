@@ -114,7 +114,11 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .logo small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.35em;font-style:normal;color:var(--dim)}
   #igLink{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;color:#f08a62;text-decoration:none;white-space:nowrap;padding:6px 10px;border:1px solid rgba(240,138,98,.45);border-radius:999px}
   #igLink:hover{background:rgba(240,138,98,.12)}
-  .phone #igLink{font-size:12px;padding:8px 10px;align-self:center}
+  .phone #igLink{font-size:0;gap:0;padding:0;width:40px;height:31px;flex:none;justify-content:center;align-self:center;border-radius:9px;position:relative}      /* phones: the Instagram logo alone at the end of the logo + Demo row; drawn as tall as the Demo menu so the row keeps its height */
+  .phone #igLink::after{content:'';position:absolute;inset:-7px -2px}      /* the tap area is 44 x 44 */
+  @media (max-width:359px){ .phone .seq .seqtop>#igLink{order:4} }      /* iPhone SE 1st gen: no room beside the Demo menu; it goes at the end of the SHARE / PATTERN row */
+  .phone #igLink svg{width:22px;height:22px}
+  @media (min-width:600px){ .phone #igLink{font-size:12px;gap:6px;width:auto;padding:0 12px} .phone #igLink svg{width:16px;height:16px} }      /* wide phone layout (Simple view): logo + @dubchords106 */
   .stripe{flex:1;height:10px;border-radius:1px;background:linear-gradient(90deg,#f2b632 0 25%,var(--orange) 25% 50%,var(--red) 50% 75%,var(--blue) 75%)}
   .seq{margin:0 0 14px;padding:10px 12px 12px;background:#00000030;border:1px solid #00000050;border-radius:5px}
   .seqtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:10px}
@@ -156,7 +160,8 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .phone .pbrand{display:inline-flex;flex-direction:column;justify-content:center;gap:4px;flex:none;font:italic 800 14px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.09em;white-space:nowrap;color:var(--fg)}
   .pbrand i{display:block;height:5px;border-radius:1px;background:linear-gradient(90deg,#f2b632 0 25%,var(--orange) 25% 50%,var(--red) 50% 75%,var(--blue) 75%)}
   .phone .seqtop>.seqdemo{font-size:0;gap:0;flex:1 1 120px;min-width:0}
-  .phone .seq:not(.compact) .seqtop>:not(.pbrand):not(.seqdemo):not(#pmeter){order:3}
+  .phone .seq:not(.compact) .seqtop>:not(.pbrand):not(.seqdemo):not(#pmeter):not(#igLink){order:3}
+  .phone .seqtop>#igLink{order:1}      /* logo + Demo row */
   .phone .seqtop>.seqdemo select{width:100%;min-width:0}
   .phone header .logo{display:none}
   .phone .seq.compact .seqtop>.seqpages.show{display:inline-flex}
@@ -6538,7 +6543,7 @@ demoInit();
   const shareBtn=document.getElementById('shareBtn'), clipBtn=document.getElementById('clipBtn');
   { const home=[clipBtn,shareBtn].map(b=>({b,mk:(()=>{ const m=document.createComment('home'); b.parentNode.insertBefore(m,b); return m; })(),cls:b.className,css:b.style.cssText,txt:b.textContent}));
     window.shareBtnsForView=()=>{ const r=document.getElementById('seqRec'), ig=document.getElementById('igLink');
-      if(PHONE&&r){ [clipBtn,shareBtn].forEach(b=>{ b.className=r.className.replace(/\bon\b/,'').trim(); b.style.cssText=''; r.after(b); }); shareBtn.textContent='SHARE'; clipBtn.textContent='CLIP'; if(ig) clipBtn.after(ig); }   // phones: next to PLAY / REC, where they can be seen
+      if(PHONE&&r){ [clipBtn,shareBtn].forEach(b=>{ b.className=r.className.replace(/\bon\b/,'').trim(); b.style.cssText=''; r.after(b); }); shareBtn.textContent='SHARE'; clipBtn.textContent='CLIP'; if(ig){ const sd=document.querySelector('#seq .seqdemo'); (sd||clipBtn).after(ig); } }   // phones: SHARE / CLIP next to PLAY / REC; the Instagram link at the end of the logo + Demo row, always visible (16 Nov fix: it was folded away in PATTERN)
       else { home.forEach(h=>{ h.mk.parentNode.insertBefore(h.b,h.mk); h.b.className=h.cls; h.b.style.cssText=h.css; h.b.textContent=h.txt; }); if(ig){ const lg=document.querySelector('header .logo'); if(lg) lg.after(ig); } } };
     shareBtnsForView(); }
   const st=document.createElement('style');
@@ -7063,7 +7068,7 @@ function foldSet(d,on){ d.open=on; d.els().forEach(e=>e.classList.toggle('fz',!o
 function foldRefit(){ try{ fit(); }catch(e){} try{ simpleFit(); }catch(e){} }
 function foldMake(){
   if(fold.made)return; fold.made=true;
-  const seqtop=document.querySelector('#seq .seqtop'), KEEP=['.pbrand','#pmeter','.seqdemo','#seqPlay','#seqRec','#shareBtn','.fpat','#seqSnd'];
+  const seqtop=document.querySelector('#seq .seqtop'), KEEP=['.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#shareBtn','.fpat','#seqSnd'];
   const btn=document.createElement('button'); btn.type='button'; btn.className='fpat'; btn.title='Pattern tools: rate, steps, slots A-D, gate, swing, octave, transpose, shift, random, clear, MIDI in, undo, build, edit, CLIP';
   btn.innerHTML='PATTERN <span class="ftri">▸</span>';
   const share=document.getElementById('shareBtn'), rec=document.getElementById('seqRec'); (share&&share.parentNode===seqtop?share:rec).after(btn);
