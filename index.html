@@ -197,7 +197,13 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   /* FOLDING BARS (phones, 16 Nov 2026): a block folds to its bar (.fz = folded away) */
   .fz{display:none!important}
   .fbar,.fpat{display:none}
-  html.fold .fbar{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:12px 14px;background:#23262b;border:1px solid var(--line);border-radius:8px;color:#f4f4ef;font:700 12px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;text-align:left}
+  html.fold .fbar{display:flex;align-items:center;gap:10px;width:100%;color:#f4f4ef;font:700 12px/1 "Helvetica Neue",Arial,sans-serif;text-transform:uppercase;cursor:pointer;text-align:left}
+  html.fold.phone .fbar{margin:0 0 8px;padding:12px 14px;background:#23262b;border:1px solid var(--line);border-radius:8px;letter-spacing:.16em}
+  html.fold:not(.phone) .fbar{gap:12px;margin:0 0 12px;padding:10px 14px;background:linear-gradient(#37393d,#2a2c2f);border:1px solid #000;border-radius:5px;box-shadow:inset 0 1px 0 #ffffff22,0 2px 8px #0008;letter-spacing:.24em}      /* computers (step 2): a strip in the panel's own metal */
+  html.fold:not(.phone) .fbar .fsum{letter-spacing:.14em}
+  html.fold:not(.phone) #grid>.fbar{margin-bottom:0}      /* #grid spaces its rows with gap already */
+  html:not(.phone) .fbar[data-d=scope],.phone .fbar[data-d=synth],.phone .fbar[data-d=effects]{display:none!important}
+  html.big:not(.phone):not(.jline) #rowB.fz{display:none!important}
   html.fold .fbar .ftri{color:var(--orange);letter-spacing:0;width:10px}
   html.fold .fbar .fsum{color:var(--dim);font-weight:400;letter-spacing:.1em;font-size:10px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   html.fold .fbar .fled{width:9px;height:9px;border-radius:50%;background:#3a1a12;box-shadow:inset 0 1px 2px #000;flex:none}
@@ -208,7 +214,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.fold .fpat.on{box-shadow:inset 0 0 0 2px var(--orange)}
   .phone .seq.compact .seqtop>.fpat{display:none}
   .pscopebox{display:none}
-  html.fold .pscopebox{display:block;margin:0 0 10px}
+  html.fold.phone .pscopebox{display:block;margin:0 0 10px}
   html.fold .fbar[data-d=scope]{margin-top:2px}
   #pscope{display:block;width:100%;height:64px;background:#0d0f12;border-radius:6px;box-shadow:0 0 0 1px #000b,inset 0 2px 8px #000c,0 1px 0 #ffffff12}
   .phone .seq.compact .seqtop>#seqUndo.fz{display:inline-block!important}.phone .seq.compact .seqtop>#seqEdit.on.fz{display:inline-block!important}.phone .seq.compact .seqtop>.seqpages.show.fz{display:inline-flex!important}      /* the shrunk bar keeps its UNDO / EDIT / bar buttons */
@@ -7056,44 +7062,55 @@ setInterval(()=>{ if(xy.open&&!xy.drag)xyDraw(); },150);      // presets / MIDI 
 // ---- FOLDING BARS, step 1: phones (owner, 16 Nov 2026; plan: HANDOFF "Folding bars"). Phone layout only (iPhone / Android, and Simple view, which is the phone layout on a
 // bigger screen). Three blocks fold: PATTERN (the sequencer's tool rows; PLAY, REC, SHARE, the demo menu, the logo and the meter stay), SOUND (the tools row: scale, key, chords,
 // patches, XY / morph...) and RECORD (REC / LOOP bar, loop mixer, pack row). On opening, each block is opened, in that order, only if it still fits on the first screen with
-// the keyboard; a tap on its bar opens / closes it and that choice is remembered per browser and screen type (dubChords106.fold.<phone|phoneSide|simple>). Computers: untouched.
+// the keyboard; a tap on its bar opens / closes it and that choice is remembered per browser and screen type (dubChords106.fold.<phone|phoneSide|simple>).
+// STEP 2 (computers, 16 Nov): Full view gets the same bars plus SYNTH (#rowA + the Juno / DeepMind panel) and EFFECTS (#rowB). Order SOUND, PATTERN, RECORD, SYNTH, EFFECTS; a block
+// opens on its own only if the keyboard (not pinned: the page scrolls, owner) still ends inside the window. Remembered per screen class (computer-laptop / -monitor / -4k, tablet).
 const fold={D:[],made:false,mem:{},key:''};
-function foldBucket(){ return !DEVICE_PHONE?'simple':(innerWidth>innerHeight?'phoneSide':'phone'); }
+function foldBucket(){ if(PHONE)return !DEVICE_PHONE?'simple':(innerWidth>innerHeight?'phoneSide':'phone');
+  if(Math.min(screen.width,screen.height)<1100&&navigator.maxTouchPoints>0)return 'tablet'; const w=viewW(); return 'computer-'+(w<1700?'laptop':w<3000?'monitor':'4k'); }
+const FOLD_PRIO={pattern:[1,2],scope:[0,9],sound:[2,1],record:[3,3],synth:[9,4],effects:[9,5]};      // [phone, computer]: the order blocks are tried in on opening
 function foldSet(d,on){ d.open=on; d.els().forEach(e=>e.classList.toggle('fz',!on)); const b=d.bar||d.btn; if(b){ b.classList.toggle('on',on); b.setAttribute('aria-expanded',on); const t=b.querySelector('.ftri'); if(t)t.textContent=on?'▾':'▸'; } }
-function foldRefit(){ try{ fit(); }catch(e){} try{ simpleFit(); }catch(e){} }
+function foldRefit(){ try{ if(PHONE)fit(); else mainFit(); }catch(e){} try{ simpleFit(); }catch(e){} }
 function foldMake(){
   if(fold.made)return; fold.made=true;
-  const seqtop=document.querySelector('#seq .seqtop'), KEEP=['.pbrand','#pmeter','.seqdemo','#seqPlay','#seqRec','#shareBtn','.fpat','#seqSnd'];
+  const seqtop=document.querySelector('#seq .seqtop'), KEEP_P=['.pbrand','#pmeter','.seqdemo','#seqPlay','#seqRec','#shareBtn','.fpat','#seqSnd'], KEEP_C=['.pbrand','#pmeter','.seqdemo','#seqPlay','#seqRec','#seqSlots','.fpat','#seqSnd'];
   const btn=document.createElement('button'); btn.type='button'; btn.className='fpat'; btn.title='Pattern tools: rate, steps, slots A-D, gate, swing, octave, transpose, shift, random, clear, MIDI in, undo, build, edit, CLIP';
   btn.innerHTML='PATTERN <span class="ftri">▸</span>';
   const share=document.getElementById('shareBtn'), rec=document.getElementById('seqRec'); (share&&share.parentNode===seqtop?share:rec).after(btn);
-  const pat={id:'pattern',btn,open:true,els:()=>PHONE?[...seqtop.children].filter(c=>!KEEP.some(s=>c.matches(s))):[]};
+  const pat={id:'pattern',btn,open:true,els:()=>{ const K=PHONE?KEEP_P:KEEP_C; return [...seqtop.children].filter(c=>!K.some(s=>c.matches(s))); }};
   btn.onclick=()=>{ foldTap(pat); btn.blur(); }; fold.D.push(pat);
   const bar=(id,title,sum,els,before)=>{ const b=document.createElement('button'); b.type='button'; b.className='fbar'; b.dataset.d=id;
     b.innerHTML='<span class="ftri">▸</span><b>'+title+'</b><span class="fsum">'+sum+'</span><i class="fled"></i>'; before.parentNode.insertBefore(b,before);
-    const d={id,bar:b,open:true,els}; b.onclick=()=>{ foldTap(d); b.blur(); }; fold.D.push(d); };
+    const d={id,bar:b,open:true,els}; b.onclick=()=>{ foldTap(d); b.blur(); }; fold.D.push(d); return d; };
   // SCOPE (owner, 16 Nov): the full view's oscilloscope (waveform; it has no other mode) as a bar of its own on the phone, right under the sequencer in the page
   // (not in the pinned bar). Open by default; drawn only while open, on screen and the tab is visible (pscopeLoop).
   { const sq=document.getElementById('seq'), wrap=document.createElement('div'); wrap.className='pscopebox'; wrap.innerHTML='<canvas id="pscope" aria-label="Oscilloscope: the waveform you hear"></canvas>';
-    sq.after(wrap); bar('scope','Scope','The waveform you hear',()=>[wrap],wrap); fold.D[fold.D.length-1].always=true; }
+    sq.after(wrap); const d=bar('scope','Scope','The waveform you hear',()=>[wrap],wrap); d.always=true; d.phoneOnly=true; }
   const tools=document.querySelector('.tools'), rb=document.getElementById('recBarBox');
   bar('sound','Sound','Scale · key · chords · patches · XY · morph',()=>[tools],tools);
   bar('record','Record','REC · LOOP · WAV · MIDI · PACK',()=>[rb,document.getElementById('loopMix'),document.getElementById('packRow')].filter(Boolean),rb);
+  // computers only (the phone already shows these as folding cards of its own)
+  const jr=document.getElementById('junoRow');
+  bar('synth','Synth','LFO · PWM · DCO 1-3 · sub · HPF · VCF · envelopes · poly-mod',()=>PHONE?[]:[rowA,jr].filter(Boolean),jr||rowA).computerOnly=true;
+  bar('effects','Effects','Chorus · dub delay · reverb · flanger · sidechain',()=>PHONE?[]:[rowB],rowB).computerOnly=true;
 }
 function foldTap(d){ foldSet(d,!d.open); fold.mem[d.id]=d.open; try{ localStorage.setItem(fold.key,JSON.stringify(fold.mem)); }catch(e){} foldRefit(); }
 function foldFits(d){
-  const H=innerHeight, kb=document.querySelector('.kbrow'), kbTop=kb?H-kb.getBoundingClientRect().height:H;
+  const H=innerHeight, kb=document.querySelector('.kbrow');
+  if(!PHONE)return !kb||kb.getBoundingClientRect().bottom<=H+1;      // computers: the keyboard (at the end of the page, not pinned) still ends inside the window
+  const kbTop=kb?H-kb.getBoundingClientRect().height:H;
   if(d.id==='pattern')return document.getElementById('seq').getBoundingClientRect().bottom<=kbTop-8;
   const r=d.els()[0]&&d.els()[0].getBoundingClientRect(); return !!r&&r.height>0&&r.bottom<=kbTop;
 }
 function foldView(){      // after load and after every Phone / Full view switch
   foldMake();
-  const de=document.documentElement; de.classList.toggle('fold',PHONE);
-  if(!PHONE){ fold.D.forEach(d=>foldSet(d,true)); return; }      // computers: everything as before (the bars are hidden by CSS)
+  const de=document.documentElement; de.classList.add('fold');
   fold.key='dubChords106.fold.'+foldBucket(); fold.mem={}; try{ fold.mem=JSON.parse(localStorage.getItem(fold.key)||'{}')||{}; }catch(e){}
-  const y=scrollY; scrollTo(0,0); fold.D.forEach(d=>foldSet(d,false)); foldRefit();
-  fold.D.forEach(d=>{ if(d.id in fold.mem){ foldSet(d,!!fold.mem[d.id]); foldRefit(); return; } foldSet(d,true); foldRefit(); if(!d.always&&!foldFits(d)){ foldSet(d,false); foldRefit(); } });      // always: open unless the person folded it (the scope)
-  scrollTo(0,y); window.__fold=fold.D.map(d=>d.id+':'+(d.open?'open':'shut')).join(' ');
+  const use=d=>PHONE?!d.computerOnly:!d.phoneOnly, list=fold.D.filter(use).sort((a,b)=>FOLD_PRIO[a.id][PHONE?0:1]-FOLD_PRIO[b.id][PHONE?0:1]);
+  fold.D.filter(d=>!use(d)).forEach(d=>foldSet(d,true));      // blocks of the other layout: left open (their bars are hidden)
+  const y=scrollY; scrollTo(0,0); list.forEach(d=>foldSet(d,false)); foldRefit();
+  list.forEach(d=>{ if(d.id in fold.mem){ foldSet(d,!!fold.mem[d.id]); foldRefit(); return; } foldSet(d,true); foldRefit(); if(!d.always&&!foldFits(d)){ foldSet(d,false); foldRefit(); } });      // always: open unless the person folded it (the scope)
+  scrollTo(0,y); window.__fold=fold.D.filter(use).map(d=>d.id+':'+(d.open?'open':'shut')).join(' ');      // only the bars of this layout, in page order
 }
 window.foldView=foldView;
 // Phone scope: same picture as the full view's #scope (time-domain waveform from nodes.analyser), sharp on Retina (devicePixelRatio, max 2), only drawn when it can be seen.
@@ -7115,8 +7132,8 @@ window.foldView=foldView;
     g.stroke(); window.__pscopeDraws++;
   })(0);
 }
-{ let t=0, w=innerWidth, h=innerHeight; addEventListener('resize',()=>{ if(!PHONE||(Math.abs(innerWidth-w)<2&&Math.abs(innerHeight-h)<120))return; w=innerWidth; h=innerHeight; clearTimeout(t); t=setTimeout(foldView,250); }); }      // not on the iPhone toolbar showing / hiding (a height change of ~80 px)
-setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ if(PHONE&&!Object.keys(fold.mem).length)setTimeout(foldView,50); });
+{ let t=0, w=innerWidth, h=innerHeight; addEventListener('resize',()=>{ if(Math.abs(innerWidth-w)<2&&Math.abs(innerHeight-h)<120)return; w=innerWidth; h=innerHeight; clearTimeout(t); t=setTimeout(foldView,250); }); }      // not on the iPhone toolbar showing / hiding (a height change of ~80 px)
+setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ if(!Object.keys(fold.mem).length)setTimeout(foldView,50); });
 </script>
 </body>
 </html>

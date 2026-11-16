@@ -33,3 +33,4 @@ Headless Chromium logs "The AudioContext encountered an error from the audio dev
 | `rec-wetdry.js` | REC WET / DRY: 4-bar take of one chord with heavy delay + reverb; dry tail silent, wet rings, same length, file names | `OK` |
 | `loop-wetdry.js` | Loop WAV / STEMS WET / DRY: dry copy per new layer, old layer falls back to wet, tempo change, IndexedDB round trip with / without dry | `OK` |
 | `fold-phone.js` | Folding bars on phones: folded on opening, SHARE visible, drawers open on tap and are remembered, Full view / computers untouched | `OK` |
+| `fold-computer.js` | Folding bars on computers: laptop windows folded, page short, keyboard not pinned, bars open / remembered per screen class, Juno panel in SYNTH, 4K unchanged | `OK` |

@@ -1,6 +1,5 @@
 // 16 Nov 2026: FOLDING BARS step 1 (phones). iPhone 13 / SE / 15 Pro Max: opens with PATTERN, SOUND, RECORD folded, keyboard on the first screen under the knobs,
-// SHARE + PLAY + REC visible; a tap on PATTERN opens it and the choice survives a reload; Simple view at 1440 opens PATTERN (it fits); computers unchanged (no bars,
-// nothing folded); switching Phone -> Full view unfolds everything.
+// SHARE + PLAY + REC visible; a tap on PATTERN opens it and the choice survives a reload; Simple view at 1440 opens PATTERN (it fits); computers: tests/fold-computer.js.
 // node tests/fold-phone.js "$PWD/index.html"
 const {chromium,devices}=require('playwright');
 (async()=>{
@@ -34,12 +33,12 @@ const {chromium,devices}=require('playwright');
    ok(n+' remembered',await p.evaluate(()=>window.__fold)==='pattern:open scope:open sound:open record:shut');
    // view switch to Full: no bars, nothing folded
    await p.evaluate(()=>document.getElementById('viewBtn').click()); await p.waitForTimeout(500);
-   ok(n+' fullViewUnfolded',await p.evaluate(()=>!document.querySelector('.fz')&&[...document.querySelectorAll('.fbar,.fpat')].every(e=>!e.offsetParent)));
+   ok(n+' fullViewHasComputerBars',await p.evaluate(()=>!document.documentElement.classList.contains('phone')&&!!document.querySelector('.fbar[data-d=synth]').offsetParent&&!document.querySelector('.fbar[data-d=scope]').offsetParent));      // since step 2 the full view folds too
    await c.close();
  }
  { const c=await b.newContext({viewport:{width:1440,height:900}}); const p=await open(c,'?phone=1'); out.simple=await p.evaluate(()=>window.__fold); ok('simplePatternOpen',/pattern:open/.test(out.simple)&&/scope:open/.test(out.simple)); await c.close(); }
  { const c=await b.newContext({viewport:{width:1440,height:900}}); const p=await open(c,'?phone=0');
-   ok('computerUntouched',await p.evaluate(()=>!document.querySelector('.fz')&&[...document.querySelectorAll('.fbar,.fpat')].every(e=>!e.offsetParent)&&!!document.getElementById('seqRate').offsetParent)); await c.close(); }
+   ok('computerHasNoScopeBar',await p.evaluate(()=>!document.querySelector('.fbar[data-d=scope]').offsetParent&&!document.getElementById('pscope').offsetParent)); await c.close(); }      // computers: see tests/fold-computer.js
  ok('noErrors',!errs.length);
  console.log(JSON.stringify(out,null,1)); console.log('errors',errs); console.log(bad.length?'FAIL '+bad.join(', '):'OK'); await b.close();
 })();

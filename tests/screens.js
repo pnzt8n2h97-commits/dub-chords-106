@@ -4,7 +4,8 @@ const {chromium,devices}=require('playwright');
 const f='file://'+process.argv[2], shots=process.argv[3];
 const SIZES=[['laptop 13"',{viewport:{width:1280,height:800}}],['1440x900',{viewport:{width:1440,height:900}}],['1920x1080',{viewport:{width:1920,height:1080}}],
   ['iPad portrait',devices['iPad (gen 7)']],['iPad landscape',devices['iPad (gen 7) landscape']],['iPhone 13',devices['iPhone 13']],
-  ['iPhone 15 landscape',devices['iPhone 15 landscape']]];
+  ['iPhone 15 landscape',devices['iPhone 15 landscape']],
+  ['1366x633 window',{viewport:{width:1366,height:633}}],['1536x729 window',{viewport:{width:1536,height:729}}],['1280x585 window',{viewport:{width:1280,height:585}}],['3840x2025 window',{viewport:{width:3840,height:2025}}]];      // laptop / 4K browser windows (folding bars plan, 16 Nov)
 (async()=>{ const b=await chromium.launch(); let bad=0;
 for(const [name,o] of SIZES){ const c=await b.newContext({...o,deviceScaleFactor:1}); const p=await c.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.goto(f); await p.waitForTimeout(1200); await p.evaluate(()=>document.getElementById('start').click()); await p.waitForTimeout(900);
