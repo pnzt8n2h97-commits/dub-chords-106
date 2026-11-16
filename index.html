@@ -135,6 +135,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .phone .songx input{display:none}      /* phone: just the SONG button (plays the slots that hold a pattern, A to D); the typed order stays on the full view */
   .phone .songx{margin:0}
   .phone .seqx.songx{display:inline-flex}
+  #seqSnd{display:none} body.drumtab #seqSnd{display:inline-block}      /* only while a drum or kit is the sound: jumps to Kit view / Drum view */
   /* (old rule) */ .phone .seqx.none{display:none}      /* phone: only the A-D slot buttons; Voicing / Human / SONG would make the pinned bar much taller (shrink point 482 -> 588 px) */
   .seqtop input[type=text]{background:linear-gradient(#2f3238,#272a30);color:var(--fg);border:1px solid #000;border-radius:4px;padding:6px 8px;font:700 12px/1.2 -apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;box-shadow:inset 0 2px 5px #0008}
   .seqsong{padding:6px 9px;font-size:10px;letter-spacing:.1em}
@@ -742,6 +743,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
       <button id="seqUndo" disabled title="Undo the last change (Ctrl/Cmd+Z)">UNDO</button>
       <button id="seqGen" title="BUILD: a Euclidean rhythm control (hits / steps / rotate, writes into the pattern as you move it) and a chord progression picker (moods or a circle-of-fifths wheel; writes 4 bars)">BUILD</button>
       <button id="seqEdit" title="Keyboard step edit (Tab): arrows move, piano keys write notes, Enter = off / on / accent, Backspace clears, / = suggestions, Esc leaves">EDIT (TAB)</button>
+      <button id="seqSnd" title="Edit the drum sounds this pattern plays: opens KIT VIEW (a kit: every pad's level, tune, decay, tone, pan, EDIT SOUND) or DRUM VIEW (one drum: its macros and Tone / Noise / Metal / Click paths)">DRUM SOUNDS</button>
       <span class="seqhint">Click a step&rsquo;s bar for harmonic suggestions &middot; drag it for pitch &middot; pad: off / on / accent &middot; <b>Tab</b>: type steps from the keyboard or a MIDI keyboard</span>
     </div>
     <div class="seqgrid" id="seqGrid"></div>
@@ -2513,17 +2515,21 @@ const drumRow=document.getElementById('drumRow'), drumViewBtn=document.getElemen
 const dvw={mode:null,pad:null,sel:0};      // mode: 'drum' | 'kit' | null; pad: {kit,slot} while Drum view edits a kit pad; sel: the selected pad in Kit view
 const DV_ALL=Object.keys(DRUM_VOICE), KIT_KEYS=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'], KIT_BLK=[1,3,6,8,10];
 const SAMPLE_NAME={}; Object.keys(DRUM_SAMPLE_PRESETS).forEach(n=>{ SAMPLE_NAME[DRUM_SAMPLE_PRESETS[n].sample.id]=n.replace(' (sample)',''); });
-function dvMode(m){
+function dvMode(m,stay){      // stay: open without scrolling the phone page to it (a drum demo opens its editor quietly)
   if(m&&juno.on)document.getElementById('junoView').click(); if(m&&dm.on)document.getElementById('dmView').click();
   if(m!=='drum'&&m!=='kit')m=null; dvw.mode=m; if(m!=='drum'&&m!==null)dvw.pad=null;
   document.body.classList.toggle('dv',m==='drum'); document.body.classList.toggle('kv',m==='kit');
   drumViewBtn.classList.toggle('on',m==='drum'); kitViewBtn.classList.toggle('on',m==='kit');
-  if(m){ if(ctx&&(DRUM_KITS[drumSel.value]?kitHasSample(drumSel.value):true))dvLoadSamples(); dvRender(); if(PHONE)setTimeout(()=>drumRow.scrollIntoView({block:'start'}),50); }
+  if(m){ if(ctx&&(DRUM_KITS[drumSel.value]?kitHasSample(drumSel.value):true))dvLoadSamples(); dvRender(); if(PHONE&&!stay)setTimeout(()=>drumRow.scrollIntoView({block:'start'}),50); }
   else drumRow.innerHTML='';
   try{ mainFit(); }catch(e){}
 }
 drumViewBtn.onclick=()=>{ dvw.pad=null; dvMode(dvw.mode==='drum'?null:'drum'); drumViewBtn.blur(); };
 kitViewBtn.onclick=()=>{ dvMode(dvw.mode==='kit'?null:'kit'); kitViewBtn.blur(); };
+// DRUM SOUNDS (sequencer row, only while a drum / kit is the sound): one tap to the editor of what the pattern plays (Kit view for a kit, else Drum view)
+const dvFor=name=>DRUM_KITS[name]?'kit':'drum';
+document.getElementById('seqSnd').onclick=function(){ const m=dvFor(drumSel.value); if(dvw.mode!==m){ dvw.pad=null; dvMode(m,true); }
+  setTimeout(()=>{ if(PHONE)drumRow.scrollIntoView({block:'start'}); else drumRow.scrollIntoView({block:'nearest',behavior:'smooth'}); },50); this.blur(); };
 function drumViewsSync(){ if(!dvw.mode)return; if(dvw.pad&&dvw.pad.kit!==drumSel.value)dvw.pad=null; dvRender(); }
 // ---- a knob (drag up / down; double-click = back to the preset value). spec: get() -> value, set(value), lo, hi, log, fmt, def
 function dvKnob(parent,label,col,size,sp){
@@ -6174,6 +6180,17 @@ if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').sty
 var ACID_BOOST=4;
 var ROLL_BOOST=4;
 var GROOVE_BOOST=4;      // Groove 04 output level (as saved)      // Roll 03 output level      // Acid 02 output level
+// kitGrid: one pattern from drum rows (see KIT DEMOS below); kitSong: slot A live + B-D saved + SONG order (as seqState's `sl`)
+const KIT_ROW={K:36,R:37,S:38,C:39,L:40,M:41,H:42,T:43,P:44,X:45,O:46,Y:47};
+function kitGrid(rows,o){
+  const R={}; Object.keys(rows).forEach(k=>{ R[k]=rows[k].replace(/ /g,''); }); const len=Math.max(...Object.values(R).map(x=>x.length));
+  const steps=Array.from({length:64},()=>({s:0,d:0})), at={};
+  Object.keys(KIT_ROW).forEach(k=>{ const r=R[k]; if(r)[...r].forEach((c,i)=>{ if(c==='x')(at[i]=at[i]||[]).push(KIT_ROW[k]); }); });
+  Object.keys(at).forEach(i=>{ const st={s:R.A&&R.A[i]==='x'?2:1,d:0,n:at[i].sort((a,b)=>a-b)}, pc=R['%']&&R['%'][i], rc=R.r&&R.r[i];
+    if(pc&&/[1-9]/.test(pc))st.p=+pc*10; if(rc&&/[2-4]/.test(rc))st.r=+rc; steps[i]=st; });
+  const o2={steps,len,rate:'1/16',gate:.5,swing:o.swing||50,oct:0}; if(o.hum)o2.hum=o.hum; return o2; }
+function kitSong(o,slots,chain){ const pats=slots.map(r=>kitGrid(r,o));
+  return Object.assign(pats[0],{sl:{cur:0,list:[null].concat(pats.slice(1)),song:1,chain}}); }
 const DEMOS={
   'Demo 01':{preset:'Spacious Chord Stab',params:()=>Object.assign({},PRESETS['Spacious Chord Stab']),seq:()=>DEMO01_SEQ},
   // Acid 02: an original four-bar acid-style line in G minor at 128 BPM, on the normal Juno engine (no extra oscillator or engine).
@@ -6232,32 +6249,95 @@ const DEMOS={
     seq:()=>{ const steps=Array.from({length:64},()=>({s:0,d:0})), CH=[[55,58,62,67],[51,55,58,63],[53,58,62,65],[53,57,60,65]];
       CH.forEach((n,i)=>[1,4,7].forEach((o,j)=>{ steps[i*8+o-1]={s:j===0?2:1,d:0,n:n.slice()}; }));
       return {steps,len:32,rate:'1/16',gate:.6,swing:50,oct:0}; }},
-  // FULL DRUMS: a 4-bar 4/4 house beat on the "909 + Real Cymbals Kit" (each note = a drum: 36 kick, 37 rim, 38 snare, 39 clap, 40/41/43 toms,
-  // 42 closed hat, 44 pedal hat, 45 crash, 46 open hat, 47 ride). Kick on every beat, clap on 2 and 4, open hat on every offbeat (choked by the
-  // closed 16ths), rim ghosts (no ride); bar 4 ends with a clap/snare build. Crash on the first beat of the loop.
+  // ---- KIT DEMOS (16 Nov 2026): playable AND editable. Each is a kit (each key a drum, edit it in KIT VIEW / DRUM VIEW, which open when the demo loads)
+  // with four pattern slots and SONG on: A main, B variation, C break, D fill / build. Ghost notes have a chance (PROB) so the groove breathes,
+  // rolls are ratchets (RATCH), a little Human. Written as grids with kitGrid (below): one row per drum, 16 characters a bar, spaces only for reading.
+  // Kit keys: K 36 kick, R 37 rim, S 38 snare, C 39 clap, L 40 / M 41 / T 43 toms, H 42 closed hat, P 44 perc / pedal hat, X 45 crash, O 46 open hat, Y 47 ride
+  // (what each slot actually plays depends on the kit: KIT VIEW shows it). Row 'A' = accented steps, '%' = chance (digit x 10 %), 'r' = ratchet hits (2-4).
+  // PROB and RATCH work on the whole step, so they sit on steps that only hold hats / ghosts / the roll.
+  // FULL DRUMS: a 4-bar 4/4 house beat on the "909 + Real Cymbals Kit". A is the original beat (kick on every beat, clap on 2 and 4, open hat on every
+  // offbeat, closed 16ths, rim ghosts, crash on the one, snare / clap build in bar 4) plus chance on two ghost hats a bar, a hat roll and a snare roll.
   'Full drums · house 4/4':{preset:null,chords:false,drum:'909 + Real Cymbals Kit',
     params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:.06,vol:.45,strum:0,porta:0}),
-    seq:()=>{ const steps=Array.from({length:64},()=>({s:0,d:0})), at={};
-      const put=(bar,ks,m)=>ks.forEach(k=>{ const i=bar*16+k-1; (at[i]=at[i]||new Set()).add(m); });
-      for(let b=0;b<4;b++){
-        put(b,[1,5,9,13],36);                    // four on the floor
-        put(b,[5,13],39);                        // clap on 2 and 4
-        put(b,[3,7,11,15],46);                   // open hat on the offbeat
-        put(b,[2,4,6,8,10,12,14,16],42);         // closed 16ths in between (they also choke the open hat)
-      }
-      put(1,[8,15],37); put(2,[4,12],37);        // rim ghosts
-      put(3,[14,15,16],38); put(3,[16],39);      // build into the loop
-      put(0,[1],45);                             // crash on the one
-      const acc=new Set([0,16,32,48,4,12,20,28,36,44,52,60,63]);
-      Object.keys(at).forEach(i=>{ steps[i]={s:acc.has(+i)?2:1,d:0,n:[...at[i]].sort((a,b)=>a-b)}; });
-      return {steps,len:64,rate:'1/16',gate:.5,swing:54,oct:0}; }},
-  // 4/4 Master House: the simple one-bar version of the full beat, on the classic 909 Kit (kit keys: C kick, D# clap, F# closed hat, A# open hat).
-  // Kick on every beat, clap on 2 and 4, open hat on the offbeats; nothing else.
+    seq:()=>kitSong({swing:54,hum:15},[
+      {K:'x...x...x...x... x...x...x...x... x...x...x...x... x...x...x...x...',      // A: the beat
+       C:'....x.......x... ....x.......x... ....x.......x... ....x.......x..x',
+       O:'..x...x...x...x. ..x...x...x...x. ..x...x...x...x. ..x...x...x...x.',
+       H:'.x.x.x.x.x.x.x.x .x.x.x.x.x.x.x.x .x.x.x.x.x.x.x.x .x.x.x.x.x.x.x.x',
+       R:'................ .......x......x. ...x.......x.... ................',
+       S:'................ ................ ................ .............xxx',
+       X:'x............... ................ ................ ................',
+       A:'x...x.......x... x...x.......x... x...x.......x... x...x.......x..x',
+       '%':'.7.......7...... .7.......7...... .7.......7...... .7.......7......',
+       r:'................ ...............2 ................ .............2..'},
+      {K:'x...x...x...x... x...x...x...x...',      // B: rides and pedal hats, a tom fill
+       C:'....x.......x... ....x...........',
+       Y:'x.x.x.x.x.x.x.x. x.x.x.x.x.x.....',
+       P:'..x...x...x...x. ..x...x...x.....',
+       H:'.x.x.x.x.x.x.x.x .x.x.x.x.x.x....',
+       T:'................ ............xx..',
+       M:'................ ..............x.',
+       L:'................ ...............x',
+       A:'x...x.......x... x...x.......x..x',
+       '%':'.5...5...5...5.. .5...5...5......',
+       r:'................ .............2.2'},
+      {C:'....x.......x... ....x.......x...',      // C: break, no kick, the kick comes back at the end
+       H:'xxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxx',
+       O:'..x...x...x...x. ..x...x.........',
+       R:'...x..x....x..x. ...x..x....x....',
+       K:'................ ..............xx',
+       A:'....x.......x... ....x.......x...',
+       '%':'.6.5.6.....5.6.. .6.5.6.....5....',
+       r:'.......2.......3 .......2........'},
+      {K:'x...x...x.......',      // D: build, snare rolls tighter and tighter (the kick stops before the rolls)
+       S:'x.x.x.xxxxxxxxxx',
+       A:'x...x...x...x..x',
+       r:'.........2223334'}
+    ],[0,1,0,2,3])},
+  // 4/4 Master House: the simple one-bar beat on the classic 909 Kit (kick on every beat, clap on 2 and 4, open hat on the offbeats); A is exactly that.
+  // B adds ghost 16th hats, C a ride and a late clap, D a tom break. SONG: A A A B, A A B C, A A A B, D. No Human (exact timing, the claps reference).
   '4/4 Master House':{preset:null,chords:false,drum:'909 Kit',
     params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:.06,vol:.45,strum:0,porta:0}),
-    seq:()=>{ const steps=Array.from({length:64},()=>({s:0,d:0})), put=(ks,m,s)=>ks.forEach(k=>{ const c=steps[k-1]; steps[k-1]={s:Math.max(s,c.s||0),d:0,n:[...new Set([...(c.n||[]),m])].sort((x,y)=>x-y)}; });
-      put([1,5,9,13],36,1); put([1],36,2); put([5,13],39,1); put([3,7,11,15],46,1);
-      return {steps,len:16,rate:'1/16',gate:.5,swing:50,oct:0}; }},
+    seq:()=>kitSong({},[      // Human 0 here: this demo is the clap-timing reference (tests/drums-no-strum.js, loop-tempo.js)
+      {K:'x...x...x...x...',C:'....x.......x...',O:'..x...x...x...x.',A:'x...............'},
+      {K:'x...x...x...x...',C:'....x.......x...',O:'..x...x...x...x.',H:'.x.x.x.x.x.x.x.x',A:'x...............','%':'.6...6...6...6..',r:'...............2'},
+      {K:'x...x...x...x...',C:'....x..x....x...',O:'..x...x...x...x.',Y:'x...x...x...x...',H:'.x.x.x...x.x.x.x',A:'x...x.......x...','%':'.......5........',r:'.............2..'},
+      {C:'....x...........',H:'xxxxxxxxxxxx....',T:'............x...',M:'.............x..',L:'..............xx',A:'....x..........x','%':'.6.6.6.6.6.6....',r:'............2.23'}
+    ],[0,0,0,1,0,0,1,2,0,0,0,1,3])},
+  // Steppers: kick on every beat, the 808 snare on beat 3 (the one-drop accent on top of a four-to-the-floor), offbeat hats with ghosts, rim on the "and"s,
+  // the pedal splash and ping-pong echoes. Steppers Dub Kit.
+  'Steppers · dub kit':{preset:null,chords:false,drum:'Steppers Dub Kit',
+    params:()=>({bpm:138,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:.45,strum:0,porta:0}),
+    seq:()=>kitSong({hum:20},[
+      {K:'x...x...x...x...',C:'........x.......',H:'..x...x...x...x.',P:'.x...x...x...x..',R:'...x.......x....',A:'x.......x.......','%':'.4...4...4...4..'},
+      {K:'x...x...x...x...',C:'........x.......',H:'..x...x...x.....',O:'..............x.',P:'.x...x...x...x..',R:'...x.......x...x',A:'x.......x.......','%':'.4...4...4...4..',r:'...............2'},
+      {C:'........x.......',H:'..x...x...x...x.',R:'...x..x....x..x.',P:'.x...x...x...x..',K:'..............x.',A:'........x.......','%':'.5.6.5.....6.5..'},
+      {K:'x...x...x.......',C:'........x.......',T:'............x...',M:'.............x..',L:'..............x.',X:'...............x',A:'x.......x......x',r:'............2.2.'}
+    ],[0,0,0,1,0,0,2,3])},
+  // Dub techno: hard kick on every beat, soft open hats on the offbeats, a syncopated rim that the stereo dotted-1/8 echo turns into a chord-stab-like
+  // pattern, congas that only sometimes play. Minimal Techno Kit. B is two bars with the congas, C adds the clap and ride, D a hat-roll break.
+  'Dub techno · minimal kit':{preset:null,chords:false,drum:'Minimal Techno Kit',
+    params:()=>({bpm:122,chMode:'Off',dMode:'Stereo',div:'Dotted 1/8',divR:'1/4',dFb:.55,dHp:600,dTone:2400,dMix:.16,dWidth:.9,rSize:2.4,rMix:.12,vol:.45,strum:0,porta:0}),
+    seq:()=>kitSong({hum:15},[
+      {K:'x...x...x...x...',O:'..x...x...x...x.',R:'......x..x......',H:'.x.x.x.x.x.x.x.x',A:'x...............','%':'.4.6.4.6.4.6.4.6'},
+      {K:'x...x...x...x... x...x...x...x...',O:'..x...x...x...x. ..x...x...x...x.',R:'......x..x...... ......x..x....x.',H:'.x...x...x...x.. .x...x...x...x..',
+       L:'...x.......x.... ...x........x...',M:'.......x.....x.. .......x...x....',T:'................ .....x.........x',A:'x............... x...............','%':'.4.6.4.5.4.6.47. .4.6.47..4.5.4.6'},
+      {K:'x...x...x...x...',O:'..x...x...x...x.',R:'......x..x......',C:'....x.......x...',Y:'x...x...x...x...',H:'.x.x.x.x.x.x.x.x',A:'x...x.......x...','%':'.4.6.4.6.4.6.4.6'},
+      {O:'..x...x...x.....',R:'......x..x......',H:'.x.x.x.xxxxxxxxx',K:'...............x',A:'...............x','%':'.4.6.4.6........',r:'.........2.2233.'}
+    ],[0,0,1,2,0,3])},
+  // UK garage 2-step: shuffled (swing 62), kick on 1 and the "and" of 3 (the second bar pushes one in), snare + clap on 2 and 4, offbeat hats with
+  // ghosts, tambourine and bongos that come and go. Garage Kit. C is a one-bar break, D a snare roll.
+  'UK garage · 2-step':{preset:null,chords:false,drum:'Garage Kit',
+    params:()=>({bpm:132,chMode:'Off',dMode:'Ping-pong',div:'1/8 triplet',divR:'= L',dFb:.3,dHp:500,dTone:4500,dMix:.1,dWidth:.8,rMix:.07,vol:.45,strum:0,porta:0}),
+    seq:()=>kitSong({swing:62,hum:15},[
+      {K:'x.........x..... x......x..x.....',S:'....x.......x... ....x.......x...',C:'....x.......x... ....x.......x...',
+       H:'..x...x...x...x. ..x...x...x...x.',P:'...x.......x.... ...x.......x...x',A:'x...x.......x... x...x.......x...','%':'...7.......7.... ...7.......7...6'},
+      {K:'x.........x..... x......x..x.....',S:'....x.......x... ....x.......x...',C:'....x.......x... ....x.......x...',
+       H:'..x...x...x...x. ..x...x...x...x.',L:'......x......... ......x.........',M:'.........x.....x .........x....x.',R:'.x.......x...... .x..............',
+       A:'x...x.......x... x...x.......x...','%':'.6.......5.....6 .6.......5....6.'},
+      {S:'....x.......x...',C:'....x.......x...',H:'..x...xx..x...x.',P:'.x.x.x.x.x.x.x.x',K:'..........x.....',A:'....x.......x...','%':'.5.5.5...5.5.5.5',r:'.......2........'},
+      {K:'x.........x.....',S:'....x...x.xxxxxx',C:'....x...........',A:'x...x..........x',r:'...........23334'}
+    ],[0,1,0,2,0,1,3])},
   // Dancefloor 10: a sixteen-step single-note line (1/8 notes), plucked saw + square, ping-pong echoes and a big reverb. From the first Reel.
   'Dancefloor 10':{preset:null,chords:false,params:()=>({"rootKey":"C","chType":"Minor 7","pw":0.45,"o1d":0,"o1l":0.9,"o2w":"square","o2d":0,"o2l":0.25,"o3l":0,"subL":0.15,"hpfM":"Flat","fc":1828.3656,"fq":7.4,"fkey":0.5,"famt":2.2,"fA":0.002,"fD":0.2,"fS":0.15,"fR":0.06,"aA":0.002,"aD":0.25,"aS":0.45,"aR":0.06,"chMix":0.6,"chDepth":0.8,"dFb":0.37,"dHp":300,"dTone":4000,"dMix":0.63,"dWidth":0.5,"rSize":4.8,"rDamp":5000,"rPre":0.02,"rMix":1,"modVib":0,"vol":1,"boost":4,"bpm":124}),
     seq:()=>({"steps":[{"s":1,"d":9},{"s":1,"d":5,"n":[60]},{"s":1,"d":5,"n":[62]},{"s":1,"d":7},{"s":1,"d":3},{"s":1,"d":3},{"s":1,"d":5},{"s":1,"d":3},{"s":1,"d":4},{"s":1,"d":4},{"s":1,"d":6},{"s":1,"d":4},{"s":1,"d":5},{"s":1,"d":5},{"s":1,"d":7},{"s":1,"d":5},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0}],"len":16,"rate":"1/8","gate":0.28,"swing":51,"oct":0})},
@@ -6277,44 +6357,47 @@ const DEMOS={
   // Tape Dub 13: dark C minor fifths, one bar of dub chord stabs through the Tape delay (quarter-note echoes with wobble and grit), filter closed at about 150 Hz. From the dub Reel.
   'Tape Dub 13':{preset:null,chords:true,params:()=>({"scale":"Natural minor","rootKey":"C","cSize":"Triad","chType":"Fifth","pw":0.45,"o1d":0,"o1l":0.9,"o2w":"square","o2d":0,"o2l":0.25,"o3l":0,"subL":0.15,"hpfM":"Flat","fc":149.788,"fq":7.4,"fkey":0.5,"famt":2.2,"fA":0.002,"fD":0.2,"fS":0.15,"fR":0.06,"aA":0.002,"aD":0.25,"aS":0.45,"aR":0.06,"chMix":0.6,"chDepth":0.8,"dMode":"Tape","div":"1/4","divR":"1/8","bpm":114,"dFb":0.54,"dHp":140.3192,"dTone":5458.9069,"dMix":0.04,"dWidth":0.08,"rSize":4.8,"rDamp":5000,"rPre":0.02,"rMix":0.53,"modVib":0,"vol":1,"boost":4,"arpPlay":"Chord","arpSwing":59}),
     seq:()=>({"steps":[{"s":2,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":0},{"s":0,"d":-7},{"s":0,"d":0},{"s":1,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":1,"d":3},{"s":0,"d":0},{"s":1,"d":4},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0},{"s":0,"d":0}],"len":16,"rate":"1/16","gate":1,"swing":50,"oct":0})},
-  // DRUM demos: one drum sound and its pattern each (Drums tab), 16ths at 124 BPM, so a beat starts in one click. [steps 1-16 that hit, steps that accent]
+  // DRUM demos: one drum sound and its pattern each (Drums tab), 16ths at 124 BPM, so a beat starts in one click. [steps 1-16 that hit, steps that accent, swing, extras]
+  // Since 16 Nov 2026 each plays the drum's "(voice)" twin (same name, the editable engine: DRUM VIEW opens on it with its macros and paths); the old fixed
+  // drums stay in the Drums tab. extras = {step: {p: chance %, r: ratchet hits}} on a few of them.
   ...Object.fromEntries([
     ['Kick · 909 four on the floor','909 Kick',[1,5,9,13],[],50],
     ['Snare · 909 on 2 and 4','909 Snare',[5,13],[],50],
     ['Clap · 808 on 2 and 4','808 Clap',[5,13],[],50],
     ['Hats · 909 offbeat','909 Closed Hat',[3,7,11,15],[],50],
     ['Hats · 909 open offbeat','909 Open Hat',[3,7,11,15],[],50],
-    ['Hats · 909 sixteenths','909 Closed Hat',[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],[3,7,11,15],50],
-    ['Hats · 808 swing','808 Closed Hat',[1,3,4,5,7,8,9,11,12,13,15,16],[3,7,11,15],62],
+    ['Hats · 909 sixteenths','909 Closed Hat',[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],[3,7,11,15],50,{2:{p:60},6:{p:70},10:{p:60},14:{p:70},16:{r:2}}],
+    ['Hats · 808 swing','808 Closed Hat',[1,3,4,5,7,8,9,11,12,13,15,16],[3,7,11,15],62,{4:{p:70},12:{p:60},16:{p:70}}],
     ['Kick · 909 driving','909 Kick',[1,5,9,13,15],[1],50],
     ['Clap · 909 on 2 and 4','909 Clap',[5,13],[],50],
     ['Snare · 909 pickup','909 Snare',[7,8,15,16],[16],50],
-    ['Hats · 909 closed eighths','909 Closed Hat',[2,4,6,8,10,12,14,16],[4,8,12,16],55],
+    ['Hats · 909 closed eighths','909 Closed Hat',[2,4,6,8,10,12,14,16],[4,8,12,16],55,{16:{r:2}}],
     ['Ride · 909 quarter pulse','909 Ride',[1,5,9,13],[1,9],50],
-    ['Rim · 909 offbeat ghosts','909 Rimshot',[3,6,11,14],[6,14],50],
+    ['Rim · 909 offbeat ghosts','909 Rimshot',[3,6,11,14],[6,14],50,{3:{p:60},11:{p:60}}],
     ['Kick · 909 hard four on the floor','909 Kick (Hard)',[1,5,9,13],[1],50],
     ['Kick · 909 breakbeat','909 Kick',[1,7,11,13],[1,11],50],
     ['Snare · 909 snappy backbeat','909 Snare (Snappy)',[5,13],[13],50],
-    ['Snare · 909 roll into the bar','909 Snare (Snappy)',[9,11,13,14,15,16],[16],50],
+    ['Snare · 909 roll into the bar','909 Snare (Snappy)',[9,11,13,14,15,16],[16],50,{14:{r:2},15:{r:3}}],
     ['Hats · 909 open on the and','909 Open Hat',[4,8,12,16],[],50],
     ['Crash · 909 bar start','909 Crash',[1,9],[1],50],
-    ['Toms · 909 fill into the bar','909 High Tom',[9,10,11,12,13,14,15,16],[16],50],
-    ['Kick · 909 stutter','909 Kick',[1,2,5,9,10,13],[1],50],
+    ['Toms · 909 fill into the bar','909 High Tom',[9,10,11,12,13,14,15,16],[16],50,{15:{r:2}}],
+    ['Kick · 909 stutter','909 Kick',[1,2,5,9,10,13],[1],50,{10:{p:50}}],
     ['Kick · 909 tumble','909 Kick (Hard)',[1,4,6,9,12,14],[1,9],50],
     ['Clap · 909 double tap','909 Clap',[5,7,13,15],[5,13],50],
     ['Clap · 909 syncopated','909 Clap',[4,7,12,15],[7,15],50],
     ['Rim · 909 clave walk','909 Rimshot',[1,4,7,11,13],[1,7,13],50],
-    ['Hats · 909 shuffle','909 Closed Hat',[1,3,4,6,7,9,11,12,14,15],[3,7,11,15],62],
+    ['Hats · 909 shuffle','909 Closed Hat',[1,3,4,6,7,9,11,12,14,15],[3,7,11,15],62,{4:{p:60},12:{p:60}}],
     ['Ride · 909 bell pattern','909 Ride',[1,4,7,9,12,14],[1,9],50],
     ['Toms · 909 tribal','909 Mid Tom',[1,3,6,8,11,14],[1,8],50]
-  ].map(([name,drum,hits,acc,swing])=>[name,{preset:null,chords:false,drum,
+  ].map(([name,drum,hits,acc,swing,ex])=>[name,{preset:null,chords:false,drum:drum.replace(/ \((Hard|Snappy)\)$/,' $1')+' (voice)',
     params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:.06,vol:1,strum:0,porta:0}),
-    seq:()=>{ const steps=Array.from({length:64},()=>({s:0,d:0})); hits.forEach(k=>{ steps[k-1]={s:acc.includes(k)?2:1,d:0,n:[60]}; });
+    seq:()=>{ const steps=Array.from({length:64},()=>({s:0,d:0})); hits.forEach(k=>{ steps[k-1]=Object.assign({s:acc.includes(k)?2:1,d:0,n:[60]},ex&&ex[k]); });
       return {steps,len:16,rate:'1/16',gate:.5,swing,oct:0}; }}]))
 };
 // Tuned tone: cutoff and envelope set for a bright attack that closes quickly; a slow triangle LFO sweeps the cutoff from about 430 Hz up to about 1.9 kHz
 // and back over 20 seconds (the notes don't change); no chorus or delay, a little short reverb; level set by peak measurement.
 var ACID_TONE={fc:900,famt:4,fq:13,lfoW:'triangle',lfoR:.05,lfoD:1300,lfoDel:0,rSize:1.2,rDamp:5000,rPre:.01,rMix:.06,boost:ACID_BOOST};
+let demoSlots=false;      // the slots in use came from a demo
 function demoLoad(name,keepTempo){      // keepTempo: picking a demo from the menu leaves the tempo where you set it; only the opening load takes the demo's own
   const d=DEMOS[name]; if(!d)return;
   const bpm0=P.bpm;
@@ -6325,9 +6408,12 @@ function demoLoad(name,keepTempo){      // keepTempo: picking a demo from the me
   applyParams(dp);
   if(!!P.chordOn!==(d.chords!==false))toggleChords();      // Demo 01 plays chords, Acid 02 single notes
   if(d.preset){ presetSel.value=d.preset; } else presetSel.selectedIndex=-1;
-  if(d.drum){ showTab('drum'); drumSel.value=d.drum; drumSet(d.drum); patchCountUpd(); } else if(drumVoice||drumPatch){ showTab('pre'); patchCountUpd(); }   // drum demos open the Drums tab on their sound
+  if(d.drum){ showTab('drum'); drumSel.value=d.drum; drumSet(d.drum); patchCountUpd(); dvw.pad=null; dvMode(dvFor(d.drum),true); }      // drum demos open the Drums tab on their sound, with its editor (Kit view / Drum view) open, without scrolling
+  else{ if(drumVoice||drumPatch){ showTab('pre'); patchCountUpd(); } if(dvw.mode)dvMode(null); }      // a synth demo closes the drum editor
   if(d.groove){ const g=cleanGroove(d.groove); if(g){ arp.pat=g; drawSteps(); } }      // arpeggiator demos bring their own step pattern
-  seq.page=0; seq.follow=true; seq.cur=0; seqApply(d.seq());
+  const sq=d.seq();      // kit demos bring slots B-D + SONG (`sl`); a demo without them clears slots a demo filled (slots you filled yourself stay, as before)
+  if(sq.sl)demoSlots=true; else if(demoSlots){ demoSlots=false; slotsLoad({cur:0,list:[null,null,null,null],song:0,chain:[0,1]}); }
+  seq.page=0; seq.follow=true; seq.cur=0; seqApply(sq);
   if(wasOn){ seq.on=true; seq.startN=null; seq.lastT=-1; seq.lastN=-Infinity; seq.follow=true; seqEl.play.classList.add('on'); }
   if(d.press&&keepTempo&&ctx){ const m=d.press, el=keyEls[m-startMidi()]; try{ press('demo',m,el); setTimeout(()=>release('demo'),170); }catch(e){} }      // an arpeggiator demo has nothing to arpeggiate until a chord is played: play its first one (Hold keeps it going)
 }

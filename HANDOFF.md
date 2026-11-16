@@ -2,7 +2,7 @@
 
 Single-file Web Audio synth (`index.html`, no dependencies). Juno-106-style panel, dub-techno chord engine, arpeggiator + smart groove maker. This file is the **sound reference**: any port (Electron/Tauri standalone, JUCE/Faust AU) should be A/B'd against it.
 
-## START HERE: where everything stands (updated 15 Nov 2026)
+## START HERE: where everything stands (updated 16 Nov 2026)
 Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated section first). Older sections below are history.
 
 | Thing | State | Has the latest sound/features? |
@@ -15,7 +15,7 @@ Read this, then CLAUDE.md "What already exists", then IDEAS.md (newest dated sec
 | **Linux plugin** (VST3/LV2/CLAP) | **Does not exist, never planned.** See IDEAS.md "Apps and plugin". | - |
 | **Windows app** | Not built (Electron could do it with an electron-builder target). | - |
 
-**Tested by measurement only (headless Chromium), never by ear or on a real iPhone:** Echo styles (15 Nov), Bright Chord Stabs (15 Nov), loop/tempo pivot fix (15 Nov), phone scroll fix (15 Nov), Tape delay (stronger tuning), looper time stretch, 10 Poly-Mod presets, new reverb, Shimmer/Lush, Classic Pads, background audio on iPhone, sequencer playback past step 64.
+**Tested by measurement only (headless Chromium), never by ear or on a real iPhone:** upgraded drum demos + 3 new kit demos (16 Nov, branch claude/drum-demos-upgrade, not live yet), Echo styles (15 Nov), Bright Chord Stabs (15 Nov), loop/tempo pivot fix (15 Nov), phone scroll fix (15 Nov), Tape delay (stronger tuning), looper time stretch, 10 Poly-Mod presets, new reverb, Shimmer/Lush, Classic Pads, background audio on iPhone, sequencer playback past step 64.
 
 **Waiting on the owner:** confirm on the iPhone that claps sit on the loop again (re-record the loop if it was made after 15 Nov ~11:00 UTC with the short-lived tight claps); listen to the list above; enable Web Analytics in both Vercel projects; buy dubchords106.com; decide the phone layout for the REC | LOOP bar and FX displays; push the Mac plugin copy to GitHub (`dub-chords-106-plugin`) so it is current; owner wants **Windows VST3 + Linux VST3** alongside the Mac AU/VST3 (15 Nov), plan in IDEAS.md "Apps and plugin".
 
@@ -570,3 +570,17 @@ Owner: "big view and simple view look disorganized; simple view is tiny". Checke
 
 ### Live (16 Nov 2026)
 - Owner said "push it, I want to see": branch merged with main (main had launch extras, probability + ratchets, BUILD panel from another session; HANDOFF / tests README conflicts kept both sides), all 12 tests pass after the merge (screens, rack-knobs, smoke, fx-size, phone-scroll x2, seq-extras, slots-save, reverb-late-step, euclid-progression, prob-ratchet, launch-extras). main fast-forwarded to f2d0b18 (dub-chords auto-deploys); dub-chords-106 production deploy dpl_ANjcjAz7noHzjiEyvPqiE4YgwbQ9 from f2d0b18. Mac / Linux apps need a rebuild to get it.
+
+## Drum demos upgraded: kits with slots + SONG, editable sounds (16 Nov 2026, branch claude/drum-demos-upgrade, NOT merged, NOT deployed)
+Owner: "remember the drum patterns we made for people to have fun? Upgrade them to the latest technology so they can fiddle with the drum sounds."
+- **Kit demos** (each a different kit, each 4 slots A main / B variation / C break / D fill or build, SONG on, written as readable grids with `kitGrid` / `kitSong`, one row per drum, rows `A` accent, `%` chance x10, `r` ratchet):
+  - **Full drums · house 4/4** (909 + Real Cymbals Kit): A = the original 4-bar beat + chance on 2 ghost hats a bar, a hat roll (bar 2) and a snare roll (bar 4); B rides + pedal hats + tom fill; C break; D snare build. SONG ABACD. Human 15.
+  - **4/4 Master House** (909 Kit): A = exactly the original one-bar beat (tested); B ghost hats, C ride + late clap, D tom break; SONG AAAB AABC AAAB D. **Human 0** on purpose: it is the clap-timing reference (drums-no-strum, loop-tempo switch).
+  - New: **Steppers · dub kit** (Steppers Dub Kit, ping-pong 1/8 echo at 14%), **Dub techno · minimal kit** (Minimal Techno Kit, stereo dotted-1/8 echo, congas by chance), **UK garage · 2-step** (Garage Kit, swing 62). Demos still keep the user's tempo.
+  - Chance / ratchets sit only on steps without the kick (and ratchets never on a clap step), checked by the test.
+- **The 28 single-drum demos** now play the drum's **"(voice)" twin** (e.g. "909 Clap" -> "909 Clap (voice)"), the editable engine, so Drum view has knobs on them; the old fixed drums stay in the Drums tab. A few got chance / ratchets (909 sixteenths, 808 swing, closed eighths, rim ghosts, snare roll, tom fill, kick stutter, 909 shuffle). Levels measured old vs voice: peaks within ~1-2 dB for most, RMS within ~3 dB; quieter: Hats · 909 offbeat (-4.8 dB peak), Hats · 909 open on the and (-4.7), Toms fill (same peak, -9 dB RMS: shorter tom), Ride bell (-2.8); Crash bar start +4 dB. Volume is already at max (1), so not trimmed: the Level macro in Drum view raises them. Voice claps land like the old ones (clap-render: energy centre 38.7 vs 41.7 ms); loop-tempo still 0 ms, claps 8.9 ms into their beat as before.
+- **Editor:** a drum demo opens **Kit view** (kits) or **Drum view** (single drum) under the Drums tab without scrolling the page (`dvMode(m,stay)`); a synth demo closes it. **DRUM SOUNDS** (`#seqSnd`) on the BUILD / EDIT row, only while a drum or kit is the sound: opens the right editor and scrolls to it. No new row: pinned bar heights unchanged (iPhone 13 768, SE 815/886 = same as before; shrink points 560 / 646).
+- **Slots:** a demo with slots (`sl`) loads them; the next demo without slots clears them (`demoSlots`), so B-D of a drum demo don't leak into a synth demo; slots the user filled themself are still kept, as before.
+- **Tested** (`tests/drum-demos.js`, computer + iPhone 13): 33 drum demos all in the menu, each loads with its editor open (Kit view has pads, Drum view has panels), plays, no page errors; kit demos have 4 slots + SONG + p + r (+ Human except Master House); Master House A identical to the old beat; SONG on Steppers at 200 BPM switches only at step 0 in order A B A C D A; ratchet gaps 37-38 ms (= 1/32 at 200 BPM); synth demo after: editor closed, slots cleared, SONG off; DRUM SOUNDS hidden on a synth, opens Drum view / Kit view; user's own slot kept. Full suite OK: smoke (47 demos, 163 patches, both devices), loop-tempo plain / tempo / drag / switch all 0, phone-scroll (560 / 646), phone-scroll-drumview, drums-no-strum (36@0 39@0), reverb-late-step (0 skipped), seq-extras, prob-ratchet, euclid-progression, slots-save, launch-extras, screens, rack-knobs, fx-size. Screenshots checked: iPhone 13 full page, iPhone SE pinned bar, desktop 1440x900.
+- **NOT listened to** (all by measurement): how the new grooves feel, the voice-twin swap of the single-drum demos, the echo amounts on the new kit demos. Not on a real iPhone.
+- Idea not built: the step pads still show note names (C, Gb, Bb) for kit steps; showing the drum names (KICK, HAT...) would make kit patterns easier to read.
