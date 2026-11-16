@@ -40,6 +40,16 @@ const {chromium,devices}=require('playwright');
    ok(n+' fullViewUnfolded',await p.evaluate(()=>!document.querySelector('.fz')&&[...document.querySelectorAll('.fbar,.fpat')].every(e=>!e.offsetParent)));
    await c.close();
  }
+ // KEYBOARD INSIDE THE VISIBLE SCREEN (16 Nov fix): iPhone 15 added to the home screen (393x852) and in Safari with its bars (393x659 / 393x739 / landscape 852x330),
+ // iPhone SE 375x548 and 15 Pro Max 430x740 with bars: the keys end at or above the visible bottom, at the top of the page, mid-scroll, at the end, and in Drum view.
+ for(const [n,w,h,dev] of [['iPhone 15 home screen',393,852,'iPhone 15'],['iPhone 15 Safari bars',393,659,'iPhone 15'],['iPhone 15 Safari bars small',393,739,'iPhone 15'],['iPhone 15 landscape Safari',852,330,'iPhone 15 landscape'],['iPhone SE Safari',375,548,'iPhone SE (3rd gen)'],['iPhone 15 Pro Max Safari',430,740,'iPhone 15 Pro Max']]){
+   const d=devices[dev]||devices['iPhone 15']; const c=await b.newContext({...d,viewport:{width:w,height:h}}); const p=await open(c);
+   const kb=await p.evaluate(async()=>{ const sleep=ms=>new Promise(r=>setTimeout(r,ms)), r=[], H=innerHeight;
+     const m=tag=>{ const k=document.querySelector('.kbrow').getBoundingClientRect(), key=keyEls[0].getBoundingClientRect(); r.push({tag,kbBottom:Math.round(k.bottom),keyBottom:Math.round(key.bottom),keyH:Math.round(key.height),H}); };
+     m('top'); scrollTo(0,document.documentElement.scrollHeight/2); await sleep(250); m('mid'); scrollTo(0,1e6); await sleep(250); m('end');
+     scrollTo(0,0); demoLoad('Kick · 909 four on the floor',true); await sleep(400); m('drum view'); return r; });
+   out[n+' keyboard']=kb; ok(n+' keysInside',kb.every(x=>x.kbBottom<=x.H+1&&x.keyBottom<=x.H&&x.keyH>=60)); await c.close();
+ }
  { const c=await b.newContext({viewport:{width:1440,height:900}}); const p=await open(c,'?phone=1'); out.simple=await p.evaluate(()=>window.__fold); ok('simpleInstagramVisible',await p.evaluate(()=>{ const a=document.getElementById('igLink'); return !!a.offsetParent&&/@dubchords106/.test(a.textContent)&&getComputedStyle(a).fontSize!=='0px'; })); ok('simplePatternOpen',/pattern:open/.test(out.simple)&&/scope:open/.test(out.simple)); await c.close(); }
  { const c=await b.newContext({viewport:{width:1440,height:900}}); const p=await open(c,'?phone=0');
    ok('computerUntouched',await p.evaluate(()=>!document.querySelector('.fz')&&[...document.querySelectorAll('.fbar,.fpat')].every(e=>!e.offsetParent)&&!!document.getElementById('seqRate').offsetParent)); await c.close(); }
