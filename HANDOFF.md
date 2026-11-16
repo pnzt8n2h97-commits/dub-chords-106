@@ -512,14 +512,11 @@ Deploy dub-chords-106 with the Vercel tool `create_deployment` (project prj_2KvM
 |---|---|---|
 | 0 | Display growth bug on desktop | DONE f66a6a3, live |
 | 1 | Slots saved + backup + share links | DONE 2995e65, live (106 deploy started) |
-| 2 | **Effects restyle, A Studio rack** (Reverb + Delay first, then Chorus, Flanger/Phaser, Sidechain, Shimmer/Lush, compressor; phone board D) | own session on branch `claude/effects-studio-rack` (preview first, NOT merged until the owner approves) |
+| 2 | **Effects restyle, A Studio rack** | FIRST PASS DONE 15 Nov on branch `claude/effects-studio-rack` (preview only, NOT merged until the owner approves): all five effect sections as rack modules, desktop + phone. Not done: round ring knobs (they are faders), compressor/limiter has no section, REC\|LOOP bar in phone Simple view |
 | 3 | Welcome screen + install prompt | DONE 15 Nov (see "Launch extras") |
 | 4 | Screen wake lock | DONE 15 Nov (same section) |
-| 2 | **Effects restyle, A Studio rack** | FIRST PASS DONE 15 Nov on branch `claude/effects-studio-rack` (preview only, NOT merged until the owner approves): all five effect sections as rack modules, desktop + phone. Not done: round ring knobs (they are faders), compressor/limiter has no section, REC\|LOOP bar in phone Simple view |
-| 3 | Welcome screen + install prompt | queued |
-| 4 | Screen wake lock | queued |
-| 5 | Probability + ratchets | queued |
-| 6 | Euclid control + chord progression picker | queued |
+| 5 | Probability + ratchets | DONE 15 Nov (see "Probability + ratchets") |
+| 6 | Euclid control + chord progression picker | DONE 15 Nov (see "BUILD panel") |
 | 7 | XY pad / tilt + patch morph | queued |
 | 8 | Shorter share links (pack steps as numbers; preset name instead of values) - offered, owner has not said yes | offered |
 Owner-only: push Mac plugin; rebuild Mac / Linux apps; listen to the measured-only sounds.
@@ -546,3 +543,18 @@ Owner-only: push Mac plugin; rebuild Mac / Linux apps; listen to the measured-on
 - Layout like board A: title + subtitle, ON/OFF switch top right (`.fxon` restyled), display directly under the title (176 px tall), then knobs with value and name under each; Delay Mode is a Mono / Stereo / Ping-pong / Tape switch (drives the real menu). Phone: same, display under the title.
 - Differences from the mock-up that remain: titles are still Reverb / Dub delay (not "Dub Space" / "Dub Echo": the phone card matching reads the heading text), no reverb preset menu (none exists), Time L / R are still menus, not chips. Chorus / Flanger / Sidechain have no mock-up; same style.
 - New test `tests/rack-knobs.js` (drag, setter -> ring, Tape switch). All other tests pass; fx-size growth 0 (widths now 604 / 328).
+
+## Probability + ratchets (15 Nov 2026)
+- Each step may carry `p` (0-100, chance it plays; absent = always) and `r` (2-4 hits evenly inside the step; absent = 1). Set from the step popup (tap a step's pitch bar): RATCH off/2/3/4 and PROB 100/75/50/25/10 chips sit at the top, above the harmonic suggestions (digit shortcuts 1-9 still pick suggestions). The pad shows a badge such as "×3 50%".
+- `seqStep` / `seqClean` write / read them only when set, so old patterns, share links, slots (`sl`), backups and demos are unchanged; clamped on load (p 0-100, r 1-4). Share links carry them (steps travel as objects).
+- `seqFire`: chance test first (`seqRnd()`, uses `window.__seqRand` if a test sets it), then r calls of `seqVoices` at t + k*stepDur/r, each held `gate` of its sub-step; accent only on the first hit. A HOLD step (l>1) stays one note and ignores r. Ratchets go through `makeVoice`, so Human, Voicing, MIDI out all apply.
+- RANDOM / REC / MIDI IN build fresh steps, so they clear p and r. SHIFT moves them with the steps.
+- **Tested** (`tests/prob-ratchet.js`, headless): nothing extra saved for plain steps, round trip + clamps, slots, share link, p with fixed random (50% at .25 plays, .75 skips, 0 never, none always), ratchet timing 2/3/4, HOLD ignores r, 3 MIDI note-ons through a fake port, popup chips write / clear, badge. smoke, fx-size, phone-scroll (iPhone 13 still 560, SE 646), phone-scroll-drumview, drums-no-strum, reverb-late-step, seq-extras, slots-save, launch-extras all OK. iPhone 13 emulation screenshot at 2x checked.
+- **NOT tested:** by ear, a real iPhone, real MIDI hardware, the Mac / Linux apps and plugin (not rebuilt).
+
+## BUILD panel: Euclid control + chord progression picker (15 Nov 2026)
+- New button **BUILD** (`#seqGen`) on the EDIT row (phone: no extra row, pinned-bar shrink point still iPhone 13 = 560, SE 646). Opens `.genpanel`: under the grid on desktop, a **bottom sheet** on the phone (fixed, so it stays when the bar shrinks while scrolling); x / Escape / tap outside closes. RANDOM and the harmonic suggestions are untouched.
+- **EUCLID tab:** Hits, Steps (cell length, up to 64 and the pattern length), Rotate. Every move writes into the live pattern (`genEuclid`) from the pattern as it was when the panel opened (or last edited by hand), so sliding back restores the old steps; UNDO also works. A step that was sounding keeps its chord, accent, ratchet and probability; a new hit takes the chord of the nearest sounding step before it (accent on the cell's first hit); steps that go off lose p / r / l. A cell shorter than the pattern repeats. Uses the existing `euclid(k,n)`.
+- **CHORDS tab:** `GEN_MOODS` (Dub techno i-bVII-bVI-bVII, Deep house, Melancholy, Hopeful, Sunrise, Dark, Rolling, Dreamy, Turnaround, Drift) as scale degrees; moods written for the other major / minor type are dimmed (they use the scale's own chords). The **wheel** has the seven chords of the key in fifths order (I V ii vi iii vii IV), tap four to write them (each tap is heard). `genProgWrite`: 4 bars (Steps becomes 4 bars at the current Rate), one chord per bar, octaves picked nearest the previous chord; bar 1's rhythm is kept (or one held chord, accent, per bar when the pattern is empty); chord mode off writes root notes; Free (fixed chord) scale uses semitone templates. Replaces the pattern (UNDO to go back). Not slot-aware: it writes the live slot.
+- **Tested** (`tests/euclid-progression.js`): panel opens without writing, Euclid 5/16 equals the cell, keeps notes, rotate, slide away and back restores, 5 in 8 repeats, p / r kept on kept hits and absent on off steps, moods + wheel count, Hopeful length / chord names, held chord, rhythm kept, wheel writes, state round trip, 1/4 rate (16 steps), Free scale, Escape. Full suite (smoke, fx-size, phone-scroll, drumview, drums-no-strum, reverb-late-step, seq-extras, slots-save, launch-extras, rack-knobs, prob-ratchet) OK. iPhone 13 emulation screenshots at 2x checked (both tabs).
+- **NOT tested:** by ear / real iPhone (bottom sheet over the keyboard, slider drag with a thumb); Euclid while the sequencer plays on hardware; the wheel for 5/6-note scales beyond "it writes something"; Mac / Linux apps and plugin not rebuilt.
