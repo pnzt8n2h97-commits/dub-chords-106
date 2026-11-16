@@ -27,3 +27,5 @@ Headless Chromium logs "The AudioContext encountered an error from the audio dev
 
 - `screens.js`: 7 screen sizes (13" laptop, 1440, 1920, iPad both ways, iPhone 13, iPhone 15 sideways) in both views: nothing off the side, Simple view never shrunk, readable effect labels.
 - `rack-knobs.js`: the Studio rack ring knobs drive the real controls; the delay mode switch.
+| `xy-morph.js` | XY pad (cutoff / send / throw strip, RETURN), TILT with a fake deviceorientation + iOS permission, patch MORPH (A / B / log middle / choices at 50% / PERF kept), UNDO, SHARE, MIDI out + VCI lights | `OK` |
+| `share-v2.js` | Shorter SHARE links: v2 decodes to the same v1 payload for every demo / preset / extras case, old v1 links and new v2 links open in a fresh page, prints v1 vs v2 lengths | `OK`, total ~67% shorter |
