@@ -6093,7 +6093,7 @@ if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').sty
   // 1. First visit only: one line saying what this is. (Not on a shared link, not after the Phone / Full view switch; those have their own start text.)
   { const g=document.getElementById('start');
     if(g&&!g.dataset.cont&&!/^#p=/.test(location.hash||'')&&!LS('dubChords106.welcomed')){
-      g.innerHTML='<div style="text-align:center">CLICK / TAP TO START<div style="margin:18px auto 0;max-width:360px;font-size:14px;letter-spacing:.06em;line-height:1.5;color:var(--fg);opacity:.85">A free Juno-style chord synth for dub techno. Tap, then press PLAY.</div>'+(PHONE?'<div style="margin-top:14px;font-size:13px;letter-spacing:.14em;color:var(--orange)">HINT: HIT PLAY ON THE UPPER LEFT</div>':'')+'</div>';
+      g.innerHTML='<div style="text-align:center">CLICK / TAP TO START<div style="margin:18px auto 0;max-width:360px;font-size:14px;letter-spacing:.06em;line-height:1.5;color:var(--fg);opacity:.85">'+(PHONE?'Make music on your phone. Tap, then press PLAY.':'A free Juno-style chord synth. Click, then press PLAY.')+'</div>'+(PHONE?'<div style="margin-top:14px;font-size:13px;letter-spacing:.14em;color:var(--orange)">HINT: HIT PLAY ON THE UPPER LEFT</div>':'')+'</div>';
       const was=g.onclick; g.onclick=function(){ LS('dubChords106.welcomed','1'); return was.call(this); }; } }
   // 2. Install banner: Chrome / Edge / Android ask through `beforeinstallprompt`; iPhone / iPad Safari has no prompt, so it is told how. Once per 14 days, never inside an installed app or an in-app browser (Instagram, Facebook).
   const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone||matchMedia('(display-mode: fullscreen)').matches;

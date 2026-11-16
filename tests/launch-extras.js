@@ -10,7 +10,7 @@ const url='http://localhost:'+srv.address().port+'/';
 const c=await b.newContext({viewport:{width:1280,height:800}}); const p=await c.newPage(); p.on('pageerror',e=>errs.push(e.message));
 await p.addInitScript(()=>{ window.__wl={req:0,rel:0}; Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:async()=>{ window.__wl.req++; return {addEventListener(){},release:async()=>{ window.__wl.rel++; }}; }}}); });
 await p.goto(url); await p.waitForTimeout(1200);
-ok('welcomeFirstVisit', await p.evaluate(()=>/free Juno-style chord synth/.test(document.getElementById('start').textContent)));
+ok('welcomeFirstVisit', await p.evaluate(()=>/Make music on your phone|free Juno-style chord synth/.test(document.getElementById('start').textContent)));
 await p.evaluate(()=>{ const e=new Event('beforeinstallprompt'); e.prompt=()=>{ window.__prompted=1; }; dispatchEvent(e); });
 await p.click('#start'); await p.waitForTimeout(500);
 ok('welcomeFlagSet', await p.evaluate(()=>localStorage.getItem('dubChords106.welcomed')==='1'));
@@ -26,11 +26,11 @@ ok('installBanner', await p.evaluate(()=>!!document.getElementById('installBar')
 await p.evaluate(()=>[...document.querySelectorAll('#installBar button')].find(x=>x.textContent==='INSTALL').click()); ok('installPrompts', await p.evaluate(()=>window.__prompted===1));
 // second visit: no welcome line, and the banner does not come again within 14 days
 const p2=await c.newPage(); p2.on('pageerror',e=>errs.push(e.message)); await p2.goto(url); await p2.waitForTimeout(1200);
-ok('noWelcomeSecondVisit', await p2.evaluate(()=>!/free Juno-style/.test(document.getElementById('start').textContent)));
+ok('noWelcomeSecondVisit', await p2.evaluate(()=>!/Make music on your phone|free Juno-style/.test(document.getElementById('start').textContent)));
 await p2.evaluate(()=>{ const e=new Event('beforeinstallprompt'); e.prompt=()=>{}; dispatchEvent(e); }); await p2.click('#start'); await p2.waitForTimeout(27000);
 ok('bannerOncePer14Days', await p2.evaluate(()=>!document.getElementById('installBar')));
 // shared link keeps its own start text
 const c3=await b.newContext(); const p3=await c3.newPage(); await p3.goto(url+'#p=jeyJ2IjoxfQ'); await p3.waitForTimeout(1500);
-ok('sharedLinkNoWelcome', await p3.evaluate(()=>!/free Juno-style/.test(document.body.innerText)));
+ok('sharedLinkNoWelcome', await p3.evaluate(()=>!/Make music on your phone|free Juno-style/.test(document.body.innerText)));
 ok('errors', errs.length===0); if(errs.length)out.errs=errs;
 console.log(out); srv.close(); await b.close(); console.log(bad?'FAIL':'OK'); process.exit(bad?1:0);})();

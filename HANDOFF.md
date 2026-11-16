@@ -601,3 +601,7 @@ Owner: "big view and simple view look disorganized; simple view is tiny". Checke
 ## #7 + #8 deployed (16 Nov 2026)
 - Owner said "push and deploy both sites". main merged into the branch first (Studio rack, layout clean-up, tests/screens.js; notes conflicts only), full suite re-run on the merge: all OK (smoke 44 demos / 163 patches, xy-morph, share-v2 67% shorter, phone-scroll 560 / 646, drumview, rack-knobs, fx-size growth 0, slots-save, prob-ratchet, seq-extras, euclid-progression, launch-extras, drums-no-strum, reverb-late-step 0 skipped, loop-tempo all 0, screens.js OK). main fast-forwarded to b01f617; dub-chords auto-deployed READY; dub-chords-106 deployed from GitHub main b01f617.
 - Queued next (relayed from the owner by the coordinating session): #9 REC WET / DRY toggle, #10 loop WAV / STEMS WET / DRY. Not started in code.
+
+## Welcome line reworded (16 Nov 2026)
+- Owner found "A free Juno-style chord synth for dub techno" tacky ("dub techno is kind of irrelevant") and asked for something about making music on the phone. First-visit line is now: **phone** "Make music on your phone. Tap, then press PLAY."; **computer** "A free Juno-style chord synth. Click, then press PLAY." Still first visit only, still not on shared links. Do not bring back the dub techno wording or expand it.
+- Tested: tests/launch-extras.js (regexes updated: welcome on 1st visit, not on 2nd, not on a shared link), start screen text checked headless on iPhone 13 + 1400x900.
