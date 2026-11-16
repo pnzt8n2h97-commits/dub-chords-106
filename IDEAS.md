@@ -27,7 +27,7 @@ Suggested amounts: 0% = off, 20–30% = classic analog warmth, higher = worn, de
 Built that day, so not listed as ideas: link previews, Vercel Web Analytics code, Tape delay mode, the Tape Skank stab, and the looper following the tempo (time stretch). Details are in HANDOFF.md.
 
 ### Waiting on the owner
-- **Turn on Web Analytics in Vercel** for `dub-chords-106` (and `dub-chords`): Analytics tab, Enable. The code is in the page; nothing is counted until this is done.
+- ~~**Turn on Web Analytics in Vercel**~~ **DONE 16 Nov 2026**: on in both projects, visits counted (see HANDOFF "Web Analytics on").
 - **Domain:** chosen name is **dubchords106.com** (the "106" is the sonic reference and matches @dubchords106). $12.03 a year on Vercel when checked. Optional second name dubchords.com forwarding to it, same price. Needs a card on the Vercel account first. Then: buy, connect to the project, forward the vercel.app addresses, and change `og:url` / `og:image` and the address on the 10-second clips. Avoid any name with "juno" in it (Roland trademark).
 - **Listen to Tape mode and Tape Skank.** Both were tuned by measurement only. The first version of Tape was too mild to hear on a phone and was made stronger; say if the wobble, grit or darkening needs more or less.
 - **Listen to the time stretch** on real chords with delay tails, and try a loop longer than one bar.
