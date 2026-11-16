@@ -11,20 +11,33 @@ const {chromium,devices}=require('playwright');
  for(const [n,dev] of [['iPhone 13',devices['iPhone 13']],['iPhone SE',devices['iPhone SE']],['iPhone 15 Pro Max',devices['iPhone 15 Pro Max']]]){
    const c=await b.newContext(dev); let p=await open(c);
    const st=await p.evaluate(()=>({fold:window.__fold, seqBottom:Math.round(document.getElementById('seq').getBoundingClientRect().bottom), kbH:Math.round(document.querySelector('.kbrow').getBoundingClientRect().height), keyTop:Math.round(keyEls[0].getBoundingClientRect().top), vh:innerHeight}));
-   out[n]=st; ok(n+' foldedOnOpen',st.fold==='pattern:shut sound:shut record:shut');
+   out[n]=st; ok(n+' foldedOnOpen',st.fold==='pattern:shut scope:open sound:shut record:shut');
    ok(n+' playRecShareVisible',await vis(p,'#seqPlay')&&await vis(p,'#seqRec')&&await vis(p,'#shareBtn')&&await vis(p,'.fpat'));
    ok(n+' clipInDrawer',!(await vis(p,'#clipBtn'))&&!(await vis(p,'#seqRate')));
    if(n!=='iPhone SE')ok(n+' keysOnFirstScreen',st.seqBottom<=st.keyTop+2);      // the piano keys are fully visible under the knobs (on iPhone 13 the OCT -/+ strip above them is covered); SE 1st gen (320x568): the knobs still cover the top of the keys (known)
+   if(n!=='iPhone 15 Pro Max'){      // SCOPE: open by default, draws a real waveform while a demo plays, no drawing while folded or while the page is hidden
+     await p.click('#seqPlay'); await p.waitForTimeout(1800);
+     await p.evaluate(()=>{ const c=document.getElementById('pscope'); scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-200)); }); await p.waitForTimeout(800);
+     const sc=await p.evaluate(async()=>{ const c=document.getElementById('pscope'), W=c.width, H=c.height, d=c.getContext('2d').getImageData(0,0,W,H).data;
+       let lit=0, rows=new Set(); for(let y=0;y<H;y++)for(let x=0;x<W;x+=2){ const i=(y*W+x)*4; if(d[i+1]>150&&d[i+3]>200){ lit++; rows.add(y); } }
+       const sleep=ms=>new Promise(r=>setTimeout(r,ms)), d0=__pscopeDraws; await sleep(500); const running=__pscopeDraws-d0;
+       foldTap(fold.D.find(x=>x.id==='scope')); await sleep(100); const f0=__pscopeDraws; await sleep(600); const folded=__pscopeDraws-f0; foldTap(fold.D.find(x=>x.id==='scope'));
+       await sleep(100); Object.defineProperty(document,'hidden',{configurable:true,get:()=>true}); const h0=__pscopeDraws; await sleep(600); const hidden=__pscopeDraws-h0; delete document.hidden;
+       return {W,H,cssW:c.clientWidth,cssH:c.clientHeight,dpr:devicePixelRatio,lit,rows:rows.size,running,folded,hidden,memScope:fold.mem.scope}; });
+     out[n+' scope']=sc; ok(n+' scopeSharp',sc.W===Math.round(sc.cssW*Math.min(2,sc.dpr))&&sc.H===Math.round(sc.cssH*Math.min(2,sc.dpr))&&sc.cssH>=56&&sc.cssH<=72);      // drawn at the screen's pixel density (max 2), 56-72 px tall ok(n+' scopeWaveform',sc.lit>50&&sc.rows>6);
+     ok(n+' scopeDrawsWhenOpen',sc.running>=8); ok(n+' scopeIdleWhenFolded',sc.folded===0); ok(n+' scopeIdleWhenHidden',sc.hidden===0); ok(n+' scopeFoldRemembered',sc.memScope===true);
+     await p.click('#seqPlay'); await p.evaluate(()=>scrollTo(0,0)); await p.waitForTimeout(300);
+   }
    await p.click('.fpat'); await p.waitForTimeout(200); ok(n+' patternOpens',await vis(p,'#seqRate')&&await vis(p,'#clipBtn'));
    await p.click('.fbar[data-d="sound"]'); await p.waitForTimeout(200); ok(n+' soundOpens',await vis(p,'#tabPre'));
    await p.reload(); await p.waitForTimeout(1500); await p.evaluate(()=>{ const s=document.getElementById('start'); if(s)s.click(); }); await p.waitForTimeout(700);
-   ok(n+' remembered',await p.evaluate(()=>window.__fold)==='pattern:open sound:open record:shut');
+   ok(n+' remembered',await p.evaluate(()=>window.__fold)==='pattern:open scope:open sound:open record:shut');
    // view switch to Full: no bars, nothing folded
    await p.evaluate(()=>document.getElementById('viewBtn').click()); await p.waitForTimeout(500);
    ok(n+' fullViewUnfolded',await p.evaluate(()=>!document.querySelector('.fz')&&[...document.querySelectorAll('.fbar,.fpat')].every(e=>!e.offsetParent)));
    await c.close();
  }
- { const c=await b.newContext({viewport:{width:1440,height:900}}); const p=await open(c,'?phone=1'); out.simple=await p.evaluate(()=>window.__fold); ok('simplePatternOpen',/pattern:open/.test(out.simple)); await c.close(); }
+ { const c=await b.newContext({viewport:{width:1440,height:900}}); const p=await open(c,'?phone=1'); out.simple=await p.evaluate(()=>window.__fold); ok('simplePatternOpen',/pattern:open/.test(out.simple)&&/scope:open/.test(out.simple)); await c.close(); }
  { const c=await b.newContext({viewport:{width:1440,height:900}}); const p=await open(c,'?phone=0');
    ok('computerUntouched',await p.evaluate(()=>!document.querySelector('.fz')&&[...document.querySelectorAll('.fbar,.fpat')].every(e=>!e.offsetParent)&&!!document.getElementById('seqRate').offsetParent)); await c.close(); }
  ok('noErrors',!errs.length);
