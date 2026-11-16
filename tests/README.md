@@ -24,3 +24,6 @@ Headless Chromium logs "The AudioContext encountered an error from the audio dev
 | `launch-extras.js` | Welcome line, install banner, wake lock (~35 s) | `OK` |
 | `prob-ratchet.js` | Per-step probability + ratchets: save / clean / slots / share link, seeded chance, ratchet timing, MIDI out, popup chips | `OK` |
 | `euclid-progression.js` | BUILD panel: Euclid hits / steps / rotate, moods + wheel progression, rhythm kept, state round trip | `OK` |
+
+- `screens.js`: 7 screen sizes (13" laptop, 1440, 1920, iPad both ways, iPhone 13, iPhone 15 sideways) in both views: nothing off the side, Simple view never shrunk, readable effect labels.
+- `rack-knobs.js`: the Studio rack ring knobs drive the real controls; the delay mode switch.
