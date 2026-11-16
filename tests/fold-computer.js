@@ -1,5 +1,5 @@
 // 16 Nov 2026: FOLDING BARS step 2 (computers). Laptop windows open with SOUND / PATTERN / RECORD / SYNTH / EFFECTS folded (the page is about a third as tall, the keyboard
-// is NOT pinned: the page scrolls); a 4K window that fits everything opens everything; a bar opens its block and the choice is remembered per screen class; the Juno view's
+// is NOT pinned: the page scrolls); at 4K (Big layout scaled 2x) it folds so the whole page fits one screen; a bar opens its block and the choice is remembered per screen class; the Juno view's
 // panel follows the SYNTH bar; Drum view still opens; Phone view switch keeps working.
 // node tests/fold-computer.js "$PWD/index.html"
 const {chromium}=require('playwright');
@@ -32,7 +32,7 @@ const {chromium}=require('playwright');
    }
    await c.close();
  }
- { const c=await b.newContext({viewport:{width:3840,height:2025}}); const p=await open(c); out['4K']=await p.evaluate(()=>window.__fold); ok('4K everything open',out['4K']==='pattern:open sound:open record:open synth:open effects:open'); await c.close(); }
+ { const c=await b.newContext({viewport:{width:3840,height:2025}}); const p=await open(c); out['4K']=await p.evaluate(()=>window.__fold); out['4Kdoc']=await p.evaluate(()=>[document.documentElement.scrollHeight,innerHeight]); ok('4K (2x scaled) folds to fit one screen, sound open',/sound:open/.test(out['4K'])&&out['4Kdoc'][0]<=out['4Kdoc'][1]+2); await c.close(); }
  ok('noErrors',!errs.length);
  console.log(JSON.stringify(out,null,1)); console.log('errors',errs); console.log(bad.length?'FAIL '+bad.join(', '):'OK'); await b.close();
 })();
