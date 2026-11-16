@@ -168,6 +168,19 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .genpanel{width:420px;max-height:70vh;overflow:auto}
   .phone .genpanel{position:fixed!important;top:auto!important;left:8px!important;right:8px;bottom:8px;width:auto;max-height:58vh;z-index:70}      /* phone: a bottom sheet, so it stays put when the pinned bar shrinks while you scroll */
   .gclose{float:right;padding:1px 9px;font-size:13px}
+  .xypanel{position:fixed!important;right:16px;bottom:16px;width:360px;max-height:80vh;overflow:auto;z-index:70}
+  .phone .xypanel{left:8px!important;right:8px;bottom:8px;width:auto;max-height:62vh}
+  .xypad{position:relative;height:230px;border-radius:6px;border:1px solid #000;background:radial-gradient(circle at 70% 30%,#2c3a44,#15181d 70%);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;cursor:crosshair;margin:2px 0 8px}
+  .phone .xypad{height:min(240px,34vh)}
+  .xypad .xythrow{position:absolute;left:0;right:0;top:0;height:12%;display:flex;align-items:center;justify-content:center;font-size:9.5px;letter-spacing:.16em;color:#f2b53399;background:#f2b5330d;border-bottom:1px dashed #f2b53340}
+  .xypad.thr .xythrow{background:#f2b53340;color:#ffd77a}
+  .xypad .xh,.xypad .xv{position:absolute;background:#f2b53333;pointer-events:none}.xypad .xh{left:0;right:0;height:1px}.xypad .xv{top:0;bottom:0;width:1px}
+  .xypad .xdot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:radial-gradient(circle,#ffd77a,#f2b533 55%,#f2b53300 72%);box-shadow:0 0 18px #f2b533aa;pointer-events:none}
+  .xypad .xlx,.xypad .xly{position:absolute;font-size:9px;letter-spacing:.14em;color:#9aa0a6;pointer-events:none}.xypad .xlx{right:8px;bottom:6px}.xypad .xly{left:5px;bottom:8px;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+  .xyrow{display:flex;gap:6px;align-items:center;margin:0 0 6px}.xyrow .xyread{flex:1;font:11px ui-monospace,monospace;color:#f2b533}
+  .xyrow button.on{box-shadow:inset 0 0 0 2px #f2b533}
+  .mrow{display:flex;gap:8px;align-items:center;margin:0 0 6px}.mrow b{width:14px;color:#f2b533}.mrow select{flex:1;min-width:0}
+  .mslide{display:flex;gap:8px;align-items:center;margin:8px 0}.mslide input{flex:1}
   .gtabs{display:flex;gap:6px;margin:0 0 8px}.gtabs button{flex:1;padding:6px 0}.gtabs button.on{box-shadow:inset 0 0 0 2px #f2b533}
   .grow{display:grid;grid-template-columns:62px 1fr 34px;align-items:center;gap:8px;margin:0 0 6px;font-size:11px;color:var(--dim)}.grow input{width:100%;accent-color:#e8672a}.grow b{color:var(--fg);text-align:right}
   .gdots{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0 8px}.gdots i{width:14px;height:14px;border-radius:50%;background:#34373e}.gdots i.h{background:linear-gradient(#f0803f,#c9561f);box-shadow:0 0 6px #e8672a66}
@@ -746,6 +759,8 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
     <div class="tg">
       <button id="chordBtn" class="led on">CHORDS (Q)</button>
       <button id="throwBtn" class="led">DELAY THROW (V)</button>
+      <button id="xyBtn" class="led" title="XY pad: drag (or tilt the phone) for filter cutoff and delay send">XY PAD</button>
+      <button id="morphBtn" class="led" title="Blend between two patches with one slider">MORPH</button>
       <button id="rndBtn">RANDOMIZE (R)</button>
       <button id="rndScaleBtn">RANDOM SCALE</button>
       <button id="junoView" class="led" title="Hear this patch the way a Juno-106 could play it: one oscillator (saw + pulse), one envelope; delay and reverb stay as they are">JUNO VIEW</button>
@@ -6651,6 +6666,149 @@ function drawMeter(){
     requestAnimationFrame(loop);
   })();
 }
+// ---- XY PAD + TILT + PATCH MORPH (16 Nov 2026). One floating panel (#xyPanel; a bottom sheet on the phone), opened by XY PAD / MORPH in the tools row.
+// XY: X = filter cutoff (P.fc, log), Y = delay send (P.dMix); the top strip of the pad is DELAY THROW while the finger is in it. TILT moves the same dot from the phone's
+// angle (deviceorientation; iOS asks permission on the tap), relative to how the phone was held when TILT was switched on. Everything goes through setters + updCut / updDelay,
+// so the knobs, UNDO (snapshot poll), SHARE, saving and MIDI CC see normal knob changes. MORPH: pick patch A and B (any bank, a user patch or the sound as it is now);
+// the slider blends every numeric value (log knobs geometrically), choices (waveforms, modes, delay times) switch at the middle. Never touches PERF keys, scale / key / chord size.
+const xy={open:false,tab:'xy',ret:false,drag:null,tilt:false,tRef:null,tPos:null,raf:0,mA:null,mB:null,mAn:'',mBn:'',amt:0};
+const XY_DEF={}; [...TOPDEFS,...SECTIONS.flatMap(s=>s[2]),...ARPDEFS].filter(d=>d&&d.k).forEach(d=>{ if(!XY_DEF[d.k])XY_DEF[d.k]=d; });
+const MORPH_SKIP=new Set([...PERF,'scale','rootKey','cSize','chType','vol']);
+function xyFcRange(){ const d=XY_DEF.fc||{}; return [d.min||40,d.max||16000]; }
+function xyGet(){ const [lo,hi]=xyFcRange(); return {x:clamp(Math.log(P.fc/lo)/Math.log(hi/lo),0,1), y:clamp(+P.dMix||0,0,1)}; }
+const XY_THROW=.88;      // y above this = the THROW strip
+function xySet(x,y,fromTilt){
+  x=clamp(x,0,1); y=clamp(y,0,1); const [lo,hi]=xyFcRange();
+  setters.fc(Math.round(lo*Math.pow(hi/lo,x))); updCut();
+  setters.dMix(Math.round(Math.min(y/XY_THROW,1)*100)/100);
+  const th=y>XY_THROW&&(xy.drag||fromTilt); if(th!==throwing)setThrow(!!th); else updDelay();
+  xyDraw();
+}
+function xyBank(){       // [group, {name: () => full params}]
+  const base=()=>withoutKeys(DEFAULTS,PERF), j=o=>Object.assign({},JUNO_BASE,o), g=[];
+  const add=(label,obj,mk)=>{ const m={}; Object.keys(obj).forEach(n=>m[n]=()=>mk(obj[n])); g.push([label,m]); };
+  add('Presets',PRESETS,o=>Object.assign(base(),o)); add('Juno 106',JUNO_FLAT,j); add('Dub Stabs',DUB_STABS,j); add('Dub Pads',DUB_PADS,j);
+  add('Bass',DUB_BASSES,j); add('Keys',DUB_KEYS,j); add('Motion',DUB_MOTION,j);
+  const u={}; Object.keys(userPatches).sort().forEach(n=>u[n]=()=>Object.assign({},userPatches[n])); if(Object.keys(u).length)g.push(['User',u]);
+  return g;
+}
+function xyNow(){ const o={}; Object.keys(setters).forEach(k=>o[k]=P[k]); return o; }
+function morphPick(id){      // '' = the sound as it is now; 'g|name' = a patch
+  if(!id)return xyNow(); const i=id.indexOf('|'), grp=id.slice(0,i), n=id.slice(i+1), b=xyBank().find(x=>x[0]===grp);
+  return b&&b[1][n]?b[1][n]():xyNow();
+}
+function morphMix(A,B,t){
+  const out={};
+  Object.keys(Object.assign({},A,B)).forEach(k=>{
+    if(MORPH_SKIP.has(k)||!setters[k])return;
+    const a=k in A?A[k]:DEFAULTS[k], b=k in B?B[k]:DEFAULTS[k];
+    if(typeof a==='number'&&typeof b==='number'){
+      const d=XY_DEF[k]||{}; let v=d.log&&a>0&&b>0?a*Math.pow(b/a,t):a+(b-a)*t;
+      if(d.step>=1||/^o[123][os]$/.test(k))v=Math.round(v); else v=+v.toPrecision(5);
+      if(RANGE[k])v=clamp(v,RANGE[k][0],RANGE[k][1]);
+      out[k]=v;
+    } else out[k]=t<.5?a:b;
+  });
+  return out;
+}
+function morphApply(){ if(!xy.mA||!xy.mB)return; ensureAudio(); applyParams(morphMix(xy.mA,xy.mB,xy.amt)); }
+const xyEl=document.createElement('div'); xyEl.id='xyPanel'; xyEl.className='seqpop xypanel'; xyEl.style.display='none'; document.body.appendChild(xyEl);
+function xyOpts(sel){
+  let h='<option value=""'+(sel===''?' selected':'')+'>Sound as it is now</option>';
+  xyBank().forEach(([g,m])=>{ h+='<optgroup label="'+g+'">'+Object.keys(m).map(n=>{ const v=g+'|'+n; return '<option value="'+v.replace(/"/g,'&quot;')+'"'+(v===sel?' selected':'')+'>'+n.replace(/</g,'&lt;')+'</option>'; }).join('')+'</optgroup>'; });
+  return h;
+}
+function xyRender(){
+  let h='<h4>Perform <button type="button" class="gclose sm" data-a="close" title="Close (Esc)">×</button></h4><div class="gtabs"><button type="button" data-t="xy" class="'+(xy.tab==='xy'?'on':'')+'">XY PAD</button><button type="button" data-t="morph" class="'+(xy.tab==='morph'?'on':'')+'">MORPH</button></div>';
+  if(xy.tab==='xy'){
+    h+='<div class="xypad" id="xyPad"><div class="xythrow">DELAY THROW</div><i class="xh"></i><i class="xv"></i><b class="xdot"></b><span class="xlx">FILTER →</span><span class="xly">DELAY SEND →</span></div>'+
+      '<div class="xyrow"><span class="xyread" id="xyRead"></span><button type="button" class="sm'+(xy.ret?' on':'')+'" data-a="ret" title="On: the filter and delay go back to where they were when you let go">RETURN</button>'+
+      '<button type="button" class="sm'+(xy.tilt?' on':'')+'" data-a="tilt" title="Tilt the phone: left / right = filter, forward / back = delay send">TILT</button></div>'+
+      '<p id="xyMsg">Drag: left / right = filter cutoff, up / down = delay send; the top strip throws the delay while you hold it. TILT does the same by tilting the phone.</p>';
+  } else {
+    h+='<p>Pick two sounds; the slider blends every knob between them (waveforms and modes switch at the middle). Tempo, arp, voice mode, key and chords are left alone. UNDO goes back.</p>'+
+      '<div class="mrow"><b>A</b><select data-m="A">'+xyOpts(xy.mAn)+'</select></div><div class="mrow"><b>B</b><select data-m="B">'+xyOpts(xy.mBn)+'</select></div>'+
+      '<div class="grow mslide"><span>A</span><input type="range" id="morphAmt" min="0" max="1000" value="'+Math.round(xy.amt*1000)+'"'+(xy.mA&&xy.mB?'':' disabled')+'><span>B</span></div>'+
+      '<div class="xyrow"><span class="xyread" id="morphRead">'+(xy.mA&&xy.mB?Math.round(xy.amt*100)+'% B':'Pick B to start')+'</span><button type="button" class="sm" data-a="mA">A</button><button type="button" class="sm" data-a="mMid">50/50</button><button type="button" class="sm" data-a="mB">B</button></div>';
+  }
+  xyEl.innerHTML=h; xyDraw();
+}
+function xyDraw(){
+  if(!xy.open||xy.tab!=='xy')return; const pad=xyEl.querySelector('#xyPad'); if(!pad)return;
+  const {x,y}=xyGet(), yy=throwing?Math.max(y*XY_THROW,(xy.drag&&xy.drag.y)||.94):y*XY_THROW;
+  const d=pad.querySelector('.xdot'), H=pad.querySelector('.xh'), V=pad.querySelector('.xv');
+  d.style.left=V.style.left=(x*100)+'%'; d.style.top=H.style.top=((1-yy)*100)+'%';
+  pad.classList.toggle('thr',!!throwing);
+  const r=xyEl.querySelector('#xyRead'); if(r)r.textContent=Math.round(P.fc)+' Hz · send '+(+P.dMix).toFixed(2)+(throwing?' · THROW':'');
+}
+function xyPt(e,pad){ const b=pad.getBoundingClientRect(); return {x:clamp((e.clientX-b.left)/b.width,0,1), y:clamp(1-(e.clientY-b.top)/b.height,0,1)}; }
+xyEl.addEventListener('pointerdown',e=>{
+  const pad=e.target.closest('#xyPad'); if(!pad)return; e.preventDefault(); ensureAudio();
+  pad.setPointerCapture&&pad.setPointerCapture(e.pointerId);
+  const q=xyPt(e,pad); xy.drag={id:e.pointerId,fc:P.fc,dMix:P.dMix,y:q.y}; xySet(q.x,q.y);
+});
+xyEl.addEventListener('pointermove',e=>{ if(!xy.drag||e.pointerId!==xy.drag.id)return; const pad=xyEl.querySelector('#xyPad'); if(!pad)return; const q=xyPt(e,pad); xy.drag.y=q.y; xySet(q.x,q.y); });
+function xyUp(e){
+  if(!xy.drag||(e&&e.pointerId!==xy.drag.id))return; const d=xy.drag; xy.drag=null;
+  if(throwing&&!xy.tilt)setThrow(false);
+  if(xy.ret){ setters.fc(d.fc); updCut(); setters.dMix(d.dMix); updDelay(); }
+  xyDraw();
+}
+['pointerup','pointercancel'].forEach(t=>xyEl.addEventListener(t,xyUp));
+// ---- tilt
+function xyOrient(e){
+  if(e.beta==null||e.gamma==null)return;
+  const ang=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
+  let lr=e.gamma, fb=e.beta; if(ang===90){ lr=e.beta; fb=-e.gamma; } else if(ang===-90||ang===270){ lr=-e.beta; fb=e.gamma; }
+  if(!xy.tRef){ xy.tRef={lr,fb}; const g=xyGet(); xy.tPos={x:g.x,y:g.y*XY_THROW}; return; }
+  const x=xy.tPos.x+(lr-xy.tRef.lr)/50, y=xy.tPos.y+(xy.tRef.fb-fb)/50;     // 50 degrees = the whole pad
+  if(xy.raf)return; xy.raf=requestAnimationFrame(()=>{ xy.raf=0; if(xy.tilt&&!xy.drag)xySet(x,y,true); });
+}
+async function xyTilt(on){
+  const msg=t=>{ const m=xyEl.querySelector('#xyMsg'); if(m)m.textContent=t; };
+  if(on){
+    if(typeof DeviceOrientationEvent==='undefined'){ msg('This device has no tilt sensor.'); return; }
+    if(typeof DeviceOrientationEvent.requestPermission==='function'){
+      try{ if(await DeviceOrientationEvent.requestPermission()!=='granted'){ msg('Tilt was not allowed. iPhone: allow Motion & Orientation for this site, then tap TILT again.'); return; } }
+      catch(err){ msg('Tilt needs a tap to ask for permission: tap TILT again.'); return; }
+    }
+    ensureAudio(); xy.tilt=true; xy.tRef=null; addEventListener('deviceorientation',xyOrient);
+    msg('TILT on: hold the phone the way it is now as the middle; tilt left / right for the filter, forward / back for the delay send.');
+    setTimeout(()=>{ if(xy.tilt&&!xy.tRef)msg('No tilt readings yet: this device or browser may not have a tilt sensor.'); },1500);
+  } else { xy.tilt=false; removeEventListener('deviceorientation',xyOrient); if(throwing)setThrow(false); }
+  const b=xyEl.querySelector('[data-a="tilt"]'); if(b)b.classList.toggle('on',xy.tilt);
+}
+// ---- panel open / close, buttons
+function xyOpen(tab){
+  if(xy.open&&xy.tab===tab){ xyClose(); return; }
+  xy.tab=tab; xy.open=true; if(tab==='morph'&&!xy.mA){ xy.mA=xyNow(); xy.mAn=''; }
+  xyRender(); xyEl.style.display='block';
+  document.getElementById('xyBtn').classList.toggle('on',tab==='xy'); document.getElementById('morphBtn').classList.toggle('on',tab==='morph');
+}
+function xyClose(){ if(!xy.open)return; xy.open=false; xyEl.style.display='none'; if(xy.tilt)xyTilt(false); if(xy.drag)xyUp(); document.getElementById('xyBtn').classList.remove('on'); document.getElementById('morphBtn').classList.remove('on'); }
+xyEl.addEventListener('click',e=>{
+  const t=e.target.closest('button'); if(!t)return; e.stopPropagation(); t.blur();
+  if(t.dataset.t){ if(xy.tilt&&t.dataset.t!=='xy')xyTilt(false); xyOpen(t.dataset.t); return; }
+  const a=t.dataset.a;
+  if(a==='close')xyClose();
+  else if(a==='ret'){ xy.ret=!xy.ret; t.classList.toggle('on',xy.ret); }
+  else if(a==='tilt')xyTilt(!xy.tilt);
+  else if(a==='mA'||a==='mB'||a==='mMid'){ if(!xy.mA||!xy.mB)return; xy.amt=a==='mA'?0:a==='mB'?1:.5; morphApply(); const s=xyEl.querySelector('#morphAmt'); if(s)s.value=Math.round(xy.amt*1000); const r=xyEl.querySelector('#morphRead'); if(r)r.textContent=Math.round(xy.amt*100)+'% B'; }
+});
+xyEl.addEventListener('change',e=>{
+  const w=e.target.dataset&&e.target.dataset.m; if(!w)return;
+  const v=e.target.value; xy['m'+w+'n']=v; xy['m'+w]=morphPick(v); e.target.blur();
+  if(xy.mA&&xy.mB){ if((w==='A')===(xy.amt<.5))fxFlush(); morphApply(); }     // the side you hear now changed: like loading a patch (old echoes cut)
+  xyRender();
+});
+xyEl.addEventListener('input',e=>{
+  if(e.target.id!=='morphAmt')return; xy.amt=+e.target.value/1000; morphApply();
+  const r=xyEl.querySelector('#morphRead'); if(r)r.textContent=Math.round(xy.amt*100)+'% B';
+});
+document.getElementById('xyBtn').onclick=function(){ xyOpen('xy'); this.blur(); };
+document.getElementById('morphBtn').onclick=function(){ xyOpen('morph'); this.blur(); };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape')xyClose(); });
+setInterval(()=>{ if(xy.open&&!xy.drag)xyDraw(); },150);      // presets / MIDI / undo move the dot too
 </script>
 </body>
 </html>

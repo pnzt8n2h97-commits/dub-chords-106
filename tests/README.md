@@ -24,3 +24,4 @@ Headless Chromium logs "The AudioContext encountered an error from the audio dev
 | `launch-extras.js` | Welcome line, install banner, wake lock (~35 s) | `OK` |
 | `prob-ratchet.js` | Per-step probability + ratchets: save / clean / slots / share link, seeded chance, ratchet timing, MIDI out, popup chips | `OK` |
 | `euclid-progression.js` | BUILD panel: Euclid hits / steps / rotate, moods + wheel progression, rhythm kept, state round trip | `OK` |
+| `xy-morph.js` | XY pad (cutoff / send / throw strip, RETURN), TILT with a fake deviceorientation + iOS permission, patch MORPH (A / B / log middle / choices at 50% / PERF kept), UNDO, SHARE, MIDI out + VCI lights | `OK` |
