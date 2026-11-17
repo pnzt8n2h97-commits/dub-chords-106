@@ -527,7 +527,12 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   /* ONE-ROW SYNTH (owner 17 Nov: "when the effects get folded too, make the synth row take over, but ONE row"): while EFFECTS is folded the whole synth is a single row across the full width; updSynthOne zooms it to fit the width. */
   html.synth1:not(.phone):not(.jline) #rowA{flex-wrap:nowrap!important;justify-content:flex-start!important;row-gap:0!important}
   html.synth1:not(.phone):not(.jline) #rowA>.sec{flex:0 0 auto!important}
+  html.wide.synth1:not(.phone):not(.jline) #grid{grid-template-columns:minmax(0,1fr)!important}
+  html.wide.synth1:not(.phone):not(.jline) #grid>#rowA{grid-column:1/-1!important;grid-row:auto!important}
+  html.wide.synth1:not(.phone):not(.jline) #grid>.fbar[data-d=synth],html.wide.synth1:not(.phone):not(.jline) #grid>.fbar[data-d=effects],html.wide.synth1:not(.phone):not(.jline) #grid>#rowB{grid-column:1/-1!important;grid-row:auto!important}
+  html.synthfull:not(.phone) #seqGrid{display:none!important}      /* PATTERN folded: the step grid folds too, the synth takes the screen */
   html.synth1:not(.phone):not(.jline) #rowA .sl{width:44px}
+  html.bigf.synth1:not(.phone):not(.jline) #rowA .sl{width:60px}html.bigf.synth1:not(.phone):not(.jline) #rowA .vs{width:52px}      /* big screens: more room between the fader columns */
   html.synth1:not(.phone):not(.jline) #rowA .vs{width:40px}
   html.synth1:not(.phone):not(.jline) #rowA>.sec{padding-left:8px!important;padding-right:8px!important}
 
@@ -7273,8 +7278,11 @@ function foldSet(d,on){ d.open=on; d.els().forEach(e=>e.classList.toggle('fz',!o
 function updSynthOne(){      // one-row synth while EFFECTS is folded; zoom so the single row fits the width (fader columns keep their thickness as far as the width allows)
   if(PHONE)return; const de=document.documentElement, A=document.getElementById('rowA'); if(!A)return;
   const ef=fold.D.find(x=>x.id==='effects'), sy=fold.D.find(x=>x.id==='synth'), on=!!ef&&!!sy&&!ef.open&&sy.open&&!de.classList.contains('jline')&&!document.body.classList.contains('juno');
-  de.classList.toggle('synth1',on); A.style.zoom=''; if(!on||!A.offsetParent)return;
-  const cw=A.clientWidth-20, sw=A.scrollWidth; if(sw>cw&&cw>200)A.style.zoom=(cw/sw).toFixed(3);
+  const pt=fold.D.find(x=>x.id==='pattern'); de.classList.toggle('synthfull',on&&!!pt&&!pt.open);
+  de.classList.toggle('synth1',on); A.style.zoom=''; A.style.removeProperty('justify-content'); if(!on||!A.offsetParent)return;
+  A.style.setProperty('justify-content','flex-start','important');      // natural width first
+  const cw=A.clientWidth-16, sw=A.scrollWidth; if(cw>200&&sw>0){ const z=Math.min(cw/sw,window.__synthZoomCap||2); if(Math.abs(z-1)>.01)A.style.zoom=z.toFixed(3); }      // full WIDTH: zoom down OR up (up to the cap)
+  A.style.setProperty('justify-content','space-between','important');      // and spread whatever is left
 }
 function foldRefit(){ try{ if(PHONE)fit(); else mainFit(); }catch(e){} try{ updSynthOne(); }catch(e){} try{ simpleFit(); }catch(e){} }
 function foldMake(){
@@ -7319,23 +7327,29 @@ function foldView(){      // after load and after every Phone / Full view switch
   const BIGFOLD=!PHONE&&viewW()>=1900, _bf=document.documentElement.classList.toggle('bigf',BIGFOLD), use=d=>PHONE?!d.computerOnly:!d.phoneOnly, BIGSCR=!PHONE&&bigK(viewW())>0, pr=d=>BIGSCR&&FOLD_BIG[d.id]!=null?FOLD_BIG[d.id]:FOLD_PRIO[d.id][PHONE?0:1], list=fold.D.filter(use).sort((a,b)=>pr(a)-pr(b));      // big screens (monitor / 4K): SYNTH and EFFECTS are tried first, so they start open; laptops, iPads and phones fold them
   fold.D.filter(d=>!use(d)).forEach(d=>foldSet(d,true));      // blocks of the other layout: left open (their bars are hidden)
   const y=scrollY; scrollTo(0,0); list.forEach(d=>foldSet(d,false)); foldRefit();
+  const fillSynth=()=>{      // OWNER 17 Nov: the synth takes over the WHOLE screen: grow the faders until the single row reaches the bottom of the window
+    const sy=fold.D.find(x=>x.id==='synth'); if(!sy||!sy.open)return;
+    const rowBottom=()=>{ const A=document.getElementById('rowA'); if(!A||A.classList.contains('fz')||!A.offsetParent)return 0; const r=[...A.children].map(e=>e.getBoundingClientRect()).filter(q=>q.height>0); if(!r.length)return 0; const t0=Math.min(...r.map(q=>q.top)); return Math.max(...r.filter(q=>q.top<t0+4).map(q=>q.bottom)); };
+    const fits=()=>rowBottom()<=innerHeight-4;
+    let lo=140, hi=1500; window.__synthZoomCap=2; de.style.setProperty('--vs',lo+'px'); foldRefit();
+    for(let k=0;k<14&&!fits()&&window.__synthZoomCap>.5;k++){ window.__synthZoomCap*=.9; foldRefit(); }      // too tall at the smallest faders: zoom a little less (width is then spread instead)
+    if(fits()){ while(hi-lo>6){ const m=Math.round((lo+hi)/2); de.style.setProperty('--vs',m+'px'); foldRefit(); if(fits())lo=m; else hi=m; } de.style.setProperty('--vs',lo+'px'); foldRefit(); }
+  };
   let bigFloor=false, handled=false;
   if(wideOn()){ bigSOver=wideScale(); lockWidth(); list.forEach(d=>foldSet(d,false)); foldRefit(); bigFloor=true; handled=true;      // WIDE layout (owner 17 Nov, final): only the SYNTH open, everything else folded
     ['sound','pattern','record'].forEach(id=>{ const d=fold.D.find(x=>x.id===id); if(d&&use(d)){ foldSet(d,id in fold.mem?!!fold.mem[id]:false); foldRefit(); } });
     ['effects','keys'].forEach(id=>{ const d=fold.D.find(x=>x.id===id); if(d&&use(d)){ foldSet(d,id in fold.mem?!!fold.mem[id]:false); foldRefit(); } });
-    { const d=fold.D.find(x=>x.id==='synth'); if(d&&use(d)){ foldSet(d,'synth' in fold.mem?!!fold.mem.synth:true); foldRefit(); } } }      // WIDE layout: fixed scale, everything open (the page is about one screen)
+    { const d=fold.D.find(x=>x.id==='synth'); if(d&&use(d)){ foldSet(d,'synth' in fold.mem?!!fold.mem.synth:true); foldRefit(); } } de.style.removeProperty('--vs'); fillSynth(); }      // WIDE layout: fixed scale, everything open (the page is about one screen)
   else if(!PHONE){      // COMPUTERS, owner 17 Nov: "every view should try to show the FIRST SYNTH ROW, that is our main goal". SYNTH opens first, the faders get the biggest size that keeps that row on screen, and a bar above it (Sound, Pattern) only opens while the row still fits.
     handled=true; bigFloor=true;
     const g=id=>fold.D.find(x=>x.id===id), put=(d,on)=>{ foldSet(d,on); foldRefit(); };
-    const rowBottom=()=>{ const A=document.getElementById('rowA'); if(!A||A.classList.contains('fz')||!A.offsetParent)return 0; const r=[...A.children].map(e=>e.getBoundingClientRect()).filter(q=>q.height>0); if(!r.length)return 0; const t0=Math.min(...r.map(q=>q.top)); return Math.max(...r.filter(q=>q.top<t0+4).map(q=>q.bottom)); };
-    const rowFits=()=>rowBottom()<=innerHeight-4;
     list.forEach(d=>foldSet(d,false)); foldRefit();
     if(BIGSCR){ bigSOver=Math.min(2,viewW()/1920); lockWidth(); foldRefit(); }
     const sy=g('synth'); de.style.removeProperty('--vs');
     put(sy,'synth' in fold.mem?!!fold.mem.synth:true);
     const ky=g('keys'); if(ky&&use(ky))put(ky,'keys' in fold.mem?!!fold.mem.keys:false);      // OWNER 17 Nov (final): ONLY the SYNTH is open; Effects, the keyboard and everything else fold
     const keysFit=()=>{ const k=document.querySelector('.kbrow'); if(!k||!ky||!ky.open)return true; const r=k.getBoundingClientRect(); return r.height>0&&r.bottom<=innerHeight; };
-    if(sy.open){ for(const v of [250,230,205,180,160,140]){ de.style.setProperty('--vs',v+'px'); foldRefit(); if(rowFits())break; } }      // biggest faders that keep the single synth row on screen      // biggest faders that keep the first row AND the keyboard on screen; else just the first row
+    fillSynth();
     ['sound','pattern','effects','record'].forEach(id=>{ const d=g(id); if(!d||!use(d))return; put(d,id in fold.mem?!!fold.mem[id]:false); });      // everything else folded unless the person opened it
   }
   else if(BIGFOLD){ if(BIGSCR){ bigSOver=Math.min(2,viewW()/1920); lockWidth(); } list.forEach(d=>foldSet(d,false)); foldRefit(); bigFloor=true; }      // big screens, 17 Nov: every bar folded, the biggest scale; the owner's taps (fold.mem) open things again below
@@ -7368,7 +7382,7 @@ window.foldView=foldView;
     g.stroke(); window.__pscopeDraws++;
   })(0);
 }
-{ let t=0, w=innerWidth, h=innerHeight; addEventListener('resize',()=>{ if(Math.abs(innerWidth-w)<2&&Math.abs(innerHeight-h)<120)return; w=innerWidth; h=innerHeight; clearTimeout(t); t=setTimeout(foldView,250); }); }      // not on the iPhone toolbar showing / hiding (a height change of ~80 px)
+{ let t=0, w=innerWidth, h=innerHeight; addEventListener('resize',()=>{ if(Math.abs(innerWidth-w)<24&&Math.abs(innerHeight-h)<120)return; w=innerWidth; h=innerHeight; clearTimeout(t); t=setTimeout(foldView,250); }); }      // not on the iPhone toolbar showing / hiding (a height change of ~80 px)
 setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ if(!Object.keys(fold.mem).length)setTimeout(foldView,50); });
 // Phone keyboard vs Safari's own bars (16 Nov fix): when Safari covers the bottom of the page (its bottom bar over the layout viewport), lift the pinned keyboard
 // by the covered part, so the keys end where the visible screen ends. visualViewport = what is visible; 0 everywhere else (home-screen app, computers, Chrome).
