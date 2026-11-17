@@ -1,0 +1,222 @@
+[
+ [
+  "mbp16-1728x1117",
+  {
+   "mode": "1-synth",
+   "S0": 1.25,
+   "S": 1.25,
+   "H": 1117,
+   "bottom": 1490,
+   "scrolls": true
+  }
+ ],
+ [
+  "mbp16-1728x1117",
+  {
+   "mode": "2-synth+effects",
+   "S0": 1.25,
+   "S": 1.25,
+   "H": 1117,
+   "bottom": 3044,
+   "scrolls": true
+  }
+ ],
+ [
+  "mbp16-1728x1117",
+  {
+   "mode": "3-synth+keys",
+   "S0": 1.25,
+   "S": 1.25,
+   "H": 1117,
+   "bottom": 1700,
+   "scrolls": true
+  }
+ ],
+ [
+  "mbp16-1728x1117",
+  {
+   "mode": "4-everything-open",
+   "S0": 1.25,
+   "S": 1.25,
+   "H": 1117,
+   "bottom": 3697,
+   "scrolls": true
+  }
+ ],
+ [
+  "2560x1440",
+  {
+   "mode": "1-synth",
+   "S0": 1.1,
+   "S": 1.12,
+   "H": 1440,
+   "bottom": 952,
+   "scrolls": false
+  }
+ ],
+ [
+  "2560x1440",
+  {
+   "mode": "2-synth+effects",
+   "S0": 1.1,
+   "S": 1.1,
+   "H": 1440,
+   "bottom": 1413,
+   "scrolls": false
+  }
+ ],
+ [
+  "2560x1440",
+  {
+   "mode": "3-synth+keys",
+   "S0": 1.1,
+   "S": 1.12,
+   "H": 1440,
+   "bottom": 1252,
+   "scrolls": false
+  }
+ ],
+ [
+  "2560x1440",
+  {
+   "mode": "4-everything-open",
+   "S0": 1.1,
+   "S": 1.1,
+   "H": 1440,
+   "bottom": 1875,
+   "scrolls": true
+  }
+ ],
+ [
+  "2560x1080-ultrawide",
+  {
+   "mode": "1-synth",
+   "S0": 1.1,
+   "S": 1.12,
+   "H": 1080,
+   "bottom": 952,
+   "scrolls": false
+  }
+ ],
+ [
+  "2560x1080-ultrawide",
+  {
+   "mode": "2-synth+effects",
+   "S0": 1.1,
+   "S": 1.1,
+   "H": 1080,
+   "bottom": 1413,
+   "scrolls": true
+  }
+ ],
+ [
+  "2560x1080-ultrawide",
+  {
+   "mode": "3-synth+keys",
+   "S0": 1.1,
+   "S": 1.06,
+   "H": 1080,
+   "bottom": 1080,
+   "scrolls": false
+  }
+ ],
+ [
+  "2560x1080-ultrawide",
+  {
+   "mode": "4-everything-open",
+   "S0": 1.1,
+   "S": 1.1,
+   "H": 1080,
+   "bottom": 1875,
+   "scrolls": true
+  }
+ ],
+ [
+  "3440x1440-ultrawide",
+  {
+   "mode": "1-synth",
+   "S0": 1.45,
+   "S": 1.51,
+   "H": 1440,
+   "bottom": 1273,
+   "scrolls": false
+  }
+ ],
+ [
+  "3440x1440-ultrawide",
+  {
+   "mode": "2-synth+effects",
+   "S0": 1.45,
+   "S": 1.12,
+   "H": 1440,
+   "bottom": 1438,
+   "scrolls": false
+  }
+ ],
+ [
+  "3440x1440-ultrawide",
+  {
+   "mode": "3-synth+keys",
+   "S0": 1.45,
+   "S": 1.42,
+   "H": 1440,
+   "bottom": 1439,
+   "scrolls": false
+  }
+ ],
+ [
+  "3440x1440-ultrawide",
+  {
+   "mode": "4-everything-open",
+   "S0": 1.45,
+   "S": 1.45,
+   "H": 1440,
+   "bottom": 2463,
+   "scrolls": true
+  }
+ ],
+ [
+  "5120x1440-superwide",
+  {
+   "mode": "1-synth",
+   "S0": 1.45,
+   "S": 1.71,
+   "H": 1440,
+   "bottom": 1438,
+   "scrolls": false
+  }
+ ],
+ [
+  "5120x1440-superwide",
+  {
+   "mode": "2-synth+effects",
+   "S0": 1.45,
+   "S": 1.17,
+   "H": 1440,
+   "bottom": 1435,
+   "scrolls": false
+  }
+ ],
+ [
+  "5120x1440-superwide",
+  {
+   "mode": "3-synth+keys",
+   "S0": 1.45,
+   "S": 1.42,
+   "H": 1440,
+   "bottom": 1439,
+   "scrolls": false
+  }
+ ],
+ [
+  "5120x1440-superwide",
+  {
+   "mode": "4-everything-open",
+   "S0": 1.45,
+   "S": 1.45,
+   "H": 1440,
+   "bottom": 2288,
+   "scrolls": true
+  }
+ ]
+]

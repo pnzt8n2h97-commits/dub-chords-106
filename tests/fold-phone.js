@@ -5,7 +5,7 @@ const {chromium,devices}=require('playwright');
 (async()=>{
  const b=await chromium.launch(); const errs=[], out={}, bad=[], ok=(n,c)=>{ out[n]=!!c; if(!c)bad.push(n); };
  const open=async(ctx,q)=>{ const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message)); await p.goto('file://'+process.argv[2]+(q||'')); await p.waitForTimeout(1500);
-   await p.evaluate(()=>{ const s=document.getElementById('start'); if(s)s.click(); }); await p.waitForTimeout(700); return p; };
+   await p.addStyleTag({content:'#start{display:none!important}'}); await p.evaluate(()=>{ const s=document.getElementById('start'); if(s)s.click(); }); await p.waitForTimeout(700); return p; };
  const vis=(p,sel)=>p.evaluate(s=>{ const e=document.querySelector(s); return !!e&&!!e.offsetParent&&e.getBoundingClientRect().height>0; },sel);
  for(const [n,dev] of [['iPhone 13',devices['iPhone 13']],['iPhone SE',devices['iPhone SE']],['iPhone 15 Pro Max',devices['iPhone 15 Pro Max']]]){
    const c=await b.newContext(dev); let p=await open(c);
@@ -42,7 +42,7 @@ const {chromium,devices}=require('playwright');
    ok(n+' remembered',await p.evaluate(()=>window.__fold)==='pattern:open scope:open sound:open record:shut');
    // view switch to Full: no bars, nothing folded
    await p.evaluate(()=>document.getElementById('viewBtn').click()); await p.waitForTimeout(500);
-   ok(n+' fullViewHasComputerBars',await p.evaluate(()=>!document.documentElement.classList.contains('phone')&&!!document.querySelector('.fbar[data-d=synth]').offsetParent&&!document.querySelector('.fbar[data-d=scope]').offsetParent));      // since step 2 the full view folds too
+   ok(n+' fullViewHasComputerBars',await p.evaluate(()=>!document.documentElement.classList.contains('phone')&&!!document.querySelector('.fbar[data-d=effects]').offsetParent&&!document.querySelector('.fbar[data-d=synth]').offsetParent&&!document.querySelector('.fbar[data-d=scope]').offsetParent));      // since step 2 the full view folds too
    await c.close();
  }
  // KEYBOARD INSIDE THE VISIBLE SCREEN (16 Nov fix): iPhone 15 added to the home screen (393x852) and in Safari with its bars (393x659 / 393x739 / landscape 852x330),

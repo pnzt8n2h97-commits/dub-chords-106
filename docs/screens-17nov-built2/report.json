@@ -1,0 +1,278 @@
+[
+ [
+  "mbp16-1728x1117",
+  {
+   "sf": {
+    "S": 0.756,
+    "cssW": 2265,
+    "kb": 259,
+    "bottom": 952,
+    "H": 1117
+   },
+   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:open",
+   "scrollH": 1117,
+   "H": 1117,
+   "overflowX": false
+  },
+  {
+   "sf": {
+    "S": 0.756,
+    "cssW": 2265,
+    "kb": 150,
+    "bottom": 1011,
+    "H": 1117
+   },
+   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:open",
+   "scrollH": 1117,
+   "H": 1117,
+   "overflowX": false
+  },
+  []
+ ],
+ [
+  "mbp14-1512x982",
+  {
+   "sf": {
+    "S": 0.66,
+    "cssW": 2265,
+    "kb": 259,
+    "bottom": 836,
+    "H": 982
+   },
+   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:open",
+   "scrollH": 982,
+   "H": 982,
+   "overflowX": false
+  },
+  {
+   "sf": {
+    "S": 0.66,
+    "cssW": 2265,
+    "kb": 150,
+    "bottom": 887,
+    "H": 982
+   },
+   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:open",
+   "scrollH": 982,
+   "H": 982,
+   "overflowX": false
+  },
+  []
+ ],
+ [
+  "w1440x900",
+  {
+   "sf": null,
+   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:shut",
+   "scrollH": 1476,
+   "H": 900,
+   "overflowX": false
+  },
+  {
+   "sf": null,
+   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:shut",
+   "scrollH": 2734,
+   "H": 900,
+   "overflowX": false
+  },
+  []
+ ],
+ [
+  "w1920x1080",
+  {
+   "sf": {
+    "S": 0.841,
+    "cssW": 2265,
+    "kb": 259,
+    "bottom": 1056,
+    "H": 1080
+   },
+   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:open",
+   "scrollH": 1080,
+   "H": 1080,
+   "overflowX": false
+  },
+  {
+   "sf": {
+    "S": 0.841,
+    "cssW": 2265,
+    "kb": 150,
+    "bottom": 1121,
+    "H": 1080
+   },
+   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:open",
+   "scrollH": 1123,
+   "H": 1080,
+   "overflowX": false
+  },
+  []
+ ],
+ [
+  "w2560x1440",
+  {
+   "sf": {
+    "S": 1.123,
+    "cssW": 2265,
+    "kb": 259,
+    "bottom": 1400,
+    "H": 1440
+   },
+   "fold": "synth:open effects:shut sound:shut pattern:shut record:shut keys:open",
+   "scrollH": 1440,
+   "H": 1440,
+   "overflowX": false
+  },
+  {
+   "sf": {
+    "S": 1.123,
+    "cssW": 2265,
+    "kb": 150,
+    "bottom": 1488,
+    "H": 1440
+   },
+   "fold": "synth:open effects:shut sound:shut pattern:shut record:shut keys:open",
+   "scrollH": 1490,
+   "H": 1440,
+   "overflowX": false
+  },
+  []
+ ],
+ [
+  "ultrawide-3440x1440",
+  {
+   "sf": {
+    "S": 1.251,
+    "cssW": 2400,
+    "kb": 165,
+    "bottom": 1440,
+    "H": 1440
+   },
+   "fold": "synth:open effects:shut sound:shut pattern:shut record:shut keys:open",
+   "scrollH": 1442,
+   "H": 1440,
+   "overflowX": false
+  },
+  {
+   "sf": {
+    "S": 1.251,
+    "cssW": 2400,
+    "kb": 150,
+    "bottom": 1655,
+    "H": 1440
+   },
+   "fold": "synth:open effects:shut sound:shut pattern:shut record:shut keys:open",
+   "scrollH": 1656,
+   "H": 1440,
+   "overflowX": false
+  },
+  []
+ ],
+ [
+  "4k-3840x2160",
+  {
+   "sf": {
+    "S": 1.688,
+    "cssW": 2265,
+    "kb": 259,
+    "bottom": 2090,
+    "H": 2160
+   },
+   "fold": "synth:open effects:shut sound:shut pattern:shut record:shut keys:open",
+   "scrollH": 2160,
+   "H": 2160,
+   "overflowX": false
+  },
+  {
+   "sf": {
+    "S": 1.688,
+    "cssW": 2265,
+    "kb": 150,
+    "bottom": 2222,
+    "H": 2160
+   },
+   "fold": "synth:open effects:shut sound:shut pattern:shut record:shut keys:open",
+   "scrollH": 2223,
+   "H": 2160,
+   "overflowX": false
+  },
+  []
+ ],
+ [
+  "ipad-1024x1366",
+  {
+   "sf": null,
+   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:open",
+   "scrollH": 1366,
+   "H": 1366,
+   "overflowX": false
+  },
+  {
+   "sf": null,
+   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:open",
+   "scrollH": 1945,
+   "H": 1366,
+   "overflowX": false
+  },
+  []
+ ],
+ [
+  "plugin-1920x1080",
+  {
+   "sf": {
+    "S": 0.841,
+    "cssW": 2265,
+    "kb": 259,
+    "bottom": 1056,
+    "H": 1080
+   },
+   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:open",
+   "scrollH": 1080,
+   "H": 1080,
+   "overflowX": false
+  },
+  {
+   "sf": {
+    "S": 0.841,
+    "cssW": 2265,
+    "kb": 150,
+    "bottom": 1121,
+    "H": 1080
+   },
+   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:open",
+   "scrollH": 1123,
+   "H": 1080,
+   "overflowX": false
+  },
+  []
+ ],
+ [
+  "plugin-1600x900",
+  {
+   "sf": {
+    "S": 0.699,
+    "cssW": 2265,
+    "kb": 259,
+    "bottom": 883,
+    "H": 900
+   },
+   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:open",
+   "scrollH": 900,
+   "H": 900,
+   "overflowX": false
+  },
+  {
+   "sf": {
+    "S": 0.699,
+    "cssW": 2265,
+    "kb": 150,
+    "bottom": 938,
+    "H": 900
+   },
+   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:open",
+   "scrollH": 940,
+   "H": 900,
+   "overflowX": false
+  },
+  []
+ ]
+]

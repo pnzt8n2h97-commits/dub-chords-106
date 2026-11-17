@@ -1,0 +1,30 @@
+[
+ [
+  "2560x1440__C-effects-rack",
+  {
+   "S0": 1.1,
+   "S": 1.11,
+   "cssW": 2291,
+   "contentBottom": 1430,
+   "H": 1440,
+   "emptyBelow": 10,
+   "lastRowFill": 0.98,
+   "balanced": true,
+   "keyboardOpen": false
+  }
+ ],
+ [
+  "3840x2160-4k__C-effects-rack",
+  {
+   "S0": 1.6,
+   "S": 1.6,
+   "cssW": 2389,
+   "contentBottom": 2160,
+   "H": 2160,
+   "emptyBelow": 0,
+   "lastRowFill": 0.94,
+   "balanced": true,
+   "keyboardOpen": true
+  }
+ ]
+]
