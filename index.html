@@ -1755,6 +1755,7 @@ function junoFit(){
   document.querySelectorAll('#junoRow .jpanel').forEach(p=>{ p.style.zoom=''; p.style.width=full?'max-content':''; if(!p.offsetWidth)return;   // full view: measure the content, not the stretched box
     const zw=(p.parentNode.clientWidth)/Math.max(1,p.scrollWidth);
     if(!full){ const z=Math.min(1,zw); if(z<.999)p.style.zoom=z.toFixed(3); return; }
+    if(document.documentElement.classList.contains('sf1')){ const o=[p.style.getPropertyValue('flex-wrap'),p.style.getPropertyValue('width'),p.style.getPropertyValue('min-width')]; p.style.setProperty('flex-wrap','nowrap','important'); p.style.setProperty('width','max-content','important'); p.style.setProperty('min-width','0','important'); const nat=Math.max(600,p.scrollWidth); ['flex-wrap','width','min-width'].forEach((k,i)=>o[i]?p.style.setProperty(k,o[i]):p.style.removeProperty(k)); p.style.zoom=Math.max(.5,Math.min(1.8,.985*p.parentNode.clientWidth/nat)).toFixed(3); return; }      // MacBook layout (Juno + DeepMind view): the panel's own width (its sections side by side) is stretched to fill the page width; the page and the effects rack stay exactly as in the normal view      // MacBook layout: the panel fills the width whatever the page height
     // Full view: the panel grows (up to 1.8x) to fill the width, as long as the page still fits the screen height
     let lo=Math.min(1,zw), hi=Math.max(lo,Math.min(1.8,zw)); const set=z=>{ p.style.zoom=Math.abs(z-1)>.001?z.toFixed(3):''; fit(); }, fits=z=>{ set(z); return document.documentElement.scrollHeight<=innerHeight+1; };
     if(fits(hi))return; for(let i=0;i<7;i++){ const m=(lo+hi)/2; if(fits(m))lo=m; else hi=m; } set(lo); });
@@ -1784,7 +1785,7 @@ function sfFit(){
   const bottom=()=>synthEl.getBoundingClientRect().bottom+scrollY+14;
   de.style.setProperty('--kbH','150px');
   let lo=.5, hi=2; let S;
-  if(JV){ apply(1); const jp=[...document.querySelectorAll('#junoRow .jpanel')].find(q=>q.offsetParent); let pw=1600; if(jp){ const o=[jp.style.getPropertyValue('flex-wrap'),jp.style.getPropertyValue('width'),jp.style.getPropertyValue('min-width')]; jp.style.setProperty('flex-wrap','nowrap','important'); jp.style.setProperty('width','max-content','important'); jp.style.setProperty('min-width','0','important'); pw=Math.max(900,jp.scrollWidth); ['flex-wrap','width','min-width'].forEach((k,i)=>o[i]?jp.style.setProperty(k,o[i]):jp.style.removeProperty(k)); } S=Math.max(.5,Math.min(1.6,(VW-16)/(pw+150))); apply(S); }      // Juno / DeepMind view: the page is as wide as the (shorter) panel, so its faders fill the window
+  if(JV){ S=Math.max(.5,Math.min(2,(VW-16)/2265)); apply(S); }      // Juno / DeepMind view: the page keeps EXACTLY the normal (one-row synth) layout and effects rack; only the Juno panel itself is stretched to the width (junoFit)      // Juno / DeepMind view: the page is as wide as the (shorter) panel, so its faders fill the window
   else { apply(hi);
   if(oneRow())S=hi; else { apply(lo); if(!oneRow()){ restore(); de.style.removeProperty('--kbH'); return false; } for(let i=0;i<12;i++){ const m=(lo+hi)/2; apply(m); if(oneRow())lo=m; else hi=m; } S=lo; } }
   if(S<(isTablet()?.65:.55)){ restore(); de.style.removeProperty('--kbH'); return false; }
