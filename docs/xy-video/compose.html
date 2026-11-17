@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><title>XY tilt, real app</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0b0d11;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:#e8e8e8}
+body{background:radial-gradient(ellipse at 50% 62%,#1f2a36 0%,#0b0d11 72%)}
+#cap{position:absolute;left:0;right:0;top:90px;text-align:center}
+#cap h1{font:800 54px/1 sans-serif;letter-spacing:.14em;color:#f2b632}
+#cap p{font:600 30px/1.4 sans-serif;color:#aab0b8;margin-top:20px}
+#cap small{display:block;font:700 24px sans-serif;letter-spacing:.12em;color:#8fd0ff;margin-top:14px}
+#floor{position:absolute;left:190px;top:1760px;width:700px;height:110px;border-radius:50%;background:radial-gradient(ellipse,#f2b53340,transparent 70%)}
+#scene{position:absolute;inset:0;perspective:2200px;perspective-origin:50% 48%}
+#world{position:absolute;left:540px;top:1030px;transform-style:preserve-3d}
+#phone{position:absolute;left:-300px;top:-634px;width:600px;height:1268px;transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:84px}
+#front{background:#000;border:14px solid #3b3f46;box-shadow:0 0 0 3px #1b1d21;transform:translateZ(11px);overflow:hidden}
+#back{background:linear-gradient(135deg,#2c3037,#14161a);transform:translateZ(-11px) rotateY(180deg)}
+.edge{position:absolute;background:linear-gradient(#5b606a,#2a2d33)}
+#eL{left:-11px;top:84px;width:22px;height:1100px;transform:rotateY(-90deg)}
+#eR{right:-11px;top:84px;width:22px;height:1100px;transform:rotateY(90deg)}
+#eT{top:-11px;left:84px;width:432px;height:22px;transform:rotateX(90deg)}
+#eB{bottom:-11px;left:84px;width:432px;height:22px;transform:rotateX(-90deg)}
+#scr{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;border-radius:70px}
+#island{position:absolute;left:50%;top:18px;width:170px;height:48px;margin-left:-85px;border-radius:26px;background:#000;z-index:3}
+#glare{position:absolute;inset:0;border-radius:70px;z-index:2;background:linear-gradient(115deg,#ffffff00 40%,#ffffff12 50%,#ffffff00 60%);pointer-events:none}
+</style></head><body>
+<div id="cap"><h1>XY PAD · TILT</h1><p>The real Dub Chords 106 screen: tilt the phone, the sound follows</p><small>DEMO · TAPE DUB 13 · TAPE DELAY</small></div>
+<div id="floor"></div>
+<div id="scene"><div id="world"><div id="phone">
+ <div class="face" id="back"></div><div class="edge" id="eL"></div><div class="edge" id="eR"></div><div class="edge" id="eT"></div><div class="edge" id="eB"></div>
+ <div class="face" id="front"><div id="island"></div><img id="scr"><div id="glare"></div></div>
+</div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=x=>x*x*(3-2*x);
+function tilt(t){const k=sm(clamp((t-1.2)/1.8,0,1));let r=Math.sin(t*1.9)*.65+Math.sin(t*3.7+1)*.28,p=Math.sin(t*1.3+.6)*.6+Math.sin(t*2.9)*.25;
+ if(t>9){const q=sm(clamp((t-9)/1.5,0,1));p*=1-q;r*=1-q;} if(t>11){const q=sm(clamp((t-11)/1.2,0,1));r=Math.sin(t*7)*.9*q;p=0;}
+ return [clamp(r*k,-1,1),clamp(p*k,-1,1)];}
+window.setT=async function(t,src){
+  const [r,p]=tilt(t),spin=Math.sin(t*.45)*14;
+  $('phone').style.transform='rotateX('+(-p*22-5)+'deg) rotateY('+(r*24+spin)+'deg) rotateZ('+(-r*4+Math.sin(t*2.3)*1.5)+'deg) translateY('+(Math.sin(t*1.7)*10)+'px)';
+  const im=$('scr');im.src=src;try{await im.decode();}catch(e){}
+};
+</script></body></html>
