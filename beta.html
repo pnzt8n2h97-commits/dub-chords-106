@@ -257,6 +257,8 @@ const PLATFORMS=[
   builds:[['linux-x64','VST3 + app','x86_64'],['linux-arm64','VST3 + app','arm64 · Raspberry Pi 4 / 5 on a 64-bit OS'],['linux-armhf','VST3 + app','armhf · Raspberry Pi on a 32-bit OS']]},
  {id:'android',name:'Android',logo:'android',tag:'PHONE · TV · 32 + 64-BIT',col:'#f2b632',note:'Untested on real hardware. Tell us what breaks.',
   builds:[['android-phone','Phone','APK · runs on 32-bit and 64-bit phones'],['android-tv','Android TV / Fire TV','Lite APK']]}];
+// date each build file was last replaced (update when a build on the page is refreshed)
+const UPD={'mac-au':'17 Nov 2026','mac-vst3':'17 Nov 2026','mac-app':'17 Nov 2026','win-vst3':'17 Nov 2026','linux-x64':'17 Nov 2026','linux-arm64':'17 Nov 2026','android-phone':'17 Nov 2026','android-tv':'17 Nov 2026'};
 const ua=navigator.userAgent||'';
 const OS=/Android/i.test(ua)?'android':/Windows/i.test(ua)?'win':/Linux/i.test(ua)?'linux':/Mac|iPhone|iPad/i.test(ua)?'mac':'';
 const $=id=>document.getElementById(id);
@@ -269,7 +271,7 @@ function renderCards(){
    if(LINKS&&LINKS[k])act='<a class="dl" href="'+esc(LINKS[k])+'" download data-build="'+k+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#15161a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>Download</a>';
    else if(LINKS)act='<span class="soon">Coming soon</span>';
    else act='<a class="lock" href="#get" data-build="'+k+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Unlock</a>';
-   return '<div class="b"><div><strong>'+esc(n)+'</strong><small>'+esc(s)+'</small></div>'+act+'</div>'}).join('');
+   return '<div class="b"><div><strong>'+esc(n)+'</strong><small>'+esc(s)+(UPD[k]?' · updated '+UPD[k]:'')+'</small></div>'+act+'</div>'}).join('');
   const rec=p.id===OS;
   return '<article class="card'+(rec?' rec':'')+'">'+(rec?'<div class="recb">RECOMMENDED FOR YOU</div>':'')+
    '<div class="h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[p.logo]+'"/></svg><div><h3>'+p.name+'</h3><div class="tag" style="color:'+p.col+'">'+p.tag+'</div></div></div>'+
