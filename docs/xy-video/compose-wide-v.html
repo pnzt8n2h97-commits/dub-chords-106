@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Wide screen demo, vertical</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#15161a;font-family:"Helvetica Neue",Arial,sans-serif;color:#e9e9e4}
+body{background:radial-gradient(ellipse at 50% 50%,#2c2f35 0%,#15161a 74%)}
+#cap{position:absolute;left:0;right:0;top:70px;text-align:center}
+#cap h1{font:italic 800 62px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.09em;display:inline-block}
+#cap h1 i{display:block;height:12px;border-radius:2px;margin-top:12px;background:linear-gradient(90deg,#f2b632 0 25%,#e8672a 25% 50%,#d6372f 50% 75%,#2f7fc1 75%)}
+#cap p{font:600 28px/1.4 "Helvetica Neue",Arial,sans-serif;color:#9aa0a8;margin-top:20px}
+#cap small{display:block;font:700 24px "Helvetica Neue",Arial,sans-serif;letter-spacing:.14em;color:#e8672a;margin-top:12px;min-height:30px}
+#stage{position:absolute;left:0;top:300px;width:1080px;height:1250px;perspective:2400px;perspective-origin:50% 50%}
+#cam{position:absolute;left:30px;top:30px;width:1020px;height:1190px;overflow:hidden;border-radius:30px;border:4px solid #4a4f58;background:#101114;box-shadow:0 0 70px #e8672a33,0 0 0 3px #23262b}
+#scr{position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;outline:10px solid #4a4f58;border-radius:6px}
+#glare{position:absolute;inset:0;z-index:2;background:linear-gradient(115deg,#ffffff00 40%,#ffffff10 50%,#ffffff00 60%);pointer-events:none}
+.card{position:absolute;top:1560px;width:470px;font:600 22px/1.3 "Helvetica Neue",Arial,sans-serif;color:#9aa0a8}
+.card b{display:block;color:#e8672a;letter-spacing:.14em;font-size:19px;margin-bottom:4px}
+.card .v{font:800 46px/1 "Helvetica Neue",Arial,sans-serif;color:#e9e9e4}
+.meter{height:14px;border-radius:7px;background:#23262b;border:1px solid #4a4f58;overflow:hidden;margin:8px 0 0}.meter u{display:block;height:100%;background:linear-gradient(90deg,#f2b632,#e8672a)}
+#bars{position:absolute;left:60px;right:60px;top:1760px;height:100px;display:flex;gap:5px;align-items:flex-end}
+#bars b{flex:1;border-radius:3px;background:linear-gradient(#f2b632,#e8672a 60%,#d6372f)}
+</style></head><body>
+<div id="cap"><h1>DUB CHORDS 106<i></i></h1><p id="dname">The real app on a big screen</p><small id="scene">PLAYING</small></div>
+<div id="stage"><div id="cam"><img id="scr"><div id="glare"></div></div></div>
+<div class="card" style="left:40px"><b>FILTER CUTOFF</b><div class="v" id="fv">0</div><div class="meter"><u id="fm"></u></div></div>
+<div class="card" style="right:40px;text-align:right"><b>DELAY SEND</b><div class="v" id="dv">0</div><div class="meter"><u id="dm"></u></div></div>
+<div id="bars"></div>
+<script>
+const $=id=>document.getElementById(id);
+const Q=new URLSearchParams(location.search),BPM=+(Q.get('bpm')||124);
+$('dname').textContent='The whole app on one big screen · '+(Q.get('d')||'Tape Dub 13')+' demo';
+const bars=$('bars');for(let i=0;i<36;i++)bars.appendChild(document.createElement('b'));
+const SC=[[0,'PLAYING · THE WHOLE APP ON ONE SCREEN'],[2.4,'SYNTH · OSCILLATORS · FILTER · ENVELOPES'],[6.4,'ECHO STYLE · DUB TECHNO'],[8.5,'REVERB STYLE · BIG HALL'],[11.6,'EFFECTS · CHORUS · FLANGER · SIDECHAIN'],[15.6,'SEQUENCER · SOUND · PATCHES'],[19.4,'THE WHOLE APP ON ONE SCREEN'],[21,'XY PAD · DRAG TO SWEEP FILTER + ECHO']];
+// camera: [time, focus x, focus y (fractions of the screen), zoom]
+const CAM=[[0,.5,.5,1],[2.2,.5,.5,1],[3.6,.27,.5,2.1],[6.0,.27,.5,2.1],[7.2,.74,.5,2.1],[14.6,.74,.5,2.1],[15.8,.5,.5,1.5],[18.2,.5,.5,1.5],[19.6,.5,.5,1],[21,.5,.5,1],[22.4,.8,.45,2.5],[40,.8,.45,2.5]];
+const sm=x=>x*x*(3-2*x),L=(a,b,q)=>a+(b-a)*q;
+function cam(t){let i=0;while(i<CAM.length-2&&t>=CAM[i+1][0])i++;const a=CAM[i],b=CAM[i+1],q=sm(Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0]))));return [L(a[1],b[1],q),L(a[2],b[2],q),L(a[3],b[3],q)];}
+window.setT=async function(t,src,v){
+  $('scene').textContent=SC.filter(s=>t>=s[0]).pop()[1];
+  const [fx,fy,s]=cam(t);
+  $('scr').style.transform='translate('+(510-fx*960*s)+'px,'+(595-fy*540*s)+'px) scale('+s+')';
+  const w=1/Math.sqrt(s);
+  $('cam').style.transform='rotateX('+(-2+Math.sin(t*.9+1)*3.5)+'deg) rotateY('+(Math.sin(t*.7)*7+Math.sin(t*1.9)*2)+'deg) rotateZ('+Math.sin(t*1.3)*.8+'deg) translateY('+Math.sin(t*1.5)*5+'px)';
+  if(v){const fr=Math.log(v.fc/40)/Math.log(400),dm=v.dMix,bt=(t*BPM/60)%1,pu=Math.exp(-bt*5);
+   $('fv').textContent=v.fc>=1000?(v.fc/1000).toFixed(1)+' kHz':Math.round(v.fc)+' Hz';$('fm').style.width=(Math.max(0,Math.min(1,fr))*100)+'%';
+   $('dv').textContent=Math.round(dm*100)+'%';$('dm').style.width=(dm*100)+'%';
+   [...bars.children].forEach((b,i)=>{const e=Math.exp(-Math.abs(i/35-fr)*3.2);b.style.height=(10+e*(45+40*pu)+6*Math.sin(t*9+i))+'%';});}
+  const im=$('scr');im.src=src;try{await im.decode();}catch(e){}
+};
+</script></body></html>

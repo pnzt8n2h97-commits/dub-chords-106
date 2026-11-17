@@ -32,7 +32,7 @@ body{background:radial-gradient(ellipse at 50% 62%,#2c2f35 0%,#15161a 72%)}
 #bars b{flex:1;border-radius:3px;background:linear-gradient(#f2b632,#e8672a 60%,#d6372f)}
 .ax{position:absolute;font:800 26px "Helvetica Neue",Arial,sans-serif;letter-spacing:.14em;color:#f2b632;text-shadow:0 0 18px #f2b632aa;white-space:nowrap}
 </style></head><body>
-<div id="cap"><h1>DUB CHORDS 106<i></i></h1><p>The real app, one screen · Tape Dub 13 demo</p><small id="scene">PLAYING</small></div>
+<div id="cap"><h1>DUB CHORDS 106<i></i></h1><p id="dname">The real app, one screen</p><small id="scene">PLAYING</small></div>
 <div id="floor"></div>
 <div class="card" style="left:30px"><b>FILTER CUTOFF</b><div class="v" id="fv">0</div><div class="meter"><u id="fm"></u></div>tilt the top away<br>= brighter</div>
 <div class="card" style="right:30px;text-align:right"><b>DELAY SEND</b><div class="v" id="dv">0</div><div class="meter"><u id="dm"></u></div>tilt right<br>= more echo</div>
@@ -44,17 +44,19 @@ body{background:radial-gradient(ellipse at 50% 62%,#2c2f35 0%,#15161a 72%)}
 </div></div></div>
 <script>
 const $=id=>document.getElementById(id);
+const Q=new URLSearchParams(location.search),DEMO=Q.get('d')||'Tape Dub 13',L0=Q.get('l0')||'PLAYING · CHORD STABS',BPM=+(Q.get('bpm')||124);
+$('dname').textContent='The real app, one screen · '+DEMO+' demo';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=x=>x*x*(3-2*x);
 function tilt(t){const k=sm(clamp((t-1.2)/1.8,0,1));let r=Math.sin(t*1.9)*.65+Math.sin(t*3.7+1)*.28,p=Math.sin(t*1.3+.6)*.6+Math.sin(t*2.9)*.25;
  if(t>9){const q=sm(clamp((t-9)/1.5,0,1));p*=1-q;r*=1-q;} if(t>11){const q=sm(clamp((t-11)/1.2,0,1));r=Math.sin(t*7)*.9*q;p=0;}
  return [clamp(r*k,-1,1),clamp(p*k,-1,1)];}
 const bars=$('bars');for(let i=0;i<26;i++)bars.appendChild(document.createElement('b'));
 window.setT=async function(t,src,v){
-  if(v){const fx=Math.log(v.fc/40)/Math.log(400),dm=v.dMix,bt=(t*114/60)%1,pu=Math.exp(-bt*5);   // the app's own cutoff range 40 Hz..16 kHz
+  if(v){const fx=Math.log(v.fc/40)/Math.log(400),dm=v.dMix,bt=(t*BPM/60)%1,pu=Math.exp(-bt*5);   // the app's own cutoff range 40 Hz..16 kHz
    $('fv').textContent=v.fc>=1000?(v.fc/1000).toFixed(1)+' kHz':Math.round(v.fc)+' Hz';$('fm').style.width=(fx*100)+'%';
    $('dv').textContent=Math.round(dm*100)+'%';$('dm').style.width=(dm*100)+'%';
    [...bars.children].forEach((b,i)=>{const e=Math.exp(-Math.abs(i/25-fx)*3.2);b.style.height=(10+e*(50+40*pu)+6*Math.sin(t*9+i))+'%';});}
-  const SC=[[0,'PLAYING · CHORD STABS'],[3.5,'SEQUENCER · STEPS · SLOTS A-D'],[9,'SOUND · SCALE · KEY · CHORDS · PATCHES'],[16,'ECHO STYLE · DUB TECHNO'],[19.4,'REVERB STYLE · BIG HALL'],[22,'XY PAD · TILT THE PHONE']];
+  const SC=[[0,L0],[3.5,'SEQUENCER · STEPS · SLOTS A-D'],[9,'SOUND · SCALE · KEY · CHORDS · PATCHES'],[16,'ECHO STYLE · DUB TECHNO'],[19.4,'REVERB STYLE · BIG HALL'],[22,'XY PAD · TILT THE PHONE']];
   $('scene').textContent=SC.filter(s=>t>=s[0]).pop()[1];
   const XT=22,k0=t>=XT?1:0,[r,p]=t>=XT?tilt(t-XT):[Math.sin(t*.8)*.22,Math.sin(t*.55+1)*.18],spin=Math.sin(t*.45)*(t>=XT?14:9);
   document.querySelectorAll('.ax').forEach(a=>a.style.opacity=k0);

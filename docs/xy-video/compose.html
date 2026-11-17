@@ -50,7 +50,7 @@ function tilt(t){const k=sm(clamp((t-1.2)/1.8,0,1));let r=Math.sin(t*1.9)*.65+Ma
  return [clamp(r*k,-1,1),clamp(p*k,-1,1)];}
 const bars=$('bars');for(let i=0;i<26;i++)bars.appendChild(document.createElement('b'));
 window.setT=async function(t,src,v){
-  if(v){const fx=Math.log(v.fc/40)/Math.log(400),dm=v.dMix,bt=(t*114/60)%1,pu=Math.exp(-bt*5);   // the app's own cutoff range 40 Hz..16 kHz
+  if(v){const fx=Math.log(v.fc/40)/Math.log(400),dm=v.dMix,bt=(t*124/60)%1,pu=Math.exp(-bt*5);   // the app's own cutoff range 40 Hz..16 kHz
    $('fv').textContent=v.fc>=1000?(v.fc/1000).toFixed(1)+' kHz':Math.round(v.fc)+' Hz';$('fm').style.width=(fx*100)+'%';
    $('dv').textContent=Math.round(dm*100)+'%';$('dm').style.width=(dm*100)+'%';
    [...bars.children].forEach((b,i)=>{const e=Math.exp(-Math.abs(i/25-fx)*3.2);b.style.height=(10+e*(50+40*pu)+6*Math.sin(t*9+i))+'%';});}

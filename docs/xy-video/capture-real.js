@@ -3,7 +3,7 @@
 // node capture-real.js <outdir> <path/to/index.html>
 const {chromium,devices}=require('playwright');const fs=require('fs');
 const out=process.argv[2],html=process.argv[3];fs.mkdirSync(out+'/s',{recursive:true});
-const DUR=14,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=x=>x*x*(3-2*x);
+const DUR=+(process.env.DUR||14),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=x=>x*x*(3-2*x);
 function tilt(t){const k=sm(clamp((t-1.2)/1.8,0,1));let r=Math.sin(t*1.9)*.65+Math.sin(t*3.7+1)*.28,p=Math.sin(t*1.3+.6)*.6+Math.sin(t*2.9)*.25;
  if(t>9){const q=sm(clamp((t-9)/1.5,0,1));p*=1-q;r*=1-q;} if(t>11){const q=sm(clamp((t-11)/1.2,0,1));r=Math.sin(t*7)*.9*q;p=0;}
  return [clamp(r*k,-1,1),clamp(p*k,-1,1)];}

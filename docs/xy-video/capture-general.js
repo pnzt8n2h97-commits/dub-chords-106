@@ -15,10 +15,10 @@ function tilt(u){const t=u;const k=sm(clamp((t-1)/1.6,0,1));let r=Math.sin(t*1.9
  p.on('pageerror',e=>console.log('ERR',e.message));
  await p.goto('file://'+html);await p.waitForTimeout(1500);
  await p.mouse.click(196,300);await p.waitForTimeout(900);
- await p.evaluate(()=>{const s=document.getElementById('start');if(s)s.remove();window.DeviceOrientationEvent.requestPermission=async()=>'granted';demoLoad('Tape Dub 13',true);
+ await p.evaluate(DEMO=>{const s=document.getElementById('start');if(s)s.remove();window.DeviceOrientationEvent.requestPermission=async()=>'granted';demoLoad(DEMO,true);
    window.__fire=(beta,gamma)=>{const e=new Event('deviceorientation');Object.assign(e,{beta,gamma,alpha:0});dispatchEvent(e);};
    window.__scroll=(to,ms)=>{const a=scrollY,t0=performance.now();const f=n=>{const q=Math.min(1,(n-t0)/ms),e=q*q*(3-2*q);scrollTo(0,a+(to-a)*e);if(q<1)requestAnimationFrame(f);};requestAnimationFrame(f);};
-   window.__fold=(d)=>{const b=document.querySelector('.fbar[data-d='+d+']');if(b)b.click();};});
+   window.__fold=(d)=>{const b=document.querySelector('.fbar[data-d='+d+']');if(b)b.click();};},process.env.DEMO_NAME||'Tape Dub 13');
  await p.waitForTimeout(500);
  await p.evaluate(()=>document.getElementById('seqPlay').click());await p.waitForTimeout(400);
  await p.evaluate(()=>{window.__rec=new MediaRecorder(window.__tap.stream,{mimeType:'audio/webm'});window.__chunks=[];window.__rec.ondataavailable=e=>window.__chunks.push(e.data);window.__rec.start();});

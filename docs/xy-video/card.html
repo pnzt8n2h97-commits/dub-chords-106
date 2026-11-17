@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Dub Chords 106 card</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#15161a;font-family:"Helvetica Neue",Arial,sans-serif;color:#e9e9e4}
+body{background:radial-gradient(ellipse at 50% 45%,#2c2f35 0%,#15161a 70%)}
+#c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2.6vmin;padding:0 4vmin}
+.it{opacity:0;transform:translateY(2.4vmin)}
+#ico{width:19vmin;height:19vmin;border-radius:22%;box-shadow:0 0 6vmin #e8672a55,0 0 0 .5vmin #4a4f58}
+h1{font:italic 800 9.2vmin/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.09em;display:inline-block}
+h1 i{display:block;height:1.5vmin;border-radius:.3vmin;margin-top:1.6vmin;background:linear-gradient(90deg,#f2b632 0 25%,#e8672a 25% 50%,#d6372f 50% 75%,#2f7fc1 75%)}
+.sub{font:700 2.3vmin/1 sans-serif;letter-spacing:.42em;color:#9aa0a8}
+.tag{font:600 3.4vmin/1.35 sans-serif;color:#e9e9e4;max-width:86vmin}
+.demo{font:800 3vmin/1 sans-serif;letter-spacing:.16em;color:#e8672a}
+.chips{display:flex;flex-wrap:wrap;gap:1.8vmin;justify-content:center;max-width:94vmin}
+.chip{font:800 3.1vmin/1 sans-serif;letter-spacing:.1em;padding:2vmin 3vmin;border-radius:1.2vmin;background:#23262b;border:.35vmin solid #4a4f58;color:#e9e9e4}
+.chip:before{content:"";display:inline-block;width:1.6vmin;height:1.6vmin;border-radius:50%;margin-right:1.5vmin;background:#e8672a;box-shadow:0 0 1.6vmin #e8672a}
+.addr{font:800 6.2vmin/1 sans-serif;letter-spacing:.04em;color:#f2b632;text-shadow:0 0 3vmin #f2b63266}
+.ig{font:700 3vmin/1 sans-serif;letter-spacing:.1em;color:#9aa0a8}
+.small{font:600 2.5vmin/1.5 sans-serif;color:#9aa0a8;max-width:90vmin}
+</style></head><body><div id="c">
+<img class="it" id="ico" src="../../icons/icon-512.png">
+<div class="it" id="logo"><h1>DUB CHORDS 106<i></i></h1></div>
+<div class="it sub" id="sub">DUAL-CHORUS POLY SYNTHESIZER</div>
+<div class="it tag" id="tag"></div>
+<div class="it demo" id="demo"></div>
+<div class="it chips" id="chips"><span class="chip">iOS</span><span class="chip">ANDROID</span><span class="chip">WINDOWS</span><span class="chip">macOS</span><span class="chip">LINUX</span></div>
+<div class="it addr" id="addr">dubchords106.com</div>
+<div class="it ig" id="ig">@dubchords106</div>
+<div class="it small" id="small"></div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search),MODE=Q.get('m')||'intro',DEMO=Q.get('d')||'';
+const $=id=>document.getElementById(id);
+if(MODE==='intro'){$('tag').textContent='A chord synth and sequencer that runs on every screen';$('demo').textContent=DEMO?'DEMO · '+DEMO.toUpperCase():'';
+  $('small').style.display='none';}
+else{$('tag').textContent='Free · runs in your browser · nothing to install';$('demo').textContent='OPEN IT. HIT PLAY.';
+  $('small').textContent='Also: Mac app · Linux app · Windows VST3 plugin';$('ig').style.display='';}
+const ORDER=MODE==='intro'?['ico','logo','sub','tag','demo','chips','addr']:['ico','logo','sub','tag','chips','addr','ig','small','demo'];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=x=>x*x*(3-2*x);
+window.setT=function(t,len){
+  document.querySelectorAll('.it').forEach(e=>{e.style.opacity=0;});
+  ORDER.forEach((id,i)=>{const e=$(id);if(e.style.display==='none')return;const q=sm(clamp((t-(.1+i*.28))/.5,0,1));e.style.opacity=q;e.style.transform='translateY('+(1-q)*2.4+'vmin)';});
+  const k=len?clamp((len-t)/.4,0,1):1; $('c').style.opacity=MODE==='outro'?k:1;
+};
+setT(9,0);
+</script></body></html>
