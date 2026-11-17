@@ -1,0 +1,33 @@
+// MOCK-UPS ONLY (17 Nov 2026): synth-first + PATTERN GRID FOLDED to a thin step strip + the scale chosen continuously so the page exactly fills the screen height
+// (no empty space) while the synth fills the full width. Real app + injected CSS / calls; index.html is NOT changed.
+// node tests/mocks-fit-width-17nov.js "$PWD/index.html" docs/mocks-17nov/fit-width
+const {chromium}=require('playwright'); const f='file://'+process.argv[2], out=process.argv[3];
+const V=(n,w,h,d,extra)=>[n,{viewport:{width:w,height:h},deviceScaleFactor:d,...(extra||{})}];
+const SIZES=[V('1280x800-laptop13',1280,800,2),V('1366x768-laptop',1366,768,2),V('1440x900',1440,900,2),V('1512x982-mbp14',1512,982,2),V('1728x1117-mbp16',1728,1117,2),V('1920x1080',1920,1080,2),V('2560x1440',2560,1440,1),V('2560x1080-ultrawide',2560,1080,1),V('3440x1440-ultrawide',3440,1440,1),V('3840x2160-4k',3840,2160,1),V('5120x1440-superwide',5120,1440,1),
+ V('ipad-portrait-1024x1366',1024,1366,2,{hasTouch:true,isMobile:true}),V('ipad-landscape-1366x1024',1366,1024,2,{hasTouch:true,isMobile:true})];
+const CSS=`#start{display:none!important}
+.fbar[data-d=synth]{display:none!important} #seqGrid .spitch,#seqGrid em{display:none!important} #seqGrid .spad{height:18px!important} #seqGrid{gap:5px!important} 
+.vs input{width:140px!important;height:44px!important}
+.vs input::-webkit-slider-runnable-track{height:12px!important;border-radius:6px!important;box-shadow:inset 0 2px 4px #000,0 0 0 1px #000,0 1px 0 #ffffff22!important}
+.vs input::-webkit-slider-thumb{width:26px!important;height:46px!important;margin-top:-17px!important;border-radius:5px!important;box-shadow:0 3px 6px #000b,inset 0 0 0 1px #ffffff40!important}`;
+const RUN=()=>{ const mk=(t,sum)=>{ const b=document.createElement('button'); b.type='button'; b.className='fbar'; b.innerHTML='<span class="ftri">▸</span><b>'+t+'</b><span class="fsum">'+sum+'</span><i class="fled"></i>'; return b; };
+  fold.D.filter(d=>!d.phoneOnly).forEach(d=>foldSet(d,d.id==='synth')); foldRefit(); scrollTo(0,0);
+  const VW=viewW(), H=innerHeight, de=document.documentElement;
+  const S0=parseFloat((synthEl.style.transform.match(/scale\(([\d.]+)\)/)||[0,1])[1])||1;
+  const apply=S=>{ const w=Math.floor((VW-16)/S)+'px'; synthEl.style.width=w; synthEl.style.minWidth=w; synthEl.style.transform='scale('+S+')'; fitbox.style.width=(synthEl.offsetWidth*S)+'px'; fitbox.style.height=(synthEl.offsetHeight*S)+'px'; return de.scrollHeight; };
+  const bottom=()=>synthEl.getBoundingClientRect().bottom+scrollY+14, fill=()=>{ const ks=[...document.getElementById('rowA').children].filter(e=>e.offsetParent), top=Math.max(...ks.map(e=>e.offsetTop)); const last=ks.filter(e=>Math.abs(e.offsetTop-top)<4), first=ks.filter(e=>e.offsetTop===Math.min(...ks.map(e=>e.offsetTop))); const w=e=>e.offsetWidth; const rowW=ks.length&&document.getElementById('rowA').clientWidth; return last.reduce((a,e)=>a+w(e),0)/rowW; };
+  const hi=Math.min(3,(VW-16)/800); let S=S0, found=null, best=null; apply(S0);
+  if(bottom()<=H+1){ for(let m=hi;m>=S0-1e-6;m-=.01){ apply(m); const bt=bottom(); if(bt<=H+1){ if(!best)best=m; if(fill()>=.8){ found=m; break; } } } S=found||best||S0; apply(S); }
+  // leftover height: the keyboard opens and stretches to fill it (the app already stretches the keyboard like this); too little room -> it stays folded behind its KEYS bar
+  let kbOpen=false; const left0=H-bottom();
+  if(found&&left0/S>=100){ document.getElementById('kbhide').remove(); foldSet(fold.D.find(d=>d.id==='keys'),true); document.querySelector('.fbar[data-d=keys]').style.display='none'; let kh=200; for(let i=0;i<4;i++){ de.style.setProperty('--kbH',kh+'px'); apply(S); kh+= (H-bottom())/S; } kbOpen=true; }
+  const fl=+fill().toFixed(2), bt=Math.round(bottom());
+  return {S0:+S0.toFixed(2),S:+S.toFixed(2),cssW:Math.floor((VW-16)/S),contentBottom:bt,H,emptyBelow:H-bt,lastRowFill:fl,balanced:!!found,keyboardOpen:kbOpen}; };
+(async()=>{ const b=await chromium.launch(); const rep=[];
+for(const [name,o] of SIZES){ const c=await b.newContext(o); await c.addInitScript(()=>{ try{localStorage.setItem('dubChords106.wide','0');}catch(e){} }); const p=await c.newPage();
+  await p.goto(f+'?phone=0'); await p.waitForTimeout(900); await p.mouse.click(4,4); await p.waitForTimeout(900);
+  await p.addStyleTag({content:CSS}); await p.evaluate(()=>{ const st=document.createElement('style'); st.id='kbhide'; st.textContent='.kbrow{display:none!important}'; document.head.appendChild(st); }); await p.evaluate(()=>{ try{demoLoad('Tape Dub 13',true);}catch(e){} }); await p.waitForTimeout(1500);
+  const r=await p.evaluate(`(${RUN})()`); await p.waitForTimeout(600);
+  await p.screenshot({path:`${out}/${name}.png`}); if(r.contentBottom>r.H+4)await p.screenshot({path:`${out}/${name}__fullpage.png`,fullPage:true});
+  console.log(name,JSON.stringify(r)); rep.push([name,r]); await c.close(); }
+require('fs').writeFileSync(out+'/report.json',JSON.stringify(rep,null,1)); await b.close(); })();

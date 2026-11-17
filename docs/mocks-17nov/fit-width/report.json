@@ -1,0 +1,184 @@
+[
+ [
+  "1280x800-laptop13",
+  {
+   "S0": 0.99,
+   "S": 0.99,
+   "cssW": 1280,
+   "contentBottom": 1184,
+   "H": 800,
+   "emptyBelow": -384,
+   "lastRowFill": 0.91,
+   "balanced": false,
+   "keyboardOpen": false
+  }
+ ],
+ [
+  "1366x768-laptop",
+  {
+   "S0": 1.05,
+   "S": 1.05,
+   "cssW": 1279,
+   "contentBottom": 1262,
+   "H": 768,
+   "emptyBelow": -494,
+   "lastRowFill": 0.91,
+   "balanced": false,
+   "keyboardOpen": false
+  }
+ ],
+ [
+  "1440x900",
+  {
+   "S0": 1.11,
+   "S": 1.11,
+   "cssW": 1280,
+   "contentBottom": 1330,
+   "H": 900,
+   "emptyBelow": -430,
+   "lastRowFill": 0.91,
+   "balanced": false,
+   "keyboardOpen": false
+  }
+ ],
+ [
+  "1512x982-mbp14",
+  {
+   "S0": 1.17,
+   "S": 1.17,
+   "cssW": 1280,
+   "contentBottom": 1395,
+   "H": 982,
+   "emptyBelow": -413,
+   "lastRowFill": 0.91,
+   "balanced": false,
+   "keyboardOpen": false
+  }
+ ],
+ [
+  "1728x1117-mbp16",
+  {
+   "S0": 1.25,
+   "S": 1.25,
+   "cssW": 1369,
+   "contentBottom": 1490,
+   "H": 1117,
+   "emptyBelow": -373,
+   "lastRowFill": 0.76,
+   "balanced": false,
+   "keyboardOpen": false
+  }
+ ],
+ [
+  "1920x1080",
+  {
+   "S0": 1.25,
+   "S": 1.25,
+   "cssW": 1523,
+   "contentBottom": 1490,
+   "H": 1080,
+   "emptyBelow": -410,
+   "lastRowFill": 0.68,
+   "balanced": false,
+   "keyboardOpen": false
+  }
+ ],
+ [
+  "2560x1440",
+  {
+   "S0": 1.1,
+   "S": 1.12,
+   "cssW": 2271,
+   "contentBottom": 1440,
+   "H": 1440,
+   "emptyBelow": 0,
+   "lastRowFill": 0.99,
+   "balanced": true,
+   "keyboardOpen": true
+  }
+ ],
+ [
+  "2560x1080-ultrawide",
+  {
+   "S0": 1.1,
+   "S": 1.12,
+   "cssW": 2271,
+   "contentBottom": 1087,
+   "H": 1080,
+   "emptyBelow": -7,
+   "lastRowFill": 0.99,
+   "balanced": true,
+   "keyboardOpen": true
+  }
+ ],
+ [
+  "3440x1440-ultrawide",
+  {
+   "S0": 1.45,
+   "S": 1.51,
+   "cssW": 2267,
+   "contentBottom": 1456,
+   "H": 1440,
+   "emptyBelow": -16,
+   "lastRowFill": 0.99,
+   "balanced": true,
+   "keyboardOpen": true
+  }
+ ],
+ [
+  "3840x2160-4k",
+  {
+   "S0": 1.6,
+   "S": 1.68,
+   "cssW": 2276,
+   "contentBottom": 2160,
+   "H": 2160,
+   "emptyBelow": 0,
+   "lastRowFill": 0.99,
+   "balanced": true,
+   "keyboardOpen": true
+  }
+ ],
+ [
+  "5120x1440-superwide",
+  {
+   "S0": 1.45,
+   "S": 1.71,
+   "cssW": 2984,
+   "contentBottom": 1438,
+   "H": 1440,
+   "emptyBelow": 2,
+   "lastRowFill": 0.74,
+   "balanced": false,
+   "keyboardOpen": false
+  }
+ ],
+ [
+  "ipad-portrait-1024x1366",
+  {
+   "S0": 0.79,
+   "S": 0.83,
+   "cssW": 1214,
+   "contentBottom": 1366,
+   "H": 1366,
+   "emptyBelow": 0,
+   "lastRowFill": 0.97,
+   "balanced": true,
+   "keyboardOpen": true
+  }
+ ],
+ [
+  "ipad-landscape-1366x1024",
+  {
+   "S0": 1.05,
+   "S": 1.05,
+   "cssW": 1279,
+   "contentBottom": 1262,
+   "H": 1024,
+   "emptyBelow": -238,
+   "lastRowFill": 0.91,
+   "balanced": false,
+   "keyboardOpen": false
+  }
+ ]
+]
