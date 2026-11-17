@@ -22,7 +22,7 @@ module.exports = async (req, res) => {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: 'Dub Chords 106 <beta@dubchords106.com>', to: [email], reply_to: 'hello@dubchords106.com', subject: 'Confirm your email: Dub Chords 106 beta', html }),
+      body: JSON.stringify({ from: 'Dub Chords 106 <beta@dubchords106.com>', to: [email], reply_to: 'dubchords@proton.me', subject: 'Confirm your email: Dub Chords 106 beta', html }),
     });
     if (!r.ok) return res.status(502).json({ error: 'Could not send the email. Check the address and try again.' });
   } catch (e) {
