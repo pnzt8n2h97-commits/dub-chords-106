@@ -1,0 +1,2 @@
+# MOCK-UP: plugin window 2400x1000, steps open, effects closed, KEYS CLOSED (17 Nov 2026)
+Result: scale rises to 1.01 (natural one-row width) and the page fits (993 px of 1000 px), so there is no leftover for longer faders (fader length search ended at 144 px vs 140 px). Longer faders would need a taller window. Script `tests/mocks-vst-keysclosed-17nov.js` (`long` = fader-length search). Headless Chromium only; window size is a guess.
