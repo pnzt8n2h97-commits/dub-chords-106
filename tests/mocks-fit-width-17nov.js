@@ -16,13 +16,17 @@ const RUN=()=>{ const mk=(t,sum)=>{ const b=document.createElement('button'); b.
   const S0=parseFloat((synthEl.style.transform.match(/scale\(([\d.]+)\)/)||[0,1])[1])||1;
   const apply=S=>{ const w=Math.floor((VW-16)/S)+'px'; synthEl.style.width=w; synthEl.style.minWidth=w; synthEl.style.transform='scale('+S+')'; fitbox.style.width=(synthEl.offsetWidth*S)+'px'; fitbox.style.height=(synthEl.offsetHeight*S)+'px'; return de.scrollHeight; };
   const bottom=()=>synthEl.getBoundingClientRect().bottom+scrollY+14, fill=()=>{ const ks=[...document.getElementById('rowA').children].filter(e=>e.offsetParent), top=Math.max(...ks.map(e=>e.offsetTop)); const last=ks.filter(e=>Math.abs(e.offsetTop-top)<4), first=ks.filter(e=>e.offsetTop===Math.min(...ks.map(e=>e.offsetTop))); const w=e=>e.offsetWidth; const rowW=ks.length&&document.getElementById('rowA').clientWidth; return last.reduce((a,e)=>a+w(e),0)/rowW; };
-  const hi=Math.min(3,(VW-16)/800); let S=S0, found=null, best=null; apply(S0);
-  if(bottom()<=H+1){ for(let m=hi;m>=S0-1e-6;m-=.01){ apply(m); const bt=bottom(); if(bt<=H+1){ if(!best)best=m; if(fill()>=.8){ found=m; break; } } } S=found||best||S0; apply(S); }
-  // leftover height: the keyboard opens and stretches to fill it (the app already stretches the keyboard like this); too little room -> it stays folded behind its KEYS bar
-  let kbOpen=false; const left0=H-bottom();
-  if(found&&left0/S>=100){ document.getElementById('kbhide').remove(); foldSet(fold.D.find(d=>d.id==='keys'),true); document.querySelector('.fbar[data-d=keys]').style.display='none'; let kh=200; for(let i=0;i<4;i++){ de.style.setProperty('--kbH',kh+'px'); apply(S); kh+= (H-bottom())/S; } kbOpen=true; }
+  const hi=Math.min(3,(VW-16)/800), KMIN=150, KMAX=240; let S=S0, found=null, best=null, kbOpen=false; apply(S0);
+  const kbShow=()=>{ const st=document.getElementById('kbhide'); if(st)st.remove(); foldSet(fold.D.find(d=>d.id==='keys'),true); document.querySelector('.fbar[data-d=keys]').style.display='none'; };
+  const kbSet=h=>de.style.setProperty('--kbH',h+'px');
+  kbShow(); kbSet(KMIN); apply(S0);
+  if(bottom()<=H+1){ for(let m=hi;m>=S0-1e-6;m-=.01){ apply(m); if(bottom()<=H+1&&fill()>=.4){ found=m; break; } } }
+  if(found){ S=found; kbOpen=true; apply(S); let kh=KMIN; for(let i=0;i<4;i++){ kh=Math.min(Math.max(KMIN,3.5*(Math.floor((VW-16)/S)-120)/29),kh+(H-bottom())/S); kbSet(Math.max(KMIN,kh)); apply(S); } }
+  else { // keyboard does not fit: fold it again; the synth alone gets the single-row scale
+    const st=document.createElement('style'); st.id='kbhide'; st.textContent='.kbrow{display:none!important}'; document.head.appendChild(st); foldSet(fold.D.find(d=>d.id==='keys'),false); document.querySelector('.fbar[data-d=keys]').style.display=''; apply(S0);
+    if(bottom()<=H+1){ for(let m=hi;m>=S0-1e-6;m-=.01){ apply(m); if(bottom()<=H+1&&fill()>=.8){ S=m; break; } } apply(S); } }
   const fl=+fill().toFixed(2), bt=Math.round(bottom());
-  return {S0:+S0.toFixed(2),S:+S.toFixed(2),cssW:Math.floor((VW-16)/S),contentBottom:bt,H,emptyBelow:H-bt,lastRowFill:fl,balanced:!!found,keyboardOpen:kbOpen}; };
+  return {S0:+S0.toFixed(2),S:+S.toFixed(2),cssW:Math.floor((VW-16)/S),contentBottom:bt,H,emptyBelow:H-bt,lastRowFill:fl,balanced:fl>=.6,keyboardOpen:kbOpen}; };
 (async()=>{ const b=await chromium.launch(); const rep=[];
 for(const [name,o] of SIZES){ const c=await b.newContext(o); await c.addInitScript(()=>{ try{localStorage.setItem('dubChords106.wide','0');}catch(e){} }); const p=await c.newPage();
   await p.goto(f+'?phone=0'); await p.waitForTimeout(900); await p.mouse.click(4,4); await p.waitForTimeout(900);
