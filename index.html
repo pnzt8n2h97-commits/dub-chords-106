@@ -6292,6 +6292,19 @@ document.getElementById('start').onclick=function(){ensureAudio();this.remove();
 if(PHONE)document.getElementById('start').innerHTML='<div style="text-align:center">CLICK / TAP TO START<div style="margin-top:18px;font-size:13px;letter-spacing:.14em;color:var(--orange)">HINT: HIT PLAY ON THE UPPER LEFT</div></div>';      // on a phone the sequencer's PLAY is the way to hear something
 document.getElementById('helpBtn').onclick=function(){ document.body.classList.toggle('showhelp'); this.blur(); fit(); };
 if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').style.display='none'; try{ ensureAudio(); }catch(e){} }   // the Mac app lets audio start without a click
+// NO FULL-SCREEN GATE (17 Nov): the page opens straight onto the synth. Browsers want one real gesture before audio, so the FIRST tap / key anywhere starts it and still reaches what was touched (capture listeners, nothing is cancelled).
+// iPhone only counts touchend / click as a gesture, so those are listened to as well; if the audio still is not running a moment later, the old TAP TO START screen comes back as the fallback.
+// Shared links (#p=) and the Phone / Full view switch keep their own start screen.
+{ const g=document.getElementById('start');
+  if(g&&!g.dataset.cont&&!/^#p=/.test(location.hash||'')&&!/Electron\//.test(navigator.userAgent)&&!/[?&]gate=1\b/.test(location.search)){
+    g.style.display='none'; const EV=['pointerup','touchend','mouseup','click','keydown'];
+    const off=()=>EV.forEach(e=>removeEventListener(e,first,true));
+    function first(ev){ if(ev.type==='keydown'&&/^(Shift|Control|Alt|Meta|CapsLock)$/.test(ev.key))return; off();
+      try{ g.click(); }catch(e){}                                  // same path as a tap on the old screen: ensureAudio, remove, loop resume, welcomed flag, install-banner timer
+      setTimeout(()=>{ if(ctx&&ctx.state==='running')return;        // browser refused: show the gate again so one more tap works
+        const b=document.body; if(!b||document.getElementById('start'))return;
+        const d=document.createElement('div'); d.id='start'; d.innerHTML='<div style="text-align:center">TAP TO START</div>'; d.onclick=function(){ ensureAudio(); this.remove(); lpWantPlay(); }; b.appendChild(d); },500); }
+    EV.forEach(e=>addEventListener(e,first,true)); } }
 // ---- launch extras (15 Nov 2026): welcome line on the first visit, "install" banner, screen wake lock while playing. None of it runs in the plugin or the Mac / Linux app.
 (()=>{
   if(window.__PLUGIN||/Electron\//.test(navigator.userAgent))return;
