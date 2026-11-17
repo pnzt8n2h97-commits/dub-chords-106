@@ -226,7 +226,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.fold:not(.phone) .fbar{gap:12px;margin:0 0 12px;padding:10px 14px;background:linear-gradient(#37393d,#2a2c2f);border:1px solid #000;border-radius:5px;box-shadow:inset 0 1px 0 #ffffff22,0 2px 8px #0008;letter-spacing:.24em}      /* computers (step 2): a strip in the panel's own metal */
   html.fold:not(.phone) .fbar .fsum{letter-spacing:.14em}
   html.fold:not(.phone) #grid>.fbar{margin-bottom:0}      /* #grid spaces its rows with gap already */
-  html:not(.phone) .fbar[data-d=scope],.phone .fbar[data-d=synth],.phone .fbar[data-d=effects]{display:none!important}
+  html:not(.phone) .fbar[data-d=scope],html:not(.phone) .fbar[data-d=synth],.phone .fbar[data-d=synth],.phone .fbar[data-d=effects],.phone .fbar[data-d=keys]{display:none!important}      /* computers: SYNTH has no bar (always open, owner 17 Nov) */
   html.big:not(.phone):not(.jline) #rowB.fz{display:none!important}
   html.fold .fbar .ftri{color:var(--orange);letter-spacing:0;width:10px}
   html.fold .fbar .fsum{color:var(--dim);font-weight:400;letter-spacing:.1em;font-size:10px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -391,6 +391,12 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .vs input::-moz-range-track{height:6px;background:#08090b;border-radius:3px}
   .vs input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:32px;margin-top:-13px;border-radius:3px;background:linear-gradient(90deg,#9c9c96,var(--cap) 30%,#fff 50%,var(--cap) 70%,#9c9c96);border:1px solid #000;box-shadow:0 2px 4px #0009}
   .vs input::-moz-range-thumb{width:14px;height:30px;border-radius:3px;background:var(--cap);border:1px solid #000}
+  /* THICKER FADERS (owner 17 Nov, "I like the thicker faders"): computers and tablets only (the phone layout keeps its own size). 12 px rail, 26x46 cap; the length stays the same. */
+  html:not(.phone) .vs input{height:44px}
+  html:not(.phone) .vs input::-webkit-slider-runnable-track{height:12px;border-radius:6px;box-shadow:inset 0 2px 4px #000,0 0 0 1px #000,0 1px 0 #ffffff22}
+  html:not(.phone) .vs input::-moz-range-track{height:12px;border-radius:6px;box-shadow:inset 0 2px 4px #000,0 0 0 1px #000}
+  html:not(.phone) .vs input::-webkit-slider-thumb{width:26px;height:46px;margin-top:-17px;border-radius:5px;box-shadow:0 3px 6px #000b,inset 0 0 0 1px #ffffff40}
+  html:not(.phone) .vs input::-moz-range-thumb{width:24px;height:44px;border-radius:5px;box-shadow:0 3px 6px #000b}
 
   /* ---- Studio rack (15 Nov 2026, owner chose style A): the effect sections look like dark-metal rack modules with a lit LED, accent-coloured fader caps and a recessed display. Looks only. ---- */
   .sec.rack{--ac:#4fe3d6;padding:12px 16px 14px;margin:0 6px;border:1px solid #3a434a;border-radius:14px;background:linear-gradient(180deg,#2b3237,#1c2226);box-shadow:0 14px 28px #0008,inset 0 1px 0 #ffffff14}
@@ -6056,8 +6062,10 @@ const bigK=VW=>VW>=2400?(bigSOver||Math.min(2,VW/1920)):0;
 // WIDE layout (owner 16 Nov: "utilize the ultrawide ... a way to switch in between because I like both"): button WIDE (header, screens >= 2400 px wide). Auto: on when the window is at least 2.1 : 1 (3440x1440, 5120x1440, 2560x1080);
 // the person's choice is remembered (dubChords106.wide = 1 / 0). Synth + Effects side by side; scale from the window height (the whole page ~1650 css px tall), panel up to WIDE_MAX wide, centred.
 let WIDE_PREF='auto'; try{ const v=localStorage.getItem('dubChords106.wide'); if(v==='1'||v==='0')WIDE_PREF=v; }catch(e){}
-const wideOn=()=>!PHONE&&viewW()>=2400&&(WIDE_PREF==='1'||(WIDE_PREF==='auto'&&viewW()/innerHeight>=2.1));
-const WIDE_MAX=3700, wideScale=()=>Math.max(1,Math.min(2,innerHeight/1650,(viewW()-16)/3300)); let wideApplied=false;
+/* 17 Nov: WIDE is no longer switched on by itself on ultrawide screens (synth-first single column fills them); the WIDE button still turns it on */
+const wideOn=()=>!PHONE&&viewW()>=2400&&WIDE_PREF==='1';
+let bigFoldS=0;      // 17 Nov: the scale foldView picked on big screens (0 = none yet)
+const WIDE_MAX=3700, wideScale=()=>bigFoldS||Math.max(1,Math.min(2,innerHeight/1650,(viewW()-16)/3300)); let wideApplied=false;
 function wideSet(on){ WIDE_PREF=on?'1':'0'; try{ localStorage.setItem('dubChords106.wide',WIDE_PREF); }catch(e){} bigSOver=0; wideApplied=false; lockWidth(); foldView(); }   // scale of the big-screen layout (0 = not a big screen)
 function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.minWidth=''; synthEl.style.transform='none';
   const cl=document.body.classList, wasJ=cl.contains('juno'), wasD=cl.contains('dm'); let w=0;
@@ -7252,8 +7260,8 @@ setInterval(()=>{ if(xy.open&&!xy.drag)xyDraw(); },150);      // presets / MIDI 
 const fold={D:[],made:false,mem:{},key:''};
 function foldBucket(){ if(PHONE)return !DEVICE_PHONE?'simple':(innerWidth>innerHeight?'phoneSide':'phone');
   if(Math.min(screen.width,screen.height)<1100&&navigator.maxTouchPoints>0)return 'tablet'; const w=viewW(); return 'computer-'+(w<1700?'laptop':w<3000?'monitor':'4k'); }
-const FOLD_BIG={synth:0,effects:1,sound:2,pattern:3,record:4};      // order tried on monitors / 4K (see foldView)
-const FOLD_PRIO={pattern:[1,2],scope:[0,9],sound:[2,1],record:[3,3],synth:[9,4],effects:[9,5]};      // [phone, computer]: the order blocks are tried in on opening
+const FOLD_BIG={synth:0,effects:1,sound:2,pattern:3,record:4,keys:5};      // order tried on monitors / 4K (see foldView)
+const FOLD_PRIO={pattern:[1,2],scope:[0,9],sound:[2,1],record:[3,3],synth:[9,4],effects:[9,5],keys:[9,6]};      // [phone, computer]: the order blocks are tried in on opening
 function foldSet(d,on){ d.open=on; d.els().forEach(e=>e.classList.toggle('fz',!on)); const b=d.bar||d.btn; if(b){ b.classList.toggle('on',on); b.setAttribute('aria-expanded',on); const t=b.querySelector('.ftri'); if(t)t.textContent=on?'▾':'▸'; } }
 function foldRefit(){ try{ if(PHONE)fit(); else mainFit(); }catch(e){} try{ simpleFit(); }catch(e){} }
 function foldMake(){
@@ -7281,6 +7289,7 @@ function foldMake(){
   const jr=document.getElementById('junoRow');
   bar('synth','Synth','LFO · PWM · DCO 1-3 · sub · HPF · VCF · envelopes · poly-mod',()=>PHONE?[]:[rowA,jr].filter(Boolean),jr||rowA).computerOnly=true;
   bar('effects','Effects','Chorus · dub delay · reverb · flanger · sidechain',()=>PHONE?[]:[rowB],rowB).computerOnly=true;
+  { const kb=document.querySelector('.kbrow'); if(kb)bar('keys','Keys','On-screen keyboard · computer keys · MIDI',()=>PHONE?[]:[kb],kb).computerOnly=true; }      // 17 Nov: the keyboard folds too (computers / tablets)
 }
 function foldTap(d){ foldSet(d,!d.open); fold.mem[d.id]=d.open; try{ localStorage.setItem(fold.key,JSON.stringify(fold.mem)); }catch(e){} foldRefit(); }
 function foldFits(d){
@@ -7298,6 +7307,17 @@ function foldView(){      // after load and after every Phone / Full view switch
   fold.D.filter(d=>!use(d)).forEach(d=>foldSet(d,true));      // blocks of the other layout: left open (their bars are hidden)
   const y=scrollY; scrollTo(0,0); list.forEach(d=>foldSet(d,false)); foldRefit();
   let bigFloor=false;
+  if(!PHONE){      // COMPUTERS + TABLETS (owner 17 Nov, "synth is our first priority, fold everything else"): SYNTH is always open and has no bar; SOUND, EFFECTS, RECORD, PATTERN tools and KEYS start folded
+    // (what the person opened before is remembered per screen class). Big screens (>= 2400 px wide): the scale is the biggest (up to 2x) at which the whole page fits the window.
+    const syn=fold.D.find(d=>d.id==='synth'), vw=viewW();
+    list.forEach(d=>foldSet(d,d===syn||!!fold.mem[d.id])); foldRefit();
+    if(BIGSCR){ const W=wideOn(), top=W?Math.min(2,(vw-16)/1700):Math.min(2,vw/1920), cand=[2,1.8,1.6,1.45,1.3,1.2,1.1,1].filter(x=>x<=top+.001); if(!cand.length||cand[0]<top-.001)cand.unshift(top);
+      list.forEach(d=>foldSet(d,d===syn)); foldRefit();      // sizing is done with only the SYNTH open, so opening a bar later scrolls instead of shrinking the controls
+      let pick=cand[cand.length-1]; for(const S of cand){ bigSOver=bigFoldS=S; lockWidth(); foldRefit(); if(document.documentElement.scrollHeight<=innerHeight+1){ pick=S; break; } }
+      bigSOver=bigFoldS=pick; lockWidth();
+      list.forEach(d=>foldSet(d,d===syn||!!fold.mem[d.id])); foldRefit(); }
+    scrollTo(0,y); window.__fold=list.map(d=>d.id+':'+(d.open?'open':'shut')).join(' '); return;
+  }
   if(wideOn()){ bigSOver=wideScale(); lockWidth(); list.forEach(d=>foldSet(d,false)); foldRefit(); bigFloor=true; }      // WIDE layout: fixed scale, everything open (the page is about one screen)
   else if(BIGSCR&&!('synth' in fold.mem)&&!('effects' in fold.mem)){      // big screen, nothing chosen yet: the largest scale at which SYNTH and EFFECTS both fit open on the first screen (2x down to a bit over 1x)
     const vw=viewW(), top=Math.min(2,vw/1920), BIGTALL=top>=1.5&&innerHeight>=1800, BIGWIDE=!BIGTALL, cand=(BIGWIDE?[Math.max(1.1,Math.min(top,innerHeight/1200))]:[top,1.7,1.5,1.35,1.2,1.1,1.05,1]).filter(x=>x<=top+.001&&(!BIGTALL||x>=1.5));      // 4K / 5K / 8K (>= 1.5x wide AND >= 1800 px tall): never below 1.5x, SYNTH + EFFECTS open even if the page then scrolls 1.5 screens (owner 16 Nov: "make both"); short wide screens keep the old fit rule
