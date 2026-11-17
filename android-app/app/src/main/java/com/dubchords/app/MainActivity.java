@@ -21,7 +21,7 @@ public class MainActivity extends Activity {
         WebView.setWebContentsDebuggingEnabled(true);
         web = new WebView(this);
         WebSettings s = web.getSettings();
-        if(getPackageManager().hasSystemFeature("android.software.leanback")||getPackageManager().hasSystemFeature("amazon.hardware.fire_tv")) s.setUserAgentString(s.getUserAgentString()+" DubChordsTV");   // TV: web app switches to its lite audio mode
+        if(BuildConfig.TV) s.setUserAgentString(s.getUserAgentString()+" DubChordsTV");   // TV: web app switches to its lite audio mode
          s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView v, String url) {      // no "tap to start" in the app: audio is allowed without a gesture (like the Mac app)

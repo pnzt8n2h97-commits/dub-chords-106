@@ -16,10 +16,14 @@ jobs:
         run: |
           mkdir -p android-app/app/src/main/assets
           cp index.html drum-samples.js android-app/app/src/main/assets/
-      - name: Build debug APK
+      - name: Build both apps (phone = full app, tv = LITE for Fire TV / Android TV)
         working-directory: android-app
-        run: gradle assembleDebug --no-daemon
+        run: gradle assemblePhoneDebug assembleTvDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: DubChords106-Android
-          path: android-app/app/build/outputs/apk/debug/app-debug.apk
+          name: DubChords106-Android-Phone
+          path: android-app/app/build/outputs/apk/phone/debug/app-phone-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DubChords106-TV-Lite
+          path: android-app/app/build/outputs/apk/tv/debug/app-tv-debug.apk

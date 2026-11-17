@@ -2,7 +2,14 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.dubchords.app'
     compileSdk 34
-    defaultConfig { applicationId 'com.dubchords.app'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
+    defaultConfig { minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
+    buildFeatures { buildConfig true }
+    flavorDimensions 'device'
+    productFlavors {
+        // two separate apps: "phone" = the full app for phones / tablets; "tv" = the LITE version for Fire TV / Android TV (own app id, own name, so both can be installed side by side)
+        phone { dimension 'device'; applicationId 'com.dubchords.app'; resValue 'string', 'app_name', 'Dub Chords 106'; buildConfigField 'boolean', 'TV', 'false' }
+        tv    { dimension 'device'; applicationId 'com.dubchords.tv';  resValue 'string', 'app_name', 'Dub Chords 106 TV Lite'; buildConfigField 'boolean', 'TV', 'true' }
+    }
     buildTypes { release { minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
