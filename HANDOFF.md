@@ -17,6 +17,21 @@ Single-file Web Audio synth (`index.html`, no dependencies). Juno-106-style pane
 ## Folding on big screens: FIRST VERSION LIVE (17 Nov 2026, owner said "push it")
 `index.html`: from 1900 px wide EVERY fold bar starts folded (`BIGFOLD`, class `html.bigf`), faders bigger there (`--vs` 230 px, caps / labels larger), NEW **KEYS fold bar** (`.fbar[data-d=keys]`, computers only, folded by default at every computer size; phones keep the pinned keys). Checked 17 Nov: smoke test, and fold state at iPhone 15 / 1440 / 1728 / 1920 / 2560 (phone + laptop open-state unchanged). NOT done: the glorious SYNTH bar redesign, the two-row Synth layout at big sizes, `tests/fold-computer.js` + `tests/fold-phone.js` (stale: they time out on the TAP TO START overlay and expect the old 4K rule). Nothing tried on a real big monitor.
 
+## 17 Nov 2026 (night): DESIGN NOTES for the synth-first layout (owner decisions from the mock-up session; branch `claude/synth-first-layout`, nothing of this is on main)
+Mock-ups only (real app + injected CSS, headless Chromium, never on real devices): `docs/mocks-17nov/` (`fit-width/`, `leftover/`, `effects-rack/`, `wide-mbp16/`, `mbp16/`), plan `docs/VISUAL-PLAN-17NOV.md`, starting-point screens `docs/screens-17nov/`, built-branch screens `docs/screens-17nov-built/`. Scripts `tests/mocks-*-17nov.js`, `tests/shots-17nov.js`.
+**Owner decisions / wishes:**
+- SYNTH is the first priority: always open on computers + tablets (not phones), no fold bar; everything else folds (SOUND, EFFECTS, RECORD, PATTERN tools, KEYS = keyboard bar). Folding is remembered per screen class.
+- Thicker faders: liked (12 px rail, 26x46 cap; mock A / B). Hit area / click-to-jump not mocked.
+- MacBook Pro 16" full screen (1728x1117), owner's wish: effects folded, only synth + keyboard open, synth in ONE row filling the width. Mock: scale 0.755 (layout 2267 css px wide), pattern pads visible, ~165 px empty at the bottom (not decided how to fill: taller keyboard or graphics strip).
+- With EFFECTS open the effects go in ONE compact row (5 columns), CHORUS ALWAYS FIRST (order: Chorus, Dub delay, Reverb, Flanger/Phaser, Sidechain). Keyboard folds or scrolls when effects are open (not decided).
+- The Delay card is too tall: mock moves the mode switch (MONO / STEREO / PING-PONG / TAPE) into the title line, Style + Time L + Time R on one row, small labels; owner: "these are good for now". Known: title touches the switch.
+- Pattern grid folded to a thin step strip: discussed, not decided (pads visible in the MBP16 mock).
+- Leftover height on 2560 / 4K: graphics panel (oscillators / filter / envelopes / scope) vs taller keyboard vs the real effects as a row; owner liked the scopes, then asked for the effects instead.
+- iPad portrait: keyboard must not become planks (height capped to ~3.5x a key width).
+- Big View: my earlier screenshots were Big view on / auto (125%, two synth rows). Big View off = whole app on one screen at 53% (synth one row), live main.
+**Built on the branch (NOT the mocks):** SYNTH always open, KEYS bar, big-screen scale from height, thicker faders, WIDE no longer automatic. The compact effects row, delay compact card, pattern strip and one-row MBP16 layout are NOT built.
+**Stale tests:** tests/fold-computer.js, fold-phone.js (TAP TO START overlay, old 4K rule), tests/smoke.js and tests/wide-layout.js hang on the overlay.
+
 ## Layout REVERTED (17 Nov 2026, owner: "I hate it, go back to the design from before, then we'll see")
 `index.html` on main is back to commit 8ddabce (before the big-screen folding / KEYS bar / synth-first / one-row / full-screen synth experiments). My experiments are kept on branch `backup/synth-fold-experiments-17nov` (graphic panels over each synth group, section colours, one-row zoomed synth, fader sizing, scrollbar-safe resize). The TOP PRIORITY (big screens fold, glorious SYNTH bar, faders bigger / friendlier, first synth row visible) is STILL OPEN: next time design it with the owner on the MacBook Pro 16" (1728x1117) screen FIRST, show a screenshot before changing the live site, and keep the look the owner called "perfect on the MacBook Pro screen full screen".
 
