@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dub Chords 106 – Beta</title>
+<meta name="description" content="Get the Dub Chords 106 beta as a plugin or app for Mac, Windows, Linux and Android.">
+<style>
+:root{--bg:#0d0d10;--fg:#eee;--dim:#9a9aa5;--gold:#e8b84a;--card:#17171c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:40px 16px}
+h1{font-size:2rem;margin:0 0 8px;color:var(--gold)}p{color:var(--dim)}
+form{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}
+input[type=email]{flex:1 1 220px;padding:12px;border-radius:8px;border:1px solid #333;background:var(--card);color:var(--fg);font-size:16px}
+button,a.dl{padding:12px 18px;border-radius:8px;border:0;background:var(--gold);color:#111;font-weight:600;font-size:16px;text-decoration:none;cursor:pointer}
+.hp{position:absolute;left:-9999px}#err{color:#ff7b7b}
+#dl{display:none}.row{background:var(--card);border-radius:10px;padding:14px;margin:10px 0;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.row small{color:var(--dim);display:block}.warn{font-size:.85rem}
+</style></head><body><main>
+<h1>Dub Chords 106 – Beta</h1>
+<p>A chord-and-dub synth with drums, looper and XY pad. Enter your email to get every build: plugins for your DAW, plus standalone apps.</p>
+<form id="f"><input type="email" id="e" placeholder="you@example.com" required autocomplete="email">
+<input class="hp" name="website" id="w" tabindex="-1" autocomplete="off"><button>Get the beta</button></form>
+<p id="err"></p><p class="warn">We only use your email for beta news. One click unsubscribes you.</p>
+<section id="dl"><h2>Downloads</h2><div id="list"></div>
+<p class="warn">Beta software. Windows, Linux, Android and Intel Mac builds are untested on real hardware. Tell us what breaks.</p></section>
+<script>
+const BUILDS=[
+["mac-au","Mac – Audio Unit (GarageBand, Logic)","Universal, Apple silicon + Intel"],
+["mac-vst3","Mac – VST3","Universal"],
+["mac-app","Mac – standalone app","Universal .dmg"],
+["win-vst3","Windows – VST3","64-bit"],
+["linux-x64","Linux – VST3 + standalone (x86_64)",""],
+["linux-arm64","Linux – VST3 + standalone (arm64)",""],
+["android-phone","Android – phone app","APK"],
+["android-tv","Android TV / Fire TV – Lite","APK"]];
+function show(links){const l=document.getElementById('list');
+ BUILDS.forEach(([k,t,s])=>{if(!links[k])return;const d=document.createElement('div');d.className='row';
+ d.innerHTML='<div></div><a class="dl" download>Download</a>';
+ d.firstChild.innerHTML='<b></b><small></small>';d.firstChild.firstChild.textContent=t;d.firstChild.lastChild.textContent=s;
+ d.lastChild.href=links[k];l.appendChild(d)});
+ document.getElementById('dl').style.display='block'}
+try{const s=JSON.parse(localStorage.getItem('dcLinks')||'null');if(s)show(s)}catch(e){}
+document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const er=document.getElementById('err');er.textContent='';
+ try{const r=await fetch('/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({email:e.value,website:w.value})});const j=await r.json();
+ if(!r.ok){er.textContent=j.error||'Something went wrong.';return}
+ document.getElementById('list').innerHTML='';show(j.links);try{localStorage.setItem('dcLinks',JSON.stringify(j.links))}catch(_){}
+ }catch(x){er.textContent='Network error. Try again.'}};
+</script></main></body></html>

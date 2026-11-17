@@ -1,4 +1,5 @@
 {
-  "buildCommand": "rm -rf public && mkdir public && cp -R index.html drum-samples.js sw.js manifest.webmanifest icons public/",
-  "outputDirectory": "public"
+  "buildCommand": "rm -rf public && mkdir public && cp -R beta.html index.html drum-samples.js sw.js manifest.webmanifest icons public/",
+  "outputDirectory": "public",
+  "rewrites": [{ "source": "/beta", "destination": "/beta.html" }]
 }
