@@ -3088,6 +3088,7 @@ function ensureAudio(){
   n.rShimFb=ctx.createGain(); n.rShimFb.gain.value=0; n.rShimFb.connect(n.rIn); n.rShimOut=ctx.createGain(); n.rShimOut.gain.value=0; n.rShimOut.connect(n.rOut);
   loadShine();
   makeIR();
+  if(LITE){ try{ n.rSend.disconnect(); n.dToR.disconnect(); }catch(e){} }      // TV: no reverb (its convolver was the biggest single cost on the Fire TV's CPU)
 
   n.lfo=ctx.createOscillator(); n.lfoG=ctx.createGain(); n.lfo.connect(n.lfoG); n.lfo.start();
   n.pwG=ctx.createGain(); n.lfo.connect(n.pwG);   // same LFO drives pulse-width modulation
