@@ -41,6 +41,8 @@ button:hover,a.dl:hover{background:var(--ye);color:#15161a;border-color:#a8780a}
 .edge.l{left:0}.edge.r{right:0}
 .row{flex-wrap:nowrap}.row>div{min-width:0}.row a.dl{flex:none}
 @media(max-width:520px){.row b{letter-spacing:.08em;font-size:11px;gap:7px}.row small{margin-left:41px}.row a.dl{padding:10px 12px;font-size:12px}.card{padding:12px 14px 16px}}
+.help{margin:14px 0 4px;border-top:1px solid #3a434a;padding-top:12px}.help summary{cursor:pointer;font-size:11.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ac)}
+.help h3{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ye);margin:14px 0 4px}.help p{font-size:13px;margin:0 0 6px}.help code{font:12px ui-monospace,Menlo,monospace;color:var(--ac);background:#0b1013;padding:1px 5px;border-radius:3px;word-break:break-all}
 @media(prefers-reduced-motion:reduce){.hero video{display:none}}
 </style></head><body><div class="edge l"></div><div class="edge r"></div>
 <div class="stripe"></div>
@@ -54,6 +56,13 @@ button:hover,a.dl:hover{background:var(--ye);color:#15161a;border-color:#a8780a}
 <p id="err"></p><p class="warn">We use your email only for beta news. One click unsubscribes you.</p></section>
 <section class="card amber" id="dl"><h2>Downloads</h2><div id="list"></div>
 <p class="warn">Beta software. Windows, Linux, Android and Intel Mac builds are untested on real hardware. Tell us what breaks.</p>
+<details class="help"><summary>How to install</summary>
+<h3>Mac</h3><p>Plugins: unzip, then copy the <b>.component</b> to <code>~/Library/Audio/Plug-Ins/Components</code> (AU, for GarageBand and Logic) or the <b>.vst3</b> to <code>~/Library/Audio/Plug-Ins/VST3</code>. Because the beta is not notarized yet, macOS blocks it. Paste the one-line Terminal command from the README in the zip, then restart your DAW.</p>
+<p>App: open the .dmg, drag the app to Applications. If macOS says it can't verify it, right-click the app, choose Open, then Open again. Or go to System Settings, Privacy &amp; Security, and click Open Anyway.</p>
+<h3>Windows</h3><p>Copy the <b>Dub Chords 106.vst3</b> folder to <code>C:\Program Files\Common Files\VST3</code> and rescan in your DAW. If Windows warns "protected your PC", click More info, then Run anyway.</p>
+<h3>Linux</h3><p>VST3: copy the folder to <code>~/.vst3</code>. Standalone: run the "Dub Chords 106" file. Details are in the README in the archive.</p>
+<h3>Android / Fire TV</h3><p>Open the APK on the device and allow "Install unknown apps" for your browser or file manager when asked. On Fire TV use the Downloader app.</p>
+<p>It is an instrument: put it on a MIDI / instrument track.</p></details>
 <p class="warn"><a href="#" id="other">Not you? Use a different email</a></p></section>
 <script>
 const BUILDS=[
