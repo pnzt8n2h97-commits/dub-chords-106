@@ -20,7 +20,7 @@ for(const [name,w,h] of SIZES) for(const FX of [false,true]){ if(FX&&w<2000)cont
   const apply=S=>{ const w=Math.floor((VW-16)/S)+'px'; synthEl.style.width=w; synthEl.style.minWidth=w; synthEl.style.transform='scale('+S+')'; fitbox.style.width=(synthEl.offsetWidth*S)+'px'; fitbox.style.height=(synthEl.offsetHeight*S)+'px'; };
   const bottom=()=>synthEl.getBoundingClientRect().bottom+scrollY+14, oneRow=()=>new Set([...rowA.children].filter(e=>e.offsetParent).map(e=>e.offsetTop)).size===1;
   de.style.setProperty('--kbH','150px'); let S1=null; for(let m=Math.max(1.6,S0);m>=.5;m-=.005){ apply(m); if(oneRow()){ S1=m; break; } }
-  let S=(S1&&S1>=.7)?S1:S0; apply(S); if(S1&&S1>=.7){ while(bottom()>H&&S>.8){ S-=.01; apply(S); } }
+  let S=(S1&&S1>=.7)?S1:S0; apply(S); if(S1&&S1>=.7){ while(bottom()>H&&S>.6){ S-=.01; apply(S); } }
   if(!FX){ let kh=150; for(let i=0;i<5;i++){ kh=Math.min(Math.max(150,3.5*(Math.floor((VW-16)/S)-120)/29),kh+(H-bottom())/S); de.style.setProperty('--kbH',Math.max(150,kh)+'px'); apply(S); } }
   return {S0:+S0.toFixed(2),S:+S.toFixed(3),oneRow:oneRow(),H,bottom:Math.round(bottom()),empty:Math.round(H-bottom())}; })(${FX})`);
  console.log(name,FX?'effects':'keys',JSON.stringify(r)); await p.waitForTimeout(600); await p.screenshot({path:`${out}/window-${name}${FX?'-effects':''}.png`}); rep.push([name,FX,r]); await c.close(); }

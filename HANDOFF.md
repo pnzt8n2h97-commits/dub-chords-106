@@ -23,9 +23,9 @@ Mock-ups only (real app + injected CSS, headless Chromium, never on real devices
 - SYNTH is the first priority: always open on computers + tablets (not phones), no fold bar; everything else folds (SOUND, EFFECTS, RECORD, PATTERN tools, KEYS = keyboard bar). Folding is remembered per screen class.
 - Thicker faders: liked (12 px rail, 26x46 cap; mock A / B). Hit area / click-to-jump not mocked.
 - MacBook Pro 16" full screen (1728x1117), owner's wish: effects folded, only synth + keyboard open, synth in ONE row filling the width. Mock: scale 0.755 (layout 2267 css px wide), pattern pads visible, ~165 px empty at the bottom (not decided how to fill: taller keyboard or graphics strip).
-- With EFFECTS open the effects go in ONE compact row (5 columns), CHORUS ALWAYS FIRST (order: Chorus, Dub delay, Reverb, Flanger/Phaser, Sidechain). Keyboard folds or scrolls when effects are open (not decided).
+- With EFFECTS open the effects go in ONE compact row (5 columns), CHORUS ALWAYS FIRST (order: Chorus, Dub delay, Reverb, Flanger/Phaser, Sidechain). DECIDED (owner): when effects are open the keyboard FOLDS so everything fits (no scrolling).
 - The Delay card is too tall: mock moves the mode switch (MONO / STEREO / PING-PONG / TAPE) into the title line, Style + Time L + Time R on one row, small labels; owner: "these are good for now". Known: title touches the switch.
-- Pattern grid folded to a thin step strip: discussed, not decided (pads visible in the MBP16 mock).
+- Pattern grid: step pads stay OPEN (owner wanted the mock-ups with the steps open); the thin strip and fully folded versions were tried in the plugin-window mocks (`docs/mocks-17nov/vst-pc/`, `steps-open/`) and not chosen. Fully folding gains nothing over the strip.
 - Leftover height on 2560 / 4K: graphics panel (oscillators / filter / envelopes / scope) vs taller keyboard vs the real effects as a row; owner liked the scopes, then asked for the effects instead.
 - iPad portrait: keyboard must not become planks (height capped to ~3.5x a key width).
 - Big View: my earlier screenshots were Big view on / auto (125%, two synth rows). Big View off = whole app on one screen at 53% (synth one row), live main.
