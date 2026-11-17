@@ -6645,7 +6645,7 @@ function demoLoad(name,keepTempo){      // keepTempo: picking a demo from the me
   document.getElementById('demoSel').value=name;
   const wasOn=seq.on;
   seqStop(); releaseAll(); seqPopClose(); fxFlush();
-  const dp=Object.assign({},DEFAULTS,d.params()); if(keepTempo&&!d.ownTempo)dp.bpm=bpm0;      // ownTempo: a demo whose tempo is part of it (Bright Chord Stabs, 122 BPM)
+  const dp=Object.assign({},DEFAULTS,d.params()); if(keepTempo&&!d.ownTempo)dp.bpm=bpm0; if(!d.drum)dp.vol=Math.round((dp.vol||0)*71)/100;      // melodic demos: 3 dB quieter (filter sweeps clipped); the Boost slider can't go below 0, so Volume takes it      // ownTempo: a demo whose tempo is part of it (Bright Chord Stabs, 122 BPM)
   if(DEMO_TRIM[name]!=null)dp.vol=DEMO_TRIM[name];
   applyParams(dp);
   if(!!P.chordOn!==(d.chords!==false))toggleChords();      // Demo 01 plays chords, Acid 02 single notes
