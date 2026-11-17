@@ -5,98 +5,346 @@
 <meta property="og:title" content="Dub Chords 106 – Beta"><meta property="og:description" content="Get the beta as a plugin or app for Mac, Windows, Linux and Android."><meta property="og:image" content="https://dubchords106.com/icons/og.png"><meta name="twitter:card" content="summary_large_image">
 <title>Dub Chords 106 – Beta</title>
 <meta name="description" content="Get the Dub Chords 106 beta as a plugin or app for Mac, Windows, Linux and Android.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,700;0,800;1,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#15161a;--panel:#2c2f35;--panel2:#23262b;--fg:#e9e9e4;--dim:#9aa0a8;--or:#e8672a;--ye:#f2b632;--bl:#2f7fc1;--re:#d6372f;--ac:#4fe3d6}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Helvetica Neue",Arial,sans-serif}
-.stripe{height:10px;background:linear-gradient(90deg,#f2b632 0 25%,var(--or) 25% 50%,var(--re) 50% 75%,var(--bl) 75%);box-shadow:0 0 14px #e8672a44}
-.hero{position:relative;height:46vh;min-height:260px;max-height:440px;overflow:hidden;border-bottom:1px solid #000;box-shadow:0 8px 24px #000a}
-.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6}
-.hero:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 2px,#00000022 2px 3px),linear-gradient(180deg,#15161a00 35%,var(--bg))}
-.hero .in{position:absolute;z-index:1;left:0;right:0;bottom:20px;max-width:680px;margin:0 auto;padding:0 16px}
-.logo{font-size:clamp(26px,7vw,40px);font-weight:800;letter-spacing:.12em;font-style:italic;white-space:nowrap;text-shadow:0 2px 0 #0008,0 0 22px #e8672a44}
-.logo small{display:block;font-size:11px;font-weight:600;letter-spacing:.35em;font-style:normal;color:var(--dim);margin-top:2px}
-.tag{display:inline-block;margin-top:10px;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--ye);text-shadow:0 0 8px #f2b63266}
-main{max-width:680px;margin:0 auto;padding:8px 16px 48px}
-p{color:var(--dim)}
-.card{--ac:#4fe3d6;padding:14px 18px 18px;margin:16px 0;border:1px solid #3a434a;border-radius:14px;background:linear-gradient(180deg,#2b3237,#1c2226);box-shadow:0 14px 28px #0008,inset 0 1px 0 #ffffff14}
-.card.amber{--ac:#f2b632}
-h2{margin:0 0 12px;font-size:11.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#dfe7ea;display:flex;align-items:center;gap:8px}
-h2:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--ac);box-shadow:0 0 9px var(--ac)}
-h2:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#4a555d,#ffffff08)}
-form{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
-input[type=email]{flex:1 1 220px;padding:12px;border-radius:4px;border:1px solid #000;background:#0b1013;color:var(--ac);font:16px ui-monospace,Menlo,monospace;box-shadow:inset 0 1px 3px #000,0 0 0 1px #1f2a2f;caret-color:var(--ac)}
-input[type=email]::placeholder{color:#4a6a6a}input[type=email]:focus{outline:0;box-shadow:inset 0 1px 3px #000,0 0 0 1px var(--ac),0 0 10px #4fe3d655}
-button,a.dl{padding:12px 20px;border-radius:4px;border:1px solid #8a3a12;background:var(--or);color:#fff;font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer;box-shadow:0 1px 0 #ffffff33 inset,0 0 18px #e8672a44;display:inline-flex;align-items:center}
-button:hover,a.dl:hover{background:var(--ye);color:#15161a;border-color:#a8780a}
-.hp{position:absolute;left:-9999px}#err{color:#f08a7a;font-family:ui-monospace,Menlo,monospace;margin:6px 0 0}
-#dl{display:none}
-.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid #3a434a}
-.row:first-of-type{border-top:0}
-.row b{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#dfe7ea}
-.row b:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 9px var(--c);flex:none}
-.pl{width:20px;height:20px;fill:#dfe7ea;flex:none;order:-1}.row b{gap:8px}.row b:before{order:-2}
-.row small{display:block;color:var(--dim);letter-spacing:.04em;text-transform:none;font-weight:400;margin-left:45px}
-.warn{font-size:12.5px}.warn a{color:var(--ac)}
-.edge{position:fixed;top:0;bottom:0;width:14px;z-index:5;background:repeating-linear-gradient(0deg,#ffffff0b 0 1px,#00000014 1px 4px),linear-gradient(90deg,#3a210f,#7d4c27 38%,#5e381a 72%,#3a210f);box-shadow:inset 0 0 10px #0009}
-.edge.l{left:0}.edge.r{right:0}
-.row{flex-wrap:nowrap}.row>div{min-width:0}.row a.dl{flex:none}
-@media(max-width:520px){.row b{letter-spacing:.08em;font-size:11px;gap:7px}.row small{margin-left:41px}.row a.dl{padding:10px 12px;font-size:12px}.card{padding:12px 14px 16px}}
-.help{margin:14px 0 4px;border-top:1px solid #3a434a;padding-top:12px}.help summary{cursor:pointer;font-size:11.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ac)}
-.help h3{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ye);margin:14px 0 4px}.help p{font-size:13px;margin:0 0 6px}.help code{font:12px ui-monospace,Menlo,monospace;color:var(--ac);background:#0b1013;padding:1px 5px;border-radius:3px;word-break:break-all}
-@media(prefers-reduced-motion:reduce){.hero video{display:none}}
-</style></head><body><div class="edge l"></div><div class="edge r"></div>
-<div class="stripe"></div>
-<div class="hero"><video src="/beta-loop.mp4" autoplay muted loop playsinline preload="auto"></video>
-<div class="in"><div class="logo">DUB CHORDS 106<small>DUAL-CHORUS POLY SYNTHESIZER</small></div><span class="tag">Public beta</span></div></div>
-<main>
-<section class="card" id="su"><h2>Get the beta</h2>
-<p>A chord and dub synth with drums, looper and XY pad. Enter your email and take every build: plugins for your DAW and standalone apps.</p>
-<form id="f"><input type="email" id="e" placeholder="you@example.com" required autocomplete="email">
-<input class="hp" name="website" id="w" tabindex="-1" autocomplete="off"><button>Get the beta</button></form>
-<p id="err"></p><p class="warn">We use your email only for beta news. One click unsubscribes you.</p></section>
-<section class="card amber" id="dl"><h2>Downloads</h2><div id="list"></div>
-<p class="warn">Beta software. Windows, Linux, Android and Intel Mac builds are untested on real hardware. Tell us what breaks.</p>
-<details class="help"><summary>How to install</summary>
-<h3>Mac</h3><p>Plugins: unzip, then copy the <b>.component</b> to <code>~/Library/Audio/Plug-Ins/Components</code> (AU, for GarageBand and Logic) or the <b>.vst3</b> to <code>~/Library/Audio/Plug-Ins/VST3</code>. Because the beta is not notarized yet, macOS blocks it. Paste the one-line Terminal command from the README in the zip, then restart your DAW.</p>
-<p>App: open the .dmg, drag the app to Applications. If macOS says it can't verify it, right-click the app, choose Open, then Open again. Or go to System Settings, Privacy &amp; Security, and click Open Anyway.</p>
-<h3>Windows</h3><p>Copy the <b>Dub Chords 106.vst3</b> folder to <code>C:\Program Files\Common Files\VST3</code> and rescan in your DAW. If Windows warns "protected your PC", click More info, then Run anyway.</p>
-<h3>Linux</h3><p>VST3: copy the folder to <code>~/.vst3</code>. Standalone: run the "Dub Chords 106" file. Details are in the README in the archive.</p>
-<h3>Android / Fire TV</h3><p>Open the APK on the device and allow "Install unknown apps" for your browser or file manager when asked. On Fire TV use the Downloader app.</p>
-<p>It is an instrument: put it on a MIDI / instrument track.</p></details>
-<p class="warn"><a href="#" id="other">Not you? Use a different email</a></p></section>
+:root{--bg:#15161a;--panel:#1d2126;--panel2:#23262b;--line:#2c343a;--line2:#3a434a;--fg:#e9e9e4;--dim:#9aa0a8;--soft:#b9bfc6;--or:#e8672a;--ye:#f2b632;--bl:#2f7fc1;--re:#d6372f;--te:#4fe3d6;
+ --disp:'Archivo','Helvetica Neue',Arial,sans-serif;--body:'Inter','Helvetica Neue',Arial,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--fg)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--te);outline-offset:3px}
+::selection{background:var(--ye);color:var(--bg)}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+.mono{font-family:var(--mono)}
+.stripe{display:block;height:10px;border-radius:2px;background:linear-gradient(90deg,#f2b632 0 25%,#e8672a 25% 50%,#d6372f 50% 75%,#2f7fc1 75%)}
+/* atmosphere */
+.atmo{position:absolute;inset:0 0 auto 0;height:1100px;pointer-events:none;background:radial-gradient(ellipse 55% 60% at 0% 30%,rgba(242,182,50,.16),transparent 70%),radial-gradient(ellipse 55% 60% at 100% 35%,rgba(79,227,214,.16),transparent 70%)}
+.grid{position:absolute;inset:0 0 auto 0;height:1100px;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+header.top{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding-top:24px;padding-bottom:24px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none}
+.mark{width:46px;height:46px;border-radius:12px;background:linear-gradient(160deg,#2c2f35,#121316);border:1px solid #4a4f58;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:0 0 20px rgba(232,103,42,.35)}
+.mark b{font:italic 800 15px/1 var(--disp)}.mark i{display:block;width:24px;height:3px;border-radius:1px;background:linear-gradient(90deg,#f2b632 0 25%,#e8672a 25% 50%,#d6372f 50% 75%,#2f7fc1 75%)}.mark span{font:700 7px/1 var(--mono);letter-spacing:.2em;color:var(--or)}
+.word b{display:block;font:italic 800 21px/1 var(--disp);letter-spacing:.1em}.word small{display:block;margin-top:5px;font:700 9px/1 var(--mono);letter-spacing:.32em;color:var(--dim)}
+nav.top{display:flex;align-items:center;flex-wrap:wrap;gap:6px 28px;font:600 14px/1 var(--body)}
+nav.top a{text-decoration:none;color:#cfd3d8}nav.top a:hover{color:var(--ye)}
+.pill{font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--ye);border:1px solid var(--ye);border-radius:999px;padding:8px 14px}
+/* hero */
+.hero{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:56px 64px;padding-top:56px;padding-bottom:96px}
+.hero .l{flex:1 1 480px;min-width:0}
+.eyebrow{font:700 12px/1.5 var(--mono);letter-spacing:.24em;color:var(--ye)}
+h1{margin:22px 0 0;font:italic 800 clamp(54px,7.4vw,104px)/.92 var(--disp);letter-spacing:-.01em}
+h1 span{display:block}
+.hero .stripe{margin-top:22px;width:min(420px,70%);box-shadow:0 0 24px rgba(232,103,42,.45)}
+.lead{margin:28px 0 0;max-width:520px;font:400 19px/1.55 var(--body);color:var(--soft)}
+.st{margin-top:34px;max-width:560px}
+.st label{display:block;font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--te);margin-bottom:10px}
+.frm{display:flex;flex-wrap:wrap;gap:12px}
+.frm input[type=email]{flex:1 1 260px;min-width:0;height:56px;padding:0 18px;border-radius:10px;border:1px solid #000;background:#0b1013;color:var(--te);font:500 17px/1 var(--mono);box-shadow:inset 0 2px 6px #000,0 0 0 1px #2a373c;caret-color:var(--te)}
+.frm input::placeholder{color:#7d8791}
+.hp{position:absolute;left:-9999px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:56px;padding:0 28px;border-radius:10px;border:0;background:var(--ye);color:var(--bg);font:800 15px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;cursor:pointer;box-shadow:0 10px 28px rgba(242,182,50,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn:hover{background:#ffc94d}
+.fine{margin:14px 0 0;font:400 13px/1.5 var(--body);color:var(--dim)}
+.err{margin:12px 0 0;min-height:1em;font:500 14px/1.5 var(--mono);color:#f08a7a}
+.box{border-radius:14px;padding:22px 24px;display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.box.inbox{border:1px solid #2f6f6a;background:linear-gradient(180deg,#14282a,#101c1e);box-shadow:0 0 40px rgba(79,227,214,.15)}
+.box.ok{border:1px solid #8a6a14;background:linear-gradient(180deg,#2a2210,#1c170b);box-shadow:0 0 40px rgba(242,182,50,.18);align-items:center}
+.box .k{font:700 11px/1 var(--mono);letter-spacing:.2em}.box .t{margin-top:8px;font:800 22px/1.2 var(--disp)}.box p{margin:8px 0 0;font:400 15px/1.55 var(--body);color:#cdd5d8}
+.box svg{flex:none;margin-top:2px}
+.btn.sm{height:48px;padding:0 22px;font-size:14px}
+.btn.ghost{background:transparent;color:var(--te);border:1px solid var(--te);box-shadow:none;height:44px;padding:0 18px;font-size:13px;text-transform:none;letter-spacing:.04em}
+.linkbtn{background:none;border:0;padding:0;margin-top:14px;font:600 13px/1 var(--body);color:var(--dim);text-decoration:underline;cursor:pointer}
+.plats{margin-top:30px;display:flex;align-items:center;flex-wrap:wrap;gap:14px 28px}
+.plats .ic{display:flex;gap:14px}.plats svg{width:24px;height:24px;fill:#cfd3d8}
+.plats a{font:600 14px/1 var(--body);color:var(--ye);text-decoration:none;border-bottom:1px solid rgba(242,182,50,.5);padding-bottom:3px}
+/* product shot */
+.shot{flex:1 1 520px;min-width:0;max-width:640px;margin:0 auto;position:relative}
+.shot:before{content:"";position:absolute;inset:-40px;background:radial-gradient(ellipse at 20% 40%,rgba(242,182,50,.18),transparent 60%),radial-gradient(ellipse at 85% 60%,rgba(79,227,214,.18),transparent 60%);filter:blur(20px)}
+.rack{position:relative;border-radius:20px;background:linear-gradient(180deg,#323840,#1b1e23);border:1px solid #4a525a;box-shadow:0 50px 90px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.14);padding:20px 20px 22px}
+.rack .scr{position:absolute;width:7px;height:7px;border-radius:50%;background:#14171a;box-shadow:inset 0 1px 1px #000,0 1px 0 rgba(255,255,255,.14);top:9px}
+.rack .rh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6px 14px}
+.rack .rh b{display:flex;align-items:center;gap:10px;font:italic 800 14px/1 var(--disp);letter-spacing:.1em}.rack .rh b:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--re);box-shadow:0 0 10px var(--re)}
+.rack .rh span{font:700 10px/1 var(--mono);letter-spacing:.16em;color:var(--dim);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;background:#101316}
+.fx{display:flex;flex-wrap:wrap;gap:14px}
+.fxp{flex:1 1 250px;min-width:0;border-radius:14px;border:1px solid var(--line2);padding:14px}
+.fxp.d{background:linear-gradient(180deg,#252c32,#171c20);box-shadow:0 0 36px rgba(242,182,50,.14);--c:var(--ye)}
+.fxp.r{background:linear-gradient(180deg,#232c33,#161c21);box-shadow:0 0 36px rgba(79,227,214,.14);--c:var(--te)}
+.fxp h4{margin:0;display:flex;align-items:center;gap:8px;font:700 10px/1 var(--mono);letter-spacing:.18em;color:#dfe7ea}
+.fxp h4:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 9px var(--c)}.fxp h4 em{margin-left:auto;font-style:normal;color:var(--c);font-size:9px}
+.disp{margin-top:12px;height:122px;border-radius:8px;background:linear-gradient(180deg,#0e1a1c,#0a1214);border:1px solid #000;box-shadow:inset 0 2px 6px #000;overflow:hidden}
+.taps{display:flex;align-items:flex-end;gap:5px;padding:8px 8px 6px}.taps i{flex:1;border-radius:2px;background:var(--ye);transition:height .12s}
+.disp svg{display:block;width:100%;height:100%}
+.knobs{margin-top:12px;display:flex;justify-content:space-between;gap:4px}
+.knob{display:flex;flex-direction:column;align-items:center;min-width:0}.knob svg{width:38px;height:38px}.knob b{font:600 9px/1.2 var(--mono);color:var(--c);margin-top:3px}.knob small{font:700 7.5px/1.4 var(--body);letter-spacing:.12em;color:var(--dim)}
+.seq{margin-top:16px;border-radius:12px;background:#121519;border:1px solid var(--line);padding:12px 12px 10px}
+.pads{display:flex;gap:6px}.pads i{flex:1;height:34px;border-radius:4px;background:#3d434b;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}.pads i.a{background:var(--or);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 6px var(--or)}.pads i.p{background:var(--ye);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 10px var(--ye)}
+.seq .cap{margin-top:9px;display:flex;justify-content:space-between;font:700 9px/1 var(--mono);letter-spacing:.14em;color:#7d8791}
+/* steps */
+.steps{display:flex;flex-wrap:wrap;gap:20px;padding-bottom:104px;position:relative;z-index:2}
+.step{flex:1 1 300px;min-width:0;border-radius:16px;background:var(--panel);border:1px solid var(--line);padding:26px 26px 28px}
+.step .n{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 18px/1 var(--disp);color:var(--bg)}
+.step b{display:block;margin-top:18px;font:800 22px/1.2 var(--disp)}.step p{margin:8px 0 0;font:400 15px/1.55 var(--body);color:#aab1b8}
+/* sections */
+.sec{position:relative;z-index:2}
+.kick{font:700 12px/1 var(--mono);letter-spacing:.24em}
+h2{margin:16px 0 0;font:italic 800 clamp(38px,5vw,64px)/1 var(--disp)}
+/* downloads */
+#downloads{background:linear-gradient(180deg,#1a1d22,#15161a);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#downloads .wrap{padding-top:96px;padding-bottom:104px}
+.dhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px}
+.status{display:flex;align-items:center;gap:12px;border-radius:999px;border:1px solid var(--line2);background:#101316;padding:10px 18px;font:600 13px/1 var(--body);color:#cfd3d8}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--or);box-shadow:0 0 10px var(--or)}
+.cards{margin-top:56px;display:flex;flex-wrap:wrap;gap:28px 20px;align-items:stretch}
+.card{flex:1 1 260px;min-width:0;position:relative;border-radius:18px;background:linear-gradient(180deg,#262b31,#191d21);border:1px solid var(--line2);padding:26px 24px 22px;display:flex;flex-direction:column;box-shadow:0 24px 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+.card.rec{border-color:var(--ye)}
+.card .recb{position:absolute;top:-12px;left:22px;background:var(--ye);color:var(--bg);font:700 10px/1 var(--mono);letter-spacing:.14em;padding:6px 11px;border-radius:999px}
+.card .h{display:flex;align-items:center;gap:14px}.card .h svg{width:38px;height:38px;fill:var(--fg);flex:none}
+.card h3{margin:0;font:800 24px/1.1 var(--disp)}.card .tag{margin-top:4px;font:700 10px/1.3 var(--mono);letter-spacing:.14em}
+.builds{margin-top:20px;flex:1}
+.b{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #333b42}
+.b>div{min-width:0}.b strong{display:block;font:700 14px/1.2 var(--body)}.b small{display:block;margin-top:3px;font:500 12px/1.3 var(--body);color:var(--dim)}
+a.dl,a.lock,span.soon{flex:none;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:8px;text-decoration:none;font:800 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase}
+a.dl{background:var(--ye);color:var(--bg);box-shadow:0 6px 16px rgba(242,182,50,.28)}a.dl:hover{background:#ffc94d}
+a.lock{border:1px solid #4a525a;color:#cfd3d8;font-weight:700}a.lock:hover{border-color:var(--ye);color:var(--ye)}
+span.soon{border:1px dashed #4a525a;color:var(--dim);font-weight:700}
+.card .note{margin-top:6px;padding-top:14px;border-top:1px solid #333b42;font:500 12px/1.45 var(--body);color:var(--dim)}
+.dwarn{margin-top:28px;font:400 14px/1.6 var(--body);color:var(--dim)}
+/* install help */
+.help{margin-top:40px;border-radius:18px;border:1px solid var(--line2);background:#14181c;overflow:hidden}
+.help>h3{margin:0;padding:20px 24px;font:800 22px/1.2 var(--disp);border-bottom:1px solid var(--line)}
+details{border-top:1px solid var(--line)}details:first-of-type{border-top:0}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:14px;padding:18px 24px;font:700 15px/1.2 var(--body)}
+summary::-webkit-details-marker{display:none}
+summary svg{width:22px;height:22px;fill:var(--fg);flex:none}
+summary:after{content:"+";margin-left:auto;font:500 22px/1 var(--mono);color:var(--ye)}details[open] summary:after{content:"–"}
+details .body{padding:0 24px 20px 60px;font:400 14.5px/1.65 var(--body);color:var(--soft)}
+details p{margin:0 0 10px;color:var(--soft)}
+code{font:12.5px var(--mono);color:var(--te);background:#0b1013;padding:2px 6px;border-radius:4px;word-break:break-all}
+.help .foot{padding:14px 24px 18px;border-top:1px solid var(--line);font:600 14px/1.5 var(--body);color:var(--ye)}
+/* features */
+#inside .wrap{padding-top:104px;padding-bottom:40px}
+#inside h2{max-width:780px}
+.feat{margin-top:48px;display:flex;flex-wrap:wrap;gap:20px}
+.f{flex:1 1 340px;min-width:0;border-radius:18px;background:#1b1f24;border:1px solid var(--line);padding:28px;position:relative;overflow:hidden}
+.f:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--c)}
+.f em{font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--c);font-style:normal}.f b{display:block;margin-top:14px;font:800 26px/1.15 var(--disp)}.f p{margin:12px 0 0;font:400 15px/1.6 var(--body);color:#aab1b8}
+/* video */
+#move .wrap{padding-top:72px;padding-bottom:24px}
+.vid{margin-top:36px;border-radius:20px;background:linear-gradient(180deg,#323840,#1b1e23);border:1px solid #4a525a;padding:14px;box-shadow:0 40px 80px rgba(0,0,0,.55);max-width:980px}
+.vid video{display:block;width:100%;border-radius:10px;background:#000}
+/* notes */
+#notes .wrap{padding-top:72px;padding-bottom:96px}
+.nb{display:flex;flex-wrap:wrap;gap:28px;border-radius:22px;border:1px solid var(--line2);background:linear-gradient(180deg,#22272d,#171a1e);padding:44px;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+.nb .l{flex:1 1 380px;min-width:0}.nb .r{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.nb h2{font-size:clamp(32px,4vw,48px);line-height:1.05}.nb p{margin:16px 0 0;max-width:520px;color:var(--soft)}
+.nb .btn{margin-top:22px;height:50px;font-size:14px}
+.row{display:flex;align-items:center;gap:14px;border-radius:12px;background:#12161a;border:1px solid var(--line);padding:14px 18px;font:600 14px/1.4 var(--body)}
+.row i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 9px var(--c)}.row em{margin-left:auto;font:700 10px/1 var(--mono);letter-spacing:.12em;color:var(--dim);font-style:normal;white-space:nowrap}
+footer{border-top:1px solid var(--line);background:#101215}
+footer .wrap{padding-top:40px;padding-bottom:48px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px}
+footer .b1{font:italic 800 18px/1 var(--disp);letter-spacing:.1em}footer .b2{margin-top:8px;font:400 13px/1.4 var(--body);color:var(--dim)}
+footer .s{width:120px;height:8px}footer nav{display:flex;gap:24px;font:600 14px/1 var(--body)}footer nav a{color:#cfd3d8;text-decoration:none}
+@media(max-width:700px){
+ .wrap{padding:0 20px}h1{font-size:58px}.lead{font-size:16px}
+ .hero{padding-top:28px;padding-bottom:56px;gap:36px}
+ .frm .btn{width:100%}
+ .steps{padding-bottom:64px}.step{padding:18px 18px 20px;display:flex;gap:16px;align-items:flex-start;flex-basis:100%}.step b{margin-top:0;font-size:19px}.step .n{flex:none;width:36px;height:36px;font-size:16px}
+ #downloads .wrap{padding-top:56px;padding-bottom:64px}.cards{margin-top:34px;gap:26px}
+ .card{flex-basis:100%;padding:22px 18px 16px}
+ #inside .wrap{padding-top:64px}.f{padding:22px 20px}.f b{font-size:22px}
+ .nb{padding:26px 22px}
+ summary{padding:16px 18px}details .body{padding:0 18px 18px}.help>h3{padding:18px}
+ a.dl,a.lock,span.soon{height:44px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.vid video{display:none}.vid:after{content:"Motion is switched off in your system settings.";display:block;padding:40px;color:var(--dim);font:500 14px var(--body)}}
+</style></head><body>
+<div class="atmo" aria-hidden="true"></div><div class="grid" aria-hidden="true"></div>
+<div id="top" style="position:relative;overflow:hidden">
+
+<header class="top wrap">
+ <a class="brand" href="#top" aria-label="Dub Chords 106, back to the top"><span class="mark"><b>DUB</b><i></i><span>106</span></span><span class="word"><b>DUB CHORDS 106</b><small>DUAL-CHORUS POLY SYNTHESIZER</small></span></a>
+ <nav class="top" aria-label="Page"><a href="#downloads">Downloads</a><a href="#inside">What's inside</a><a href="#notes">Beta notes</a><a href="/">Open the web app</a><span class="pill">PUBLIC BETA</span></nav>
+</header>
+
+<section id="get" class="hero wrap">
+ <div class="l">
+  <div class="eyebrow">PUBLIC BETA · MAC · WINDOWS · LINUX · ANDROID</div>
+  <h1><span>Chords</span><span>that dub.</span></h1>
+  <span class="stripe" aria-hidden="true"></span>
+  <p class="lead">A Juno-style chord synth with tape delay, lush reverb, drums, a looper and an XY pad. Take the beta as a plugin for your DAW or as a standalone app.</p>
+
+  <div class="st" id="stSignup">
+   <label for="e">YOUR EMAIL</label>
+   <form id="f" class="frm"><input type="email" id="e" placeholder="you@example.com" required autocomplete="email">
+    <input class="hp" name="website" id="w" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn">Get the beta</button></form>
+   <p id="err" class="err" role="status"></p>
+   <p class="fine">We use your email only for beta news. One click unsubscribes you.</p>
+  </div>
+  <div class="st" id="stInbox" hidden>
+   <div class="box inbox"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4fe3d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg>
+    <div style="flex:1 1 240px;min-width:0"><div class="k" style="color:var(--te)">STEP 2 OF 3</div><div class="t">Check your inbox</div>
+    <p>We sent a confirmation link to <b id="sentTo"></b>. Click it to unlock the downloads. (Look in spam if it does not arrive.)</p>
+    <button type="button" class="linkbtn" id="otherA">Wrong address? Use a different email</button></div></div>
+  </div>
+  <div class="st" id="stConfirm" hidden>
+   <div class="box inbox"><div><div class="k" style="color:var(--te)">STEP 3 OF 3</div><div class="t">Confirming…</div></div></div>
+  </div>
+  <div class="st" id="stOk" hidden>
+   <div class="box ok"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f2b632" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 7.6-1.7"/></svg>
+    <div style="flex:1 1 220px;min-width:0"><div class="k" style="color:var(--ye)">STEP 3 OF 3</div><div class="t">Downloads unlocked</div></div>
+    <a class="btn sm" href="#downloads">Go to downloads</a></div>
+   <button type="button" class="linkbtn" id="other">Not you? Use a different email</button>
+  </div>
+
+  <div class="plats"><div class="ic" id="heroIcons" aria-label="Builds for Mac, Windows, Linux and Android"></div><a href="/">Or try it right now in your browser</a></div>
+ </div>
+
+ <div class="shot" aria-hidden="true"><div class="rack">
+  <span class="scr" style="left:9px"></span><span class="scr" style="right:9px"></span>
+  <div class="rh"><b>DUB CHORDS 106</b><span>TAPE DUB 13 · 124 BPM</span></div>
+  <div class="fx">
+   <div class="fxp d"><h4>DUB DELAY<em>TAPE · 1/8</em></h4><div class="disp"><div class="taps" id="taps" style="height:100%"></div></div><div class="knobs" id="kD"></div></div>
+   <div class="fxp r"><h4>REVERB<em>LUSH STEREO</em></h4><div class="disp"><svg viewBox="0 0 260 122" preserveAspectRatio="none"><defs><linearGradient id="rvf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fe3d6"/><stop offset="1" stop-color="#6c63c9"/></linearGradient></defs><g stroke="rgba(255,255,255,.07)"><line x1="0" y1="30" x2="260" y2="30"/><line x1="0" y1="61" x2="260" y2="61"/><line x1="0" y1="92" x2="260" y2="92"/></g><path id="rA" fill="url(#rvf)" opacity=".85"/><path id="rL" fill="none" stroke="#a6f7f0" stroke-width="1.6"/></svg></div><div class="knobs" id="kR"></div></div>
+  </div>
+  <div class="seq"><div class="pads" id="pads"></div><div class="cap"><span>PATTERN A</span><span>SLOTS A B C D · SONG</span><span>16 STEPS</span></div></div>
+ </div></div>
+</section>
+
+<section id="how" class="wrap steps">
+ <div class="step"><div class="n" style="background:var(--ye)">1</div><div><b>Enter your email</b><p>One field, no password. We only write to you about the beta.</p></div></div>
+ <div class="step"><div class="n" style="background:var(--or)">2</div><div><b>Click the link we send</b><p>A confirmation link lands in your inbox. Look in spam if it does not arrive.</p></div></div>
+ <div class="step"><div class="n" style="background:var(--te)">3</div><div><b>Take every build</b><p>Plugins for your DAW and standalone apps for Mac, Windows, Linux and Android.</p></div></div>
+</section>
+</div>
+
+<section id="downloads" class="sec"><div class="wrap">
+ <div class="dhead"><div><div class="kick" style="color:var(--or)">DOWNLOADS</div><h2>Every build.<br>One place.</h2></div>
+  <div class="status" role="status"><i id="sdot"></i><span id="stxt">Locked · enter your email to unlock</span></div></div>
+ <div class="cards" id="cards"></div>
+ <p class="dwarn">Beta software. Windows, Linux, Android and Intel Mac builds are untested on real hardware. Tell us what breaks.</p>
+ <div class="help" id="help"><h3>How to install</h3>
+  <details data-os="mac"><summary><svg viewBox="0 0 24 24" data-i="apple"></svg>Mac</summary><div class="body">
+   <p>Plugins: unzip, then copy the <b>.component</b> to <code>~/Library/Audio/Plug-Ins/Components</code> (AU, for GarageBand and Logic) or the <b>.vst3</b> to <code>~/Library/Audio/Plug-Ins/VST3</code>. Because the beta is not notarized yet, macOS blocks it. Paste the one-line Terminal command from the README in the zip, then restart your DAW.</p>
+   <p>App: open the .dmg, drag the app to Applications. If macOS says it can't verify it, right-click the app, choose Open, then Open again. Or go to System Settings, Privacy &amp; Security, and click Open Anyway.</p></div></details>
+  <details data-os="win"><summary><svg viewBox="0 0 24 24" data-i="windows"></svg>Windows</summary><div class="body">
+   <p>Copy the <b>Dub Chords 106.vst3</b> folder to <code>C:\Program Files\Common Files\VST3</code> and rescan in your DAW. If Windows warns "protected your PC", click More info, then Run anyway.</p></div></details>
+  <details data-os="linux"><summary><svg viewBox="0 0 24 24" data-i="linux"></svg>Linux</summary><div class="body">
+   <p>VST3: copy the folder to <code>~/.vst3</code>. Standalone: run the "Dub Chords 106" file. Details are in the README in the archive.</p></div></details>
+  <details data-os="android"><summary><svg viewBox="0 0 24 24" data-i="android"></svg>Android and Fire TV</summary><div class="body">
+   <p>Open the APK on the device and allow "Install unknown apps" for your browser or file manager when asked. On Fire TV use the Downloader app.</p></div></details>
+  <div class="foot">It is an instrument: put it on a MIDI / instrument track.</div>
+ </div>
+</div></section>
+
+<section id="inside" class="sec"><div class="wrap">
+ <div class="kick" style="color:var(--te)">WHAT'S INSIDE</div><h2>A whole dub studio in one synth.</h2>
+ <div class="feat">
+  <div class="f" style="--c:var(--ye)"><em>SYNTH</em><b>Juno-style chords</b><p>Three oscillators, sub and noise, PWM, a 24 dB Juno filter and poly-mod. Hold one key and get a whole chord in your scale, with strum and an arpeggiator.</p></div>
+  <div class="f" style="--c:var(--ye)"><em>DUB DELAY</em><b>Tape echo, 13 times</b><p>Mono, stereo, ping-pong or tape. Thirteen delay times and a menu of echo styles from reggae skank to dub techno, plus a throw button for the big moments.</p></div>
+  <div class="f" style="--c:var(--te)"><em>REVERB</em><b>Lush, shimmer, gated</b><p>A stereo reverb with a style menu, shimmer and lush sliders, and a gate for the 80s snare sound. Plug-in style displays show exactly what the tail is doing.</p></div>
+  <div class="f" style="--c:var(--or)"><em>SEQUENCER</em><b>Patterns that move</b><p>Up to 256 steps, slots A to D and a song order, probability and ratchets per step, Euclid and chord-progression builders, and a drum kit with editable sounds.</p></div>
+  <div class="f" style="--c:var(--bl)"><em>PERFORM</em><b>XY pad, tilt and morph</b><p>Drag one dot to sweep filter and echo together, or tilt your phone. Morph blends any two sounds with a single slider.</p></div>
+  <div class="f" style="--c:var(--re)"><em>RECORD</em><b>Loop it, record it</b><p>A looper that follows the tempo, 24-bit WAV and MIDI recording, dry or wet, stems for every layer, and sample packs you can take into your DAW.</p></div>
+ </div>
+</div></section>
+
+<section id="move" class="sec"><div class="wrap">
+ <div class="kick" style="color:var(--ye)">SEE IT MOVE</div><h2>The real app, running.</h2>
+ <div class="vid"><video src="/beta-loop.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Screen recording of Dub Chords 106"></video></div>
+</div></section>
+
+<section id="notes" class="sec"><div class="wrap"><div class="nb">
+ <div class="l"><div class="kick" style="color:var(--ye)">BETA, HONESTLY</div><h2>Tell us what breaks.</h2>
+  <p>Windows, Linux, Android and Intel Mac builds are untested on real hardware. If something crashes, sounds wrong or will not load in your DAW, tell us which build and which machine.</p>
+  <a class="btn" href="https://www.instagram.com/dubchords106/" target="_blank" rel="noopener">Message us on Instagram</a></div>
+ <div class="r">
+  <div class="row" style="--c:var(--or)"><i></i>Mac · Audio Unit, VST3 and standalone<em>INTEL MAC UNTESTED</em></div>
+  <div class="row" style="--c:var(--bl)"><i></i>Windows · VST3<em>UNTESTED</em></div>
+  <div class="row" style="--c:var(--te)"><i></i>Linux · VST3 and app<em>UNTESTED</em></div>
+  <div class="row" style="--c:var(--ye)"><i></i>Android · phone and TV<em>UNTESTED</em></div>
+ </div>
+</div></div></section>
+
+<footer><div class="wrap"><div><div class="b1">DUB CHORDS 106</div><div class="b2">© 2026 Dub Chords 106 · dubchords106.com</div></div><span class="stripe s" aria-hidden="true"></span><nav><a href="/">Web app</a><a href="#downloads">Downloads</a><a href="#get">Get the beta</a></nav></div></footer>
+
 <script>
-const BUILDS=[
-["mac-au","Mac · Audio Unit","GarageBand, Logic · universal"],
-["mac-vst3","Mac · VST3","Universal"],
-["mac-app","Mac · standalone","Universal .dmg"],
-["win-vst3","Windows · VST3","64-bit"],
-["linux-x64","Linux · VST3 + app","x86_64"],
-["linux-arm64","Linux · VST3 + app","arm64"],
-["android-phone","Android · phone","APK"],
-["android-tv","Android TV / Fire TV","Lite APK"]];
-const COL={"mac-au":"#e8672a","mac-vst3":"#f2b632","mac-app":"#d6372f","win-vst3":"#2f7fc1","linux-x64":"#4fe3d6","linux-arm64":"#4fe3d6","android-phone":"#f2b632","android-tv":"#e8672a"};
 const ICON={"apple": "M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701", "linux": "M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z", "android": "M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z", "windows": "M1 3.5 10.5 2.2v8.3H1zM11.5 2.1 23 .5v10H11.5zM1 11.5h9.5v8.3L1 18.5zM11.5 11.5H23v12l-11.5-1.6z"};
-const PLAT={"mac-au":"apple","mac-vst3":"apple","mac-app":"apple","win-vst3":"windows","linux-x64":"linux","linux-arm64":"linux","android-phone":"android","android-tv":"android"};
-function show(links){const l=document.getElementById('list');
- BUILDS.forEach(([k,t,s])=>{if(!links[k])return;const d=document.createElement('div');d.className='row';d.style.setProperty('--c',COL[k]);
- const w=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small'),a=document.createElement('a');
- b.insertAdjacentHTML('afterbegin','<svg class="pl" viewBox="0 0 24 24"><path d="'+ICON[PLAT[k]]+'"/></svg>');b.append(t);sm.textContent=s;w.append(b,sm);a.className='dl';a.textContent='Download';a.href=links[k];a.setAttribute('download','');
- d.append(w,a);l.appendChild(d)});
- document.getElementById('dl').style.display='block';document.getElementById('su').style.display='none'}
-try{const s=JSON.parse(localStorage.getItem('dcLinks')||'null');if(s)show(s)}catch(e){}
-document.getElementById('other').onclick=ev=>{ev.preventDefault();try{localStorage.removeItem('dcLinks')}catch(_){}
- document.getElementById('list').innerHTML='';document.getElementById('dl').style.display='none';document.getElementById('su').style.display='block'};
-document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const er=document.getElementById('err');er.style.color='';er.textContent='';
- try{const r=await fetch('/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},
- body:JSON.stringify({email:e.value,website:w.value})});const j=await r.json();
+const PLATFORMS=[
+ {id:'mac',name:'Mac',logo:'apple',tag:'UNIVERSAL · APPLE SILICON + INTEL',col:'#e8672a',note:'Intel Mac builds are untested on real hardware.',
+  builds:[['mac-au','Audio Unit','GarageBand, Logic · universal'],['mac-vst3','VST3','Universal'],['mac-app','Standalone app','Universal .dmg']]},
+ {id:'win',name:'Windows',logo:'windows',tag:'64-BIT',col:'#2f7fc1',note:'Untested on real hardware. Tell us what breaks.',
+  builds:[['win-vst3','VST3','64-bit']]},
+ {id:'linux',name:'Linux',logo:'linux',tag:'X86_64 · ARM64',col:'#4fe3d6',note:'Untested on real hardware. Tell us what breaks.',
+  builds:[['linux-x64','VST3 + app','x86_64'],['linux-arm64','VST3 + app','arm64']]},
+ {id:'android',name:'Android',logo:'android',tag:'PHONE · TV',col:'#f2b632',note:'Untested on real hardware. Tell us what breaks.',
+  builds:[['android-phone','Phone','APK'],['android-tv','Android TV / Fire TV','Lite APK']]}];
+const ua=navigator.userAgent||'';
+const OS=/Android/i.test(ua)?'android':/Windows/i.test(ua)?'win':/Linux/i.test(ua)?'linux':/Mac|iPhone|iPad/i.test(ua)?'mac':'';
+const $=id=>document.getElementById(id);
+let LINKS=null;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function renderCards(){
+ $('cards').innerHTML=PLATFORMS.map(p=>{
+  const rows=p.builds.map(([k,n,s])=>{
+   let act;
+   if(LINKS&&LINKS[k])act='<a class="dl" href="'+esc(LINKS[k])+'" download data-build="'+k+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#15161a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>Download</a>';
+   else if(LINKS)act='<span class="soon">Not ready</span>';
+   else act='<a class="lock" href="#get" data-build="'+k+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Unlock</a>';
+   return '<div class="b"><div><strong>'+esc(n)+'</strong><small>'+esc(s)+'</small></div>'+act+'</div>'}).join('');
+  const rec=p.id===OS;
+  return '<article class="card'+(rec?' rec':'')+'">'+(rec?'<div class="recb">RECOMMENDED FOR YOU</div>':'')+
+   '<div class="h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[p.logo]+'"/></svg><div><h3>'+p.name+'</h3><div class="tag" style="color:'+p.col+'">'+p.tag+'</div></div></div>'+
+   '<div class="builds">'+rows+'</div><div class="note">'+p.note+'</div></article>'}).join('');
+}
+function stage(s){
+ for(const [id,on] of [['stSignup',s==='signup'],['stInbox',s==='inbox'],['stConfirm',s==='confirm'],['stOk',s==='ok']])$(id).hidden=!on;
+ const t={signup:['Locked · enter your email to unlock','#e8672a'],inbox:['Waiting for your confirmation click','#4fe3d6'],confirm:['Confirming your email…','#4fe3d6'],ok:['Downloads unlocked','#f2b632']}[s];
+ $('stxt').textContent=t[0];$('sdot').style.background=t[1];$('sdot').style.boxShadow='0 0 10px '+t[1];
+}
+function unlock(links){LINKS=links;renderCards();stage('ok')}
+function forget(ev){if(ev)ev.preventDefault();try{localStorage.removeItem('dcLinks')}catch(_){}LINKS=null;renderCards();$('err').textContent='';stage('signup')}
+try{const s=JSON.parse(localStorage.getItem('dcLinks')||'null');if(s)LINKS=s}catch(e){}
+renderCards();stage(LINKS?'ok':'signup');
+$('other').onclick=forget;$('otherA').onclick=forget;
+$('f').onsubmit=async ev=>{ev.preventDefault();const er=$('err');er.style.color='';er.textContent='';
+ try{const r=await fetch('/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('e').value,website:$('w').value})});const j=await r.json();
  if(!r.ok){er.textContent=j.error||'Something went wrong.';return}
- document.getElementById('f').style.display='none';er.style.color='var(--ac)';
- er.textContent='Check your inbox: we sent a confirmation link to '+e.value+'. Click it to unlock the downloads. (Look in spam if it does not arrive.)'
+ $('sentTo').textContent=$('e').value;stage('inbox');
  }catch(x){er.textContent='Network error. Try again.'}};
 (async()=>{const t=new URLSearchParams(location.search).get('t');if(!t)return;
- const er=document.getElementById('err');er.textContent='Confirming…';
+ stage('confirm');
  try{const r=await fetch('/api/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t})});const j=await r.json();
- if(!r.ok){er.textContent=j.error||'Something went wrong.';return}
- history.replaceState(null,'','/beta');document.getElementById('list').innerHTML='';show(j.links);try{localStorage.setItem('dcLinks',JSON.stringify(j.links))}catch(_){}
- }catch(x){er.textContent='Network error. Reload the page.'}})();
-</script></main></body></html>
+ if(!r.ok){stage('signup');$('err').textContent=j.error||'Something went wrong.';return}
+ history.replaceState(null,'','/beta');try{localStorage.setItem('dcLinks',JSON.stringify(j.links))}catch(_){}unlock(j.links);
+ document.getElementById('downloads').scrollIntoView();
+ }catch(x){stage('signup');$('err').textContent='Network error. Reload the page.'}})();
+/* icons */
+$('heroIcons').innerHTML=['apple','windows','linux','android'].map(k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[k]+'"/></svg>').join('');
+document.querySelectorAll('summary svg[data-i]').forEach(s=>{s.innerHTML='<path d="'+ICON[s.dataset.i]+'"/>'});
+const det=document.querySelector('#help details[data-os="'+OS+'"]');if(det)det.open=true;
+/* product shot: delay taps travel on the beat, reverb tail breathes */
+(function(){
+ const NS='http://www.w3.org/2000/svg';
+ function knobs(id,items,col){$(id).innerHTML=items.map(([l,v,f])=>{const a=(135+270*f)*Math.PI/180,x1=22+3*Math.cos(a),y1=22+3*Math.sin(a),x2=22+9.5*Math.cos(a),y2=22+9.5*Math.sin(a);
+  return '<div class="knob" style="--c:'+col+'"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="17" fill="none" stroke="#0b0e10" stroke-width="5" stroke-dasharray="80.1 106.81" transform="rotate(135 22 22)"/><circle cx="22" cy="22" r="17" fill="none" stroke="'+col+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+(80.1*Math.max(f,.001)).toFixed(1)+' 106.81" transform="rotate(135 22 22)"/><circle cx="22" cy="22" r="10" fill="#20252a" stroke="#3a434a"/><line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#e9e9e4" stroke-width="2" stroke-linecap="round"/></svg><b>'+v+'</b><small>'+l+'</small></div>'}).join('')}
+ knobs('kD',[['TEMPO','124bpm',.55],['FEEDBK','0.62',.62],['LO CUT','140Hz',.3],['TONE','5459Hz',.72],['SEND','0.55',.55]],'#f2b632');
+ knobs('kR',[['SIZE','4.8s',.6],['DAMP','5000Hz',.55],['PRE-DLY','20ms',.2],['SEND','0.53',.53],['LUSH','0%',0]],'#4fe3d6');
+ const taps=$('taps');for(let i=0;i<16;i++)taps.appendChild(document.createElement('i'));
+ const bars=[...taps.children];
+ function draw(step,pulse){bars.forEach((b,i)=>{const back=((step%16)-i+16)%16,h=Math.max(6,104*Math.pow(.8,back)*(back===0?(.8+.2*pulse):1));b.style.height=h+'px';b.style.opacity=((back<12?1:.3)*(.4+.6*Math.pow(.86,back))).toFixed(2)});
+  let a='M0 122',l='';for(let x=0;x<=260;x+=4){const env=Math.exp(-x/70)*(.55+.45*pulse)*.92+.04*Math.exp(-x/150),y=(122-env*104).toFixed(1);a+=' L'+x+' '+y;l+=(x?' L':'M')+x+' '+y}
+  $('rA').setAttribute('d',a+' L260 122 Z');$('rL').setAttribute('d',l)}
+ const pads=$('pads');for(let j=0;j<16;j++){const i=document.createElement('i');if([0,4,7,10,13,15].includes(j))i.className='a';pads.appendChild(i)}
+ const P=[...pads.children];
+ let n=11;draw(n,1);P[5].classList.add('p');
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  const beat=60/124;let t0=performance.now(),last=-1;
+  setInterval(()=>{if(document.hidden)return;const t=(window.FXT!=null?window.FXT:(performance.now()-t0)/1000),step=Math.floor(t/(beat/2)),ph=(t/beat)%1;
+   draw(step,Math.exp(-ph*4));if(step!==last){last=step;P.forEach(p=>p.classList.remove('p'));P[step%16].classList.add('p')}},60);
+ }
+})();
+</script>
+</body></html>

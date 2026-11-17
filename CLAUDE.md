@@ -3,6 +3,7 @@
 Every Claude session starts with no memory of earlier sessions. This file and HANDOFF.md are the memory. The user should never have to remind you that something exists or was already tested.
 
 ## Rules
+0a. **TOP PRIORITY (owner, 17 Nov, "more important than anything"): on BIG SCREENS everything folds by default and the main SYNTH bar looks GLORIOUS.** Read HANDOFF.md "TOP PRIORITY" first. It reverses the 16 Nov "SYNTH + EFFECTS start open on big screens" rule. (Owner order of the day: beta page + videos first, then this.)
 0. **Start with HANDOFF.md "START HERE"** (top of the file): current live version, every app/plugin and whether it's up to date, what's untested, what's waiting on the owner. Keep that table current when you finish.
 1. **Before building anything**, check "What already exists" below and HANDOFF.md for it. Search index.html for the feature by *behaviour and UI words* (button labels, ids, titles), not only by file-format strings: code often writes formats as raw bytes (the .mid export writes its header as 0x4D,0x54,0x68,0x64, not "MThd"). If it exists, say so and offer to extend it instead of rebuilding it.
 2. **Before testing**, check HANDOFF.md (Testing + the dated sections) for what was already tested. Don't repeat a test unless the code it covers changed since; say "already tested on <date>" instead.
