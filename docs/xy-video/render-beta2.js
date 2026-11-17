@@ -58,6 +58,7 @@ const ctx=await b.newContext(mode==='vertical'?{viewport:{width:360,height:640},
 const pg=await ctx.newPage();pg.on('pageerror',e=>console.log('PAGEERR',e.message));
 await pg.addInitScript(()=>{try{history.replaceState=function(){}}catch(e){}try{localStorage.clear()}catch(e){}
  const real=window.fetch;window.fetch=(u,o)=>{u=String(u);if(u.indexOf('/api/')>=0)return new Promise(()=>{});return real(u,o)}});
+await pg.route('**/beta-synth.jpg',r=>r.fulfill({path:__dirname+'/../../beta-synth.jpg'}));await pg.route('**/beta-loop.mp4',r=>r.fulfill({path:__dirname+'/../../beta-loop.mp4'}));
 await pg.goto('file://'+__dirname+'/../../beta.html');await pg.waitForTimeout(900);
 await pg.addScriptTag({content:DRIVER.replace("window.LINKS_RESET=function(){LINKS_STATE_RESET()};","")});
 for(let i=+(s0||0);i<Math.min(N,+(s1||1e9));i++){await pg.evaluate(t=>driveT(t),i/30);await pg.screenshot({path:out+'/f'+String(i).padStart(4,'0')+'.png'});}
