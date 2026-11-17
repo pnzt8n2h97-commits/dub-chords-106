@@ -6,62 +6,52 @@
 <title>Dub Chords 106 – Beta</title>
 <meta name="description" content="Get the Dub Chords 106 beta as a plugin or app for Mac, Windows, Linux and Android.">
 <style>
-:root{--fg:#e9e9e4;--dim:#9aa0a8;--line:#4a4f58;--panel:#2c2f35;--panel2:#23262b;--or:#e8672a;--ye:#f2b632;--bl:#2f7fc1;--re:#d6372f;--ac:#4fe3d6}
-*{box-sizing:border-box}
-body{margin:0;background:#15161a;color:var(--fg);font:13px/1.45 "Helvetica Neue",Arial,sans-serif;display:flex;justify-content:center;min-height:100vh}
-.cheek{width:38px;flex:none;background:repeating-linear-gradient(0deg,#ffffff0b 0 1px,#00000014 1px 4px),linear-gradient(90deg,#3a210f,#7d4c27 38%,#5e381a 72%,#3a210f);box-shadow:inset 0 0 14px #0009;border-left:1px solid #00000066;border-right:1px solid #00000066}
-.body{flex:1;max-width:760px;background:repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 3px),linear-gradient(#383b43,var(--panel) 30%,var(--panel2));box-shadow:inset 0 1px 0 #ffffff14;padding:18px 22px 28px}
-.stripe{flex:1;min-width:40px;height:10px;border-radius:1px;background:linear-gradient(90deg,#f2b632 0 25%,var(--or) 25% 50%,var(--re) 50% 75%,var(--bl) 75%);box-shadow:0 0 14px #e8672a44,0 1px 0 #ffffff22 inset}
-header{display:flex;align-items:center;gap:22px;margin-bottom:16px}
-.logo{font-size:28px;font-weight:800;letter-spacing:.12em;font-style:italic;white-space:nowrap;text-shadow:0 2px 0 #0008,0 0 22px #e8672a22}
-.logo small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.35em;font-style:normal;color:var(--dim)}
-.tag{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--ye)}
-.screen{position:relative;height:clamp(170px,34vh,300px);border-radius:8px;overflow:hidden;background:#0b1013;border:1px solid #000;box-shadow:inset 0 0 0 1px #1f2a2f,0 0 24px #4fe3d622,0 10px 24px #0008;margin-bottom:18px}
-.screen video{width:100%;height:100%;object-fit:cover;opacity:.8}
-.screen:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,#000a),repeating-linear-gradient(0deg,#0000 0 2px,#00000022 2px 3px);pointer-events:none}
-p{color:var(--dim);margin:0 0 10px}
-.rack{--ac:#4fe3d6;padding:12px 16px 16px;margin:0 0 16px;border:1px solid #3a434a;border-radius:14px;background:linear-gradient(180deg,#2b3237,#1c2226);box-shadow:0 14px 28px #0008,inset 0 1px 0 #ffffff14}
-.rack.amber{--ac:#f2b632}
-h2{margin:0 0 14px;font-size:11.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#dfe7ea;display:flex;align-items:center;gap:8px}
-h2:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--ac);box-shadow:0 0 9px var(--ac);flex:none}
+:root{--bg:#15161a;--panel:#2c2f35;--panel2:#23262b;--fg:#e9e9e4;--dim:#9aa0a8;--or:#e8672a;--ye:#f2b632;--bl:#2f7fc1;--re:#d6372f;--ac:#4fe3d6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Helvetica Neue",Arial,sans-serif}
+.stripe{height:10px;background:linear-gradient(90deg,#f2b632 0 25%,var(--or) 25% 50%,var(--re) 50% 75%,var(--bl) 75%);box-shadow:0 0 14px #e8672a44}
+.hero{position:relative;height:46vh;min-height:260px;max-height:440px;overflow:hidden;border-bottom:1px solid #000;box-shadow:0 8px 24px #000a}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6}
+.hero:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 2px,#00000022 2px 3px),linear-gradient(180deg,#15161a00 35%,var(--bg))}
+.hero .in{position:absolute;z-index:1;left:0;right:0;bottom:20px;max-width:680px;margin:0 auto;padding:0 16px}
+.logo{font-size:clamp(26px,7vw,40px);font-weight:800;letter-spacing:.12em;font-style:italic;white-space:nowrap;text-shadow:0 2px 0 #0008,0 0 22px #e8672a44}
+.logo small{display:block;font-size:11px;font-weight:600;letter-spacing:.35em;font-style:normal;color:var(--dim);margin-top:2px}
+.tag{display:inline-block;margin-top:10px;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--ye);text-shadow:0 0 8px #f2b63266}
+main{max-width:680px;margin:0 auto;padding:8px 16px 48px}
+p{color:var(--dim)}
+.card{--ac:#4fe3d6;padding:14px 18px 18px;margin:16px 0;border:1px solid #3a434a;border-radius:14px;background:linear-gradient(180deg,#2b3237,#1c2226);box-shadow:0 14px 28px #0008,inset 0 1px 0 #ffffff14}
+.card.amber{--ac:#f2b632}
+h2{margin:0 0 12px;font-size:11.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#dfe7ea;display:flex;align-items:center;gap:8px}
+h2:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--ac);box-shadow:0 0 9px var(--ac)}
 h2:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#4a555d,#ffffff08)}
-form{display:flex;gap:10px;flex-wrap:wrap}
-input[type=email]{flex:1 1 220px;padding:11px 12px;border-radius:4px;border:1px solid #000;background:#0b1013;color:var(--ac);font:15px ui-monospace,Menlo,Consolas,monospace;box-shadow:inset 0 1px 3px #000,0 0 0 1px #1f2a2f;caret-color:var(--ac)}
-input[type=email]::placeholder{color:#4a6a6a}
-input[type=email]:focus{outline:0;box-shadow:inset 0 1px 3px #000,0 0 0 1px var(--ac),0 0 10px #4fe3d655}
-button,a.dl{background:#3b3f47;color:var(--fg);border:1px solid #1a1c20;border-bottom-color:#14151a;padding:10px 16px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;border-radius:3px;cursor:pointer;box-shadow:0 1px 0 #ffffff18 inset;display:inline-flex;align-items:center}
-button:before,a.dl:before{content:"";width:9px;height:9px;border-radius:50%;background:#3a1512;margin-right:8px;box-shadow:0 0 0 1px #000}
-button:hover,a.dl:hover,button:active,a.dl:active{background:#4a4f58}
-button:hover:before,a.dl:hover:before,button:active:before{background:#ff4a3c;box-shadow:0 0 7px #ff4a3c,0 0 0 1px #000}
-button.go{background:#e8672a;color:#fff;border-color:#8a3a12}
-button.go:hover{background:#f07a3c}
-.hp{position:absolute;left:-9999px}#err{color:#f08a7a;font-family:ui-monospace,Menlo,monospace;min-height:0;margin:10px 0 0}
+form{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+input[type=email]{flex:1 1 220px;padding:12px;border-radius:4px;border:1px solid #000;background:#0b1013;color:var(--ac);font:16px ui-monospace,Menlo,monospace;box-shadow:inset 0 1px 3px #000,0 0 0 1px #1f2a2f;caret-color:var(--ac)}
+input[type=email]::placeholder{color:#4a6a6a}input[type=email]:focus{outline:0;box-shadow:inset 0 1px 3px #000,0 0 0 1px var(--ac),0 0 10px #4fe3d655}
+button,a.dl{padding:12px 20px;border-radius:4px;border:1px solid #8a3a12;background:var(--or);color:#fff;font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer;box-shadow:0 1px 0 #ffffff33 inset,0 0 18px #e8672a44;display:inline-flex;align-items:center}
+button:hover,a.dl:hover{background:var(--ye);color:#15161a;border-color:#a8780a}
+.hp{position:absolute;left:-9999px}#err{color:#f08a7a;font-family:ui-monospace,Menlo,monospace;margin:6px 0 0}
 #dl{display:none}
-.mod{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #3a434a}
-.mod:first-of-type{border-top:0}
-.mod b{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#dfe7ea}
-.mod b:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 9px var(--c);flex:none}
-.mod small{display:block;color:var(--dim);letter-spacing:.04em;text-transform:none;font-weight:400;margin:1px 0 0 19px}
-.warn{font-size:12px;margin-top:12px}
-@media(max-width:640px){.cheek{width:14px}.body{padding:14px 12px 24px}.logo{font-size:17px;letter-spacing:.08em}.logo small{display:none}header{gap:12px}.tag{display:none}}
-@media(prefers-reduced-motion:reduce){.screen video{display:none}}
-</style></head><body>
-<div class="cheek"></div>
-<div class="body">
-<header><div class="logo">DUB CHORDS 106<small>DUAL-CHORUS POLY SYNTHESIZER</small></div><div class="stripe"></div><span class="tag">Public beta</span></header>
-<div class="screen"><video src="/beta-loop.mp4" autoplay muted loop playsinline preload="auto"></video></div>
-
-<section class="rack" id="su"><h2>Get the beta</h2>
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid #3a434a}
+.row:first-of-type{border-top:0}
+.row b{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#dfe7ea}
+.row b:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 9px var(--c);flex:none}
+.row small{display:block;color:var(--dim);letter-spacing:.04em;text-transform:none;font-weight:400;margin-left:19px}
+.warn{font-size:12.5px}.warn a{color:var(--ac)}
+.edge{position:fixed;top:0;bottom:0;width:14px;z-index:5;background:repeating-linear-gradient(0deg,#ffffff0b 0 1px,#00000014 1px 4px),linear-gradient(90deg,#3a210f,#7d4c27 38%,#5e381a 72%,#3a210f);box-shadow:inset 0 0 10px #0009}
+.edge.l{left:0}.edge.r{right:0}
+@media(prefers-reduced-motion:reduce){.hero video{display:none}}
+</style></head><body><div class="edge l"></div><div class="edge r"></div>
+<div class="stripe"></div>
+<div class="hero"><video src="/beta-loop.mp4" autoplay muted loop playsinline preload="auto"></video>
+<div class="in"><div class="logo">DUB CHORDS 106<small>DUAL-CHORUS POLY SYNTHESIZER</small></div><span class="tag">Public beta</span></div></div>
+<main>
+<section class="card" id="su"><h2>Get the beta</h2>
 <p>A chord and dub synth with drums, looper and XY pad. Enter your email and take every build: plugins for your DAW and standalone apps.</p>
 <form id="f"><input type="email" id="e" placeholder="you@example.com" required autocomplete="email">
-<input class="hp" name="website" id="w" tabindex="-1" autocomplete="off"><button class="go">Get the beta</button></form>
+<input class="hp" name="website" id="w" tabindex="-1" autocomplete="off"><button>Get the beta</button></form>
 <p id="err"></p><p class="warn">We use your email only for beta news. One click unsubscribes you.</p></section>
-
-<section class="rack amber" id="dl"><h2>Downloads</h2><div id="list"></div>
+<section class="card amber" id="dl"><h2>Downloads</h2><div id="list"></div>
 <p class="warn">Beta software. Windows, Linux, Android and Intel Mac builds are untested on real hardware. Tell us what breaks.</p>
-<p class="warn"><a href="#" id="other" style="color:var(--ac)">Not you? Use a different email</a></p></section>
-</div>
-<div class="cheek"></div>
+<p class="warn"><a href="#" id="other">Not you? Use a different email</a></p></section>
 <script>
 const BUILDS=[
 ["mac-au","Mac · Audio Unit","GarageBand, Logic · universal"],
@@ -74,7 +64,7 @@ const BUILDS=[
 ["android-tv","Android TV / Fire TV","Lite APK"]];
 const COL={"mac-au":"#e8672a","mac-vst3":"#f2b632","mac-app":"#d6372f","win-vst3":"#2f7fc1","linux-x64":"#4fe3d6","linux-arm64":"#4fe3d6","android-phone":"#f2b632","android-tv":"#e8672a"};
 function show(links){const l=document.getElementById('list');
- BUILDS.forEach(([k,t,s])=>{if(!links[k])return;const d=document.createElement('div');d.className='mod';d.style.setProperty('--c',COL[k]);
+ BUILDS.forEach(([k,t,s])=>{if(!links[k])return;const d=document.createElement('div');d.className='row';d.style.setProperty('--c',COL[k]);
  const w=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small'),a=document.createElement('a');
  b.textContent=t;sm.textContent=s;w.append(b,sm);a.className='dl';a.textContent='Download';a.href=links[k];a.setAttribute('download','');
  d.append(w,a);l.appendChild(d)});
@@ -82,10 +72,17 @@ function show(links){const l=document.getElementById('list');
 try{const s=JSON.parse(localStorage.getItem('dcLinks')||'null');if(s)show(s)}catch(e){}
 document.getElementById('other').onclick=ev=>{ev.preventDefault();try{localStorage.removeItem('dcLinks')}catch(_){}
  document.getElementById('list').innerHTML='';document.getElementById('dl').style.display='none';document.getElementById('su').style.display='block'};
-document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const er=document.getElementById('err');er.textContent='';
+document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const er=document.getElementById('err');er.style.color='';er.textContent='';
  try{const r=await fetch('/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},
  body:JSON.stringify({email:e.value,website:w.value})});const j=await r.json();
  if(!r.ok){er.textContent=j.error||'Something went wrong.';return}
- document.getElementById('list').innerHTML='';show(j.links);try{localStorage.setItem('dcLinks',JSON.stringify(j.links))}catch(_){}
+ document.getElementById('f').style.display='none';er.style.color='var(--ac)';
+ er.textContent='Check your inbox: we sent a confirmation link to '+e.value+'. Click it to unlock the downloads. (Look in spam if it does not arrive.)'
  }catch(x){er.textContent='Network error. Try again.'}};
-</script></body></html>
+(async()=>{const t=new URLSearchParams(location.search).get('t');if(!t)return;
+ const er=document.getElementById('err');er.textContent='Confirming…';
+ try{const r=await fetch('/api/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t})});const j=await r.json();
+ if(!r.ok){er.textContent=j.error||'Something went wrong.';return}
+ history.replaceState(null,'','/beta');document.getElementById('list').innerHTML='';show(j.links);try{localStorage.setItem('dcLinks',JSON.stringify(j.links))}catch(_){}
+ }catch(x){er.textContent='Network error. Reload the page.'}})();
+</script></main></body></html>
