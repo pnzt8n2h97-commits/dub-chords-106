@@ -12,6 +12,10 @@ h1 i{display:block;height:1.5vmin;border-radius:.3vmin;margin-top:1.6vmin;backgr
 .sub{font:700 2.3vmin/1 sans-serif;letter-spacing:.42em;color:#9aa0a8}
 .tag{font:600 3.4vmin/1.35 sans-serif;color:#e9e9e4;max-width:86vmin}
 .demo{font:800 3vmin/1 sans-serif;letter-spacing:.16em;color:#e8672a}
+.plats{display:flex;flex-wrap:nowrap;gap:4.2vmin;justify-content:center;align-items:flex-start}
+.pl{display:flex;flex-direction:column;align-items:center;gap:1.4vmin;width:14vmin}
+.pl svg{width:var(--is,8vmin);height:var(--is,8vmin);fill:#e9e9e4;filter:drop-shadow(0 0 1.4vmin #e8672a88)}
+.pl span{font:800 2.2vmin/1.1 sans-serif;letter-spacing:.14em;color:#e9e9e4;text-align:center}
 .chips{display:flex;flex-wrap:wrap;gap:1.8vmin;justify-content:center;max-width:94vmin}
 .chip{font:800 3.1vmin/1 sans-serif;letter-spacing:.1em;padding:2vmin 3vmin;border-radius:1.2vmin;background:#23262b;border:.35vmin solid #4a4f58;color:#e9e9e4}
 .chip:before{content:"";display:inline-block;width:1.6vmin;height:1.6vmin;border-radius:50%;margin-right:1.5vmin;background:#e8672a;box-shadow:0 0 1.6vmin #e8672a}
@@ -24,11 +28,12 @@ h1 i{display:block;height:1.5vmin;border-radius:.3vmin;margin-top:1.6vmin;backgr
 <div class="it sub" id="sub">DUAL-CHORUS POLY SYNTHESIZER</div>
 <div class="it tag" id="tag"></div>
 <div class="it demo" id="demo"></div>
-<div class="it chips" id="chips"><span class="chip">iOS</span><span class="chip">ANDROID</span><span class="chip">WINDOWS</span><span class="chip">macOS</span><span class="chip">LINUX</span></div>
+<div class="it plats" id="chips"></div>
 <div class="it addr" id="addr">dubchords106.com</div>
 <div class="it ig" id="ig">@dubchords106</div>
 <div class="it small" id="small"></div>
 </div></div>
+<script src="platform-icons.js"></script>
 <script>
 const Q=new URLSearchParams(location.search),MODE=Q.get('m')||'intro',DEMO=Q.get('d')||'';
 const $=id=>document.getElementById(id);
@@ -37,11 +42,13 @@ if(MODE==='intro'){$('tag').textContent='A chord synth and sequencer that runs o
 else{$('tag').textContent='Free · runs in your browser · nothing to install';$('demo').textContent='OPEN IT. HIT PLAY.';
   $('small').textContent='Also: Mac app · Linux app · Windows VST3 plugin';$('ig').style.display='';}
 if(Q.get('v')==='beta'){
-  $('chips').innerHTML='<span class="chip">MAC</span><span class="chip">WINDOWS</span><span class="chip">LINUX</span><span class="chip">ANDROID</span><span class="chip">ANDROID TV / FIRE TV</span>';
   $('addr').textContent='dubchords106.com/beta';$('demo').textContent=MODE==='intro'?'PUBLIC BETA':'GET THE BETA';
   $('tag').textContent=MODE==='intro'?'Plugins for your DAW and standalone apps, every build in one place':'Take every build: Mac, Windows, Linux and Android';
   if(MODE==='outro'){$('ig').style.display='none';$('small').textContent='Beta software: Windows, Linux, Android and Intel Mac builds are untested on real hardware. Tell us what breaks.';}
 }
+const PL={mac:['apple','MAC'],ios:['ios','iOS'],windows:['windows','WINDOWS'],linux:['linux','LINUX'],android:['android','ANDROID'],tv:['android','TV / FIRE TV']};
+function plats(keys,size){$('chips').style.setProperty('--is',size);$('chips').innerHTML=keys.map(k=>'<div class="pl"><svg viewBox="0 0 24 24"><path d="'+PLAT[PL[k][0]]+'"/></svg><span>'+PL[k][1]+'</span></div>').join('');}
+if(Q.get('v')==='beta')plats(['mac','windows','linux','android','tv'],MODE==='outro'?'10.5vmin':'8.5vmin');else plats(['mac','ios','windows','linux','android'],MODE==='outro'?'10.5vmin':'8.5vmin');
 const ORDER=MODE==='intro'?['ico','logo','sub','tag','demo','chips','addr']:['ico','logo','sub','tag','chips','addr','ig','small','demo'];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=x=>x*x*(3-2*x);
 window.setT=function(t,len){
