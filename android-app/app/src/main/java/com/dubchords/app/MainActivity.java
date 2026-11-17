@@ -18,6 +18,7 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
             .addPathHandler("/", new WebViewAssetLoader.AssetsPathHandler(this)).build();   // https://appassets.androidplatform.net/ = assets/ (a real origin: AudioWorklet, storage)
+        WebView.setWebContentsDebuggingEnabled(true);
         web = new WebView(this);
         WebSettings s = web.getSettings();
         if(getPackageManager().hasSystemFeature("android.software.leanback")||getPackageManager().hasSystemFeature("amazon.hardware.fire_tv")) s.setUserAgentString(s.getUserAgentString()+" DubChordsTV");   // TV: web app switches to its lite audio mode
