@@ -1,0 +1,3 @@
+# MOCK-UP: plugin window on a Windows PC, ultrawide desktop (17 Nov 2026)
+`window-<size>*.png` = the real app at that window size (the plugin's UI is the web page in a WebView), synth-first rules, thicker faders, Chorus first. `desktop-3440x1440__*.jpg` = the same window placed on a 3440x1440 desktop with a generic title bar and taskbar (drawn by `PIL`, NOT a real DAW or Windows screenshot).
+The plugin's real window size is NOT known in this session (plugin repo not here): 1280x760, 1700x960, 2400x1000 are guesses. Not seen in a real DAW / WebView2. Headless Chromium only. Script `tests/mocks-vst-17nov.js`.
