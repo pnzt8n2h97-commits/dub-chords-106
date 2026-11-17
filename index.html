@@ -1766,7 +1766,7 @@ function placeSections(jv){ if(PHONE)return; const sc=[...document.querySelector
 // SYNTH-FIRST FIT (17 Nov, from the mock-ups tests/mocks-mbp16-*.js): on computers the synth fills the width in ONE row at the biggest scale where #rowA is a single row (layout ~2267 css px).
 // Below scale .65 (narrow windows) it declines and the older fit takes over. Keyboard: 150 css px at least, grows to fill what is left, never taller than 3.5 x a white key's width.
 // Returns true when it laid the page out. window.__sf = what it did (tests).
-let sfSet='', sfOrig=null;
+let sfSet='', sfOrig=null, sfBigS=null;
 function sfKeysOpen(){ const d=fold.D.find(x=>x.id==='keys'); return !!(d&&d.open); }
 function sfFit(){
   const de=document.documentElement; de.classList.remove('sf1','fx5'); window.__sf=null;
@@ -1783,7 +1783,8 @@ function sfFit(){
   if(oneRow())S=hi; else { apply(lo); if(!oneRow()){ restore(); de.style.removeProperty('--kbH'); return false; } for(let i=0;i<12;i++){ const m=(lo+hi)/2; apply(m); if(oneRow())lo=m; else hi=m; } S=lo; }
   if(S<.65){ restore(); de.style.removeProperty('--kbH'); return false; }
   apply(S);
-  if(VW>=2400){ while(bottom()>H+1&&S>1){ S=Math.max(1,S-.01); apply(S); } }      // big screens: smaller scale (panel capped + centred) until it fits the height
+  const fxOpen=!!(fold.D.find(x=>x.id==='effects')||{}).open;
+  const bk=VW+'x'+H; if(VW>=2400&&!fxOpen){ while(bottom()>H+1&&S>1){ S=Math.max(1,S-.01); apply(S); } sfBigS={k:bk,S}; } else if(fxOpen&&sfBigS&&sfBigS.k===bk&&sfBigS.S<S){ S=sfBigS.S; apply(S); }      // the same scale with EFFECTS open as with it closed      // big screens: smaller scale (panel capped + centred) until it fits the height (not with EFFECTS open: then the page scrolls, owner's rule)
   const cssW=wFor(S); de.classList.add('sf1'); if(cssW>=2000)de.classList.add('fx5'); apply(S);
   let kh=150; const kbOn=sfKeysOpen();
   if(kbOn)for(let i=0;i<5;i++){ kh=Math.min(Math.max(150,3.5*(cssW-120)/29),kh+(H-bottom())/S); de.style.setProperty('--kbH',Math.max(150,kh)+'px'); apply(S); }

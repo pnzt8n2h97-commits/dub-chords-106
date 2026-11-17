@@ -1,30 +1,30 @@
 [
  [
-  "mbp16-1728x1117",
+  "ultrawide-3440x1440",
   {
    "sf": {
-    "S": 0.756,
-    "cssW": 2265,
-    "kb": 259,
-    "bottom": 952,
-    "H": 1117
+    "S": 1.251,
+    "cssW": 2400,
+    "kb": 165,
+    "bottom": 1440,
+    "H": 1440
    },
-   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:open",
-   "scrollH": 1117,
-   "H": 1117,
+   "fold": "synth:open effects:shut sound:shut pattern:shut record:shut keys:open",
+   "scrollH": 1442,
+   "H": 1440,
    "overflowX": false
   },
   {
    "sf": {
-    "S": 0.756,
-    "cssW": 2265,
+    "S": 1.251,
+    "cssW": 2400,
     "kb": 150,
-    "bottom": 1012,
-    "H": 1117
+    "bottom": 1655,
+    "H": 1440
    },
-   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:open",
-   "scrollH": 1117,
-   "H": 1117,
+   "fold": "synth:open effects:shut sound:shut pattern:shut record:shut keys:open",
+   "scrollH": 1656,
+   "H": 1440,
    "overflowX": false
   },
   []
