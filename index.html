@@ -7307,7 +7307,9 @@ function foldView(){      // after load and after every Phone / Full view switch
   fold.D.filter(d=>!use(d)).forEach(d=>foldSet(d,true));      // blocks of the other layout: left open (their bars are hidden)
   const y=scrollY; scrollTo(0,0); list.forEach(d=>foldSet(d,false)); foldRefit();
   let bigFloor=false, handled=false;
-  if(wideOn()){ bigSOver=wideScale(); lockWidth(); list.forEach(d=>foldSet(d,false)); foldRefit(); bigFloor=true; }      // WIDE layout: fixed scale, everything open (the page is about one screen)
+  if(wideOn()){ bigSOver=wideScale(); lockWidth(); list.forEach(d=>foldSet(d,false)); foldRefit(); bigFloor=true; handled=true;      // WIDE layout (owner 17 Nov: everything folds): SYNTH (+ EFFECTS beside it) and the KEYBOARD open, the rest folded
+    ['sound','pattern','record'].forEach(id=>{ const d=fold.D.find(x=>x.id===id); if(d&&use(d)){ foldSet(d,id in fold.mem?!!fold.mem[id]:false); foldRefit(); } });
+    ['synth','effects','keys'].forEach(id=>{ const d=fold.D.find(x=>x.id===id); if(d&&use(d)){ foldSet(d,id in fold.mem?!!fold.mem[id]:true); foldRefit(); } }); }      // WIDE layout: fixed scale, everything open (the page is about one screen)
   else if(!PHONE){      // COMPUTERS, owner 17 Nov: "every view should try to show the FIRST SYNTH ROW, that is our main goal". SYNTH opens first, the faders get the biggest size that keeps that row on screen, and a bar above it (Sound, Pattern) only opens while the row still fits.
     handled=true; bigFloor=true;
     const g=id=>fold.D.find(x=>x.id===id), put=(d,on)=>{ foldSet(d,on); foldRefit(); };
@@ -7317,14 +7319,11 @@ function foldView(){      // after load and after every Phone / Full view switch
     if(BIGSCR){ bigSOver=Math.min(2,viewW()/1920); lockWidth(); foldRefit(); }
     const sy=g('synth'); de.style.removeProperty('--vs');
     put(sy,'synth' in fold.mem?!!fold.mem.synth:true);
-    if(sy.open&&BIGFOLD){ for(const v of [230,205,180,160,140]){ de.style.setProperty('--vs',v+'px'); foldRefit(); if(rowFits())break; } }      // biggest faders that keep the first row on screen
-    ['sound','pattern','effects','record','keys'].forEach(id=>{ const d=g(id); if(!d||!use(d))return;
-      if(id in fold.mem){ put(d,!!fold.mem[id]); return; }
-      if(id==='keys'||BIGFOLD||(id==='record')){ put(d,false); return; }
-      put(d,true);
-      if(id==='sound'||id==='pattern'){ if(sy.open&&!rowFits())put(d,false); }      // above the synth: only while the first synth row still fits
-      else { const r=d.els()[0]&&d.els()[0].getBoundingClientRect(); if(!(r&&r.height>0&&r.bottom<=innerHeight))put(d,false); }      // below it: only if it fits on the first screen too
-    });
+    const ky=g('keys'); if(ky&&use(ky))put(ky,'keys' in fold.mem?!!fold.mem.keys:true);      // OWNER 17 Nov: SYNTH + KEYBOARD open, EVERYTHING ELSE folded
+    const keysFit=()=>{ const k=document.querySelector('.kbrow'); if(!k||!ky||!ky.open)return true; const r=k.getBoundingClientRect(); return r.height>0&&r.bottom<=innerHeight; };
+    if(sy.open&&BIGFOLD){ let ok=false; for(const v of [230,205,180,160,140]){ de.style.setProperty('--vs',v+'px'); foldRefit(); if(rowFits()&&keysFit()){ ok=true; break; } }
+      if(!ok){ for(const v of [230,205,180,160,140]){ de.style.setProperty('--vs',v+'px'); foldRefit(); if(rowFits())break; } } }      // biggest faders that keep the first row AND the keyboard on screen; else just the first row
+    ['sound','pattern','effects','record'].forEach(id=>{ const d=g(id); if(!d||!use(d))return; put(d,id in fold.mem?!!fold.mem[id]:false); });      // everything else folded unless the person opened it
   }
   else if(BIGFOLD){ if(BIGSCR){ bigSOver=Math.min(2,viewW()/1920); lockWidth(); } list.forEach(d=>foldSet(d,false)); foldRefit(); bigFloor=true; }      // big screens, 17 Nov: every bar folded, the biggest scale; the owner's taps (fold.mem) open things again below
   else if(BIGSCR&&!('synth' in fold.mem)&&!('effects' in fold.mem)){      // big screen, nothing chosen yet: the largest scale at which SYNTH and EFFECTS both fit open on the first screen (2x down to a bit over 1x)
