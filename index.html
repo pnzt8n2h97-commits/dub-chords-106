@@ -190,11 +190,14 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .phone .fun .knob:has(.kdrum){position:relative}
   .phone .fun .kdrum{position:absolute;bottom:17px;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;font:800 8px/1 'Helvetica Neue',Arial,sans-serif;letter-spacing:.06em;color:#9aa0a6;background:#23262b;border:1px solid #3a3e44;border-radius:999px;padding:4px 5px;cursor:pointer}
   .phone .fun .kdrum.on{color:#fff;background:#e8672a;border-color:#e8672a}
-  .phone .xypad{height:min(400px,46vh);height:min(400px,46svh);background:radial-gradient(circle at 70% 30%,#3f5a6e,#1a2027 72%);border-color:#f2b632;box-shadow:0 0 0 2px #f2b632,0 0 36px #f2b63266}
+  .phone .xylead,.phone #xyMsg{display:none}
+  .phone .xypad{height:min(460px,56vh);height:min(460px,56svh);background:radial-gradient(circle at 70% 30%,#3f5a6e,#1a2027 72%);border-color:#f2b632;box-shadow:0 0 0 2px #f2b632,0 0 36px #f2b63266}
   .phone .xypad .xdot{width:38px;height:38px;margin:-19px 0 0 -19px;box-shadow:0 0 26px 9px #f2b632aa}
   .xyinvite{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none;font:800 13px/1.35 -apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:.14em;color:#ffd77a;text-shadow:0 0 12px #f2b533aa;animation:xyinv 1.8s ease-in-out infinite}
   .xyinvite small{display:block;font-weight:600;font-size:10px;letter-spacing:.08em;color:#cfd3d8;text-shadow:none;margin-top:4px}
   @keyframes xyinv{50%{opacity:.45}}
+  .xypad .xtrail{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle,#ffd77a,#f2b533 60%,#f2b53300 75%);box-shadow:0 0 10px #f2b533aa;pointer-events:none;animation:xtrail .7s ease-out forwards}
+  @keyframes xtrail{to{opacity:0;transform:scale(.3)}}
   .xypad.touched .xyinvite{display:none}
   .xylead{margin:0 0 6px;font-size:12px;line-height:1.4;color:#ffd77a}
   .xyhero{display:none;font-weight:800;letter-spacing:.1em;color:#ffd77a;border-color:#f2b53399;background:linear-gradient(#3a3320,#2a2619)}
@@ -7163,6 +7166,7 @@ function xyDraw(){
   const d=pad.querySelector('.xdot'), H=pad.querySelector('.xh'), V=pad.querySelector('.xv');
   const sp=xyToScreen(x,yy); d.style.left=V.style.left=(sp.sx*100)+'%'; d.style.top=H.style.top=((1-sp.sy)*100)+'%';      // through the chosen layout (SWAP / flips)
   pad.classList.toggle('thr',!!throwing);
+  if(xy.drag||xy.tilt){ const now=performance.now(); if(!xy.trT||now-xy.trT>45){ xy.trT=now; const t=document.createElement('i'); t.className='xtrail'; t.style.left=d.style.left; t.style.top=d.style.top; pad.appendChild(t); setTimeout(()=>t.remove(),750); } }
   const r=xyEl.querySelector('#xyRead'); if(r)r.textContent=Math.round(P.fc)+' Hz · send '+(+P.dMix).toFixed(2)+(throwing?' · THROW':'');
 }
 function xyPt(e,pad){ const b=pad.getBoundingClientRect(); return xyFromScreen(clamp((e.clientX-b.left)/b.width,0,1),clamp(1-(e.clientY-b.top)/b.height,0,1)); }      // pad -> value space: x = cutoff from the vertical, y = send from the horizontal (past .88 = throw)
