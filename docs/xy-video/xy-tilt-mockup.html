@@ -18,6 +18,7 @@ body{background:radial-gradient(ellipse at 50% 70%,#1d2733 0%,#0b0d11 70%)}
 #screen{position:absolute;inset:0;padding:40px 12px 14px;background:#16181c}
 #island{position:absolute;left:50%;top:10px;width:92px;height:26px;margin-left:-46px;border-radius:14px;background:#000;z-index:3}
 .hd{font:700 13px/1 sans-serif;letter-spacing:.1em;color:#f2b632;margin:2px 4px 8px}
+#demo{font:700 8.5px/1 sans-serif;letter-spacing:.1em;color:#8fd0ff;margin:-2px 4px 8px}
 .tabs{display:flex;gap:6px;margin-bottom:8px}.tabs b{flex:1;text-align:center;font:700 10px/1 sans-serif;letter-spacing:.12em;padding:7px 0;border-radius:5px;background:#262a30;color:#9aa0a6}.tabs b.on{background:#f2b632;color:#111}
 #pad{position:relative;height:300px;border-radius:8px;border:2px solid #f2b632;background:radial-gradient(circle at 70% 30%,#3f5a6e,#1a2027 72%);box-shadow:0 0 22px #f2b63255;overflow:hidden}
 #pad i{position:absolute;background:#f2b63333}#ph{left:0;right:0;height:1px}#pv{top:0;bottom:0;width:1px}
@@ -40,7 +41,7 @@ body{background:radial-gradient(ellipse at 50% 70%,#1d2733 0%,#0b0d11 70%)}
 .meter{height:10px;border-radius:5px;background:#222831;overflow:hidden;margin:4px 0 16px}.meter u{display:block;height:100%;background:linear-gradient(90deg,#a56a00,#f2b632)}
 #note{position:absolute;bottom:14px;left:0;right:0;text-align:center;font:12px sans-serif;color:#6f7782}
 </style></head><body>
-<div id="cap"><h1>XY PAD · TILT</h1><p>Tilt the phone: the dot follows. Forward / back = filter, left / right = echo send.</p></div>
+<div id="cap"><h1>XY PAD · TILT</h1><p>Demo: Tape Dub 13 · dark C minor stabs through the Tape delay. Tilt = filter (forward / back) and echo send (left / right).</p></div>
 <div id="floor"></div>
 <div id="side" style="left:60px"><b>FILTER CUTOFF</b><div id="fv" style="font:800 30px sans-serif;color:#fff">0</div><div class="meter"><u id="fm"></u></div><b>FORWARD / BACK</b>tilt the top away = brighter</div>
 <div id="side" style="right:60px;text-align:right"><b>DELAY SEND</b><div id="dv" style="font:800 30px sans-serif;color:#fff">0</div><div class="meter"><u id="dm"></u></div><b>LEFT / RIGHT</b>tilt right = more echo</div>
@@ -48,7 +49,7 @@ body{background:radial-gradient(ellipse at 50% 70%,#1d2733 0%,#0b0d11 70%)}
  <div class="face" id="back"></div>
  <div class="edge" id="eL"></div><div class="edge" id="eR"></div><div class="edge" id="eT"></div><div class="edge" id="eB"></div>
  <div class="face" id="front"><div id="island"></div><div id="screen">
-  <div class="hd">PERFORM</div>
+  <div class="hd">PERFORM</div><div id="demo">DEMO · TAPE DUB 13 · Cm · 114 BPM · TAPE ¼</div>
   <div class="tabs"><b class="on">XY PAD</b><b>MORPH</b></div>
   <div id="pad"><i id="ph"></i><i id="pv"></i><div id="thr">DELAY THROW</div><div id="trail"></div><b id="dot"></b><span class="lx">DELAY SEND →</span><span class="ly">FILTER →</span></div>
   <div class="row"><span id="read"></span><span class="sm">RETURN</span><span class="sm on">TILT</span></div>
@@ -80,14 +81,14 @@ window.setT=function(t){
   const pad=$('pad'),W=pad.clientWidth-4,H=pad.clientHeight-4;
   const x=(r+1)/2, y=(p+1)/2;                           // y: tilt top away (p>0) = up
   const px=x*W, py=(1-y)*H;
-  const d=$('dot');d.style.left=px+'px';d.style.top=py+'px';$('ph').style.top=py+'px';$('pv').style.left=px+'px';
+  const bt=(t*114/60)%1,pu=Math.exp(-bt*5);const d=$('dot');d.style.transform='scale('+(1+pu*.45)+')';d.style.left=px+'px';d.style.top=py+'px';$('ph').style.top=py+'px';$('pv').style.left=px+'px';
   TR.push([px,py,t]);while(TR.length&&t-TR[0][2]>.7)TR.shift();
   trail.innerHTML=TR.filter((_,i)=>i%3==0).map(a=>'<span style="left:'+a[0]+'px;top:'+a[1]+'px;opacity:'+(1-(t-a[2])/.7)*.6+'"></span>').join('');
-  const fc=Math.round(200*Math.pow(90,y)), send=Math.round(x*100);
+  const fc=Math.round(150*Math.pow(60,y)), send=Math.round(4+x*96);
   $('read').textContent=(fc>=1000?(fc/1000).toFixed(1)+' kHz':fc+' Hz')+' · send '+send+'%';
   $('fv').textContent=(fc>=1000?(fc/1000).toFixed(1)+' kHz':fc+' Hz');$('fm').style.width=(y*100)+'%';
   $('dv').textContent=send+'%';$('dm').style.width=send+'%';
-  [...bars.children].forEach((b,i)=>{const e=Math.exp(-Math.abs(i/23-y)*3.2);b.style.height=(8+e*(30+14*Math.sin(t*9+i)))+'%'});
+  [...bars.children].forEach((b,i)=>{const e=Math.exp(-Math.abs(i/23-y)*3.2);b.style.height=(8+e*(24+30*pu+10*Math.sin(t*9+i)))+'%'});
 };
 setT(0);
 </script></body></html>
