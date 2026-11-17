@@ -26,12 +26,16 @@ body{background:radial-gradient(ellipse at 50% 50%,#2c2f35 0%,#15161a 74%)}
 <div id="bars"></div>
 <script>
 const $=id=>document.getElementById(id);
+const BAR=60/124*4,SN=x=>Math.round(x/(BAR/2))*(BAR/2);   // the take's bar grid: scenes change on half-bar lines, t = 0 is the first chord
+
 const Q=new URLSearchParams(location.search),BPM=+(Q.get('bpm')||124);
 $('dname').textContent='The real app on a MacBook Pro screen · '+(Q.get('d')||'Tape Dub 13')+' demo';
 const bars=$('bars');for(let i=0;i<36;i++)bars.appendChild(document.createElement('b'));
 const SC=[[0,'PLAYING · CHORD STABS'],[3,'EFFECTS · DUB DELAY · REVERB · CHORUS'],[6.5,'ECHO STYLE · DUB TECHNO'],[8.5,'REVERB STYLE · BIG HALL'],[11,'SYNTH · OSCILLATORS · FILTER · ENVELOPES'],[15.5,'BACK TO THE KEYS'],[17.5,'SEQUENCER · STEPS · SLOTS A-D'],[21,'XY PAD · DRAG TO SWEEP FILTER + ECHO']];
+SC.forEach(s=>s[0]=SN(s[0]));
 // camera: [time, focus x, focus y (fractions of the screen), zoom]
 const CAM=[[0,.5,.5,1],[2.8,.5,.5,1],[3.8,.3,.5,1.45],[7.4,.3,.5,1.45],[8.2,.72,.5,1.45],[11,.72,.5,1.45],[11.8,.3,.5,1.45],[13.4,.3,.5,1.45],[14.2,.72,.5,1.45],[15.8,.72,.5,1.45],[16.8,.5,.5,1],[20.5,.5,.5,1],[22,.85,.3,1.8],[40,.85,.3,1.8]];
+CAM.forEach(k=>{if(k[0]<39)k[0]=SN(k[0]);});for(let i=1;i<CAM.length;i++)if(CAM[i][0]<=CAM[i-1][0])CAM[i][0]=CAM[i-1][0]+.001;
 const sm=x=>x*x*(3-2*x),L=(a,b,q)=>a+(b-a)*q;
 function cam(t){let i=0;while(i<CAM.length-2&&t>=CAM[i+1][0])i++;const a=CAM[i],b=CAM[i+1],q=sm(Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0]))));return [L(a[1],b[1],q),L(a[2],b[2],q),L(a[3],b[3],q)];}
 window.setT=async function(t,src,v){

@@ -44,9 +44,11 @@ body{background:radial-gradient(ellipse at 50% 62%,#2c2f35 0%,#15161a 72%)}
 </div></div></div>
 <script>
 const $=id=>document.getElementById(id);
+const BAR=60/124*4,SN=x=>Math.round(x/(BAR/2))*(BAR/2);   // the take's bar grid: scenes change on half-bar lines, t = 0 is the first chord
+const IN=2*BAR,TOT=12*BAR;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=x=>x*x*(3-2*x);
-function tilt(t){const k=sm(clamp((t-1.2)/1.8,0,1));let r=Math.sin(t*1.9)*.65+Math.sin(t*3.7+1)*.28,p=Math.sin(t*1.3+.6)*.6+Math.sin(t*2.9)*.25;
- if(t>9){const q=sm(clamp((t-9)/1.5,0,1));p*=1-q;r*=1-q;} if(t>11){const q=sm(clamp((t-11)/1.2,0,1));r=Math.sin(t*7)*.9*q;p=0;}
+function tilt(t,E){const k=sm(clamp((t-1)/1.6,0,1));let r=Math.sin(t*1.9)*.65+Math.sin(t*3.7+1)*.28,p=Math.sin(t*1.3+.6)*.6+Math.sin(t*2.9)*.25;
+ if(t>E){const q=sm(clamp((t-E)/1.2,0,1));p*=1-q;r*=1-q;} if(t>E+1.5){const q=sm(clamp((t-E-1.5)/1,0,1));r=Math.sin(t*7)*.9*q;p=0;}
  return [clamp(r*k,-1,1),clamp(p*k,-1,1)];}
 const bars=$('bars');for(let i=0;i<26;i++)bars.appendChild(document.createElement('b'));
 window.setT=async function(t,src,v){
@@ -54,7 +56,7 @@ window.setT=async function(t,src,v){
    $('fv').textContent=v.fc>=1000?(v.fc/1000).toFixed(1)+' kHz':Math.round(v.fc)+' Hz';$('fm').style.width=(fx*100)+'%';
    $('dv').textContent=Math.round(dm*100)+'%';$('dm').style.width=(dm*100)+'%';
    [...bars.children].forEach((b,i)=>{const e=Math.exp(-Math.abs(i/25-fx)*3.2);b.style.height=(10+e*(50+40*pu)+6*Math.sin(t*9+i))+'%';});}
-  const [r,p]=tilt(t),spin=Math.sin(t*.45)*14;
+  const [r,p]=tilt(Math.max(0,t-IN),TOT-IN-4.5),spin=Math.sin(t*.45)*14;
   $('phone').style.transform='rotateX('+(-p*22-5)+'deg) rotateY('+(r*24+spin)+'deg) rotateZ('+(-r*4+Math.sin(t*2.3)*1.5)+'deg) translateY('+(Math.sin(t*1.7)*10)+'px)';
   const im=$('scr');im.src=src;try{await im.decode();}catch(e){}
 };

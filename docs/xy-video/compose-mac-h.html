@@ -43,11 +43,14 @@ body{background:radial-gradient(ellipse at 50% 60%,#2c2f35 0%,#15161a 72%)}
 </div></div></div>
 <script>
 const $=id=>document.getElementById(id);
+const BAR=60/124*4,SN=x=>Math.round(x/(BAR/2))*(BAR/2);   // the take's bar grid: scenes change on half-bar lines, t = 0 is the first chord
+
 const bars=$('bars');for(let i=0;i<40;i++)bars.appendChild(document.createElement('b'));
 const SC=[[0,'PLAYING · CHORD STABS'],[3,'EFFECTS · DUB DELAY · REVERB · CHORUS'],[6.5,'ECHO STYLE · DUB TECHNO'],[8.5,'REVERB STYLE · BIG HALL'],[11,'SYNTH · OSCILLATORS · FILTER · ENVELOPES'],[15.5,'BACK TO THE KEYS'],[17.5,'SEQUENCER · STEPS · SLOTS A-D'],[21,'XY PAD · DRAG TO SWEEP FILTER + ECHO']];
+SC.forEach(s=>s[0]=SN(s[0]));
 window.setT=async function(t,src,v){
   $('scene').textContent=SC.filter(s=>t>=s[0]).pop()[1];
-  const xy=t>=21, amp=xy?1:.55;
+  const xy=t>=SN(21), amp=xy?1:.55;
   const ry=Math.sin(t*.7)*10*amp+Math.sin(t*1.9)*3*amp, rx=-4+Math.sin(t*.9+1)*4*amp, rz=Math.sin(t*1.3)*1.2*amp;
   $('mon').style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg) rotateZ('+rz+'deg) translateY('+Math.sin(t*1.5)*6+'px)';
   $('axl').style.display=$('axr').style.display='none';   // no tilt on a computer
