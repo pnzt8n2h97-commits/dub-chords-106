@@ -791,6 +791,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.jline #junoRow .jhpfsec .btns,html.jline #junoRow .jhpfsec .jhpf{width:34px;flex-direction:column;gap:4px;margin:0}
   html.jline #junoRow .jhpfsec .jhpf button{flex:none;padding:6px 0;font-size:11px}
   html.jline #junoRow .jpanel .sl{width:36px}
+  html.jline:not(.phone) #junoRow .jpanel .sl{width:49px}      /* computers: the caps are 46 px wide across the track, the 36 px columns made neighbouring caps overlap (owner, 17 Nov) */
   html.jline #junoRow .jpanel .sl .val{font-size:9.5px}
   html.jline #junoRow .jpanel .sl .lab,html.jline #junoRow .jpanel .sel .lab,html.jline #junoRow .jpanel .btns .lab{font-size:9.5px;letter-spacing:.03em}
   html.jline #junoRow .jpanel .btns{width:54px}
