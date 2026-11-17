@@ -1,0 +1,58 @@
+[
+ [
+  "2560x1440__A-graphics-panel",
+  {
+   "S0": 1.1,
+   "S": 1.12,
+   "cssW": 2271,
+   "contentBottom": 1440,
+   "H": 1440,
+   "emptyBelow": 0,
+   "lastRowFill": 0.99,
+   "balanced": true,
+   "keyboardOpen": true
+  }
+ ],
+ [
+  "3840x2160-4k__A-graphics-panel",
+  {
+   "S0": 1.6,
+   "S": 1.68,
+   "cssW": 2276,
+   "contentBottom": 2160,
+   "H": 2160,
+   "emptyBelow": 0,
+   "lastRowFill": 0.99,
+   "balanced": true,
+   "keyboardOpen": true
+  }
+ ],
+ [
+  "2560x1440__B-taller-keyboard",
+  {
+   "S0": 1.1,
+   "S": 1.12,
+   "cssW": 2271,
+   "contentBottom": 1440,
+   "H": 1440,
+   "emptyBelow": 0,
+   "lastRowFill": 0.99,
+   "balanced": true,
+   "keyboardOpen": true
+  }
+ ],
+ [
+  "3840x2160-4k__B-taller-keyboard",
+  {
+   "S0": 1.6,
+   "S": 1.68,
+   "cssW": 2276,
+   "contentBottom": 2160,
+   "H": 2160,
+   "emptyBelow": 0,
+   "lastRowFill": 0.99,
+   "balanced": true,
+   "keyboardOpen": true
+  }
+ ]
+]
