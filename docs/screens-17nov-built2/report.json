@@ -1,0 +1,32 @@
+[
+ [
+  "mbp16-1728x1117",
+  {
+   "sf": {
+    "S": 0.756,
+    "cssW": 2265,
+    "kb": 259,
+    "bottom": 952,
+    "H": 1117
+   },
+   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:open",
+   "scrollH": 1117,
+   "H": 1117,
+   "overflowX": false
+  },
+  {
+   "sf": {
+    "S": 0.756,
+    "cssW": 2265,
+    "kb": 150,
+    "bottom": 1012,
+    "H": 1117
+   },
+   "fold": "sound:shut pattern:shut record:shut synth:open effects:shut keys:open",
+   "scrollH": 1117,
+   "H": 1117,
+   "overflowX": false
+  },
+  []
+ ]
+]

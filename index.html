@@ -397,6 +397,25 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone) .vs input::-moz-range-track{height:12px;border-radius:6px;box-shadow:inset 0 2px 4px #000,0 0 0 1px #000}
   html:not(.phone) .vs input::-webkit-slider-thumb{width:26px;height:46px;margin-top:-17px;border-radius:5px;box-shadow:0 3px 6px #000b,inset 0 0 0 1px #ffffff40}
   html:not(.phone) .vs input::-moz-range-thumb{width:24px;height:44px;border-radius:5px;box-shadow:0 3px 6px #000b}
+  /* 17 Nov synth-first: ONE-ROW synth (html.sf1, set by sfFit), Chorus always first, compact 5-column effects row (html.fx5), shorter Delay card (computers / tablets, not Juno / DeepMind view) */
+  html.sf1:not(.phone):not(.jline) #rowA{justify-content:space-between!important}
+  html:not(.phone):not(.jline) #rowB>.sec[data-t="Chorus"]{order:-2!important}
+  html.fx5:not(.phone):not(.jline) #rowB{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important;row-gap:10px!important}
+  html.fx5:not(.phone):not(.jline) #rowB>.sec{grid-column:auto!important;grid-row:auto!important;margin:0!important}
+  html.fx5:not(.phone):not(.jline) #rowB canvas.fxview{height:64px!important}
+  html.fx5:not(.phone):not(.jline) #rowB .sec.rack{padding-top:6px!important;padding-bottom:6px!important}
+  html:not(.phone):not(.jline) #rowB .stop{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;height:auto;margin:4px 0}
+  html:not(.phone):not(.jline) #rowB .stop .sel{display:flex;flex-direction:row;align-items:center;gap:4px;height:auto;margin:0}
+  html:not(.phone):not(.jline) #rowB .stop .sel .lab{font-size:8px;letter-spacing:.06em;margin:0;height:auto}
+  html:not(.phone):not(.jline) #rowB .stop select{height:28px;font-size:11px;padding:0 2px 0 4px;min-width:46px;width:auto}
+  html:not(.phone):not(.jline) #rowB .stop select.dstyle{width:92px}
+  html:not(.phone):not(.jline) #rowB .sec.d{position:relative}
+  html:not(.phone):not(.jline) #rowB .sec.d h2 small{display:none}
+  html:not(.phone):not(.jline) #rowB .sec.d h2{letter-spacing:.1em!important;font-size:11px}      /* the title no longer touches the mode switch */
+  html:not(.phone):not(.jline) #rowB .sec.d .stop .seg{right:78px}
+  html:not(.phone):not(.jline) #rowB .sec.d .stop .seg{position:absolute;top:10px;right:74px;height:auto;display:flex;width:auto}
+  html:not(.phone):not(.jline) #rowB .sec.d .stop .seg button{height:24px;padding:0 7px;font-size:9.5px}
+  html:not(.phone):not(.jline) #rowB .sec.d .stop .sel:first-child .lab,html:not(.phone):not(.jline) #rowB .sec.d .stop .sel:nth-child(3){display:none}
 
   /* ---- Studio rack (15 Nov 2026, owner chose style A): the effect sections look like dark-metal rack modules with a lit LED, accent-coloured fader caps and a recessed display. Looks only. ---- */
   .sec.rack{--ac:#4fe3d6;padding:12px 16px 14px;margin:0 6px;border:1px solid #3a434a;border-radius:14px;background:linear-gradient(180deg,#2b3237,#1c2226);box-shadow:0 14px 28px #0008,inset 0 1px 0 #ffffff14}
@@ -1744,11 +1763,39 @@ let scMark=null;
 function placeSections(jv){ if(PHONE)return; const sc=[...document.querySelectorAll('#grid .sec')].find(x=>x.dataset.t==='Sidechain'); if(!sc)return;
   if(!scMark){ scMark=document.createComment('sidechain'); sc.parentNode.insertBefore(scMark,sc); }
   if(jv){ if(sc.parentNode!==scMark.parentNode)scMark.parentNode.insertBefore(sc,scMark); } else if(sc.parentNode!==rowB)rowB.appendChild(sc); }
+// SYNTH-FIRST FIT (17 Nov, from the mock-ups tests/mocks-mbp16-*.js): on computers the synth fills the width in ONE row at the biggest scale where #rowA is a single row (layout ~2267 css px).
+// Below scale .65 (narrow windows) it declines and the older fit takes over. Keyboard: 150 css px at least, grows to fill what is left, never taller than 3.5 x a white key's width.
+// Returns true when it laid the page out. window.__sf = what it did (tests).
+let sfSet='', sfOrig=null;
+function sfKeysOpen(){ const d=fold.D.find(x=>x.id==='keys'); return !!(d&&d.open); }
+function sfFit(){
+  const de=document.documentElement; de.classList.remove('sf1','fx5'); window.__sf=null;
+  const restore=()=>{ if(sfOrig&&synthEl.style.width===sfSet){ synthEl.style.width=sfOrig[0]; synthEl.style.minWidth=sfOrig[1]; } sfSet=''; sfOrig=null; };
+  if(PHONE||!de.classList.contains('jfold')||de.classList.contains('jline')||de.classList.contains('simple')||de.classList.contains('wide')||rowA.offsetParent===null){ restore(); return false; }
+  if(synthEl.style.width!==sfSet||!sfOrig){ sfOrig=[synthEl.style.width,synthEl.style.minWidth]; }
+  const VW=viewW(), H=innerHeight, MAXW=BIG_PANEL_MAX+100;
+  const wFor=S=>Math.min(MAXW,Math.floor((VW-16)/S));
+  const apply=S=>{ const w=wFor(S)+'px'; synthEl.style.width=w; synthEl.style.minWidth=w; sfSet=w; synthEl.style.transform='scale('+S+')'; fitbox.style.width=(synthEl.offsetWidth*S)+'px'; fitbox.style.height=(synthEl.offsetHeight*S)+'px'; };
+  const oneRow=()=>{ const ks=[...rowA.children].filter(e=>e.offsetParent); return new Set(ks.map(e=>e.offsetTop)).size<=1; };
+  const bottom=()=>synthEl.getBoundingClientRect().bottom+scrollY+14;
+  de.style.setProperty('--kbH','150px');
+  let lo=.5, hi=2; apply(hi); let S;
+  if(oneRow())S=hi; else { apply(lo); if(!oneRow()){ restore(); de.style.removeProperty('--kbH'); return false; } for(let i=0;i<12;i++){ const m=(lo+hi)/2; apply(m); if(oneRow())lo=m; else hi=m; } S=lo; }
+  if(S<.65){ restore(); de.style.removeProperty('--kbH'); return false; }
+  apply(S);
+  if(VW>=2400){ while(bottom()>H+1&&S>1){ S=Math.max(1,S-.01); apply(S); } }      // big screens: smaller scale (panel capped + centred) until it fits the height
+  const cssW=wFor(S); de.classList.add('sf1'); if(cssW>=2000)de.classList.add('fx5'); apply(S);
+  let kh=150; const kbOn=sfKeysOpen();
+  if(kbOn)for(let i=0;i<5;i++){ kh=Math.min(Math.max(150,3.5*(cssW-120)/29),kh+(H-bottom())/S); de.style.setProperty('--kbH',Math.max(150,kh)+'px'); apply(S); }
+  else de.style.removeProperty('--kbH');
+  window.__sf={S:+S.toFixed(3),cssW,kb:Math.round(kh),bottom:Math.round(bottom()),H}; return true;
+}
 // Main full view: both panel rows get ONE zoom, as big as fills the width while the page still fits the screen height; the effects spread out to the same width.
 function mainFit(){
   const de=document.documentElement, rows=[rowA,rowB];
   rows.forEach(r=>{ r.style.zoom=''; r.style.width=''; });
-  if(PHONE||!de.classList.contains('jfold')||de.classList.contains('jline')){ fit(); return; }
+  if(PHONE||!de.classList.contains('jfold')||de.classList.contains('jline')){ sfFit(); fit(); return; }
+  if(sfFit())return;
   if(BIG){ fit(); return; }   // Big view: rows wrap at full size and the page scrolls (no zoom-out to fit the height)
   const gw=document.getElementById('grid').clientWidth;
   // natural width = the widest row that is SHOWING (owner 16 Nov: with SYNTH folded rowA is display:none, its width read 0, the zoom jumped to 2x and the effects ran off the right edge)
@@ -7291,13 +7338,26 @@ function foldMake(){
   bar('effects','Effects','Chorus · dub delay · reverb · flanger · sidechain',()=>PHONE?[]:[rowB],rowB).computerOnly=true;
   { const kb=document.querySelector('.kbrow'); if(kb)bar('keys','Keys','On-screen keyboard · computer keys · MIDI',()=>PHONE?[]:[kb],kb).computerOnly=true; }      // 17 Nov: the keyboard folds too (computers / tablets)
 }
-function foldTap(d){ foldSet(d,!d.open); fold.mem[d.id]=d.open; try{ localStorage.setItem(fold.key,JSON.stringify(fold.mem)); }catch(e){} foldRefit(); }
+function foldTap(d){ foldSet(d,!d.open); fold.mem[d.id]=d.open;
+  if(!PHONE&&d.id==='effects'&&d.open){ const k=fold.D.find(x=>x.id==='keys'); if(k&&k.open&&fold.mem.keys!==true)foldSet(k,false); }
+  try{ localStorage.setItem(fold.key,JSON.stringify(fold.mem)); }catch(e){} foldRefit();
+  if(!PHONE&&d.id==='effects'&&!d.open&&!('keys' in fold.mem)){ const k=fold.D.find(x=>x.id==='keys'); if(k){ foldSet(k,true); foldRefit(); if(!foldFits(k)){ foldSet(k,false); foldRefit(); } } } }      // effects closed again: the keyboard comes back if it fits
 function foldFits(d){
   const H=innerHeight, kb=document.querySelector('.kbrow');
   if(!PHONE)return !kb||kb.getBoundingClientRect().bottom<=H+1;      // computers: the keyboard (at the end of the page, not pinned) still ends inside the window
   const kbTop=kb?H-kb.getBoundingClientRect().height:H;
   if(d.id==='pattern')return document.getElementById('seq').getBoundingClientRect().bottom<=kbTop-8;
   const r=d.els()[0]&&d.els()[0].getBoundingClientRect(); return !!r&&r.height>0&&r.bottom<=kbTop;
+}
+// Computers: SYNTH always open; the other bars as remembered. KEYS (owner 17 Nov): with EFFECTS open the keyboard stays folded (the page scrolls) unless the person opened it themselves;
+// otherwise it opens by itself only if it fits under the synth (150 css px at least), else it stays behind its bar.
+function sfFold(list,syn){
+  const m=fold.mem, kd=list.find(d=>d.id==='keys');
+  list.forEach(d=>{ if(d!==kd)foldSet(d,d===syn||!!m[d.id]); });
+  if(kd){ foldSet(kd,false); foldRefit();
+    if(m.keys===true||m.keys===false)foldSet(kd,m.keys&&!(m.effects&&m.keys!==true));
+    else if(!m.effects){ foldSet(kd,true); foldRefit(); if(!foldFits(kd))foldSet(kd,false); } }
+  foldRefit();
 }
 function foldView(){      // after load and after every Phone / Full view switch
   foldMake();
@@ -7310,12 +7370,12 @@ function foldView(){      // after load and after every Phone / Full view switch
   if(!PHONE){      // COMPUTERS + TABLETS (owner 17 Nov, "synth is our first priority, fold everything else"): SYNTH is always open and has no bar; SOUND, EFFECTS, RECORD, PATTERN tools and KEYS start folded
     // (what the person opened before is remembered per screen class). Big screens (>= 2400 px wide): the scale is the biggest (up to 2x) at which the whole page fits the window.
     const syn=fold.D.find(d=>d.id==='synth'), vw=viewW();
-    list.forEach(d=>foldSet(d,d===syn||!!fold.mem[d.id])); foldRefit();
+    sfFold(list,syn);
     if(BIGSCR){ const W=wideOn(), top=W?Math.min(2,(vw-16)/1700):Math.min(2,vw/1920), cand=[2,1.8,1.6,1.45,1.3,1.2,1.1,1].filter(x=>x<=top+.001); if(!cand.length||cand[0]<top-.001)cand.unshift(top);
       list.forEach(d=>foldSet(d,d===syn)); foldRefit();      // sizing is done with only the SYNTH open, so opening a bar later scrolls instead of shrinking the controls
       let pick=cand[cand.length-1]; for(const S of cand){ bigSOver=bigFoldS=S; lockWidth(); foldRefit(); if(document.documentElement.scrollHeight<=innerHeight+1){ pick=S; break; } }
       bigSOver=bigFoldS=pick; lockWidth();
-      list.forEach(d=>foldSet(d,d===syn||!!fold.mem[d.id])); foldRefit(); }
+      sfFold(list,syn); }
     scrollTo(0,y); window.__fold=list.map(d=>d.id+':'+(d.open?'open':'shut')).join(' '); return;
   }
   if(wideOn()){ bigSOver=wideScale(); lockWidth(); list.forEach(d=>foldSet(d,false)); foldRefit(); bigFloor=true; }      // WIDE layout: fixed scale, everything open (the page is about one screen)
