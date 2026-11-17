@@ -36,6 +36,12 @@ if(MODE==='intro'){$('tag').textContent='A chord synth and sequencer that runs o
   $('small').style.display='none';}
 else{$('tag').textContent='Free · runs in your browser · nothing to install';$('demo').textContent='OPEN IT. HIT PLAY.';
   $('small').textContent='Also: Mac app · Linux app · Windows VST3 plugin';$('ig').style.display='';}
+if(Q.get('v')==='beta'){
+  $('chips').innerHTML='<span class="chip">MAC</span><span class="chip">WINDOWS</span><span class="chip">LINUX</span><span class="chip">ANDROID</span><span class="chip">ANDROID TV / FIRE TV</span>';
+  $('addr').textContent='dubchords106.com/beta';$('demo').textContent=MODE==='intro'?'PUBLIC BETA':'GET THE BETA';
+  $('tag').textContent=MODE==='intro'?'Plugins for your DAW and standalone apps, every build in one place':'Take every build: Mac, Windows, Linux and Android';
+  if(MODE==='outro'){$('ig').style.display='none';$('small').textContent='Beta software: Windows, Linux, Android and Intel Mac builds are untested on real hardware. Tell us what breaks.';}
+}
 const ORDER=MODE==='intro'?['ico','logo','sub','tag','demo','chips','addr']:['ico','logo','sub','tag','chips','addr','ig','small','demo'];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=x=>x*x*(3-2*x);
 window.setT=function(t,len){

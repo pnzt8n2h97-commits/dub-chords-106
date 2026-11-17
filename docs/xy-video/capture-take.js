@@ -32,6 +32,7 @@ function tapInit(){const orig=AudioNode.prototype.connect;const P=window.__pcm={
    const c=document.createElement('div');c.id='fakecur';const sz=innerWidth>2000?52:26;c.style.cssText='position:fixed;z-index:99999;width:'+sz+'px;height:'+sz+'px;margin:-'+sz/2+'px 0 0 -'+sz/2+'px;border-radius:50%;border:'+sz/8+'px solid #e9e9e4;background:#e8672a99;box-shadow:0 0 14px #e8672a;pointer-events:none;display:none;left:0;top:0';document.body.appendChild(c);
    addEventListener('mousemove',e=>{c.style.display='block';c.style.left=e.clientX+'px';c.style.top=e.clientY+'px';},true);},DEMO);
  if(KIND==='wide')await p.evaluate(()=>wideSet(true));
+ await p.evaluate(()=>{const st=document.createElement('style');st.textContent='.kbrow{display:none!important}';document.head.appendChild(st);window.dispatchEvent(new Event('resize'));});   // OWNER RULE (17 Nov): the keyboard is folded away in every view, the videos show the app, not the keys
  if(KIND==='xy')await p.evaluate(()=>{setters.fc(1200);updCut();setters.dMix(.5);updDelay();document.getElementById('xyBtn').click();});
  await p.waitForTimeout(700);
  const cdp=await ctx.newCDPSession(p);const log=[];let i=0,epoch0=null;
