@@ -17,7 +17,8 @@ function tilt(t){const k=sm(clamp((t-1.2)/1.8,0,1));let r=Math.sin(t*1.9)*.65+Ma
  });
  p.on('pageerror',e=>console.log('ERR',e.message));
  await p.goto('file://'+html); await p.waitForTimeout(1500);
- await p.evaluate(()=>{const s=document.getElementById('start'); if(s)s.click();}); await p.waitForTimeout(800);
+ await p.mouse.click(196,300); await p.waitForTimeout(900);   // a real tap starts the audio
+ await p.evaluate(()=>{ const s=document.getElementById('start'); if(s)s.remove(); });   // never film the TAP TO START gate
  await p.evaluate(()=>{ window.DeviceOrientationEvent.requestPermission=async()=>'granted'; demoLoad('Tape Dub 13',true); });
  await p.waitForTimeout(600);
  await p.evaluate(()=>{ document.getElementById('xyBtn').click(); });
@@ -32,13 +33,15 @@ function tilt(t){const k=sm(clamp((t-1.2)/1.8,0,1));let r=Math.sin(t*1.9)*.65+Ma
  cdp.on('Page.screencastFrame',async f=>{ if(t0===null)t0=f.metadata.timestamp; const t=f.metadata.timestamp-t0;
    fs.writeFileSync(out+'/s/'+String(i).padStart(5,'0')+'.jpg',Buffer.from(f.data,'base64')); log.push({i,t}); i++; try{await cdp.send('Page.screencastFrameAck',{sessionId:f.sessionId});}catch(e){} });
  await cdp.send('Page.startScreencast',{format:'jpeg',quality:92,maxWidth:786,maxHeight:1704,everyNthFrame:1});
- const ts=Date.now(); let n=0;
+ const ts=Date.now(); let n=0; const vals=[];
  while((Date.now()-ts)/1000<DUR){
   const t=(Date.now()-ts)/1000,[r,pp]=tilt(t);
   await p.evaluate(([r,pp])=>window.__fire(40-pp*25,r*25),[r,pp]); n++;
+  vals.push({t:(Date.now()-ts)/1000,...await p.evaluate(()=>({fc:P.fc,dMix:P.dMix}))});
   await new Promise(r=>setTimeout(r,16));
  }
  await cdp.send('Page.stopScreencast');
+ fs.writeFileSync(out+'/vals.json',JSON.stringify(vals));
  fs.writeFileSync(out+'/log.json',JSON.stringify(log));
  const b64=await p.evaluate(()=>new Promise(res=>{window.__rec.onstop=async()=>{const bl=new Blob(window.__chunks);const rd=new FileReader();rd.onload=()=>res(rd.result.split(',')[1]);rd.readAsDataURL(bl);};window.__rec.stop();}));
  fs.writeFileSync(out+'/audio.webm',Buffer.from(b64,'base64')); console.log('frames',i,'audio bytes',b64.length);
