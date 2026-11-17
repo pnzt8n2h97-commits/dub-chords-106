@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="theme-color" content="#15161a">
+<meta property="og:title" content="Dub Chords 106 – Beta"><meta property="og:description" content="Get the beta as a plugin or app for Mac, Windows, Linux and Android."><meta property="og:image" content="https://dubchords106.com/icons/og.png"><meta name="twitter:card" content="summary_large_image">
 <title>Dub Chords 106 – Beta</title>
 <meta name="description" content="Get the Dub Chords 106 beta as a plugin or app for Mac, Windows, Linux and Android.">
 <style>
@@ -9,9 +11,10 @@
 body{margin:0;background:#15161a;color:var(--fg);font:13px/1.45 "Helvetica Neue",Arial,sans-serif;display:flex;justify-content:center;min-height:100vh}
 .cheek{width:38px;flex:none;background:repeating-linear-gradient(0deg,#ffffff0b 0 1px,#00000014 1px 4px),linear-gradient(90deg,#3a210f,#7d4c27 38%,#5e381a 72%,#3a210f);box-shadow:inset 0 0 14px #0009;border-left:1px solid #00000066;border-right:1px solid #00000066}
 .body{flex:1;max-width:760px;background:repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 3px),linear-gradient(#383b43,var(--panel) 30%,var(--panel2));box-shadow:inset 0 1px 0 #ffffff14;padding:18px 22px 28px}
-.stripe{height:5px;border-radius:2px;background:linear-gradient(90deg,var(--re) 0 20%,var(--or) 20% 40%,var(--ye) 40% 60%,var(--ac) 60% 80%,var(--bl) 80%);margin-bottom:16px}
-header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
-h1{margin:0;font-size:26px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}h1 b{color:var(--or)}
+.stripe{flex:1;min-width:40px;height:10px;border-radius:1px;background:linear-gradient(90deg,#f2b632 0 25%,var(--or) 25% 50%,var(--re) 50% 75%,var(--bl) 75%);box-shadow:0 0 14px #e8672a44,0 1px 0 #ffffff22 inset}
+header{display:flex;align-items:center;gap:22px;margin-bottom:16px}
+.logo{font-size:28px;font-weight:800;letter-spacing:.12em;font-style:italic;white-space:nowrap;text-shadow:0 2px 0 #0008,0 0 22px #e8672a22}
+.logo small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.35em;font-style:normal;color:var(--dim)}
 .tag{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--ye)}
 .screen{position:relative;height:clamp(170px,34vh,300px);border-radius:8px;overflow:hidden;background:#0b1013;border:1px solid #000;box-shadow:inset 0 0 0 1px #1f2a2f,0 0 24px #4fe3d622,0 10px 24px #0008;margin-bottom:18px}
 .screen video{width:100%;height:100%;object-fit:cover;opacity:.8}
@@ -40,13 +43,12 @@ button.go:hover{background:#f07a3c}
 .mod b:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 9px var(--c);flex:none}
 .mod small{display:block;color:var(--dim);letter-spacing:.04em;text-transform:none;font-weight:400;margin:1px 0 0 19px}
 .warn{font-size:12px;margin-top:12px}
-@media(max-width:640px){.cheek{width:14px}.body{padding:14px 12px 24px}h1{font-size:21px}}
+@media(max-width:640px){.cheek{width:14px}.body{padding:14px 12px 24px}.logo{font-size:17px;letter-spacing:.08em}.logo small{display:none}header{gap:12px}.tag{display:none}}
 @media(prefers-reduced-motion:reduce){.screen video{display:none}}
 </style></head><body>
 <div class="cheek"></div>
 <div class="body">
-<div class="stripe"></div>
-<header><h1>Dub Chords <b>106</b></h1><span class="tag">Public beta</span></header>
+<header><div class="logo">DUB CHORDS 106<small>DUAL-CHORUS POLY SYNTHESIZER</small></div><div class="stripe"></div><span class="tag">Public beta</span></header>
 <div class="screen"><video src="/beta-loop.mp4" autoplay muted loop playsinline preload="auto"></video></div>
 
 <section class="rack" id="su"><h2>Get the beta</h2>
