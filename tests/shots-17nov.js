@@ -10,7 +10,7 @@ for(const [name,o] of SIZES){ if(only&&!name.includes(only))continue;
   const mobile=!!o.isMobile; const url=f+(mobile?'':'?phone=0');
   const c=await b.newContext(o); const p=await c.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   const shot=async(tag,full)=>{ await p.waitForTimeout(500); await p.screenshot({path:`${out}/${name}__${tag}.png`,fullPage:!!full}); };
-  const prep=async()=>{ await p.goto(url); await p.waitForTimeout(800); await p.mouse.click(o.viewport.width/2,o.viewport.height/2).catch(()=>{});
+  const prep=async()=>{ await p.goto(url); await p.waitForTimeout(800); await p.mouse.click(4,4).catch(()=>{});
     await p.waitForTimeout(900); await p.addStyleTag({content:'#start{display:none!important}'}); await p.evaluate(()=>{ try{demoLoad('Tape Dub 13',true);}catch(e){} }); await p.waitForTimeout(1500); };
   await prep();
   const bars=await p.evaluate(()=>[...document.querySelectorAll('.fbar')].filter(e=>e.offsetParent).map(e=>e.dataset.d).concat(document.querySelector('.fpat')&&document.querySelector('.fpat').offsetParent?['pattern']:[]));
@@ -26,7 +26,7 @@ for(const [name,o] of SIZES){ if(only&&!name.includes(only))continue;
     // Simple + Juno + DeepMind views
     await prep(); await p.evaluate(()=>document.getElementById('junoView').click()); await p.waitForTimeout(800); await shot('4-juno-view',true);
     await p.evaluate(()=>document.getElementById('dmView').click()); await p.waitForTimeout(800); await shot('5-deepmind-view',true);
-    await p.goto(f+'?phone=1'); await p.waitForTimeout(800); await p.mouse.click(300,300); await p.waitForTimeout(900); await p.addStyleTag({content:'#start{display:none!important}'}); await p.evaluate(()=>{ try{demoLoad('Tape Dub 13',true);}catch(e){} }); await p.waitForTimeout(1500); await shot('6-simple-view-screen',false); await shot('6-simple-view-fullpage',true);
+    await p.goto(f+'?phone=1'); await p.waitForTimeout(800); await p.mouse.click(4,4); await p.waitForTimeout(900); await p.addStyleTag({content:'#start{display:none!important}'}); await p.evaluate(()=>{ try{demoLoad('Tape Dub 13',true);}catch(e){} }); await p.waitForTimeout(1500); await shot('6-simple-view-screen',false); await shot('6-simple-view-fullpage',true);
   }
   if(errs.length)console.log('  errors:',errs.join('; '));
   await c.close(); }
