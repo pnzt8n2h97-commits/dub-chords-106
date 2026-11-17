@@ -397,6 +397,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone) .vs input::-moz-range-track{height:12px;border-radius:6px;box-shadow:inset 0 2px 4px #000,0 0 0 1px #000}
   html:not(.phone) .vs input::-webkit-slider-thumb{width:26px;height:46px;margin-top:-17px;border-radius:5px;box-shadow:0 3px 6px #000b,inset 0 0 0 1px #ffffff40}
   html:not(.phone) .vs input::-moz-range-thumb{width:24px;height:44px;border-radius:5px;box-shadow:0 3px 6px #000b}
+  html:not(.phone) .vs{margin:12px 0}      /* the 46 px caps stick out past the ends of the track: room above (value text) and below (label) so a cap at the top or bottom never touches them (owner, 17 Nov) */
   /* 17 Nov synth-first: ONE-ROW synth (html.sf1, set by sfFit), Chorus always first, compact 5-column effects row (html.fx5), shorter Delay card (computers / tablets, not Juno / DeepMind view) */
   html.sf1:not(.phone):not(.jline) #rowA{justify-content:space-between!important}
   html:not(.phone) #rowB>.sec[data-t="Chorus"]{order:-2!important}
