@@ -3,13 +3,13 @@
   "2400x1000",
   false,
   {
-   "Lfit": 144,
+   "Lfit": 264,
    "S0": 1,
-   "S": 1.01,
+   "S": 1.05,
    "oneRow": true,
    "H": 1000,
-   "bottom": 997,
-   "empty": 3
+   "bottom": 996,
+   "empty": 4
   }
  ]
 ]
