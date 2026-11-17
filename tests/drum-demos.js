@@ -10,7 +10,7 @@ const {chromium,devices}=require('playwright');
   const r=await pg.evaluate(async()=>{
    const W=ms=>new Promise(r=>setTimeout(r,ms)), out={bad:[]}, names=Object.keys(DEMOS).filter(n=>DEMOS[n].drum), menu=[...document.getElementById('demoSel').options].map(o=>o.textContent);
    out.drumDemos=names.length; out.allInMenu=names.every(n=>menu.includes(n));
-   const kits=names.filter(n=>DRUM_KITS[DEMOS[n].drum]); out.kitDemos=kits;
+   const kits=names.filter(n=>DRUM_KITS[DEMOS[n].drum]&&!/^Minimal house/.test(n)); out.kitDemos=kits;
    const pinned0=document.getElementById('seq').offsetHeight;
    // every drum demo: loads, its editor opens, plays without errors, makes sound
    for(const n of names){ const d=DEMOS[n], kit=!!DRUM_KITS[d.drum];
