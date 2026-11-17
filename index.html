@@ -6547,6 +6547,10 @@ const DEMOS={
       {K:'x...x...x...x...',C:'....x..x....x...',O:'..x...x...x...x.',Y:'x...x...x...x...',H:'.x.x.x...x.x.x.x',A:'x...x.......x...','%':'.......5........',r:'.............2..'},
       {C:'....x...........',H:'xxxxxxxxxxxx....',T:'............x...',M:'.............x..',L:'..............xx',A:'....x..........x','%':'.6.6.6.6.6.6....',r:'............2.23'}
     ],[0,0,0,1,0,0,1,2,0,0,0,1,3])},
+  // Minimal house: one plain 16-step bar on the 909 Kit (kick on every beat, clap on 2 and 4, open hat on the offbeats, closed hat between). No reverb, no echo, no Human.
+  'Minimal house \u00b7 909':{preset:null,chords:false,drum:'909 Kit',
+    params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:0,vol:.45,strum:0,porta:0}),
+    seq:()=>kitGrid({K:'x...x...x...x...',C:'....x.......x...',O:'..x...x...x...x.',H:'.x.x.x.x.x.x.x.x',A:'x...x...x...x...'},{})},
   // the pedal splash and ping-pong echoes. Steppers Dub Kit.
   'Steppers · dub kit':{preset:null,chords:false,drum:'Steppers Dub Kit',
     params:()=>({bpm:138,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:.45,strum:0,porta:0}),
