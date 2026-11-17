@@ -1,0 +1,112 @@
+[
+ [
+  "1280x800-laptop13",
+  {
+   "scale": null,
+   "kbShown": false,
+   "pageH": 1268,
+   "H": 800,
+   "big": false
+  }
+ ],
+ [
+  "1366x768-laptop",
+  {
+   "scale": null,
+   "kbShown": false,
+   "pageH": 1352,
+   "H": 768,
+   "big": false
+  }
+ ],
+ [
+  "1440x900",
+  {
+   "scale": null,
+   "kbShown": false,
+   "pageH": 1425,
+   "H": 900,
+   "big": false
+  }
+ ],
+ [
+  "1512x982-mbp14",
+  {
+   "scale": null,
+   "kbShown": false,
+   "pageH": 1495,
+   "H": 982,
+   "big": false
+  }
+ ],
+ [
+  "1728x1117-mbp16",
+  {
+   "scale": null,
+   "kbShown": false,
+   "pageH": 1597,
+   "H": 1117,
+   "big": false
+  }
+ ],
+ [
+  "1920x1080",
+  {
+   "scale": null,
+   "kbShown": false,
+   "pageH": 1597,
+   "H": 1080,
+   "big": false
+  }
+ ],
+ [
+  "2560x1440",
+  {
+   "scale": 1.1,
+   "kbShown": true,
+   "pageH": 1440,
+   "H": 1440,
+   "big": true
+  }
+ ],
+ [
+  "3440x1440-ultrawide",
+  {
+   "scale": 1.3,
+   "kbShown": true,
+   "pageH": 1440,
+   "H": 1440,
+   "big": true
+  }
+ ],
+ [
+  "3840x2160-4k",
+  {
+   "scale": 1.6,
+   "kbShown": true,
+   "pageH": 2160,
+   "H": 2160,
+   "big": true
+  }
+ ],
+ [
+  "ipad-portrait-1024x1366",
+  {
+   "scale": null,
+   "kbShown": true,
+   "pageH": 1366,
+   "H": 1366,
+   "big": false
+  }
+ ],
+ [
+  "ipad-landscape-1366x1024",
+  {
+   "scale": null,
+   "kbShown": false,
+   "pageH": 1352,
+   "H": 1024,
+   "big": false
+  }
+ ]
+]
