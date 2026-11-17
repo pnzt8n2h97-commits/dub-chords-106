@@ -3088,7 +3088,12 @@ function ensureAudio(){
   n.rShimFb=ctx.createGain(); n.rShimFb.gain.value=0; n.rShimFb.connect(n.rIn); n.rShimOut=ctx.createGain(); n.rShimOut.gain.value=0; n.rShimOut.connect(n.rOut);
   loadShine();
   makeIR();
-  if(LITE){ try{ n.rSend.disconnect(); n.dToR.disconnect(); }catch(e){} }      // TV: no reverb (its convolver was the biggest single cost on the Fire TV's CPU)
+  if(LITE){      // TV: the convolver is too heavy for the Fire TV's CPU, so a small stereo feedback-comb reverb takes its place (rIn -> 4 damped combs -> rDry)
+    const mg=ctx.createChannelMerger(2), sum=ctx.createGain(); sum.gain.value=.5;
+    [.0297,.0371,.0411,.0437].forEach((d,i)=>{ const dl=ctx.createDelay(.1), fb=ctx.createGain(), lp=ctx.createBiquadFilter(); dl.delayTime.value=d; fb.gain.value=Math.pow(10,-3*d/1.6); lp.type='lowpass'; lp.frequency.value=3200;
+      n.rIn.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(mg,0,i&1); });
+    mg.connect(sum); sum.connect(n.rDry);
+  }
 
   n.lfo=ctx.createOscillator(); n.lfoG=ctx.createGain(); n.lfo.connect(n.lfoG); n.lfo.start();
   n.pwG=ctx.createGain(); n.lfo.connect(n.pwG);   // same LFO drives pulse-width modulation
