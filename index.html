@@ -1791,7 +1791,7 @@ function sfFit(){
   apply(S);
   const fxOpen=!!(fold.D.find(x=>x.id==='effects')||{}).open;
   const bk=VW+'x'+H; if(VW>=2400&&!fxOpen){ while(bottom()>H+1&&S>1){ S=Math.max(1,S-.01); apply(S); } sfBigS={k:bk,S}; } else if(fxOpen&&sfBigS&&sfBigS.k===bk&&sfBigS.S<S){ S=sfBigS.S; apply(S); }      // the same scale with EFFECTS open as with it closed      // big screens: smaller scale (panel capped + centred) until it fits the height (not with EFFECTS open: then the page scrolls, owner's rule)
-  const cssW=wFor(S); de.classList.add('sf1'); if(cssW>=(JV?1500:2000))de.classList.add('fx5'); apply(S);
+  const cssW=wFor(S); de.classList.add('sf1'); if(cssW>=2000)de.classList.add('fx5'); apply(S);
   let kh=150; const kbOn=sfKeysOpen();
   if(kbOn)for(let i=0;i<5;i++){ kh=Math.min(Math.max(150,3.5*(cssW-120)/29),kh+(H-bottom())/S); de.style.setProperty('--kbH',Math.max(150,kh)+'px'); apply(S); }
   else de.style.removeProperty('--kbH');
