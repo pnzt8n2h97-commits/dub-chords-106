@@ -20,7 +20,8 @@ public class MainActivity extends Activity {
             .addPathHandler("/", new WebViewAssetLoader.AssetsPathHandler(this)).build();   // https://appassets.androidplatform.net/ = assets/ (a real origin: AudioWorklet, storage)
         web = new WebView(this);
         WebSettings s = web.getSettings();
-        s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
+        if(getPackageManager().hasSystemFeature("android.software.leanback")||getPackageManager().hasSystemFeature("amazon.hardware.fire_tv")) s.setUserAgentString(s.getUserAgentString()+" DubChordsTV");   // TV: web app switches to its lite audio mode
+         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView v, String url) {      // no "tap to start" in the app: audio is allowed without a gesture (like the Mac app)
                 v.evaluateJavascript("(function(){var s=document.getElementById('start'); if(s) s.click();})()", null);

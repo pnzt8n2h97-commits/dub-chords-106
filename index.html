@@ -3023,10 +3023,11 @@ function bgKeepAlive(){
       ms.setActionHandler('pause',()=>{ try{ releaseAll(); ctx.suspend(); }catch(e){} ms.playbackState='paused'; }); }
   }catch(e){}
 }
+const LITE=/DubChordsTV/.test(navigator.userAgent);      // Fire TV / Android TV app: a weak CPU, so bigger audio buffers and no extra worklets (set by the Android wrapper's user agent)
 function ensureAudio(){
   if(ctx){ if(ctx.state==='suspended')ctx.resume(); return; }
   try{ if(navigator.audioSession)navigator.audioSession.type='playback'; }catch(e){}   // iOS 17+: sound even with the silent switch on
-  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}); setTimeout(()=>{ try{ dvLoadSamples(); }catch(e){} },0);      // decode the cymbal / hat samples now, so the first hit is not silent
+  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:LITE?'playback':'interactive'}); setTimeout(()=>{ try{ dvLoadSamples(); }catch(e){} },0);      // decode the cymbal / hat samples now, so the first hit is not silent
   ctx.onstatechange=()=>{ if(ctx.state!=='running'&&ctx.state!=='closed')document.addEventListener('pointerdown',()=>{ try{ctx.resume()}catch(e){} },{once:true,capture:true}); };   // phone call, lock screen, tab switch
   try{ bgKeepAlive(); }catch(e){}
   const n=nodes;
@@ -3215,7 +3216,7 @@ function makeIR(flush){      // flush: swap the buffer even when nothing changed
     const cp=ctx.createBuffer(2,irCache.length,irCache.sampleRate); for(let c=0;c<2;c++)cp.copyToChannel(irCache.getChannelData(c),c);
     nodes.conv.buffer=cp; irStamp++; return;
   }
-  const sr=ctx.sampleRate, size=P.rSize, len=Math.floor(sr*(size+.1)), buf=ctx.createBuffer(2,len,sr);
+  const sr=ctx.sampleRate, size=LITE?Math.min(P.rSize,2):P.rSize, len=Math.floor(sr*(size+.1)), buf=ctx.createBuffer(2,len,sr);
   const damp=P.rDamp, rt=size*1.2, bloom=.025+size*.012, TWO_PI=2*Math.PI;
   for(let c=0;c<2;c++){
     const d=buf.getChannelData(c), rnd=irRng(1234+c*777), cm=irRng(99);      // cm: the shared (centre) noise, the same in both ears
@@ -3431,6 +3432,7 @@ class JunoVCF extends AudioWorkletProcessor{
 registerProcessor('juno-vcf',JunoVCF);`;
 let vcfReady=false;
 function loadVCF(){
+  if(LITE)return;      // TV: the built-in biquad filters cost far less than one worklet per voice
   if(!ctx.audioWorklet||typeof AudioWorkletNode==='undefined')return;
   const tryUrl=url=>ctx.audioWorklet.addModule(url).then(()=>{ vcfReady=true; });
   let blobUrl=null;
@@ -3584,6 +3586,7 @@ class DubGate extends AudioWorkletProcessor{      // GATED reverb: input 0 = the
 }
 registerProcessor('dub-shimmer',DubShimmer); registerProcessor('dub-lush',DubLush); registerProcessor('dub-gate',DubGate);`;
 function loadShine(){
+  if(LITE)return;
   if(!ctx.audioWorklet||typeof AudioWorkletNode==='undefined')return;
   const opt={numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'};
   const make=()=>{ const sh=new AudioWorkletNode(ctx,'dub-shimmer',opt), lu=new AudioWorkletNode(ctx,'dub-lush',opt);
@@ -3617,6 +3620,7 @@ let SHIM_FB=.5;      // shimmer feedback at 100%: the halo rings on but always d
 const FL_BEATS={'1/4':1,'1/2':2,'1 bar':4,'2 bars':8,'4 bars':16,'8 bars':32};
 let flOffT=null;
 function loadFlanger(){
+  if(LITE)return;
   if(!ctx.audioWorklet||typeof AudioWorkletNode==='undefined')return;
   const make=()=>{ const f=new AudioWorkletNode(ctx,'dub-flanger',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
     nodes.flSrcPre.connect(f); nodes.flSrcPost.connect(f); f.connect(nodes.flWet); nodes.flNode=f; updFlanger(); };
