@@ -177,3 +177,7 @@ Mock-up: `docs/ipad-mock-17nov/` (`ipad-mock.html?p=osc|filter|amp|fx|pattern`, 
 - Touch sizes: fader caps 46x30 px, every button >= 44 px.
 Why: the iPad gets the computer panel scaled (Safari: ~.51 = too small); 17 Nov night the narrow-screen shrink was kept for mouse computers only, tablets went back to the two-row layout that scrolls. Owner: iPad web "kind of unusable" without home-screen full screen.
 Still to mock before building: EFFECTS page 2 (Flanger, Sidechain), SOUND, RECORD, Amp page check, correct black-key positions. Then build as a touch-tablet mode in index.html (`isTablet()`), test on the Android tablet emulator (AVD `tablet34`) + a real iPad, rebuild the Android app.
+
+## iPad tab layout mock-up (idea for later, owner 18 Nov 2026)
+Mock-up: https://claude.ai/artifact/UffNPJw2JXGdphj13fvxHB (tabbed iPad layout, sections as tabs above an always-open keyboard).
+Live iPad layout (fae9594 + Simple-view effect order bb6521c) is approved; build this only when the owner asks. Test with Chrome iPad emulation against the live version, not by tuning in the iOS simulator.
