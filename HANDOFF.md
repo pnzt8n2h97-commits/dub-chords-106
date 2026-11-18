@@ -3,6 +3,13 @@
 Single-file Web Audio synth (`index.html`, no dependencies). Juno-106-style panel, dub-techno chord engine, arpeggiator + smart groove maker. This file is the **sound reference**: any port (Electron/Tauri standalone, JUCE/Faust AU) should be A/B'd against it.
 
 
+
+## 18 Nov 2026: iPad web restored (owner likes it)
+- **fae9594 (live):** real tablets (`tabFold()` = touch tablet with shortest screen side >= 600 px) use the 16 Nov folding again: every section folds to a bar, the keyboard is always open (no KEYS bar). Synth-first stays for computers only; phones unchanged. Owner: "I like the ipad version now". Do not put synth-first or the one-row shrink back on tablets.
+- Owner reported "glitchy, opens zoomed in/out" once before liking it; not reproducible in Chrome iPad emulation. iOS simulator platform was being downloaded for real Safari tests.
+- Fire TV Lite: given up on the owner's Fire TV stick (crackles; measurements in the memory note). Beta page marks it experimental.
+- Android app does not include fae9594 yet (rebuild needed).
+
 ## 17 Nov 2026 (LATE NIGHT, Mac session): READ FIRST - supersedes older beta-download notes
 - **Live:** b96f7ef narrow screens keep the one-row synth, smaller (landscape mouse windows: Windows 150% = 1240x620, 960x620 plugin minimum); 4a5c813 touch tablets keep the two-row layout (shrunk iPad was too small). Tests OK (screens, fold-computer, fold-phone, wide-layout, smoke).
 - **Plugin:** repo fe9a76e, the plugin page now gets the synth-first layout (make_plugin_ui.py no longer forces Big view off). AU/VST3 installed on the Mac, auval PASS; Windows (pluginval) + Linux CI OK. Not tried in a real DAW.
