@@ -1789,7 +1789,7 @@ function sfFit(){
   if(JV){ S=Math.max(.5,Math.min(2,(VW-16)/2265)); apply(S); }      // Juno / DeepMind view: the page keeps EXACTLY the normal (one-row synth) layout and effects rack; only the Juno panel itself is stretched to the width (junoFit)      // Juno / DeepMind view: the page is as wide as the (shorter) panel, so its faders fill the window
   else { apply(hi);
   if(oneRow())S=hi; else { apply(lo); if(!oneRow()){ restore(); de.style.removeProperty('--kbH'); return false; } for(let i=0;i<12;i++){ const m=(lo+hi)/2; apply(m); if(oneRow())lo=m; else hi=m; } S=lo; } }
-  if(S<(innerWidth>innerHeight?.38:(isTablet()?.65:.55))){ restore(); de.style.removeProperty('--kbH'); return false; }      // the smaller floor (.38) only for landscape screens; portrait tablets keep the stacked layout (it fits them)
+  if(S<(isTablet()?.65:innerWidth>innerHeight?.38:.55)){ restore(); de.style.removeProperty('--kbH'); return false; }      // the smaller floor (.38) only for landscape computer windows (mouse); tablets keep .65 = bigger two-row layout that scrolls (owner 17 Nov night: iPad at .51 was too small to use)
   apply(S);
   const fxOpen=!!(fold.D.find(x=>x.id==='effects')||{}).open;
   const bk=VW+'x'+H; if(VW>=2400&&!fxOpen){ while(bottom()>H+1&&S>1){ S=Math.max(1,S-.01); apply(S); } sfBigS={k:bk,S}; } else if(fxOpen&&sfBigS&&sfBigS.k===bk&&sfBigS.S<S){ S=sfBigS.S; apply(S); }      // the same scale with EFFECTS open as with it closed      // big screens: smaller scale (panel capped + centred) until it fits the height (not with EFFECTS open: then the page scrolls, owner's rule)
