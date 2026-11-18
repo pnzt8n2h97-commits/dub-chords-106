@@ -417,7 +417,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone) #rowB .sec.d .stop .seg{right:78px}
   html:not(.phone) #rowB .sec.d .stop .seg{position:absolute;top:10px;right:74px;height:auto;display:flex;width:auto}
   html:not(.phone) #rowB .sec.d .stop .seg button{height:24px;padding:0 7px;font-size:9.5px}
-  html:not(.phone) #rowB .sec.d .stop .sel:first-child .lab,html:not(.phone) #rowB .sec.d .stop .sel:nth-child(3){display:none}
+  html:not(.phone) #rowB .sec.d .stop .sel:first-child .lab,html:not(.phone) #rowB .sec.d .stop .sel[data-k="dMode"]{display:none}      /* 18 Nov: was :nth-child(3), which also hid the Flanger Before / After delay switch */
 
   /* ---- Studio rack (15 Nov 2026, owner chose style A): the effect sections look like dark-metal rack modules with a lit LED, accent-coloured fader caps and a recessed display. Looks only. ---- */
   .sec.rack{--ac:#4fe3d6;padding:12px 16px 14px;margin:0 6px;border:1px solid #3a434a;border-radius:14px;background:linear-gradient(180deg,#2b3237,#1c2226);box-shadow:0 14px 28px #0008,inset 0 1px 0 #ffffff14}
