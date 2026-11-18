@@ -823,7 +823,11 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .phone body.dv .phoneOct,.phone body.kv .phoneOct{display:none}
   #sizeCtl .zmLbl{font:800 10px Helvetica,Arial,sans-serif;letter-spacing:.12em;color:#9aa3a8;margin-right:5px;align-self:center}
   html.focus #seq{display:none!important}
-  html.focus[data-focus=effects]:not(.phone) #rowB{grid-template-columns:.95fr 2.05fr 2.05fr 1.1fr 1.1fr!important}
+  html.focus[data-focus=effects]:not(.fx5):not(.phone) #rowB{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:14px!important}
+  html.focus[data-focus=effects]:not(.fx5):not(.phone) #rowB>.sec{grid-column:span 2!important;order:0!important;margin:0!important;min-width:0}
+  html.focus[data-focus=effects]:not(.fx5):not(.phone) #rowB>.sec[data-t="Dub delay"],html.focus[data-focus=effects]:not(.fx5):not(.phone) #rowB>.sec[data-t="Reverb"]{grid-column:span 3!important;order:-1!important}
+  html.focus #synth header,html.focus #rowC,html.focus .fbar:not(.fkeep){display:none!important}      /* focus: only the chosen section (+ its bar) and the keyboard */
+  html.focus.fx5[data-focus=effects]:not(.phone) #rowB{grid-template-columns:.95fr 2.05fr 2.05fr 1.1fr 1.1fr!important}
   #focusBar{position:fixed;top:10px;right:14px;z-index:400;display:flex;align-items:center;gap:12px;background:#17181bf0;border:1px solid #e8692b;border-radius:8px;padding:7px 8px 7px 14px;box-shadow:0 8px 24px #000a;font:800 12px Helvetica,Arial,sans-serif;letter-spacing:.12em;color:#fff}
   #focusBar b{color:#e8692b} #focusBar span{text-transform:uppercase} #focusBar #focusZ{font-style:normal;color:#9aa3a8} #focusBar button{font:800 11px Helvetica,Arial,sans-serif;letter-spacing:.08em;background:#e8692b;color:#fff;border:0;border-radius:5px;padding:8px 11px;cursor:pointer} #focusBar button i{font-style:normal;opacity:.75;margin-left:6px}
 </style>
@@ -6124,6 +6128,7 @@ function focusOn(id){
   if(PHONE||!fold.made)return; if(focusSt){ focusOff(); return; }
   focusSt=focusPre&&Date.now()-focusPre.t<1500?{open:focusPre.open,y:focusPre.y}:{open:fold.D.map(d=>[d,d.open]),y:scrollY}; focusPre=null; focusSt.t0=Date.now();
   fold.D.forEach(d=>{ if(d.phoneOnly)return; foldSet(d,d.id===id||(d.id==='keys'&&(window.__PLUGIN?!!(focusSt.open.find(([x])=>x===d)||[0,d.open])[1]:true))); });      // plugin (owner 18 Nov): the keyboard stays as it was (folded = you see more of your DAW); the web page opens it
+  fold.D.forEach(d=>{ const b=d.bar||d.btn; if(b)b.classList.toggle('fkeep',d.id===id||d.id==='keys'); });
   document.documentElement.classList.add('focus'); document.documentElement.dataset.focus=id; scrollTo(0,0); focusFit();
   const t=(fold.D.find(d=>d.id===id)||{}).bar; let fb=document.getElementById('focusBar');
   if(!fb){ fb=document.createElement('div'); fb.id='focusBar'; document.body.appendChild(fb); }
@@ -6134,14 +6139,18 @@ function focusOn(id){
 function focusFit(){
   const de=document.documentElement, VW=viewW(), H=innerHeight; de.classList.remove('sf1'); de.classList.toggle('fx5',de.dataset.focus==='effects'); de.style.setProperty('--kbH','150px');      // (a folded keyboard takes no room: the section scales up into it)
   const apply=S=>{ const w=Math.floor((VW-16)/S)+'px'; synthEl.style.width=w; synthEl.style.minWidth=w; synthEl.style.transform='scale('+S+')'; fitbox.style.width=(synthEl.offsetWidth*S)+'px'; fitbox.style.height=(synthEl.offsetHeight*S)+'px'; };
-  const ok=()=>synthEl.getBoundingClientRect().bottom+scrollY<=H-6;
-  let lo=.4, hi=3; apply(hi); if(!ok()){ for(let i=0;i<14;i++){ const m=(lo+hi)/2; apply(m); if(ok())lo=m; else hi=m; } apply(lo); }
-  const lb=document.getElementById('focusZ'); if(lb)lb.textContent=Math.round((ok()?hi:lo)*100)+'%';
+  const clipped=()=>[...document.querySelectorAll('#rowB>.sec,#rowA>.sec')].some(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+2);      // a module whose controls no longer fit its column
+  const ok=()=>synthEl.getBoundingClientRect().bottom+scrollY<=H-6&&!clipped();
+  const best=()=>{ let lo=.4, hi=3; apply(hi); if(ok())return hi; for(let i=0;i<14;i++){ const m=(lo+hi)/2; apply(m); if(ok())lo=m; else hi=m; } return lo; };
+  let S=best();
+  if(de.dataset.focus==='effects'){ de.classList.remove('fx5'); const S2=best(); if(S2>=S)S=S2; else de.classList.add('fx5'); }      // effects: five in a row, or Delay + Reverb on top and three below, whichever is bigger
+  apply(S);
+  const lb=document.getElementById('focusZ'); if(lb)lb.textContent=Math.round(S*100)+'%';
 }
 function focusOff(){
   if(!focusSt)return; const st=focusSt; focusSt=null;
   st.open.forEach(([d,o])=>foldSet(d,o)); synthEl.style.minWidth='';
-  document.documentElement.classList.remove('focus'); delete document.documentElement.dataset.focus; const fb=document.getElementById('focusBar'); if(fb)fb.remove();
+  document.documentElement.classList.remove('focus'); delete document.documentElement.dataset.focus; document.querySelectorAll('.fkeep').forEach(b=>b.classList.remove('fkeep')); const fb=document.getElementById('focusBar'); if(fb)fb.remove();
   document.getElementById('szLbl').textContent=Math.round(SIZE_Z[sizeLvl]*100)+'%'; lockWidth(); foldRefit(); scrollTo(0,st.y);
 }
 document.addEventListener('click',e=>{ if(!focusSt)return; const b=e.target.closest&&e.target.closest('.fbar'); if(!b)return; e.stopPropagation(); e.preventDefault();
