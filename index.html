@@ -402,6 +402,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   /* 17 Nov synth-first: ONE-ROW synth (html.sf1, set by sfFit), Chorus always first, compact 5-column effects row (html.fx5), shorter Delay card (computers / tablets, not Juno / DeepMind view) */
   html.sf1:not(.phone):not(.jline) #rowA{justify-content:space-between!important}
   html:not(.phone) #rowB>.sec[data-t="Chorus"]{order:-2!important}
+  html.tabfold:not(.phone) #rowB>.sec[data-t="Chorus"]{order:0!important}      /* 18 Nov (owner): tablets use the Simple view's effect order: Dub Delay + Reverb on top, Chorus / Flanger / Sidechain below */
   html.fx5:not(.phone) #rowB{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important;row-gap:10px!important}
   html.fx5:not(.phone) #rowB>.sec{grid-column:auto!important;grid-row:auto!important;margin:0!important}
   html.fx5:not(.phone) #rowB canvas.fxview{height:64px!important}
