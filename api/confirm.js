@@ -1,8 +1,18 @@
-// POST {t} -> verifies the emailed token, saves the contact, returns download links.
-// Env: RESEND_API_KEY, RESEND_AUDIENCE_ID, BETA_SECRET, BETA_DOWNLOADS
+// POST {t} (emailed token) or {k} (tester code) -> verifies the emailed token, saves the contact, returns download links.
+// Env: RESEND_API_KEY, RESEND_AUDIENCE_ID, BETA_SECRET, BETA_DOWNLOADS, BETA_BYPASS (optional)
 const crypto = require('crypto');
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+  // Friend / tester code: /beta?k=CODE unlocks the downloads without an email (env BETA_BYPASS; delete the env var to switch it off). No contact is saved.
+  const k = String((req.body && req.body.k) || '');
+  if (k) {
+    const h = s => crypto.createHash('sha256').update(String(s)).digest();
+    if (!process.env.BETA_BYPASS || !crypto.timingSafeEqual(h(k), h(process.env.BETA_BYPASS)))
+      return res.status(400).json({ error: 'This code is not valid.' });
+    let links = {}; try { links = JSON.parse(process.env.BETA_DOWNLOADS || '{}'); } catch (e) {}
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json({ links });
+  }
   const [body, sig] = String((req.body && req.body.t) || '').split('.');
   const want = body && crypto.createHmac('sha256', process.env.BETA_SECRET).update(body).digest('base64url');
   if (!sig || !want || sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want)))

@@ -309,9 +309,9 @@ $('f').onsubmit=async ev=>{ev.preventDefault();const er=$('err');er.style.color=
  if(!r.ok){er.textContent=j.error||'Something went wrong.';return}
  $('sentTo').textContent=$('e').value;stage('inbox');
  }catch(x){er.textContent='Network error. Try again.'}};
-(async()=>{const t=new URLSearchParams(location.search).get('t');if(!t)return;
+(async()=>{const q=new URLSearchParams(location.search),t=q.get('t'),k=q.get('k');if(!t&&!k)return;
  stage('confirm');
- try{const r=await fetch('/api/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t})});const j=await r.json();
+ try{const r=await fetch('/api/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(t?{t}:{k})});const j=await r.json();
  if(!r.ok){stage('signup');$('err').textContent=j.error||'Something went wrong.';return}
  history.replaceState(null,'','/beta');try{localStorage.setItem('dcLinks',JSON.stringify(j.links))}catch(_){}unlock(j.links);
  document.getElementById('downloads').scrollIntoView();
