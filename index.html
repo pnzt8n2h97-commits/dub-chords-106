@@ -846,7 +846,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
       <label>Swing<input type="range" id="seqSwing" min="50" max="72" value="50"></label>
       <span class="seqoct"><button id="seqOctDn">&minus;</button><b id="seqOct">0</b><button id="seqOctUp">+</button><small>OCT</small></span>
       <span class="seqoct" title="Transpose every step: in a scale mode one step is one scale degree, so the melody stays in key. Recorded by REC like anything else."><button id="seqTrDn">&minus;</button><small>TRANSPOSE</small><button id="seqTrUp">+</button></span>
-      <span class="seqoct" title="Shift the whole pattern one step earlier or later (it wraps round), to move its starting point. To start on one particular step, tap its note name and choose START HERE."><button id="seqShL">&#9664;</button><small>SHIFT</small><button id="seqShR">&#9654;</button></span>
+      <span class="seqoct" title="Shift the whole pattern one step earlier or later (it wraps round), to move its starting point. To start on one particular step, tap its note name and choose START HERE."><button id="seqShL"><svg width="9" height="10" viewBox="0 0 9 10" aria-hidden="true" style="display:inline-block;vertical-align:-1px"><path d="M8 0v10L0 5z" fill="currentColor"/></svg></button><small>SHIFT</small><button id="seqShR"><svg width="9" height="10" viewBox="0 0 9 10" aria-hidden="true" style="display:inline-block;vertical-align:-1px"><path d="M1 0v10l8-5z" fill="currentColor"/></svg></button></span>
       <button id="seqRnd" title="A new pattern that follows music theory: a chord progression in the current scale on an even, syncopated rhythm. With Chord mode off it writes a melody.">RANDOM</button>
       <button id="seqClr" title="Clear all steps">CLEAR</button>
       <button id="seqMidiIn" title="Import a MIDI file (.mid) into the sequencer: notes and chords land on the steps, note lengths become holds, the file's tempo is used. You can also drop a .mid file on the page.">MIDI IN</button><input type="file" id="seqMidiFile" hidden>
@@ -896,10 +896,10 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
     </div>
     <div class="tg">
       <div><div class="tabs"><button id="tabPre" class="tab on">Presets</button><button id="tabJuno" class="tab">Juno 106</button><button id="tabDub" class="tab">Dub Stabs</button><button id="tabPad" class="tab">Dub Pads</button><button id="tabBass" class="tab">Bass</button><button id="tabKeys" class="tab">Keys</button><button id="tabMotion" class="tab">Motion</button><button id="tabDrums" class="tab">Drums</button><button id="tabUser" class="tab">User</button></div>
-        <div class="pickrow"><button id="patchPrev" class="pbtn" title="Previous patch ( ← or [ )">&#9664;</button>
+        <div class="pickrow"><button id="patchPrev" class="pbtn" title="Previous patch ( ← or [ )"><svg width="9" height="10" viewBox="0 0 9 10" aria-hidden="true" style="display:inline-block;vertical-align:-1px"><path d="M8 0v10L0 5z" fill="currentColor"/></svg></button>
         <div class="pickbox"><select id="preset"></select><select id="junoSel" style="display:none"></select><select id="dubSel" style="display:none"></select><select id="padSel" style="display:none"></select><select id="bassSel" style="display:none"></select><select id="keysSel" style="display:none"></select><select id="motSel" style="display:none"></select><select id="drumSel" style="display:none"></select>
         <div id="userPane" style="display:none"><select id="userSel"></select></div></div>
-        <button id="patchNext" class="pbtn" title="Next patch ( → or ] )">&#9654;</button><span id="patchCount"></span><button id="autoPrev" type="button" title="Auto preview: play a note each time you step to another patch (◀ ▶, [ ], arrows, or a new tab). Off by default.">AUTO</button></div>
+        <button id="patchNext" class="pbtn" title="Next patch ( → or ] )"><svg width="9" height="10" viewBox="0 0 9 10" aria-hidden="true" style="display:inline-block;vertical-align:-1px"><path d="M1 0v10l8-5z" fill="currentColor"/></svg></button><span id="patchCount"></span><button id="autoPrev" type="button" title="Auto preview: play a note each time you step to another patch (◀ ▶, [ ], arrows, or a new tab). Off by default.">AUTO</button></div>
         <div id="userPane2" style="display:none">
           <div class="urow"><input id="userName" type="text" placeholder="patch name" maxlength="24"><button id="userSave">Save</button><button id="userLoad">Load</button><button id="userDel">Del</button><button id="userExp" title="Download a backup of everything: your patches, sequencer pattern and MIDI map">&#8681;</button><button id="userImp" title="Load patches from a file">&#8679;</button><input id="userFile" type="file" accept=".json,application/json" style="display:none"></div>
           <div id="userNote"></div></div></div>
@@ -7071,9 +7071,10 @@ function fit(){
   const w=synthEl.offsetWidth; let h=synthEl.offsetHeight;
   // 4K / very large screens (3840 px wide at 100%): everything used to stay at real size, 3200 px wide and tiny. From 2400 px wide up (and Big view on auto) the synth is laid out ~1900 px wide
   // and scaled up by bigK() (up to 2x), so it is readable; the page scrolls. Laptops and 1920 screens are unchanged.
-  const mp=midPlan(), cap=BIG?(bigK(VW)||(mp?mp.s:1.25*SIZE_Z[sizeLvl])):1, sc=Math.min(cap,(VW-16)/w);
-  let extra=Math.min(560,Math.floor(H/sc-h)); if(isTablet())extra=Math.min(extra,60);      // iPad: the keys filled all the leftover height (447 px tall, 41 % of the screen, 16 Nov test); capped to ~220 px
-  if(extra>6){ de.style.setProperty('--kbH',(160+extra)+'px'); h=synthEl.offsetHeight; }
+  const mp=midPlan(), cap=BIG?(bigK(VW)||(mp?mp.s:1.25*SIZE_Z[sizeLvl])):1; let sc=Math.min(cap,(VW-16)/w);
+  let extra=Math.min(560,Math.floor(H/sc-h)); if(isTablet())extra=tabFold()?Math.max(-40,Math.min(extra,150)):Math.min(extra,60);      /* 18 Nov tablets (iPad simulator, real Safari): portrait left a fifth of the screen empty -> keys grow up to 310 px; landscape (Safari leaves ~700 px) -> keys shrink to 120 px, then the page shrinks a little (below) */      // iPad: the keys filled all the leftover height (447 px tall, 41 % of the screen, 16 Nov test); capped to ~220 px
+  if(extra>6||extra<-6){ de.style.setProperty('--kbH',(160+extra)+'px'); h=synthEl.offsetHeight; }
+  if(tabFold()&&h*sc>H)sc=Math.max(sc*.8,H/h);      // 18 Nov tablets: the whole page (keyboard included) fits the height, shrinking at most 20%
   synthEl.style.transform='scale('+sc+')';
   fitbox.style.width=(w*sc)+'px'; fitbox.style.height=(h*sc)+'px';
 }
