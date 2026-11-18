@@ -210,7 +210,7 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
  <div class="dhead"><div><div class="kick" style="color:var(--or)">DOWNLOADS</div><h2>Every build.<br>One place.</h2></div>
   <div class="status" role="status"><i id="sdot"></i><span id="stxt">Locked · enter your email to unlock</span></div></div>
  <div class="cards" id="cards"></div>
- <p class="dwarn">Beta software. Windows, Linux, Android and Intel Mac builds are untested on real hardware. Tell us what breaks.</p>
+ <p class="dwarn">Beta software. Linux, Android and Intel Mac builds are untested on real hardware. Tell us what breaks.</p>
  <div class="help" id="help"><h3>How to install</h3>
   <details data-os="mac"><summary><svg viewBox="0 0 24 24" data-i="apple"></svg>Mac</summary><div class="body">
    <p>Plugins: unzip, then copy the <b>.component</b> to <code>~/Library/Audio/Plug-Ins/Components</code> (AU, for GarageBand and Logic) or the <b>.vst3</b> to <code>~/Library/Audio/Plug-Ins/VST3</code>. Because the beta is not notarized yet, macOS blocks it. Paste the one-line Terminal command from the README in the zip, then restart your DAW.</p>
@@ -250,12 +250,12 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
 
 <section id="notes" class="sec"><div class="wrap"><div class="nb">
  <div class="l"><div class="kick" style="color:var(--ye)">BETA, HONESTLY</div><h2>Tell us what breaks.</h2>
-  <p>Windows, Linux, Android and Intel Mac builds are untested on real hardware. If something crashes, sounds wrong or will not load in your DAW, tell us which build and which machine.</p>
+  <p>Linux, Android and Intel Mac builds are untested on real hardware. If something crashes, sounds wrong or will not load in your DAW, tell us which build and which machine.</p>
   <div class="cta"><a class="btn" href="mailto:dubchords@proton.me?subject=Dub%20Chords%20106%20beta">Email us</a><a class="btn alt" href="https://www.instagram.com/dubchords106/" target="_blank" rel="noopener">Instagram @dubchords106</a></div>
   <p class="fine" style="margin-top:14px">dubchords@proton.me · instagram.com/dubchords106</p></div>
  <div class="r">
   <div class="row" style="--c:var(--or)"><i></i>Mac · Audio Unit and VST3<em>INTEL MAC UNTESTED</em></div>
-  <div class="row" style="--c:var(--bl)"><i></i>Windows · VST3<em>UNTESTED</em></div>
+  <div class="row" style="--c:var(--bl)"><i></i>Windows · VST3<em>TESTED</em></div>
   <div class="row" style="--c:var(--te)"><i></i>Linux · VST3<em>UNTESTED</em></div>
   <div class="row" style="--c:var(--ye)"><i></i>Android · phone and TV<em>UNTESTED</em></div>
  </div>
@@ -268,7 +268,7 @@ const ICON={"apple": "M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 
 const PLATFORMS=[
  {id:'mac',name:'Mac',logo:'apple',tag:'UNIVERSAL · APPLE SILICON + INTEL',col:'#e8672a',note:'Intel Mac builds are untested on real hardware.',
   builds:[['mac-au','Audio Unit','GarageBand, Logic · universal'],['mac-vst3','VST3','Universal']]},
- {id:'win',name:'Windows',logo:'windows',tag:'64-BIT',col:'#2f7fc1',note:'Untested on real hardware. Tell us what breaks.',
+ {id:'win',name:'Windows',logo:'windows',tag:'64-BIT',col:'#2f7fc1',note:'Tested and working. Tell us if something breaks.',
   builds:[['win-vst3','VST3','64-bit']]},
  {id:'linux',name:'Linux',logo:'linux',tag:'X86_64 · ARM64 · RASPBERRY PI',col:'#4fe3d6',note:'Untested on real hardware. Tell us what breaks.',
   builds:[['linux-x64','VST3','x86_64'],['linux-arm64','VST3','arm64 · Raspberry Pi 4 / 5 on a 64-bit OS']]},
