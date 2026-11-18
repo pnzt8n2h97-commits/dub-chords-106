@@ -6132,7 +6132,7 @@ function focusOn(id){
 }
 // focus layout: the page laid out at width (window / S) and scaled by S, the biggest S (up to 3x) at which it fits the window height; keys 150 css px
 function focusFit(){
-  const de=document.documentElement, VW=viewW(), H=innerHeight; de.classList.remove('sf1'); de.classList.toggle('fx5',de.dataset.focus==='effects'); de.style.setProperty('--kbH','150px');
+  const de=document.documentElement, VW=viewW(), H=innerHeight; de.classList.remove('sf1'); de.classList.toggle('fx5',de.dataset.focus==='effects'); de.style.setProperty('--kbH','150px');      // (a folded keyboard takes no room: the section scales up into it)
   const apply=S=>{ const w=Math.floor((VW-16)/S)+'px'; synthEl.style.width=w; synthEl.style.minWidth=w; synthEl.style.transform='scale('+S+')'; fitbox.style.width=(synthEl.offsetWidth*S)+'px'; fitbox.style.height=(synthEl.offsetHeight*S)+'px'; };
   const ok=()=>synthEl.getBoundingClientRect().bottom+scrollY<=H-6;
   let lo=.4, hi=3; apply(hi); if(!ok()){ for(let i=0;i<14;i++){ const m=(lo+hi)/2; apply(m); if(ok())lo=m; else hi=m; } apply(lo); }
@@ -6144,7 +6144,8 @@ function focusOff(){
   document.documentElement.classList.remove('focus'); delete document.documentElement.dataset.focus; const fb=document.getElementById('focusBar'); if(fb)fb.remove();
   document.getElementById('szLbl').textContent=Math.round(SIZE_Z[sizeLvl]*100)+'%'; lockWidth(); foldRefit(); scrollTo(0,st.y);
 }
-document.addEventListener('click',e=>{ if(!focusSt)return; const b=e.target.closest&&e.target.closest('.fbar'); if(b){ e.stopPropagation(); e.preventDefault(); } },true);      // in focus the bars don't fold on a single click (a double-click leaves focus)
+document.addEventListener('click',e=>{ if(!focusSt)return; const b=e.target.closest&&e.target.closest('.fbar'); if(!b)return; e.stopPropagation(); e.preventDefault();
+  if(b.dataset.d==='keys'&&e.detail<=1){ const d=fold.D.find(x=>x.id==='keys'); if(d){ foldSet(d,!d.open); focusFit(); } } },true);      // in focus a single click only folds / unfolds the KEYBOARD (the section grows into the space); a double-click leaves focus      // in focus the bars don't fold on a single click (a double-click leaves focus)
 document.addEventListener('dblclick',e=>{ const b=e.target.closest&&e.target.closest('.fbar'); if(!b||PHONE)return; e.preventDefault(); if(focusSt&&Date.now()-focusSt.t0<700)return; focusOn(b.dataset.d); },true);      // entering happens on the 2nd press (above); this one leaves focus
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&focusSt){ e.preventDefault(); focusOff(); } });
 function bigSet(on){ BIG_PREF=on?'1':'0'; lockWidth(); }
