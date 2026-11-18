@@ -24,6 +24,8 @@
 <meta property="og:image:alt" content="Dub Chords 106 synth panel with Juno-style sliders">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://dub-chords-106.vercel.app/icons/og.png">
+<script>/* 18 Nov: touch tablets (iPad): Safari shows / hides its bars while scrolling, which fires resize with only the height changed; every layout step re-ran and the page width jumped. On tablets, a resize that keeps the width is ignored (turning the iPad changes the width and still re-lays out). Registered first, so it stops the page's own resize handlers. */
+(function(){ const tab=Math.min(screen.width,screen.height)>=600&&Math.min(screen.width,screen.height)<1100&&navigator.maxTouchPoints>0; if(!tab)return; let w=innerWidth; addEventListener('resize',e=>{ if(innerWidth===w){ e.stopImmediatePropagation(); return; } w=innerWidth; },true); })();</script>
 <script>
 // Vercel Web Analytics (page views only, no cookies). Web only: skipped in the Mac/Linux app, the plugin and file:// copies.
 if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};const s=document.createElement('script');s.defer=true;s.src='/_vercel/insights/script.js';document.head.appendChild(s);}
@@ -7064,7 +7066,7 @@ function fit(){
   if(PHONE){ fitbox.style.width='100%'; fitbox.style.height='auto'; return; }   // phone: real size, panels fold instead
   // Computer: scaled to fit the width, as before. If that leaves room below (full screen on a 16:10 MacBook leaves a strip), the keyboard grows to fill it.
   const de=document.documentElement; de.style.removeProperty('--kbH');
-  const bs=getComputedStyle(document.body), H=innerHeight-(parseFloat(bs.paddingTop)||0)-(parseFloat(bs.paddingBottom)||0)-12;
+  const bs=getComputedStyle(document.body); let H=innerHeight-(parseFloat(bs.paddingTop)||0)-(parseFloat(bs.paddingBottom)||0)-12;
   // the width to fit: on a tablet the page's own width (innerWidth) grew with the panel itself (iPad: 945 px on an 810 px screen, cut off both sides), so use the screen's width there;
   // a gap bigger than a scrollbar is that case, a computer keeps innerWidth exactly as before
   const VW=viewW();
