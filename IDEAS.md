@@ -167,3 +167,13 @@ Owner: "When everything is finished, add some reverb presets."
 - **Email:** hello@dubchords106.com via ImprovMX free forwarding (MX + SPF already in Vercel DNS); owner makes the ImprovMX account + alias; later maybe a Proton custom domain.
 - **Promo film (cinecode)** with dubchords106.com on the end card; copy to ~/Desktop/DubChords-Promo-Videos.
 - **Process:** before proposing work run `git branch --merged origin/main` and grep the live page; stale "NOT deployed" lines caused repeated planning.
+
+## iPad / tablet layout: OWNER LOVES THE MOCK-UP (17 Nov 2026 night) - build next
+Mock-up: `docs/ipad-mock-17nov/` (`ipad-mock.html?p=osc|filter|amp|fx|pattern`, 6 PNGs; standalone, not in the app). Owner: "I love it".
+- Fixed top bar: logo, demo, PLAY, REC, A/B, tempo - / LCD / +, TAP, more (⋯); 4-colour stripe.
+- 5 big tabs: SYNTH / EFFECTS / PATTERN / SOUND / RECORD, one visible at a time, the page never scrolls.
+- SYNTH = 3 pages (chips + swipe): Oscillators (LFO, DCO 1-3, Sub/Noise), Filter (PWM, HPF, VCF, Filter env), Amp · Mod (VCA env, Poly-mod, Voice). Portrait: Oscillators + VCF on one page, two rows.
+- Keyboard always pinned at the bottom, bend + mod strips, big OCT + / -.
+- Touch sizes: fader caps 46x30 px, every button >= 44 px.
+Why: the iPad gets the computer panel scaled (Safari: ~.51 = too small); 17 Nov night the narrow-screen shrink was kept for mouse computers only, tablets went back to the two-row layout that scrolls. Owner: iPad web "kind of unusable" without home-screen full screen.
+Still to mock before building: EFFECTS page 2 (Flanger, Sidechain), SOUND, RECORD, Amp page check, correct black-key positions. Then build as a touch-tablet mode in index.html (`isTablet()`), test on the Android tablet emulator (AVD `tablet34`) + a real iPad, rebuild the Android app.

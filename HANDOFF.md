@@ -2,6 +2,20 @@
 
 Single-file Web Audio synth (`index.html`, no dependencies). Juno-106-style panel, dub-techno chord engine, arpeggiator + smart groove maker. This file is the **sound reference**: any port (Electron/Tauri standalone, JUCE/Faust AU) should be A/B'd against it.
 
+
+
+## 18 Nov 2026: iPad web restored (owner likes it)
+- **fae9594 (live):** real tablets (`tabFold()` = touch tablet with shortest screen side >= 600 px) use the 16 Nov folding again: every section folds to a bar, the keyboard is always open (no KEYS bar). Synth-first stays for computers only; phones unchanged. Owner: "I like the ipad version now". Do not put synth-first or the one-row shrink back on tablets.
+- Owner reported "glitchy, opens zoomed in/out" once before liking it; not reproducible in Chrome iPad emulation. iOS simulator platform was being downloaded for real Safari tests.
+- Fire TV Lite: given up on the owner's Fire TV stick (crackles; measurements in the memory note). Beta page marks it experimental.
+- Android app does not include fae9594 yet (rebuild needed).
+
+## 17 Nov 2026 (LATE NIGHT, Mac session): READ FIRST - supersedes older beta-download notes
+- **Live:** b96f7ef narrow screens keep the one-row synth, smaller (landscape mouse windows: Windows 150% = 1240x620, 960x620 plugin minimum); 4a5c813 touch tablets keep the two-row layout (shrunk iPad was too small). Tests OK (screens, fold-computer, fold-phone, wide-layout, smoke).
+- **Plugin:** repo fe9a76e, the plugin page now gets the synth-first layout (make_plugin_ui.py no longer forces Big view off). AU/VST3 installed on the Mac, auval PASS; Windows (pluginval) + Linux CI OK. Not tried in a real DAW.
+- **Beta downloads are on GitHub Releases now.** The Vercel Blob store `dub-chords-beta` is SUSPENDED (all blob links 403, probably the Hobby download limit). Public repo `pnzt8n2h97-commits/dub-chords-106-downloads`, release `beta-2026-11-17` (8 builds from web main b96f7ef / android 9bd3e01 / plugin fe9a76e). `BETA_DOWNLOADS` (dub-chords-106, production) points at the release files; `/api/dl` still emails the owner, then redirects. **New release:** `gh release create <tag> -R pnzt8n2h97-commits/dub-chords-106-downloads <8 files>`, rebuild the JSON, `vercel env rm/add BETA_DOWNLOADS production --scope acm-corp`, `vercel redeploy <current prod url>`. Not yet clicked on the live page.
+- **iPad:** owner loves the tab layout mock-up (`docs/ipad-mock-17nov/`, IDEAS "iPad / tablet layout"). Build next: tablet mode that moves the existing sections into tabs; custom touch faders, multi-touch keys; iPad Safari has no Web MIDI.
+
 ## 17 Nov 2026 (night): PLUGIN REBUILT from web main f8f53f3 (page identical to e383f17) + beta page refreshed
 **Plugin repo `dub-chords-106-plugin` commit be66988 (pushed, normal push):** UI regenerated (`DC_SRC=<web main index.html> python3 tools/make_plugin_ui.py`; the generator had one pattern that no longer matched, `BIG_PREF` now does `localStorage.removeItem`, fixed in `tools/make_plugin_ui.py`); **default window 1600x900** (`Source/PluginEditor.h` ~line 109-114, shrinks to fit a smaller screen; still resizable 960x620 .. 3200x2200).
 **Tested:** Mac universal AU + VST3 built (arm64 + x86_64), auval PASS (arm64), HostTest (offline AU host) OK, LooperTest 7/7 (both archs). Windows CI run 44198571039: build OK, pluginval SUCCESS, WinTest presets + state PASS, screenshot shows the new layout. Linux CI run 44198570983 builds OK (no tests). Page rendered at 1600x900 in headless Chrome next to the web app: same layout.

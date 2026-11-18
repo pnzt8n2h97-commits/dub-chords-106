@@ -1,0 +1,104 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iPad mock-up</title>
+<style>
+:root{--bg:#1a1b1e;--panel:#2a2c30;--panel2:#33363b;--line:#45484e;--txt:#e9e8e2;--dim:#9a9b9f;--or:#e8672a;--ye:#f2b632;--re:#d9412f;--bl:#3a7fd0;--wood:linear-gradient(90deg,#5a3216,#8a5426 40%,#5a3216)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font:600 13px/1.2 "Helvetica Neue",Arial,sans-serif;overflow:hidden}
+.app{position:absolute;inset:0;display:flex;flex-direction:column;border-left:14px solid #6b3d1b;border-right:14px solid #6b3d1b;background:var(--panel)}
+.top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(#34373c,#2a2c30);border-bottom:1px solid #000}
+.logo{font:italic 900 20px/1 "Helvetica Neue",Arial;letter-spacing:.06em;white-space:nowrap}
+.logo small{display:block;font:700 7px/1.6 Arial;letter-spacing:.3em;color:var(--dim);font-style:normal}
+.btn{min-height:44px;min-width:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;background:linear-gradient(#41444a,#2f3136);border:1px solid #111;box-shadow:inset 0 1px 0 #ffffff1c;color:var(--txt);font:800 13px/1 Arial;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.btn.on{background:var(--or);color:#fff}
+.led{width:10px;height:10px;border-radius:50%;background:#5a1d14;box-shadow:inset 0 1px 2px #000}
+.btn.play .led{background:#ff4b2b;box-shadow:0 0 8px #ff4b2b}
+.sel{min-height:44px;padding:0 14px;border-radius:8px;background:#1d1f22;border:1px solid #000;display:flex;align-items:center;justify-content:space-between;gap:12px;font:700 14px Arial;min-width:150px}
+.sel:after{content:"▾";color:var(--dim)}
+.tempo{display:flex;align-items:center;gap:6px;margin-left:auto}
+.lcd{background:#0c0c0c;border:1px solid #000;border-radius:6px;color:#ffb347;font:500 26px/44px ui-monospace,Menlo,monospace;padding:0 12px;text-shadow:0 0 8px #ff9a2a88}
+.stripe{height:4px;background:linear-gradient(90deg,var(--or) 0 25%,var(--ye) 25% 50%,var(--re) 50% 75%,var(--bl) 75%)}
+.tabs{display:flex;gap:6px;padding:8px 14px;background:#232528;border-bottom:1px solid #000}
+.tab{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:8px;font:800 14px Arial;letter-spacing:.16em;color:var(--dim);background:#2b2d31;border:1px solid #111}
+.tab.on{color:#fff;background:linear-gradient(#3d4046,#303237);box-shadow:inset 0 -3px 0 var(--or)}
+.sub{display:flex;gap:6px;padding:8px 14px 0}
+.sub .chip{padding:10px 18px;border-radius:20px;background:#1d1f22;border:1px solid #000;font:800 12px Arial;letter-spacing:.12em;color:var(--dim)}
+.sub .chip.on{background:var(--panel2);color:#fff;border-color:var(--or)}
+.sub .hint{margin-left:auto;color:var(--dim);font:600 12px Arial;align-self:center}
+.main{flex:1;display:flex;gap:10px;padding:10px 14px;min-height:0}
+.card{background:linear-gradient(#303338,#26282c);border:1px solid #000;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;box-shadow:inset 0 1px 0 #ffffff12}
+.card h3{font:800 13px Arial;letter-spacing:.2em;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.card h3:after{content:"";flex:1;height:1px;background:var(--line)}
+.row{display:flex;gap:6px;flex:1;min-height:0;justify-content:space-around}
+.f{display:flex;flex-direction:column;align-items:center;min-width:54px;flex:1;max-width:80px}
+.f .v{font:600 12px Arial;color:var(--dim);margin-bottom:6px}
+.f .tr{position:relative;flex:1;width:54px;min-height:80px}
+.f .tr:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:10px;margin-left:-5px;background:#0b0b0c;border-radius:5px;box-shadow:inset 0 1px 3px #000}
+.f .tr i{position:absolute;left:50%;width:46px;height:30px;margin-left:-23px;border-radius:5px;background:linear-gradient(#fdfdfa,#d4d4ce 45%,#9c9c96 50%,#e8e8e2);box-shadow:0 3px 6px #000a}
+.f.gold .tr i{background:linear-gradient(#ffe7a3,#e0a63a 45%,#a8761e 50%,#f0c565)}
+.f.blue .tr i{background:linear-gradient(#e3f0ff,#8fb8e6 45%,#5e86b5 50%,#bcd6f3)}
+.f .l{font:800 12px Arial;letter-spacing:.08em;margin-top:8px}
+.dd{margin:0 auto 8px;min-height:40px;padding:0 12px;border-radius:7px;background:#1d1f22;border:1px solid #000;display:flex;align-items:center;gap:10px;font:700 13px Arial}
+.dd:after{content:"▾";color:var(--dim)}
+.keys{height:var(--kh,200px);display:flex;gap:8px;padding:8px 14px 12px;background:#1f2023;border-top:1px solid #000}
+.wheel{width:44px;border-radius:8px;background:repeating-linear-gradient(#222 0 6px,#111 6px 8px);border:1px solid #000;position:relative}
+.wheel i{position:absolute;left:4px;right:4px;height:8px;background:var(--or);border-radius:3px;top:40%}
+.oct{display:flex;flex-direction:column;gap:6px;width:66px}
+.oct .btn{flex:1;padding:0;font-size:12px}
+.kb{flex:1;position:relative;display:flex}
+.kb .w{flex:1;background:linear-gradient(#f7f7f2,#d8d8d0);border:1px solid #000;border-radius:0 0 6px 6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font:700 12px Arial;color:#666}
+.kb .b{position:absolute;top:0;height:60%;background:linear-gradient(#333,#000);border-radius:0 0 4px 4px;border:1px solid #000}
+.knob{width:62px;height:62px;border-radius:50%;background:radial-gradient(#3a3d42,#15161a 70%);border:3px solid #111;box-shadow:0 0 0 3px var(--c,#e8672a) inset,0 4px 8px #000;position:relative;margin:4px auto}
+.knob:after{content:"";position:absolute;left:50%;top:7px;width:4px;height:16px;margin-left:-2px;background:#eee;border-radius:2px;transform-origin:2px 24px;transform:rotate(var(--a,30deg))}
+.kn{display:flex;flex-direction:column;align-items:center;flex:1}
+.kn .v{font:600 13px ui-monospace,Menlo,monospace;color:var(--c,#e8672a);margin-top:4px}
+.kn .l{font:800 11px Arial;letter-spacing:.1em;margin-top:2px}
+.steps{display:flex;gap:4px;height:100%}
+.st{flex:1;display:flex;flex-direction:column;gap:4px}
+.st .bar{flex:1;background:#141518;border-radius:4px;position:relative;overflow:hidden}
+.st .bar i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#7a8fb3,#566a8e)}
+.st .pad{height:30%;background:var(--or);border-radius:4px}
+.st .n{text-align:center;color:var(--dim);font:700 11px Arial}
+.label{position:fixed;right:24px;bottom:calc(var(--kh,200px) + 12px);background:#000c;color:#ffd166;padding:6px 10px;border-radius:6px;font:700 12px Arial;display:none}
+</style></head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const Q=new URLSearchParams(location.search), MODE=Q.get('m')||'tabs', PAGE=Q.get('p')||'osc', PORT=innerHeight>innerWidth;
+const F=(l,pos,cls='')=>`<div class="f ${cls}"><div class="v">${l[1]}</div><div class="tr"><i style="top:calc(${pos}% - 15px)"></i></div><div class="l">${l[0]}</div></div>`;
+const card=(t,inner,dd,grow=1)=>`<div class="card" style="flex:${grow}"><h3>${t}</h3>${dd?`<div class="dd">${dd}</div>`:''}<div class="row">${inner}</div></div>`;
+const KN=(l,v,a,c)=>`<div class="kn" style="--c:${c}"><div class="knob" style="--a:${a}deg"></div><div class="v">${v}</div><div class="l">${l}</div></div>`;
+const pages={
+ osc:[card('LFO',F(['RATE','0.30Hz'],60)+F(['DELAY','0.00s'],90)+F(['TO DCO','0c'],90)+F(['TO VCF','0c'],90),'sine',1.3),
+      card('DCO 1',F(['OCT','0'],50)+F(['DETUNE','0c'],50)+F(['LEVEL','0.9'],12),'sawtooth'),
+      card('DCO 2',F(['OCT','0'],50)+F(['DETUNE','0c'],50)+F(['LEVEL','0.25'],70),'square'),
+      card('DCO 3',F(['OCT','-1'],70)+F(['DETUNE','0c'],50)+F(['LEVEL','0'],95),'square'),
+      card('SUB / NOISE',F(['SUB','0.15'],80)+F(['NOISE','0'],95),'square',.7)],
+ filter:[card('PWM',F(['WIDTH','45%'],40)+F(['LFO','0'],90),'',.6),card('HPF',F(['FREQ','20Hz'],95),'Flat',.4),
+      card('VCF',F(['FREQ','1828Hz'],30,'blue')+F(['RES','7.4'],55,'blue')+F(['KYBD','0.5'],45,'blue')+F(['ENV','+2.2oct'],20,'blue'),'Drums: Off',1.3),
+      card('FILTER ENV',F(['A','0.002s'],92,'gold')+F(['D','0.20s'],88,'gold')+F(['S','0.15'],80,'gold')+F(['R','0.06s'],92,'gold'),'',1.2)],
+ amp:[card('VCA ENV',F(['A','0.002s'],92,'gold')+F(['D','0.25s'],86,'gold')+F(['S','0.45'],55,'gold')+F(['R','0.06s'],92,'gold'),'Env  ·  Gate',1.3),
+      card('POLY-MOD',F(['F-ENV','0%'],50)+F(['DCO 2','0%'],95),'Pitch',.7),
+      card('VOICE',F(['GLIDE','0'],95)+F(['STRUM','0ms'],95)+F(['SPREAD','0.5'],50),'Poly 6',1)],
+ fx:[card('CHORUS',KN('LEVEL','0.6',20,'#e8705f')+KN('DEPTH','0.80x',-40,'#e8705f')+KN('RATE','1.00x',-30,'#e8705f'),'I · II',1),
+      card('DUB DELAY',KN('FEEDBK','0.37',-10,'#f2b632')+KN('SEND','0.63',30,'#f2b632')+KN('TONE','4000Hz',60,'#f2b632')+KN('WIDTH','0.5',0,'#f2b632'),'Ping-pong · Dotted 1/8',1.4),
+      card('REVERB',KN('SIZE','4.8s',-20,'#36d1c4')+KN('DAMP','5000Hz',40,'#36d1c4')+KN('SEND','1',120,'#36d1c4')+KN('SHIMMER','0%',-130,'#36d1c4'),'Custom',1.4)],
+ pattern:[`<div class="card" style="flex:1"><h3>PATTERN · A B C D · 16 STEPS</h3><div class="steps">${Array.from({length:16},(_,i)=>`<div class="st"><div class="bar"><i style="height:${[70,85,95,60,40,40,50,40,45,45,55,45,50,50,62,50][i]}%"></i></div><div class="pad"></div><div class="n">${i+1}</div></div>`).join('')}</div></div>`]
+};
+const TABS=[['SYNTH',['osc','filter','amp'].includes(PAGE)],['EFFECTS',PAGE==='fx'],['PATTERN',PAGE==='pattern'],['SOUND',0],['RECORD',0]];
+const SUB=['osc','filter','amp'].includes(PAGE)?`<div class="sub">${[['osc','OSCILLATORS'],['filter','FILTER'],['amp','AMP · MOD']].map(([k,t])=>`<span class="chip ${k===PAGE?'on':''}">${t}</span>`).join('')}<span class="hint">swipe ‹ › for the next page</span></div>`:'';
+let main=pages[PAGE];
+if(PORT&&PAGE==='osc'){ main=[`<div style="display:flex;flex-direction:column;gap:10px;flex:1"><div style="display:flex;gap:10px;flex:1">${pages.osc.slice(0,3).join('')}</div><div style="display:flex;gap:10px;flex:1">${pages.osc.slice(3).join('')}${pages.filter[2]}</div></div>`]; }
+const wk=PORT?15:22, names='CDEFGAB';
+let kb=''; for(let i=0;i<wk;i++)kb+=`<div class="w">${i%7===0?'C'+(3+Math.floor(i/7)):''}</div>`;
+let bk=''; for(let i=0;i<wk-1;i++){ if([2,6].includes(i%7))continue; bk+=`<div class="b" style="left:calc(${(i+1)*100/wk}% - ${100/wk*0.3}%);width:${100/wk*0.6}%"></div>`; }
+document.documentElement.style.setProperty('--kh',(PORT?300:Q.get('kh')||190)+'px');
+document.getElementById('app').innerHTML=`
+<div class="top"><div class="logo">DUB CHORDS 106<small>DUAL-CHORUS POLY</small></div><div class="sel">Groove 04</div>
+<span class="btn play"><span class="led"></span>PLAY</span><span class="btn"><span class="led"></span>REC</span>${PORT?'':'<span class="btn">A</span><span class="btn">B</span>'}
+<div class="tempo"><span class="btn">−</span><span class="lcd">124</span><span class="btn">+</span>${PORT?'':'<span class="btn">TAP</span>'}<span class="btn">⋯</span></div></div>
+<div class="stripe"></div>
+<div class="tabs">${TABS.map(([t,on])=>`<div class="tab ${on?'on':''}">${t}</div>`).join('')}</div>
+${SUB}<div class="main">${main.join('')}</div>
+<div class="keys"><div class="wheel"><i></i></div><div class="wheel"><i style="top:80%"></i></div><div class="oct"><span class="btn">OCT +</span><span class="btn">OCT −</span></div><div class="kb">${kb}${bk}</div></div>`;
+</script></body></html>
