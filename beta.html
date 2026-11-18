@@ -2,9 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="theme-color" content="#15161a">
-<meta property="og:title" content="Dub Chords 106 – Beta"><meta property="og:description" content="Get the beta as a plugin for Mac, Windows and Linux."><meta property="og:image" content="https://dubchords106.com/icons/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Dub Chords 106 – Beta"><meta property="og:description" content="Get the beta as a plugin for Mac, Windows and Linux, plus an Android app."><meta property="og:image" content="https://dubchords106.com/icons/og.png"><meta name="twitter:card" content="summary_large_image">
 <title>Dub Chords 106 – Beta</title>
-<meta name="description" content="Get the Dub Chords 106 beta as a plugin for Mac, Windows and Linux.">
+<meta name="description" content="Get the Dub Chords 106 beta as a plugin for Mac, Windows and Linux, plus an Android app.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,700;0,800;1,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -165,7 +165,7 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
 
 <section id="get" class="hero wrap">
  <div class="l">
-  <div class="eyebrow">PUBLIC BETA · MAC · WINDOWS · LINUX</div>
+  <div class="eyebrow">PUBLIC BETA · MAC · WINDOWS · LINUX · ANDROID</div>
   <h1><span>Chords</span><span>that dub.</span></h1>
   <span class="stripe" aria-hidden="true"></span>
   <p class="lead">A Juno-style chord synth with tape delay, lush reverb, drums, a looper and an XY pad. Take the beta as a plugin for your DAW.</p>
@@ -193,7 +193,7 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
    <button type="button" class="linkbtn" id="other">Not you? Use a different email</button>
   </div>
 
-  <div class="plats"><div class="ic" id="heroIcons" aria-label="Builds for Mac, Windows and Linux"></div><a href="/">Or try it right now in your browser</a></div>
+  <div class="plats"><div class="ic" id="heroIcons" aria-label="Builds for Mac, Windows, Linux and Android"></div><a href="/">Or try it right now in your browser</a></div>
  </div>
 
  <div class="shot"><div class="rack"><img src="/beta-main.jpg" width="2400" height="1350" alt="Dub Chords 106 main view: 16-step chord sequencer, the synth panel (LFO, PWM, three oscillators, sub and noise, filter, envelopes, poly-mod) and the keyboard" loading="eager"></div></div>
@@ -202,7 +202,7 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
 <section id="how" class="wrap steps">
  <div class="step"><div class="n" style="background:var(--ye)">1</div><div><b>Enter your email</b><p>One field, no password. We only write to you about the beta.</p></div></div>
  <div class="step"><div class="n" style="background:var(--or)">2</div><div><b>Click the link we send</b><p>A confirmation link lands in your inbox. Look in spam if it does not arrive.</p></div></div>
- <div class="step"><div class="n" style="background:var(--te)">3</div><div><b>Take every build</b><p>Plugins for your DAW on Mac, Windows and Linux.</p></div></div>
+ <div class="step"><div class="n" style="background:var(--te)">3</div><div><b>Take every build</b><p>Plugins for your DAW on Mac, Windows and Linux, and the Android app.</p></div></div>
 </section>
 </div>
 
@@ -210,7 +210,7 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
  <div class="dhead"><div><div class="kick" style="color:var(--or)">DOWNLOADS</div><h2>Every build.<br>One place.</h2></div>
   <div class="status" role="status"><i id="sdot"></i><span id="stxt">Locked · enter your email to unlock</span></div></div>
  <div class="cards" id="cards"></div>
- <p class="dwarn">Beta software. Windows, Linux and Intel Mac builds are untested on real hardware. Tell us what breaks.</p>
+ <p class="dwarn">Beta software. Windows, Linux, Android and Intel Mac builds are untested on real hardware. Tell us what breaks.</p>
  <div class="help" id="help"><h3>How to install</h3>
   <details data-os="mac"><summary><svg viewBox="0 0 24 24" data-i="apple"></svg>Mac</summary><div class="body">
    <p>Plugins: unzip, then copy the <b>.component</b> to <code>~/Library/Audio/Plug-Ins/Components</code> (AU, for GarageBand and Logic) or the <b>.vst3</b> to <code>~/Library/Audio/Plug-Ins/VST3</code>. Because the beta is not notarized yet, macOS blocks it. Paste the one-line Terminal command from the README in the zip, then restart your DAW.</p>
@@ -219,6 +219,8 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
    <p>Copy the <b>Dub Chords 106.vst3</b> folder to <code>C:\Program Files\Common Files\VST3</code> and rescan in your DAW. If Windows warns "protected your PC", click More info, then Run anyway.</p></div></details>
   <details data-os="linux"><summary><svg viewBox="0 0 24 24" data-i="linux"></svg>Linux</summary><div class="body">
    <p>Raspberry Pi: use arm64 on Raspberry Pi OS 64-bit (Pi 4 / 5). There is no 32-bit Raspberry Pi build yet. VST3: copy the folder to <code>~/.vst3</code>. Details are in the README in the archive.</p></div></details>
+  <details data-os="android"><summary><svg viewBox="0 0 24 24" data-i="android"></svg>Android and Fire TV</summary><div class="body">
+   <p>One APK covers 32-bit and 64-bit phones. Open the APK on the device and allow "Install unknown apps" for your browser or file manager when asked. On Fire TV use the Downloader app.</p></div></details>
   <div class="foot">It is an instrument: put it on a MIDI / instrument track.</div>
  </div>
 </div></section>
@@ -242,19 +244,20 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
 
 <section id="phone" class="sec"><div class="wrap">
  <div class="kick" style="color:var(--ye)">ON YOUR PHONE</div><h2>Pocket-sized, same synth.</h2>
- <div class="phoneSec"><div class="txt"><p>The phone layout pins the sequencer, folds the tools away and keeps the keys under your thumb.</p></div>
+ <div class="phoneSec"><div class="txt"><p>The phone layout pins the sequencer, folds the tools away and keeps the keys under your thumb. The Android phone and Android TV / Fire TV builds are below.</p></div>
  <div class="phone3d"><div class="phone"><video src="/beta-phone.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Dub Chords 106 running on a phone"></video></div></div></div>
 </div></section>
 
 <section id="notes" class="sec"><div class="wrap"><div class="nb">
  <div class="l"><div class="kick" style="color:var(--ye)">BETA, HONESTLY</div><h2>Tell us what breaks.</h2>
-  <p>Windows, Linux and Intel Mac builds are untested on real hardware. If something crashes, sounds wrong or will not load in your DAW, tell us which build and which machine.</p>
+  <p>Windows, Linux, Android and Intel Mac builds are untested on real hardware. If something crashes, sounds wrong or will not load in your DAW, tell us which build and which machine.</p>
   <div class="cta"><a class="btn" href="mailto:dubchords@proton.me?subject=Dub%20Chords%20106%20beta">Email us</a><a class="btn alt" href="https://www.instagram.com/dubchords106/" target="_blank" rel="noopener">Instagram @dubchords106</a></div>
   <p class="fine" style="margin-top:14px">dubchords@proton.me · instagram.com/dubchords106</p></div>
  <div class="r">
   <div class="row" style="--c:var(--or)"><i></i>Mac · Audio Unit and VST3<em>INTEL MAC UNTESTED</em></div>
   <div class="row" style="--c:var(--bl)"><i></i>Windows · VST3<em>UNTESTED</em></div>
   <div class="row" style="--c:var(--te)"><i></i>Linux · VST3<em>UNTESTED</em></div>
+  <div class="row" style="--c:var(--ye)"><i></i>Android · phone and TV<em>UNTESTED</em></div>
  </div>
 </div></div></section>
 
@@ -268,9 +271,11 @@ const PLATFORMS=[
  {id:'win',name:'Windows',logo:'windows',tag:'64-BIT',col:'#2f7fc1',note:'Untested on real hardware. Tell us what breaks.',
   builds:[['win-vst3','VST3','64-bit']]},
  {id:'linux',name:'Linux',logo:'linux',tag:'X86_64 · ARM64 · RASPBERRY PI',col:'#4fe3d6',note:'Untested on real hardware. Tell us what breaks.',
-  builds:[['linux-x64','VST3','x86_64'],['linux-arm64','VST3','arm64 · Raspberry Pi 4 / 5 on a 64-bit OS']]}];
+  builds:[['linux-x64','VST3','x86_64'],['linux-arm64','VST3','arm64 · Raspberry Pi 4 / 5 on a 64-bit OS']]},
+ {id:'android',name:'Android',logo:'android',tag:'PHONE · TV · 32 + 64-BIT',col:'#f2b632',note:'Untested on real hardware. Tell us what breaks.',
+  builds:[['android-phone','Phone','APK · runs on 32-bit and 64-bit phones'],['android-tv','Android TV / Fire TV (experimental)','Lite APK · EXPERIMENTAL: may crackle on Fire TV Sticks; needs a strong box (Shield, Fire TV Cube)']]}];
 // date each build file was last replaced (update when a build on the page is refreshed)
-const UPD={'mac-au':'18 Nov 2026','mac-vst3':'18 Nov 2026','win-vst3':'18 Nov 2026','linux-x64':'18 Nov 2026','linux-arm64':'18 Nov 2026'};
+const UPD={'mac-au':'18 Nov 2026','mac-vst3':'18 Nov 2026','win-vst3':'18 Nov 2026','linux-x64':'18 Nov 2026','linux-arm64':'18 Nov 2026','android-phone':'18 Nov 2026','android-tv':'18 Nov 2026'};
 const ua=navigator.userAgent||'';
 const OS=/Android/i.test(ua)?'android':/Windows/i.test(ua)?'win':/Linux/i.test(ua)?'linux':/Mac|iPhone|iPad/i.test(ua)?'mac':'';
 const $=id=>document.getElementById(id);
@@ -312,7 +317,7 @@ $('f').onsubmit=async ev=>{ev.preventDefault();const er=$('err');er.style.color=
  document.getElementById('downloads').scrollIntoView();
  }catch(x){stage('signup');$('err').textContent='Network error. Reload the page.'}})();
 /* icons */
-$('heroIcons').innerHTML=['apple','windows','linux'].map(k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[k]+'"/></svg>').join('');
+$('heroIcons').innerHTML=['apple','windows','linux','android'].map(k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[k]+'"/></svg>').join('');
 document.querySelectorAll('summary svg[data-i]').forEach(s=>{s.innerHTML='<path d="'+ICON[s.dataset.i]+'"/>'});
 const det=document.querySelector('#help details[data-os="'+OS+'"]');if(det)det.open=true;
 </script>
