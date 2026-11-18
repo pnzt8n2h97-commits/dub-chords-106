@@ -142,6 +142,17 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
  summary{padding:16px 18px}details .body{padding:0 18px 18px}.help>h3{padding:18px}
  a.dl,a.lock,span.soon{height:44px}
 }
+.phoneSec{display:flex;flex-wrap:wrap;gap:40px;align-items:center;justify-content:center;margin-top:36px}
+.phoneSec .txt{flex:1 1 280px;max-width:420px}
+.phoneSec .txt p{color:var(--dim);font:400 16px/1.55 var(--body)}
+.phone3d{perspective:1400px;flex:0 0 auto}
+.phone{width:min(270px,70vw);border-radius:38px;padding:10px;background:linear-gradient(145deg,#4a525a,#15181c);border:1px solid #5b646c;box-shadow:0 40px 80px rgba(0,0,0,.6),inset 0 0 0 2px #0c0e10;transform:rotateY(-18deg) rotateX(4deg);animation:phoneSway 9s ease-in-out infinite;transform-style:preserve-3d;position:relative}
+.phone:before{content:"";position:absolute;top:16px;left:50%;width:70px;height:18px;margin-left:-35px;border-radius:10px;background:#050607;z-index:2}
+.phone video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:29px;background:#000}
+@keyframes phoneSway{0%,100%{transform:rotateY(-18deg) rotateX(4deg)}50%{transform:rotateY(18deg) rotateX(-2deg)}}
+#sndBtn{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:999px;border:1px solid #4a525a;background:linear-gradient(180deg,#323840,#1b1e23);color:#e9e6dd;font:600 12px var(--body);letter-spacing:.08em;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#sndBtn[aria-pressed=true]{border-color:var(--ye);color:var(--ye)}
+@media(prefers-reduced-motion:reduce){.phone{animation:none;transform:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.vid video{display:none}.vid:after{content:"Motion is switched off in your system settings.";display:block;padding:40px;color:var(--dim);font:500 14px var(--body)}}
 </style></head><body>
 <div class="atmo" aria-hidden="true"></div><div class="grid" aria-hidden="true"></div>
@@ -185,7 +196,7 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
   <div class="plats"><div class="ic" id="heroIcons" aria-label="Builds for Mac, Windows, Linux and Android"></div><a href="/">Or try it right now in your browser</a></div>
  </div>
 
- <div class="shot"><div class="rack"><img src="/beta-synth.jpg" width="1564" height="790" alt="The SYNTH panel of Dub Chords 106: LFO, PWM, three oscillators, sub and noise, filter, envelopes and poly-mod" loading="eager"></div></div>
+ <div class="shot"><div class="rack"><img src="/beta-main.jpg" width="2400" height="1350" alt="Dub Chords 106 main view: 16-step chord sequencer, the synth panel (LFO, PWM, three oscillators, sub and noise, filter, envelopes, poly-mod) and the keyboard" loading="eager"></div></div>
 </section>
 
 <section id="how" class="wrap steps">
@@ -207,7 +218,7 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
   <details data-os="win"><summary><svg viewBox="0 0 24 24" data-i="windows"></svg>Windows</summary><div class="body">
    <p>Copy the <b>Dub Chords 106.vst3</b> folder to <code>C:\Program Files\Common Files\VST3</code> and rescan in your DAW. If Windows warns "protected your PC", click More info, then Run anyway.</p></div></details>
   <details data-os="linux"><summary><svg viewBox="0 0 24 24" data-i="linux"></svg>Linux</summary><div class="body">
-   <p>Raspberry Pi: use arm64 on Raspberry Pi OS 64-bit (Pi 4 / 5), armhf on the 32-bit OS. VST3: copy the folder to <code>~/.vst3</code>. Standalone: run the "Dub Chords 106" file. Details are in the README in the archive.</p></div></details>
+   <p>Raspberry Pi: use arm64 on Raspberry Pi OS 64-bit (Pi 4 / 5). There is no 32-bit Raspberry Pi build yet. VST3: copy the folder to <code>~/.vst3</code>. Standalone: run the "Dub Chords 106" file. Details are in the README in the archive.</p></div></details>
   <details data-os="android"><summary><svg viewBox="0 0 24 24" data-i="android"></svg>Android and Fire TV</summary><div class="body">
    <p>One APK covers 32-bit and 64-bit phones. Open the APK on the device and allow "Install unknown apps" for your browser or file manager when asked. On Fire TV use the Downloader app.</p></div></details>
   <div class="foot">It is an instrument: put it on a MIDI / instrument track.</div>
@@ -229,6 +240,12 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
 <section id="move" class="sec"><div class="wrap">
  <div class="kick" style="color:var(--ye)">SEE IT MOVE</div><h2>The real app, running.</h2>
  <div class="vid"><video src="/beta-loop.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Screen recording of Dub Chords 106"></video></div>
+</div></section>
+
+<section id="phone" class="sec"><div class="wrap">
+ <div class="kick" style="color:var(--ye)">ON YOUR PHONE</div><h2>Pocket-sized, same synth.</h2>
+ <div class="phoneSec"><div class="txt"><p>The phone layout pins the sequencer, folds the tools away and keeps the keys under your thumb. Android phone and Android TV / Fire TV builds are below.</p></div>
+ <div class="phone3d"><div class="phone"><video src="/beta-phone.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Dub Chords 106 running on a phone"></video></div></div></div>
 </div></section>
 
 <section id="notes" class="sec"><div class="wrap"><div class="nb">
@@ -254,7 +271,7 @@ const PLATFORMS=[
  {id:'win',name:'Windows',logo:'windows',tag:'64-BIT',col:'#2f7fc1',note:'Untested on real hardware. Tell us what breaks.',
   builds:[['win-vst3','VST3','64-bit']]},
  {id:'linux',name:'Linux',logo:'linux',tag:'X86_64 · ARM64 · RASPBERRY PI',col:'#4fe3d6',note:'Untested on real hardware. Tell us what breaks.',
-  builds:[['linux-x64','VST3 + app','x86_64'],['linux-arm64','VST3 + app','arm64 · Raspberry Pi 4 / 5 on a 64-bit OS'],['linux-armhf','VST3 + app','armhf · Raspberry Pi on a 32-bit OS']]},
+  builds:[['linux-x64','VST3 + app','x86_64'],['linux-arm64','VST3 + app','arm64 · Raspberry Pi 4 / 5 on a 64-bit OS']]},
  {id:'android',name:'Android',logo:'android',tag:'PHONE · TV · 32 + 64-BIT',col:'#f2b632',note:'Untested on real hardware. Tell us what breaks.',
   builds:[['android-phone','Phone','APK · runs on 32-bit and 64-bit phones'],['android-tv','Android TV / Fire TV','Lite APK']]}];
 // date each build file was last replaced (update when a build on the page is refreshed)
@@ -292,9 +309,9 @@ $('f').onsubmit=async ev=>{ev.preventDefault();const er=$('err');er.style.color=
  if(!r.ok){er.textContent=j.error||'Something went wrong.';return}
  $('sentTo').textContent=$('e').value;stage('inbox');
  }catch(x){er.textContent='Network error. Try again.'}};
-(async()=>{const t=new URLSearchParams(location.search).get('t');if(!t)return;
+(async()=>{const q=new URLSearchParams(location.search),t=q.get('t'),k=q.get('k');if(!t&&!k)return;
  stage('confirm');
- try{const r=await fetch('/api/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t})});const j=await r.json();
+ try{const r=await fetch('/api/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(t?{t}:{k})});const j=await r.json();
  if(!r.ok){stage('signup');$('err').textContent=j.error||'Something went wrong.';return}
  history.replaceState(null,'','/beta');try{localStorage.setItem('dcLinks',JSON.stringify(j.links))}catch(_){}unlock(j.links);
  document.getElementById('downloads').scrollIntoView();
@@ -303,5 +320,12 @@ $('f').onsubmit=async ev=>{ev.preventDefault();const er=$('err');er.style.color=
 $('heroIcons').innerHTML=['apple','windows','linux','android'].map(k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[k]+'"/></svg>').join('');
 document.querySelectorAll('summary svg[data-i]').forEach(s=>{s.innerHTML='<path d="'+ICON[s.dataset.i]+'"/>'});
 const det=document.querySelector('#help details[data-os="'+OS+'"]');if(det)det.open=true;
+</script>
+<button type="button" id="sndBtn" aria-pressed="false" title="Play the Tape Dub loop quietly in the background"><span id="sndIc">&#9834;</span><span id="sndTx">TAPE DUB: OFF</span></button>
+<audio id="bgSnd" src="/beta-tape-dub.m4a" loop preload="none"></audio>
+<script>
+(function(){const b=document.getElementById('sndBtn'),a=document.getElementById('bgSnd'),tx=document.getElementById('sndTx');if(!b||!a)return;a.volume=.35;
+ b.addEventListener('click',()=>{ if(a.paused){ a.play().then(()=>{b.setAttribute('aria-pressed','true');tx.textContent='TAPE DUB: ON'}).catch(()=>{tx.textContent='SOUND BLOCKED'}) } else { a.pause(); b.setAttribute('aria-pressed','false'); tx.textContent='TAPE DUB: OFF' } });
+})();
 </script>
 </body></html>
