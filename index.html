@@ -7402,10 +7402,11 @@ function foldMake(){
   bar('effects','Effects','Chorus · dub delay · reverb · flanger · sidechain',()=>PHONE?[]:[rowB],rowB).computerOnly=true;
   { const kb=document.querySelector('.kbrow'); if(kb)bar('keys','Keys','On-screen keyboard · computer keys · MIDI',()=>PHONE?[]:[kb],kb).computerOnly=true; }      // 17 Nov: the keyboard folds too (computers / tablets)
 }
-function foldTap(d){ foldSet(d,!d.open); fold.mem[d.id]=d.open;
-  if(!PHONE&&d.id==='effects'&&d.open){ const k=fold.D.find(x=>x.id==='keys'); if(k&&k.open&&fold.mem.keys!==true)foldSet(k,false); }
+function foldTap(d){ foldSet(d,!d.open);      // 18 Nov: tablets have no KEYS bar (the keyboard is always open), so opening / closing EFFECTS must never fold it: it could not be brought back
+  fold.mem[d.id]=d.open;
+  if(!PHONE&&!tabFold()&&d.id==='effects'&&d.open){ const k=fold.D.find(x=>x.id==='keys'); if(k&&k.open&&fold.mem.keys!==true)foldSet(k,false); }
   try{ localStorage.setItem(fold.key,JSON.stringify(fold.mem)); }catch(e){} foldRefit();
-  if(!PHONE&&d.id==='effects'&&!d.open&&!('keys' in fold.mem)){ const k=fold.D.find(x=>x.id==='keys'); if(k){ foldSet(k,true); foldRefit(); if(!foldFits(k)){ foldSet(k,false); foldRefit(); } } } }      // effects closed again: the keyboard comes back if it fits
+  if(!PHONE&&!tabFold()&&d.id==='effects'&&!d.open&&!('keys' in fold.mem)){ const k=fold.D.find(x=>x.id==='keys'); if(k){ foldSet(k,true); foldRefit(); if(!foldFits(k)){ foldSet(k,false); foldRefit(); } } } }      // effects closed again: the keyboard comes back if it fits
 function foldFits(d){
   const H=innerHeight, kb=document.querySelector('.kbrow');
   if(!PHONE)return !kb||kb.getBoundingClientRect().bottom<=H+1;      // computers: the keyboard (at the end of the page, not pinned) still ends inside the window
