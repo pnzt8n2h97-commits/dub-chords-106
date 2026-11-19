@@ -351,18 +351,30 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .phone .recbar .fxwd,.phone .recbar .keepdry{font-size:11px;letter-spacing:0;padding-left:5px;padding-right:5px}.phone .recbar .fxwd{min-width:38px}.fxwd.dry{color:#7fd3ff;box-shadow:inset 0 0 0 2px #2c8fc0}      /* WET / DRY toggle next to WAV (REC and loop rows) */
   .packrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:-6px 0 12px;padding:8px 12px;background:#00000030;border:1px solid #00000050;border-radius:5px;font-size:12px;color:var(--dim)}
   .packrow label{display:flex;align-items:center;gap:6px}
-  .lmix{display:flex;align-items:center;gap:8px;padding:2px 10px 2px 0;border-right:1px solid #00000050}
-  .lmix input[type=range]{width:110px}
-  .lmix button{padding:3px 8px}
-  .lmix button.on{background:var(--orange);color:#1a0d05}
-  .lmix{flex-wrap:wrap}
-  .lmix button.eqset{box-shadow:inset 0 0 0 1px var(--orange);color:var(--orange)}
-  .lmix button.eqset.on{color:#1a0d05}
-  .lmix .leq{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;flex-basis:100%;padding:2px 0 4px}
-  .lmix .leq label{display:flex;align-items:center;gap:5px}
-  .lmix .leq input[type=range]{width:80px}
-  .lmix .leq b{font-weight:600;min-width:26px}
-  .lmix .leq i{font-style:normal;min-width:44px}
+  /* 19 Nov (owner "Vertical"): the loop mixer is a console, one vertical channel strip per layer: EQ knobs HIGH / MID / LOW, M S, fader, name */
+  #loopMix{flex-wrap:nowrap;align-items:stretch;gap:8px;overflow-x:auto;padding:10px 10px 8px;-webkit-overflow-scrolling:touch}
+  .lmix{flex:none;width:78px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 6px;border:1px solid #3a434a;border-radius:10px;background:linear-gradient(180deg,#2b3237,#1c2226);box-shadow:0 6px 14px #0007,inset 0 1px 0 #ffffff14;--cap:var(--orange)}
+  .lmix.dim{opacity:.55}
+  .lmix .lk{display:flex;flex-direction:column;align-items:center;line-height:1}
+  .lmix .lk .rk{width:42px;height:42px;margin:0}
+  .lmix .lk .rk i{inset:8px}
+  .lmix .lk .rk i b{top:3px;height:8px;width:2px;margin-left:-1px}
+  .lmix .lk .rk .rt,.lmix .lk .rk .ra{stroke-width:8}
+  .lmix .lk .rk::after{content:"";position:absolute;left:50%;top:-1px;width:2px;height:5px;margin-left:-1px;background:#ffffff55;border-radius:1px}
+  .lmix .lk span{font-size:9.5px;letter-spacing:.12em;font-weight:700;color:#dfe7ea;margin-top:1px}
+  .lmix .lk em{font-style:normal;font-size:9.5px;color:var(--dim);font-variant-numeric:tabular-nums;height:11px}
+  .lmix .lk em.set{color:var(--ac)}
+  .lmix .lflat{font-size:9px;padding:2px 6px;margin:2px 0 4px;letter-spacing:.08em}
+  .lmix .lms{display:flex;gap:4px;margin:2px 0}
+  .lmix .lms button{width:30px;height:26px;padding:0;font-weight:700}
+  .lmix .lms button.on{background:var(--orange);color:#1a0d05}
+  .lmix .lms button.so.on{background:#f2b632}
+  .lmix .lval{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;margin-top:2px}
+  .lmix .vs{height:120px;margin:4px 0!important}
+  .lmix .vs input{top:120px;width:120px}
+  .lmix .lname{font-size:10px;font-weight:700;letter-spacing:.12em;color:#dfe7ea;text-transform:uppercase;white-space:nowrap}
+  .lmix .lname::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--orange);box-shadow:0 0 6px var(--orange);vertical-align:0}
+  .lmix.dim .lname::before{background:#3a1512;box-shadow:none}
   .packrow select{padding:6px 6px}
   #packInfo{flex:1 1 200px;min-width:0}
   #packBtn.on{box-shadow:0 -2px 0 var(--orange) inset}
@@ -4831,36 +4843,48 @@ const LP_EQ=[{n:'LOW',t:'lowshelf',f:100},{n:'MID',t:'peaking',f:900,q:.7},{n:'H
 const lpEqOn=l=>!!l.eq&&l.eq.some(v=>v);
 function lpEqNodes(c){ return LP_EQ.map(b=>{ const f=c.createBiquadFilter(); f.type=b.t; f.frequency.value=b.f; if(b.q)f.Q.value=b.q; return f; }); }
 function lpEqSet(nodes,eq){ nodes.forEach((f,i)=>f.gain.value=(eq&&eq[i])||0); }
-function lpMixUI(){      // one strip per layer: level slider, mute, solo, EQ
+function lpKnob(lab,ac,get,set){      // small bipolar ring knob (-12..+12 dB): drag up / right, arrows, double-tap or double-click = 0
+  const lo=-12,hi=12, w=document.createElement('div'); w.className='lk'; w.style.setProperty('--ac',ac);
+  const el=document.createElement('div'); el.className='rk'; el.tabIndex=0; el.setAttribute('role','slider'); el.setAttribute('aria-label',lab);
+  el.innerHTML='<svg viewBox="0 0 100 100"><path class="rt" d="M22.4 77.6 A39 39 0 1 1 77.6 77.6"/><path class="ra" d=""/></svg><i><b></b></i>';
+  const arc=el.querySelector('.ra'), cap=el.querySelector('i'), em=document.createElement('em'), nm=document.createElement('span'); nm.textContent=lab;
+  const pt=deg=>{ const a=(deg-90)*Math.PI/180; return [50+39*Math.cos(a),50+39*Math.sin(a)]; };
+  const draw=()=>{ const v=get(), a=270*(v-lo)/(hi-lo)-135, [x0,y0]=pt(0),[x1,y1]=pt(a);
+    arc.setAttribute('d',Math.abs(a)<1?'':`M${x0.toFixed(1)} ${y0.toFixed(1)} A39 39 0 0 ${a>0?1:0} ${x1.toFixed(1)} ${y1.toFixed(1)}`);
+    cap.style.transform='rotate('+a+'deg)'; em.textContent=v?(v>0?'+':'')+v:'0'; em.classList.toggle('set',!!v); el.setAttribute('aria-valuenow',v); el.setAttribute('aria-valuetext',v+' dB'); };
+  const put=v=>{ v=Math.min(hi,Math.max(lo,Math.round(v*2)/2)); if(v!==get()){ set(v); } draw(); };
+  let y0=0,x0=0,v0=0,tap=0;
+  el.addEventListener('pointerdown',e=>{ e.preventDefault(); el.setPointerCapture(e.pointerId); el.focus({preventScroll:true}); y0=e.clientY; x0=e.clientX; v0=get();
+    const t=Date.now(); if(t-tap<300)put(0); tap=t; });
+  el.addEventListener('pointermove',e=>{ if(!el.hasPointerCapture(e.pointerId))return; put(v0+((y0-e.clientY)+(e.clientX-x0))*(hi-lo)/(e.shiftKey?600:160)); });
+  el.addEventListener('dblclick',()=>put(0));
+  el.addEventListener('keydown',e=>{ const d=e.key==='ArrowUp'||e.key==='ArrowRight'?1:e.key==='ArrowDown'||e.key==='ArrowLeft'?-1:0; if(d){ e.preventDefault(); put(get()+d*.5); } });
+  el._set=put; w.append(el,em,nm); draw(); return w;
+}
+function lpMixUI(){      // a console: one vertical channel strip per layer, EQ knobs (HIGH / MID / LOW) on top, M S, level fader, name
   loopMix.innerHTML=''; loopMix.style.display=lp.layers.length?'flex':'none';
   lp.layers.forEach((l,i)=>{
-    const w=document.createElement('div'); w.className='lmix';
-    const sl=document.createElement('input'); sl.type='range'; sl.min=0; sl.max=125; sl.value=Math.round(l.vol*100); sl.title='Layer '+(i+1)+' level';
-    const val=document.createElement('span'); val.textContent=Math.round(l.vol*100)+'%'; val.style.minWidth='34px';
-    sl.oninput=()=>{ l.vol=sl.value/100; val.textContent=sl.value+'%'; lpApplyGain(l); lpPersist(); };
-    const m=document.createElement('button'); m.textContent='M'; m.title='Mute layer '+(i+1); m.classList.toggle('on',!!l.mute);
-    m.onclick=()=>{ l.mute=!l.mute; m.classList.toggle('on',l.mute); lpRefreshGains(); lpPersist(); m.blur(); };
-    const so=document.createElement('button'); so.textContent='S'; so.title='Solo layer '+(i+1)+' (hear only the soloed layers)'; so.classList.toggle('on',!!l.solo);
-    so.onclick=()=>{ l.solo=!l.solo; lpMixUI(); lpRefreshGains(); lpPersist(); };
-    const lab=document.createElement('span'); lab.textContent='Layer '+(i+1);
     if(!l.eq)l.eq=[0,0,0];
-    const eb=document.createElement('button'); eb.textContent='EQ'; eb.title='EQ for layer '+(i+1)+': low, mid and high, +-12 dB. Double-click a slider to set it back to 0'; eb.classList.toggle('on',!!l.eqOpen); eb.classList.toggle('eqset',lpEqOn(l));
-    eb.onclick=()=>{ l.eqOpen=!l.eqOpen; lpMixUI(); };
-    w.append(lab,sl,val,m,so,eb);
-    if(l.eqOpen){
-      const q=document.createElement('div'); q.className='leq';
-      LP_EQ.forEach((b,k)=>{
-        const r=document.createElement('label'), nm=document.createElement('b'), s=document.createElement('input'), v=document.createElement('i');
-        nm.textContent=b.n; s.type='range'; s.min=-12; s.max=12; s.step=.5; s.value=l.eq[k]; s.title=b.n+' ('+(b.f>=1000?b.f/1000+' kHz':b.f+' Hz')+'), layer '+(i+1);
-        const show=()=>{ const x=l.eq[k]; v.textContent=(x>0?'+':'')+x+' dB'; eb.classList.toggle('eqset',lpEqOn(l)); };
-        const set=x=>{ l.eq[k]=x; s.value=x; show(); if(l.eqN)lpEqSet(l.eqN,l.eq); lpPersist(); };
-        s.oninput=()=>set(+s.value); s.ondblclick=()=>set(0); show();
-        r.append(nm,s,v); q.appendChild(r);
-      });
-      const z=document.createElement('button'); z.textContent='FLAT'; z.title='Set all three bands of layer '+(i+1)+' back to 0';
-      z.onclick=()=>{ l.eq=[0,0,0]; if(l.eqN)lpEqSet(l.eqN,l.eq); lpPersist(); lpMixUI(); };
-      q.appendChild(z); w.appendChild(q);
-    }
+    const w=document.createElement('div'); w.className='lmix'; w.classList.toggle('dim',!lpAudible(l));
+    const eqSet=(k,v)=>{ l.eq[k]=v; if(l.eqN)lpEqSet(l.eqN,l.eq); lpPersist(); };
+    const ks=[2,1,0].map(k=>{ const b=LP_EQ[k], kn=lpKnob(b.n,['#f08a7a','#f2b632','#8fc1ee'][k],()=>l.eq[k],v=>eqSet(k,v));
+      kn.title=b.n+' '+(b.t==='peaking'?'bell':'shelf')+' at '+(b.f>=1000?b.f/1000+' kHz':b.f+' Hz')+', layer '+(i+1)+': -12 to +12 dB. Drag up / down; double-tap = 0'; w.appendChild(kn); return kn; });
+    const z=document.createElement('button'); z.className='lflat'; z.textContent='FLAT'; z.title='Set the EQ of layer '+(i+1)+' back to 0';
+    z.onclick=()=>{ l.eq=[0,0,0]; if(l.eqN)lpEqSet(l.eqN,l.eq); lpPersist(); lpMixUI(); };
+    const ms=document.createElement('div'); ms.className='lms';
+    const m=document.createElement('button'); m.textContent='M'; m.title='Mute layer '+(i+1); m.classList.toggle('on',!!l.mute);
+    m.onclick=()=>{ l.mute=!l.mute; lpMixUI(); lpRefreshGains(); lpPersist(); };
+    const so=document.createElement('button'); so.className='so'; so.textContent='S'; so.title='Solo layer '+(i+1)+' (hear only the soloed layers)'; so.classList.toggle('on',!!l.solo);
+    so.onclick=()=>{ l.solo=!l.solo; lpMixUI(); lpRefreshGains(); lpPersist(); };
+    ms.append(m,so);
+    const val=document.createElement('div'); val.className='lval'; val.textContent=Math.round(l.vol*100)+'%';
+    const vs=document.createElement('div'); vs.className='vs';
+    const sl=document.createElement('input'); sl.type='range'; sl.min=0; sl.max=125; sl.value=Math.round(l.vol*100); sl.title='Layer '+(i+1)+' level (double-click = 100%)';
+    sl.oninput=()=>{ l.vol=sl.value/100; val.textContent=sl.value+'%'; lpApplyGain(l); lpPersist(); };
+    sl.ondblclick=()=>{ sl.value=100; sl.oninput(); };
+    vs.appendChild(sl);
+    const nm=document.createElement('div'); nm.className='lname'; nm.textContent='Layer '+(i+1);
+    w.append(z,ms,val,vs,nm);
     loopMix.appendChild(w);
   });
 }
