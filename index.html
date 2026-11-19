@@ -355,6 +355,14 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .lmix input[type=range]{width:110px}
   .lmix button{padding:3px 8px}
   .lmix button.on{background:var(--orange);color:#1a0d05}
+  .lmix{flex-wrap:wrap}
+  .lmix button.eqset{box-shadow:inset 0 0 0 1px var(--orange);color:var(--orange)}
+  .lmix button.eqset.on{color:#1a0d05}
+  .lmix .leq{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;flex-basis:100%;padding:2px 0 4px}
+  .lmix .leq label{display:flex;align-items:center;gap:5px}
+  .lmix .leq input[type=range]{width:80px}
+  .lmix .leq b{font-weight:600;min-width:26px}
+  .lmix .leq i{font-style:normal;min-width:44px}
   .packrow select{padding:6px 6px}
   #packInfo{flex:1 1 200px;min-width:0}
   #packBtn.on{box-shadow:0 -2px 0 var(--orange) inset}
@@ -939,7 +947,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
     <button id="loopPlay" class="m-loop recdl" disabled title="Stop or restart the loop">&#9632; STOP</button>
     <button id="loopUndo" class="m-loop recdl" disabled title="Remove the last layer">UNDO</button>
     <button id="loopClear" class="m-loop recdl" disabled title="Remove the whole loop">CLEAR</button>
-    <button id="loopWav" class="m-loop recdl" disabled title="Download all layers mixed together (at the mixer levels) as one WAV">WAV</button>
+    <button id="loopWav" class="m-loop recdl" disabled title="Download all layers mixed together (at the mixer levels and EQ) as one WAV">WAV</button>
     <button id="loopStems" class="m-loop recdl" disabled title="Download every layer as its own WAV, in one zip, at the level it was recorded">STEMS</button><button id="loopFx" class="m-loop recdl fxwd" title="WET: WAV / STEMS as you hear them. Tap for DRY: no chorus, flanger, delay or reverb. Only layers recorded with KEEP DRY on have a dry copy; the others stay wet">WET</button><button id="loopKeep" class="m-loop recdl keepdry" aria-pressed="false" title="KEEP DRY: while on, every new layer also keeps a dry copy (no chorus, flanger, delay or reverb) for a DRY download. Off by default: it doubles the memory a layer takes">KEEP DRY</button>
     <button id="clickBtn" class="recdl on" title="Click: a metronome you hear while you record (REC, LOOP and the sequencer's REC). The count-in before a recording always plays. The click is never in the recording.">CLICK</button>
   </div>
@@ -4818,7 +4826,12 @@ function lpUI(){
 function lpAudible(l){ const anySolo=lp.layers.some(x=>x.solo); return anySolo?!!l.solo&&!l.mute:!l.mute; }
 function lpApplyGain(l){ if(l.gain)l.gain.gain.value=lpAudible(l)?l.vol:0; }
 function lpRefreshGains(){ lp.layers.forEach(lpApplyGain); }
-function lpMixUI(){      // one strip per layer: level slider and mute
+// Per-layer 3-band EQ (dB, +-12): LOW shelf, MID bell, HIGH shelf. Live and in the WAV mix; a stem stays as recorded, like its level.
+const LP_EQ=[{n:'LOW',t:'lowshelf',f:100},{n:'MID',t:'peaking',f:900,q:.7},{n:'HIGH',t:'highshelf',f:5000}];
+const lpEqOn=l=>!!l.eq&&l.eq.some(v=>v);
+function lpEqNodes(c){ return LP_EQ.map(b=>{ const f=c.createBiquadFilter(); f.type=b.t; f.frequency.value=b.f; if(b.q)f.Q.value=b.q; return f; }); }
+function lpEqSet(nodes,eq){ nodes.forEach((f,i)=>f.gain.value=(eq&&eq[i])||0); }
+function lpMixUI(){      // one strip per layer: level slider, mute, solo, EQ
   loopMix.innerHTML=''; loopMix.style.display=lp.layers.length?'flex':'none';
   lp.layers.forEach((l,i)=>{
     const w=document.createElement('div'); w.className='lmix';
@@ -4830,15 +4843,33 @@ function lpMixUI(){      // one strip per layer: level slider and mute
     const so=document.createElement('button'); so.textContent='S'; so.title='Solo layer '+(i+1)+' (hear only the soloed layers)'; so.classList.toggle('on',!!l.solo);
     so.onclick=()=>{ l.solo=!l.solo; lpMixUI(); lpRefreshGains(); lpPersist(); };
     const lab=document.createElement('span'); lab.textContent='Layer '+(i+1);
-    w.append(lab,sl,val,m,so); loopMix.appendChild(w);
+    if(!l.eq)l.eq=[0,0,0];
+    const eb=document.createElement('button'); eb.textContent='EQ'; eb.title='EQ for layer '+(i+1)+': low, mid and high, +-12 dB. Double-click a slider to set it back to 0'; eb.classList.toggle('on',!!l.eqOpen); eb.classList.toggle('eqset',lpEqOn(l));
+    eb.onclick=()=>{ l.eqOpen=!l.eqOpen; lpMixUI(); };
+    w.append(lab,sl,val,m,so,eb);
+    if(l.eqOpen){
+      const q=document.createElement('div'); q.className='leq';
+      LP_EQ.forEach((b,k)=>{
+        const r=document.createElement('label'), nm=document.createElement('b'), s=document.createElement('input'), v=document.createElement('i');
+        nm.textContent=b.n; s.type='range'; s.min=-12; s.max=12; s.step=.5; s.value=l.eq[k]; s.title=b.n+' ('+(b.f>=1000?b.f/1000+' kHz':b.f+' Hz')+'), layer '+(i+1);
+        const show=()=>{ const x=l.eq[k]; v.textContent=(x>0?'+':'')+x+' dB'; eb.classList.toggle('eqset',lpEqOn(l)); };
+        const set=x=>{ l.eq[k]=x; s.value=x; show(); if(l.eqN)lpEqSet(l.eqN,l.eq); lpPersist(); };
+        s.oninput=()=>set(+s.value); s.ondblclick=()=>set(0); show();
+        r.append(nm,s,v); q.appendChild(r);
+      });
+      const z=document.createElement('button'); z.textContent='FLAT'; z.title='Set all three bands of layer '+(i+1)+' back to 0';
+      z.onclick=()=>{ l.eq=[0,0,0]; if(l.eqN)lpEqSet(l.eqN,l.eq); lpPersist(); lpMixUI(); };
+      q.appendChild(z); w.appendChild(q);
+    }
+    loopMix.appendChild(w);
   });
 }
 function lpOut(){ if(!lp.out){ lp.out=ctx.createGain(); lp.out.connect(ctx.destination); } return lp.out; }
 // A layer's buffer always spans exactly one loop: it plays at rate = its own length / the loop period. That rate is 1 for a buffer made for the
 // current tempo, and within LOOP_NUDGE of 1 while the looper follows a small tempo change without re-stretching (see lpTempo).
 function lpPlayLayer(l,when,fade){      // join the loop at the right place in it; fade: short fade-in, used when a re-stretched buffer takes over
-  if(!l.gain){ l.gain=ctx.createGain(); l.gain.connect(lpOut()); } lpApplyGain(l);
-  const s=ctx.createBufferSource(), f=ctx.createGain(); s.buffer=l.buf; s.loop=true; s.playbackRate.value=l.buf.duration/lp.period; s.connect(f); f.connect(l.gain);
+  if(!l.gain){ l.gain=ctx.createGain(); l.gain.connect(lpOut()); l.eqN=lpEqNodes(ctx); l.eqN[0].connect(l.eqN[1]); l.eqN[1].connect(l.eqN[2]); l.eqN[2].connect(l.gain); } lpApplyGain(l); lpEqSet(l.eqN,l.eq);
+  const s=ctx.createBufferSource(), f=ctx.createGain(); s.buffer=l.buf; s.loop=true; s.playbackRate.value=l.buf.duration/lp.period; s.connect(f); f.connect(l.eqN[0]);
   if(when==null)when=ctx.currentTime+.05;
   const ph=(((when-lp.t0)%lp.period)+lp.period)%lp.period;
   if(fade){ f.gain.setValueAtTime(0,when); f.gain.linearRampToValueAtTime(1,when+LOOP_XF); }
@@ -4849,7 +4880,7 @@ function lpStopLayer(l,when){      // when: fade out from that time (a re-stretc
   if(when!=null){ try{ f.gain.setValueAtTime(1,when); f.gain.linearRampToValueAtTime(0,when+LOOP_XF); s.stop(when+LOOP_XF+.01); }catch(e){} setTimeout(()=>{ try{s.disconnect();f.disconnect()}catch(e){} },Math.max(0,when-ctx.currentTime)*1000+400); }
   else { try{s.stop()}catch(e){} try{s.disconnect();f.disconnect()}catch(e){} }
 }
-function lpDropLayer(l){ lpStopLayer(l); if(l.gain){ try{l.gain.disconnect()}catch(e){} l.gain=null; } }
+function lpDropLayer(l){ lpStopLayer(l); if(l.gain){ try{l.gain.disconnect(); l.eqN.forEach(n=>n.disconnect())}catch(e){} l.gain=null; l.eqN=null; } }
 async function lpStart(kind){
   if(lp.state!=='idle')return;
   if(rec.state!=='idle'||pack.busy){ lpSay('Wait for the other recording to finish first.'); return; }
@@ -4909,7 +4940,7 @@ function lpFinish(){
   if(pk<1e-3){ lpUI(); loopProg.style.width='0'; lpSay('Nothing was recorded. Play something while it records, and make sure the sound is on.'); return; }
   const buf=ctx.createBuffer(2,N,sr); buf.copyToChannel(L.subarray(0,N),0); buf.copyToChannel(R.subarray(0,N),1);
   let dobuf=null; if(hasDry){ dobuf=ctx.createBuffer(2,N,sr); dobuf.copyToChannel(dL.subarray(0,N),0); dobuf.copyToChannel(dR.subarray(0,N),1); }      // never played: only for the DRY export
-  const layer={buf,obuf:buf,obpm:lp.bpm0,pbpm:lp.bpm0,src:null,gain:null,vol:1,mute:false,dobuf}; lp.layers.push(layer); lp.playing=true; lpPlayLayer(layer);      // obuf / obpm: the recording and its tempo; buf / pbpm: what plays now and the tempo it was made for
+  const layer={buf,obuf:buf,obpm:lp.bpm0,pbpm:lp.bpm0,src:null,gain:null,vol:1,mute:false,eq:[0,0,0],dobuf}; lp.layers.push(layer); lp.playing=true; lpPlayLayer(layer);      // obuf / obpm: the recording and its tempo; buf / pbpm: what plays now and the tempo it was made for
   lpPersist(); lpUI(); loopProg.style.width='0';
   lpSay('Layer '+lp.layers.length+' is looping  ·  '+lp.bars+' bar'+(lp.bars>1?'s':'')+' at '+bpmFmt(lp.bpm0)+' BPM. Press + LAYER to add another.');
 }
@@ -5061,7 +5092,7 @@ function lpPersist(){ clearTimeout(lpSaveT); lpSaveT=setTimeout(async()=>{
   try{
     const db=await lpDb(), tx=db.transaction('kv','readwrite'), st=tx.objectStore('kv');
     if(!lp.layers.length)st.delete('loop');
-    else st.put({v:2,bars:lp.bars,bpm0:lp.bpm0,period:lp.period,layers:lp.layers.map(l=>Object.assign({L:l.obuf.getChannelData(0).slice(),R:l.obuf.getChannelData(1).slice(),sr:l.obuf.sampleRate,bpm:l.obpm,vol:l.vol,mute:!!l.mute,solo:!!l.solo},l.dobuf?{DL:l.dobuf.getChannelData(0).slice(),DR:l.dobuf.getChannelData(1).slice()}:{}))},'loop');      // the original recordings and their tempos; stretched copies are remade
+    else st.put({v:2,bars:lp.bars,bpm0:lp.bpm0,period:lp.period,layers:lp.layers.map(l=>Object.assign({L:l.obuf.getChannelData(0).slice(),R:l.obuf.getChannelData(1).slice(),sr:l.obuf.sampleRate,bpm:l.obpm,vol:l.vol,mute:!!l.mute,solo:!!l.solo,eq:(l.eq||[0,0,0]).slice()},l.dobuf?{DL:l.dobuf.getChannelData(0).slice(),DR:l.dobuf.getChannelData(1).slice()}:{}))},'loop');      // the original recordings and their tempos; stretched copies are remade
     tx.oncomplete=()=>db.close();
   }catch(e){}
 },400); }
@@ -5078,7 +5109,7 @@ async function lpRestore(){
     if(!o||!o.layers||!o.layers.length||lp.layers.length||lp.state!=='idle')return;
     const oc=new OfflineAudioContext(2,1,o.layers[0].sr);      // only used to make AudioBuffers; they play in any context, so no audio has to start at page load
     o.layers.forEach(d=>{ const buf=oc.createBuffer(2,d.L.length,d.sr), b=d.bpm||o.bpm0; buf.copyToChannel(d.L,0); buf.copyToChannel(d.R,1); let dobuf=null; if(d.DL&&d.DR&&d.DL.length===d.L.length){ dobuf=oc.createBuffer(2,d.DL.length,d.sr); dobuf.copyToChannel(d.DL,0); dobuf.copyToChannel(d.DR,1); }      // DL / DR: the dry copy, only in layers recorded since 16 Nov
-      lp.layers.push({buf,obuf:buf,obpm:b,pbpm:b,src:null,gain:null,vol:d.vol,mute:d.mute,solo:d.solo,dobuf}); });
+      lp.layers.push({buf,obuf:buf,obpm:b,pbpm:b,src:null,gain:null,vol:d.vol,mute:d.mute,solo:d.solo,eq:Array.isArray(d.eq)&&d.eq.length===3?d.eq.slice():[0,0,0],dobuf}); });
     Object.assign(lp,{bars:o.bars,bpm0:o.bpm0,period:o.bars*4*60/o.bpm0,want:o.bars,playing:false,restored:true}); loopLen.value=lp.want;
     lpUI(); lpSay('Your loop is back  ·  '+lp.layers.length+' layer'+(lp.layers.length>1?'s':'')+', '+lp.bars+' bar'+(lp.bars>1?'s':'')+' at '+bpmFmt(lp.bpm0)+' BPM. Press PLAY.');
     lpFollow(true); lpWantPlay();
@@ -5091,9 +5122,15 @@ function lpClear(msg){
 function lpName(x){ return 'dub-chords-loop-'+Math.round(lp.bpm0)+'bpm-'+lp.bars+'bars'+x; }
 function lpSave(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); }
 async function lpLayerOut(l,N,dry){ return (dry&&await lpDryAt(l,N))||lpExact(l,N); }      // DRY when asked and the layer has it, else the wet layer (quietly)
+async function lpEqRender(a,b,sr,eq){      // the layer through its EQ, offline. Two loops go in and the second comes out, so the filters are already running at the loop start (no click at the seam)
+  const N=a.length, oc=new OfflineAudioContext(2,2*N,sr), buf=oc.createBuffer(2,2*N,sr);
+  buf.getChannelData(0).set(a); buf.getChannelData(0).set(a,N); buf.getChannelData(1).set(b); buf.getChannelData(1).set(b,N);
+  const s=oc.createBufferSource(), n=lpEqNodes(oc); s.buffer=buf; lpEqSet(n,eq); s.connect(n[0]); n[0].connect(n[1]); n[1].connect(n[2]); n[2].connect(oc.destination); s.start();
+  const r=await oc.startRendering(); return [r.getChannelData(0).slice(N),r.getChannelData(1).slice(N)];
+}
 async function lpMix(dry){
   const sr=lp.layers[0].buf.sampleRate, N=Math.round(lp.period*sr), L=new Float32Array(N), R=new Float32Array(N);
-  for(const l of lp.layers){ if(!lpAudible(l))continue; const [a,b]=await lpLayerOut(l,N,dry), v=l.vol; for(let i=0;i<N;i++){ L[i]+=a[i]*v; R[i]+=b[i]*v; } }
+  for(const l of lp.layers){ if(!lpAudible(l))continue; let [a,b]=await lpLayerOut(l,N,dry); const v=l.vol; if(lpEqOn(l))[a,b]=await lpEqRender(a,b,sr,l.eq); for(let i=0;i<N;i++){ L[i]+=a[i]*v; R[i]+=b[i]*v; } }
   let pk=0; for(let i=0;i<N;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));
   const g=pk>0?Math.pow(10,-1/20)/pk:1; for(let i=0;i<N;i++){ L[i]*=g; R[i]*=g; }      // peak at -1 dBFS
   return encodeWav24(L,R,sr);
