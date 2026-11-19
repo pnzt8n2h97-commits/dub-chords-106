@@ -4,6 +4,12 @@ Single-file Web Audio synth (`index.html`, no dependencies). Juno-106-style pane
 
 
 
+
+## 19 Nov 2026: new demo Reggae Skank 14 (LIVE on main 19 Nov, together with Reggae Scream 15; the loop mixer EQ on claude/loop-mixer is still NOT live)
+Owner: "very low tempo demo like our other demos, with tape delay, like reggae, maybe 90 BPM". Built as a melodic demo next to Tape Dub 13 in the menu: 90 BPM (`ownTempo`, so picking it sets 90), skank chords on beats 2 and 4 (steps 5 + 13) for 4 bars Am / Dm / Am / Em, accent on the first, a double chop (ratchet 2) on the last skank, gate .35, swing 54. Sound = DUB_STABS 'Tape Skank' (Tape delay dotted 1/8) with dMix .5, dFb .72, a little more room. DEMO_TRIM .95: peak -6.3 dB vs Tape Dub 13 -5.5 (tests/demo-levels.js). smoke OK (50 demos). A 26 s headless recording is at ~/Desktop/Reggae-Skank-14-demo.m4a. Not judged by ear by Claude; owner to listen.
+
+## 19 Nov 2026: new demo Reggae Scream 15 (LIVE on main)
+Owner: "make that preset anyway with the pattern". Reggae Skank 14's sound and 4-bar skank with filter resonance fq 14, so XY / TILT filter sweeps scream; DEMO_TRIM 0.6 keeps the resonant peaks under the master limiter (owner heard distortion at 0.95). Used in the vertical promo video v28.
 ## 18 Nov 2026: iPad web restored (owner likes it)
 - **fae9594 (live):** real tablets (`tabFold()` = touch tablet with shortest screen side >= 600 px) use the 16 Nov folding again: every section folds to a bar, the keyboard is always open (no KEYS bar). Synth-first stays for computers only; phones unchanged. Owner: "I like the ipad version now". Do not put synth-first or the one-row shrink back on tablets.
 - Owner reported "glitchy, opens zoomed in/out" once before liking it; not reproducible in Chrome iPad emulation. iOS simulator platform was being downloaded for real Safari tests.
