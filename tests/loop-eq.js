@@ -1,4 +1,4 @@
-// 19 Nov 2026: loop mixer EQ per layer (LOW shelf 100 Hz / MID bell 900 Hz / HIGH shelf 5 kHz, +-12 dB). Checks: EQ button opens three sliders, the live
+// 19 Nov 2026: loop mixer EQ per layer (19 Nov night: each strip also has DELAY + REVERB send knobs, so 5 knobs) (LOW shelf 100 Hz / MID bell 900 Hz / HIGH shelf 5 kHz, +-12 dB). Checks: EQ button opens three sliders, the live
 // filters follow, the WAV mix is changed by the EQ (HIGH -12 takes the top off, LOW +12 adds bottom), the mixed loop has no jump at the seam,
 // FLAT resets, IndexedDB save/restore keeps the EQ and an old record without EQ still loads. Screenshots: computer + phone.
 // node tests/loop-eq.js "$PWD/index.html"
@@ -19,7 +19,7 @@ const {chromium}=require('playwright');
    out.layers=lp.layers.length; if(!out.layers)return out;
    const l=lp.layers[0]; out.defEq=JSON.stringify(l.eq); out.liveNodes=!!l.eqN&&l.eqN.length===3;
    const strip=()=>loopMix.querySelector('.lmix'); const kn=()=>{ const k=[...strip().querySelectorAll('.lk .rk')]; return {hi:k[0],mid:k[1],lo:k[2],n:k.length}; };
-   out.eqBtn=true; out.sliders=kn().n; out.vertical=!!strip().querySelector('.vs input')&&getComputedStyle(strip()).flexDirection==='column';
+   out.eqBtn=true; out.sliders=kn().n; out.knobNames=[...strip().querySelectorAll('.lk span')].map(x=>x.textContent).join(','); out.vertical=!!strip().querySelector('.vs input')&&getComputedStyle(strip()).flexDirection==='column';
    const dec=async blob=>{ const v=new DataView(await blob.arrayBuffer()), n=(v.byteLength-44)/6, L=new Float32Array(n); for(let i=0;i<n;i++){ const o=44+i*6; let q=v.getUint8(o)|v.getUint8(o+1)<<8|v.getUint8(o+2)<<16; if(q&0x800000)q-=0x1000000; L[i]=q/8388607; } return L; };
    const save0=window.lpSave; window.lpSave=(blob)=>{ window.__last=blob; };
    // high ratio: energy of first difference / energy (rough brightness); low: energy of a 1-pole lowpass at ~150 Hz / energy
@@ -54,7 +54,7 @@ const {chromium}=require('playwright');
  console.log(JSON.stringify(r,null,1));
  await p.evaluate(()=>document.getElementById('loopMix').scrollIntoView({block:'center'})); await p.waitForTimeout(300);
  await p.screenshot({path:__dirname+'/loop-eq-computer.png'}); { const bb=await p.evaluate(()=>{ const r=document.getElementById('recBarBox').getBoundingClientRect(), m=document.getElementById('loopMix').getBoundingClientRect(); return {x:m.x,y:r.y,w:m.width,h:m.bottom-r.y}; }); const z=await b.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2}); await z.close(); await p.screenshot({path:__dirname+'/loop-eq-computer-zoom.png',clip:{x:bb.x,y:bb.y,width:Math.min(bb.w,520),height:bb.h}}); }
- const ok=r.layers===1&&r.defEq==='[0,0,0]'&&r.liveNodes&&r.sliders===3&&r.vertical&&r.liveHi===-12&&r.dark.hi<r.flat.hi*0.8&&r.lenSame&&r.eqsetLit&&r.liveLo===12&&r.boom.lo>r.flat.lo*1.3
+ const ok=r.layers===1&&r.defEq==='[0,0,0]'&&r.liveNodes&&r.sliders===5&&r.knobNames==='HIGH,MID,LOW,DELAY,REVERB'&&r.vertical&&r.liveHi===-12&&r.dark.hi<r.flat.hi*0.8&&r.lenSame&&r.eqsetLit&&r.liveLo===12&&r.boom.lo>r.flat.lo*1.3
    &&r.darkSeam.jump<=r.darkSeam.maxStep&&r.boomSeam.jump<=r.boomSeam.maxStep&&r.dblReset&&r.restoredEq==='[0,-6,3.5]'&&r.restoredLive==='0,-6,3.5'&&r.eqLitAfterRestore&&r.flatBtn==='[0,0,0] 0,0,0'&&r.oldLoads&&!errs.length;
  // phone
  const ph=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}); ph.on('pageerror',e=>errs.push(e.message));
