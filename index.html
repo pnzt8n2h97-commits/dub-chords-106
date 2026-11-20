@@ -6739,6 +6739,12 @@ const DEMOS={
     seq:()=>{ const steps=Array.from({length:64},()=>({s:0,d:0})), CH=[[57,60,64],[57,62,65],[57,60,64],[55,59,64]];
       CH.forEach((n,bar)=>[5,13].forEach(k=>{ steps[bar*16+k-1]=Object.assign({s:k===5&&bar===0?2:1,d:0,n:n.slice()},bar===3&&k===13?{r:2}:{}); }));
       return {steps,len:64,rate:'1/16',gate:.35,swing:54,oct:0}; }},
+  // Reggae Scream 15 (19 Nov 2026, owner: "make that preset anyway with the pattern"): Reggae Skank 14's sound and 4-bar skank, with filter resonance 14 so
+  // XY-pad filter sweeps scream; volume trimmed to 0.6 (DEMO_TRIM) so the resonant peaks stay under the master limiter (owner heard distortion at 0.95).
+  'Reggae Scream 15':{preset:null,chords:false,ownTempo:true,params:()=>Object.assign({},DUB_STABS['Tape Skank'],{bpm:90,vmode:'Poly 1',porta:0,strum:0,dMix:.5,dFb:.72,rMix:.16,rSize:2.2,fq:14}),
+    seq:()=>{ const steps=Array.from({length:64},()=>({s:0,d:0})), CH=[[57,60,64],[57,62,65],[57,60,64],[55,59,64]];
+      CH.forEach((n,bar)=>[5,13].forEach(k=>{ steps[bar*16+k-1]=Object.assign({s:k===5&&bar===0?2:1,d:0,n:n.slice()},bar===3&&k===13?{r:2}:{}); }));
+      return {steps,len:64,rate:'1/16',gate:.35,swing:54,oct:0}; }},
   // DRUM demos: one drum sound and its pattern each (Drums tab), 16ths at 124 BPM, so a beat starts in one click. [steps 1-16 that hit, steps that accent, swing, extras]
   // Since 16 Nov 2026 each plays the drum's "(voice)" twin (same name, the editable engine: DRUM VIEW opens on it with its macros and paths); the old fixed
   // drums stay in the Drums tab. extras = {step: {p: chance %, r: ratchet hits}} on a few of them.
@@ -6780,7 +6786,7 @@ const DEMOS={
 // and back over 20 seconds (the notes don't change); no chorus or delay, a little short reverb; level set by peak measurement.
 var ACID_TONE={fc:900,famt:4,fq:13,lfoW:'triangle',lfoR:.05,lfoD:1300,lfoDel:0,rSize:1.2,rDamp:5000,rPre:.01,rMix:.06,boost:ACID_BOOST};
 // Volume trims so no demo reaches the meter's red (above -3 dB peak); measured with tests/demo-levels.js
-const DEMO_TRIM={"Groove 04": 0.582, "Reggae Skank 14": 0.95, "Demo 01": 0.582, "Dancefloor 10": 0.525, "Skyline 12": 0.339, "Tape Dub 13": 0.543, "Full drums · house 4/4": 0.33, "4/4 Master House": 0.298, "Steppers · dub kit": 0.242, "Dub techno · minimal kit": 0.33, "Gated 80s · big snare": 0.33, "UK garage · 2-step": 0.362, "Kick · 909 four on the floor": 0.431, "Snare · 909 on 2 and 4": 0.426, "Clap · 808 on 2 and 4": 0.446, "Hats · 909 offbeat": 0.254, "Hats · 909 open offbeat": 0.343, "Hats · 909 sixteenths": 0.224, "Hats · 808 swing": 0.132, "Kick · 909 driving": 0.316, "Clap · 909 on 2 and 4": 0.462, "Snare · 909 pickup": 0.495, "Hats · 909 closed eighths": 0.24, "Ride · 909 quarter pulse": 0.313, "Rim · 909 offbeat ghosts": 0.447, "Kick · 909 hard four on the floor": 0.452, "Kick · 909 breakbeat": 0.299, "Snare · 909 snappy backbeat": 0.251, "Snare · 909 roll into the bar": 0.229, "Hats · 909 open on the and": 0.339, "Crash · 909 bar start": 0.537, "Toms · 909 fill into the bar": 0.431, "Kick · 909 stutter": 0.266, "Kick · 909 tumble": 0.343, "Clap · 909 double tap": 0.355, "Clap · 909 syncopated": 0.359, "Rim · 909 clave walk": 0.422, "Hats · 909 shuffle": 0.229, "Ride · 909 bell pattern": 0.339, "Toms · 909 tribal": 0.55};
+const DEMO_TRIM={"Groove 04": 0.582, "Reggae Skank 14": 0.95, "Reggae Scream 15": 0.6, "Demo 01": 0.582, "Dancefloor 10": 0.525, "Skyline 12": 0.339, "Tape Dub 13": 0.543, "Full drums · house 4/4": 0.33, "4/4 Master House": 0.298, "Steppers · dub kit": 0.242, "Dub techno · minimal kit": 0.33, "Gated 80s · big snare": 0.33, "UK garage · 2-step": 0.362, "Kick · 909 four on the floor": 0.431, "Snare · 909 on 2 and 4": 0.426, "Clap · 808 on 2 and 4": 0.446, "Hats · 909 offbeat": 0.254, "Hats · 909 open offbeat": 0.343, "Hats · 909 sixteenths": 0.224, "Hats · 808 swing": 0.132, "Kick · 909 driving": 0.316, "Clap · 909 on 2 and 4": 0.462, "Snare · 909 pickup": 0.495, "Hats · 909 closed eighths": 0.24, "Ride · 909 quarter pulse": 0.313, "Rim · 909 offbeat ghosts": 0.447, "Kick · 909 hard four on the floor": 0.452, "Kick · 909 breakbeat": 0.299, "Snare · 909 snappy backbeat": 0.251, "Snare · 909 roll into the bar": 0.229, "Hats · 909 open on the and": 0.339, "Crash · 909 bar start": 0.537, "Toms · 909 fill into the bar": 0.431, "Kick · 909 stutter": 0.266, "Kick · 909 tumble": 0.343, "Clap · 909 double tap": 0.355, "Clap · 909 syncopated": 0.359, "Rim · 909 clave walk": 0.422, "Hats · 909 shuffle": 0.229, "Ride · 909 bell pattern": 0.339, "Toms · 909 tribal": 0.55};
 let demoSlots=false;      // the slots in use came from a demo
 function demoLoad(name,keepTempo){      // keepTempo: picking a demo from the menu leaves the tempo where you set it; only the opening load takes the demo's own
   const d=DEMOS[name]; if(!d)return;
@@ -6805,7 +6811,7 @@ function demoLoad(name,keepTempo){      // keepTempo: picking a demo from the me
 function demoInit(){
   const sel=document.getElementById('demoSel'); sel.innerHTML='';
   // shown in the menu; the others are kept in DEMOS (add their names here to bring them back)
-  const SHOWN=['Groove 04','Demo 01','Bass 05','Dark Keys 06','Motion Lead 07','Rolling Lead 08','Xpander Chords 09','Dancefloor 10','Arpeggiato Dreams 11','Skyline 12','Tape Dub 13','Reggae Skank 14','Bright Chord Stabs'];
+  const SHOWN=['Groove 04','Demo 01','Bass 05','Dark Keys 06','Motion Lead 07','Rolling Lead 08','Xpander Chords 09','Dancefloor 10','Arpeggiato Dreams 11','Skyline 12','Tape Dub 13','Reggae Skank 14','Reggae Scream 15','Bright Chord Stabs'];
   Object.keys(DEMOS).filter(n=>DEMOS[n].drum).forEach(n=>SHOWN.push(n));
   SHOWN.forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); });
   sel.value='Groove 04';      // opening demo: loads on a first visit (a saved session from a refresh still comes back as it was)
