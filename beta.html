@@ -304,6 +304,8 @@ function stage(s){
 function unlock(links){LINKS=links;renderCards();stage('ok')}
 function forget(ev){if(ev)ev.preventDefault();try{localStorage.removeItem('dcLinks')}catch(_){}LINKS=null;renderCards();$('err').textContent='';stage('signup')}
 try{const s=JSON.parse(localStorage.getItem('dcLinks')||'null');if(s)LINKS=s}catch(e){}
+// Downloads unlocked before a build was added (e.g. the Windows app, 19 Nov 2026): the signed part of a saved link works for every build, so fill in the new ones.
+if(LINKS){const any=Object.values(LINKS)[0]||'',m=/[?&]w=([^&]+)/.exec(any);if(m)for(const o of PLATFORMS)for(const b of o.builds)if(!LINKS[b[0]])LINKS[b[0]]='/api/dl?f='+encodeURIComponent(b[0])+'&w='+m[1];}
 renderCards();stage(LINKS?'ok':'signup');
 $('other').onclick=forget;$('otherA').onclick=forget;
 $('f').onsubmit=async ev=>{ev.preventDefault();const er=$('err');er.style.color='';er.textContent='';
