@@ -18,7 +18,7 @@ const {chromium}=require('playwright');
    const am=ctx.createAnalyser(); am.fftSize=2048; meterTap().connect(am); const ar=ctx.createAnalyser(); ar.fftSize=2048; nodes.analyser.connect(ar);
    lp.playing=true; lp.t0=ctx.currentTime; lpPlayLayer(l); await new Promise(r=>setTimeout(r,700));
    out.meterHearsLoop=+rms(am).toFixed(4); out.recorderHearsLoop=+rms(ar).toFixed(4);
-   l.flt=-100; lpFltSet(l.fN,-100); out.liveLP=Math.round(l.fN[0].frequency.value); out.liveHP=Math.round(l.fN[1].frequency.value);
+   l.flt=-100; lpFltSet(l.fN,-100,null,true); await new Promise(r=>setTimeout(r,300)); out.liveLP=Math.round(l.fN[0].frequency.value); out.liveHP=Math.round(l.fN[1].frequency.value);
    { const d=fold.D.find(x=>x.id==='record'); if(d&&!d.open)foldTap(d); } recModeSet('loop'); lpUI(); lpMixUI(); await new Promise(r=>setTimeout(r,400)); out.stripDb=+l.vu.lvl.toFixed(1); out.clipLamp=performance.now()-l.vu.clip<1500;
    l.vol=4; lpApplyGain(l); await new Promise(r=>setTimeout(r,400)); out.clipLoud=performance.now()-l.vu.clip<1500; l.vol=1; lpApplyGain(l);
    l.fx=[50,0]; lpMixUI(); out.lamps=[...document.querySelectorAll('.lmix .lk.lamp')].map(x=>x.querySelector('span').textContent+(x.classList.contains('lit')?'*':'')).join(',');

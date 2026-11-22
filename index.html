@@ -366,6 +366,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   /* 21 Nov: level meter next to each fader (after the fader, like the main meter: green / yellow from -12 dB / red from -3 dB, clip lamp on top stays 1.5 s) */
   .lmix .lfad{display:flex;align-items:flex-start;gap:8px}
   /* 21 Nov (owner): phone, loop mixer on screen = the step pads and the four big knobs fold away too (see mixFocusUpd) */
+  html.focus[data-focus=record] #loopMix>.lmix:first-child{margin-left:auto} html.focus[data-focus=record] #loopMix>.lmix:last-child{margin-right:auto}      /* desktop mixer focus: strips centred */
   html.phone.mixfocus #seqGrid,html.phone.mixfocus #seq .fun,html.phone.mixfocus body>header,html.phone.mixfocus #grid{display:none!important}
   .lmix .lvu{width:10px;height:132px;margin-top:-8px;flex:none}
   .lmix .lk{display:flex;flex-direction:column;align-items:center;line-height:1}
@@ -4660,7 +4661,7 @@ try{ clickOn=localStorage.getItem('dubChords106.click')!=='0'; }catch(e){}
 clickBtn.classList.toggle('on',clickOn);
 clickBtn.onclick=()=>{ clickOn=!clickOn; clickBtn.classList.toggle('on',clickOn); try{ localStorage.setItem('dubChords106.click',clickOn?'1':'0'); }catch(e){} clickBtn.blur(); };
 const recBox=document.getElementById('recBarBox'), rmRec=document.getElementById('rmRec'), rmLoop=document.getElementById('rmLoop');
-function recModeSet(m,save){ recBox.dataset.mode=m; setTimeout(()=>{ try{ mixFocusUpd(); }catch(e){} },0); rmRec.classList.toggle('on',m==='rec'); rmLoop.classList.toggle('on',m==='loop'); if(save){ try{ localStorage.setItem('dubChords106.recMode',m); }catch(e){} } }
+function recModeSet(m,save){ recBox.dataset.mode=m; setTimeout(()=>{ try{ mixFocusUpd(!!save); }catch(e){} },0); rmRec.classList.toggle('on',m==='rec'); rmLoop.classList.toggle('on',m==='loop'); if(save){ try{ localStorage.setItem('dubChords106.recMode',m); }catch(e){} } }
 rmRec.onclick=()=>{ recModeSet('rec',1); rmRec.blur(); }; rmLoop.onclick=()=>{ recModeSet('loop',1); rmLoop.blur(); };
 try{ if(localStorage.getItem('dubChords106.recMode')==='loop')recModeSet('loop'); }catch(e){}
 function recClick(t,f,lv){
@@ -4859,8 +4860,8 @@ function lpEqSet(nodes,eq){ nodes.forEach((f,i)=>f.gain.value=(eq&&eq[i])||0); }
 // DJ FILTER per layer (21 Nov 2026, owner): one knob, -100..+100. 0 = off; left = low-pass (darker, down to 150 Hz); right = high-pass (thinner, up to 6 kHz).
 // Sits after the EQ and before the fader, so the DELAY / REVERB sends hear the filtered layer too. Live and in the WAV mix; stems stay as recorded.
 function lpFltNodes(c){ const lo=c.createBiquadFilter(), hi=c.createBiquadFilter(); lo.type='lowpass'; hi.type='highpass'; lo.Q.value=hi.Q.value=1; lo.connect(hi); return [lo,hi]; }
-function lpFltSet(n,v,c){ v=v||0; const ny=Math.min(20000,(c||ctx).sampleRate/2), t=Math.abs(v)/100;
-  n[0].frequency.value=v<0?20000*Math.pow(150/20000,t):ny; n[1].frequency.value=v>0?20*Math.pow(6000/20,t):10; }
+function lpFltSet(n,v,c,glide){ v=v||0; const ny=Math.min(20000,(c||ctx).sampleRate/2), t=Math.abs(v)/100, f=[v<0?20000*Math.pow(150/20000,t):ny, v>0?20*Math.pow(6000/20,t):10];
+  n.forEach((x,i)=>{ if(glide){ x.frequency.cancelScheduledValues(ctx.currentTime); x.frequency.setTargetAtTime(f[i],ctx.currentTime,.02); } else x.frequency.value=f[i]; }); }      // glide: knob moves sweep smoothly (no clicks / spikes when it jumps, e.g. a double-tap back to 0)
 function lpKnob(lab,ac,get,set,o){      // small ring knob: bipolar -12..+12 dB (EQ), or o={lo:0,hi:100,unit:'%'} for a send (arc from the left stop); drag up / right, arrows, double-tap or double-click = 0
   const lo=o?o.lo:-12,hi=o?o.hi:12, uni=lo>=0, unit=o?o.unit:' dB', stp=o?1:.5, w=document.createElement('div'); w.className='lk'; w.style.setProperty('--ac',ac);
   const el=document.createElement('div'); el.className='rk'; el.tabIndex=0; el.setAttribute('role','slider'); el.setAttribute('aria-label',lab);
@@ -4887,7 +4888,7 @@ function lpMixUI(){      // a console: one vertical channel strip per layer, EQ 
     const eqSet=(k,v)=>{ l.eq[k]=v; if(l.eqN)lpEqSet(l.eqN,l.eq); lpPersist(); };
     const ks=[2,1,0].map(k=>{ const b=LP_EQ[k], kn=lpKnob(b.n,['#f08a7a','#f2b632','#8fc1ee'][k],()=>l.eq[k],v=>eqSet(k,v));
       kn.title=b.n+' '+(b.t==='peaking'?'bell':'shelf')+' at '+(b.f>=1000?b.f/1000+' kHz':b.f+' Hz')+', layer '+(i+1)+': -12 to +12 dB. Drag up / down; double-tap = 0'; w.appendChild(kn); return kn; });
-    const fk=lpKnob('FILTER','#e9edf0',()=>l.flt||0,v=>{ l.flt=v; if(l.fN)lpFltSet(l.fN,v); lpPersist(); },{lo:-100,hi:100,unit:''});
+    const fk=lpKnob('FILTER','#e9edf0',()=>l.flt||0,v=>{ l.flt=v; if(l.fN)lpFltSet(l.fN,v,null,true); lpPersist(); },{lo:-100,hi:100,unit:''});
     fk.classList.add('lflt'); fk.title='DJ FILTER, layer '+(i+1)+': middle = off, turn left = darker (low-pass), turn right = thinner (high-pass). Drag up / down; double-tap = off';
     if(!l.fx)l.fx=[0,0];
     const fxr=document.createElement('div'); fxr.className='lfx';
@@ -5021,7 +5022,7 @@ function lpFinish(){
   if(pk<1e-3){ lpUI(); loopProg.style.width='0'; lpSay('Nothing was recorded. Play something while it records, and make sure the sound is on.'); return; }
   const buf=ctx.createBuffer(2,N,sr); buf.copyToChannel(L.subarray(0,N),0); buf.copyToChannel(R.subarray(0,N),1);
   let dobuf=null; if(hasDry){ dobuf=ctx.createBuffer(2,N,sr); dobuf.copyToChannel(dL.subarray(0,N),0); dobuf.copyToChannel(dR.subarray(0,N),1); }      // never played: only for the DRY export
-  const layer={buf,obuf:buf,obpm:lp.bpm0,pbpm:lp.bpm0,src:null,gain:null,vol:1,mute:false,eq:[0,0,0],dobuf}; lp.layers.push(layer); lp.playing=true; lpPlayLayer(layer);      // obuf / obpm: the recording and its tempo; buf / pbpm: what plays now and the tempo it was made for
+  const layer={buf,obuf:buf,obpm:lp.bpm0,pbpm:lp.bpm0,src:null,gain:null,vol:1,mute:false,eq:[0,0,0],dobuf}; lp.layers.push(layer); lp.playing=true; lpPlayLayer(layer); if(lp.layers.length===1)setTimeout(()=>{ try{ mixFocusUpd(true); }catch(e){} },0);      // obuf / obpm: the recording and its tempo; buf / pbpm: what plays now and the tempo it was made for
   lpPersist(); lpUI(); loopProg.style.width='0';
   lpSay('Layer '+lp.layers.length+' is looping  ·  '+lp.bars+' bar'+(lp.bars>1?'s':'')+' at '+bpmFmt(lp.bpm0)+' BPM. Press + LAYER to add another.');
 }
@@ -6249,10 +6250,10 @@ let focusSt=null, focusPre=null;
 document.addEventListener('mousedown',e=>{ if(PHONE||!fold.made||focusSt)return; const b=e.target.closest&&e.target.closest('.fbar');
   if(e.detail===2&&focusPre&&Date.now()-focusPre.t<600&&Math.hypot(e.clientX-focusPre.x,e.clientY-focusPre.y2)<12){ e.preventDefault(); focusOn(focusPre.id); return; }      // the 2nd press of a double-click on a bar, even if the 1st click moved the bar (big screens rescale when a section opens)
   if(b&&e.detail<=1)focusPre={t:Date.now(),id:b.dataset.d,x:e.clientX,y2:e.clientY,open:fold.D.map(d=>[d,d.open]),y:scrollY}; },true);
-function focusOn(id){
+function focusOn(id,opt){
   if(PHONE||!fold.made)return; if(focusSt){ focusOff(); return; }
   focusSt=focusPre&&Date.now()-focusPre.t<1500?{open:focusPre.open,y:focusPre.y}:{open:fold.D.map(d=>[d,d.open]),y:scrollY}; focusPre=null; focusSt.t0=Date.now();
-  fold.D.forEach(d=>{ if(d.phoneOnly)return; foldSet(d,d.id===id||(d.id==='keys'&&(window.__PLUGIN?!!(focusSt.open.find(([x])=>x===d)||[0,d.open])[1]:true))); });      // plugin (owner 18 Nov): the keyboard stays as it was (folded = you see more of your DAW); the web page opens it
+  fold.D.forEach(d=>{ if(d.phoneOnly)return; foldSet(d,d.id===id||(d.id==='keys'&&(opt&&opt.keys===false?false:window.__PLUGIN?!!(focusSt.open.find(([x])=>x===d)||[0,d.open])[1]:true))); });      // plugin (owner 18 Nov): the keyboard stays as it was (folded = you see more of your DAW); the web page opens it
   fold.D.forEach(d=>{ const b=d.bar||d.btn; if(b)b.classList.toggle('fkeep',d.id===id||d.id==='keys'); });
   document.documentElement.classList.add('focus'); document.documentElement.dataset.focus=id; scrollTo(0,0); focusFit();
   const t=(fold.D.find(d=>d.id===id)||{}).bar; let fb=document.getElementById('focusBar');
@@ -7546,10 +7547,17 @@ function foldMake(){
 // MIXER FOCUS (owner 21 Nov: "on the phone when the mixer is visible, fold everything else including the step seq"). Phone only. When RECORD is open in LOOP mode with
 // at least one layer (= the mixer shows), PATTERN tools, SCOPE and SOUND fold and the step pads + the four big knobs hide, and so do the logo header and the synth cards (PLAY, REC, demo, meter and the SCOPE / SOUND bars stay). Leaving
 // (RECORD folded, REC mode, all layers cleared) puts back exactly what was open. Opening another bar by hand ends it and keeps the person's choice. Not remembered.
-function mixFocusUpd(){ const st=mixFocusUpd.st||(mixFocusUpd.st={on:false,prev:null});
-  if(!PHONE||!fold.made){ if(st.on)mixFocusEnd(false); return; }
-  const r=fold.D.find(d=>d.id==='record'), want=!!r&&r.open&&recBox.dataset.mode==='loop'&&lp.layers.length>0;
-  if(want&&!st.on){ st.on=true; st.prev={}; fold.D.forEach(d=>{ if(d!==r&&!d.computerOnly){ st.prev[d.id]=d.open; if(d.open)foldSet(d,false); } });
+// Computers (owner 21 Nov: "same thing on the desktop ... the entire screen should show the mixer"): the mixer opens in FOCUS (see focusOn): only RECORD shows, the
+// keyboard folds behind its KEYS bar, and the page zooms until the mixer fills the window height. Esc / BACK leaves it. It starts only on a person's action
+// (opening RECORD, pressing LOOP, the first layer landing), never when the page loads and brings back a saved loop.
+function mixFocusUpd(user){ const st=mixFocusUpd.st||(mixFocusUpd.st={on:false,prev:null,auto:false});
+  if(!fold.made){ if(st.on)mixFocusEnd(false); return; }
+  const r=fold.D.find(d=>d.id==='record'), want=!!r&&(r.open||(!PHONE&&focusSt&&document.documentElement.dataset.focus==='record'))&&recBox.dataset.mode==='loop'&&lp.layers.length>0;
+  if(!PHONE){ const inF=!!focusSt&&document.documentElement.dataset.focus==='record';
+    if(want&&user&&!focusSt){ focusOn('record',{keys:false}); st.auto=true; }
+    else if(!want&&inF&&st.auto){ st.auto=false; focusOff(); }
+    return; }
+  if(want&&!st.on&&user){ st.on=true; st.prev={}; fold.D.forEach(d=>{ if(d!==r&&!d.computerOnly){ st.prev[d.id]=d.open; if(d.open)foldSet(d,false); } });
     document.documentElement.classList.add('mixfocus'); foldRefit();
     const up=n=>{ const b=r.bar, sq=document.getElementById('seq'); if(!b||!sq||!mixFocusUpd.st.on)return; window.scrollBy(0,b.getBoundingClientRect().top-sq.getBoundingClientRect().bottom-6); if(n)setTimeout(()=>up(n-1),150); };      // twice: the pinned bar shrinks once the page scrolls
     setTimeout(()=>up(2),120); }
@@ -7561,7 +7569,7 @@ function foldTap(d){ { const st=mixFocusUpd.st; if(st&&st.on&&d.id!=='record'&&!
   fold.mem[d.id]=d.open;
   if(!PHONE&&!tabFold()&&d.id==='effects'&&d.open){ const k=fold.D.find(x=>x.id==='keys'); if(k&&k.open&&fold.mem.keys!==true)foldSet(k,false); }
   try{ localStorage.setItem(fold.key,JSON.stringify(fold.mem)); }catch(e){} foldRefit();
-  if(!PHONE&&!tabFold()&&d.id==='effects'&&!d.open&&!('keys' in fold.mem)){ const k=fold.D.find(x=>x.id==='keys'); if(k){ foldSet(k,true); foldRefit(); if(!foldFits(k)){ foldSet(k,false); foldRefit(); } } } if(d.id==='record')mixFocusUpd(); }      // effects closed again: the keyboard comes back if it fits
+  if(!PHONE&&!tabFold()&&d.id==='effects'&&!d.open&&!('keys' in fold.mem)){ const k=fold.D.find(x=>x.id==='keys'); if(k){ foldSet(k,true); foldRefit(); if(!foldFits(k)){ foldSet(k,false); foldRefit(); } } } if(d.id==='record')mixFocusUpd(true); }      // effects closed again: the keyboard comes back if it fits
 function foldFits(d){
   const H=innerHeight, kb=document.querySelector('.kbrow');
   if(!PHONE)return !kb||kb.getBoundingClientRect().bottom<=H+1;      // computers: the keyboard (at the end of the page, not pinned) still ends inside the window
