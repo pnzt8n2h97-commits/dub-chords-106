@@ -7514,12 +7514,12 @@ const fold={D:[],made:false,mem:{},key:''};
 function foldBucket(){ if(PHONE)return !DEVICE_PHONE?'simple':(innerWidth>innerHeight?'phoneSide':'phone');
   if(Math.min(screen.width,screen.height)<1100&&navigator.maxTouchPoints>0)return 'tablet'; const w=viewW(); return 'computer-'+(w<1700?'laptop':w<3000?'monitor':'4k'); }
 const FOLD_BIG={synth:0,effects:1,sound:2,pattern:3,record:4,keys:5};      // order tried on monitors / 4K (see foldView)
-const FOLD_PRIO={pattern:[1,2],scope:[0,9],sound:[2,1],record:[3,3],synth:[9,4],effects:[9,5],keys:[9,6]};      // [phone, computer]: the order blocks are tried in on opening
+const FOLD_PRIO={steps:[9,0],pattern:[1,2],scope:[0,9],sound:[2,1],record:[3,3],synth:[9,4],effects:[9,5],keys:[9,6]};      // [phone, computer]: the order blocks are tried in on opening
 function foldSet(d,on){ d.open=on; d.els().forEach(e=>e.classList.toggle('fz',!on)); const b=d.bar||d.btn; if(b){ b.classList.toggle('on',on); b.setAttribute('aria-expanded',on); const t=b.querySelector('.ftri'); if(t)t.textContent=on?'▾':'▸'; } }
 function foldRefit(){ try{ if(PHONE)fit(); else mainFit(); }catch(e){} try{ simpleFit(); }catch(e){} try{ if(!PHONE&&document.documentElement.classList.contains('jline'))junoFit(); }catch(e){} }      // Juno / DeepMind view: refit the one-row panel after a fold change (EFFECTS open used to leave it wrapped in two rows)
 function foldMake(){
   if(fold.made)return; fold.made=true;
-  const seqtop=document.querySelector('#seq .seqtop'), KEEP_P=['.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#shareBtn','.fpat','#seqSnd'], KEEP_C=['.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#seqSlots','.fpat','#seqSnd'];
+  const seqtop=document.querySelector('#seq .seqtop'), KEEP_P=['.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#shareBtn','.fpat','#seqSnd'], KEEP_C=['.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#seqSlots','.fpat','#seqSnd','#stepsBtn'];
   const btn=document.createElement('button'); btn.type='button'; btn.className='fpat'; btn.title='Pattern tools: rate, steps, slots A-D, gate, swing, octave, transpose, shift, random, clear, MIDI in, undo, build, edit, CLIP';
   btn.innerHTML='PATTERN <span class="ftri">▸</span>';
   const share=document.getElementById('shareBtn'), rec=document.getElementById('seqRec'); (share&&share.parentNode===seqtop?share:rec).after(btn);
@@ -7528,6 +7528,9 @@ function foldMake(){
     xb.onclick=()=>{ xyOpen('xy'); xb.blur(); }; btn.after(xb); }
   const pat={id:'pattern',btn,open:true,els:()=>{ const K=PHONE?KEEP_P:KEEP_C; return [...seqtop.children].filter(c=>!K.some(s=>c.matches(s))); }};
   btn.onclick=()=>{ foldTap(pat); btn.blur(); }; fold.D.push(pat);
+  // STEPS (owner 21 Nov): computers + plugin can fold the step pads too (PLAY, REC, demo, slots stay). Starts open; the choice is remembered like the other bars.
+  if(!PHONE){ const sb=document.createElement('button'); sb.type='button'; sb.id='stepsBtn'; sb.className='fpat'; sb.title='Show / hide the step pads'; sb.innerHTML='STEPS <span class="ftri">▾</span>'; btn.after(sb);
+    const st={id:'steps',btn:sb,open:true,computerOnly:true,defOpen:true,els:()=>[document.getElementById('seqGrid')]}; sb.onclick=()=>{ foldTap(st); sb.blur(); }; fold.D.push(st); }
   const bar=(id,title,sum,els,before)=>{ const b=document.createElement('button'); b.type='button'; b.className='fbar'; b.dataset.d=id;
     b.innerHTML='<span class="ftri">▸</span><b>'+title+'</b><span class="fsum">'+sum+'</span><i class="fled"></i>'; before.parentNode.insertBefore(b,before);
     const d={id,bar:b,open:true,els}; b.onclick=()=>{ foldTap(d); b.blur(); }; fold.D.push(d); return d; };
@@ -7581,7 +7584,7 @@ function foldFits(d){
 // otherwise it opens by itself only if it fits under the synth (150 css px at least), else it stays behind its bar.
 function sfFold(list,syn){
   const m=fold.mem, kd=list.find(d=>d.id==='keys');
-  list.forEach(d=>{ if(d!==kd)foldSet(d,d===syn||!!m[d.id]); });
+  list.forEach(d=>{ if(d!==kd)foldSet(d,d===syn||(d.id in m?!!m[d.id]:!!d.defOpen)); });
   if(kd){ foldSet(kd,false); foldRefit();
     if(m.keys===true||m.keys===false)foldSet(kd,m.keys&&!(m.effects&&m.keys!==true));
     else if(!m.effects){ foldSet(kd,true); foldRefit(); if(!foldFits(kd))foldSet(kd,false); } }
