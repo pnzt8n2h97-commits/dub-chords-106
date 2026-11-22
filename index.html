@@ -7562,7 +7562,7 @@ function foldMake(){
 // (RECORD folded, REC mode, all layers cleared) puts back exactly what was open. Opening another bar by hand ends it and keeps the person's choice. Not remembered.
 // Computers (owner 21 Nov: "same thing on the desktop ... the entire screen should show the mixer"): the mixer opens in FOCUS (see focusOn): only RECORD shows, the
 // keyboard folds behind its KEYS bar, and the page zooms until the mixer fills the window height. Esc / BACK leaves it. It starts only on a person's action
-// (opening RECORD, pressing LOOP, the first layer landing), never when the page loads and brings back a saved loop.
+// (opening RECORD, pressing LOOP, the first layer landing), never when the page loads and brings back a saved loop. (Phone: also on load, see below.)
 function mixFocusUpd(user){ const st=mixFocusUpd.st||(mixFocusUpd.st={on:false,prev:null,auto:false});
   if(!fold.made){ if(st.on)mixFocusEnd(false); return; }
   const r=fold.D.find(d=>d.id==='record'), want=!!r&&(r.open||(!PHONE&&focusSt&&document.documentElement.dataset.focus==='record'))&&recBox.dataset.mode==='loop'&&lp.layers.length>0;
@@ -7570,7 +7570,9 @@ function mixFocusUpd(user){ const st=mixFocusUpd.st||(mixFocusUpd.st={on:false,p
     if(want&&user&&!focusSt){ focusOn('record',{keys:false}); st.auto=true; }
     else if(!want&&inF&&st.auto){ st.auto=false; focusOff(); }
     return; }
-  if(want&&!st.on&&user){ st.on=true; st.prev={}; fold.D.forEach(d=>{ if(d!==r&&!d.computerOnly){ st.prev[d.id]=d.open; if(d.open)foldSet(d,false); } });
+  if(!want)st.dismissed=false;      // the mixer went away: next time it shows, it folds again
+  // phone (owner 21 Nov: "it doesn't work yet"): whenever the mixer is on screen, also right after the page opens with a saved loop; not again after the person opened another bar
+  if(want&&!st.on&&(user||!st.dismissed)){ st.on=true; st.prev={}; fold.D.forEach(d=>{ if(d!==r&&!d.computerOnly){ st.prev[d.id]=d.open; if(d.open)foldSet(d,false); } });
     document.documentElement.classList.remove('mixkeys'); document.documentElement.classList.add('mixfocus'); mixKeysBtn(); foldRefit();
     const up=n=>{ const b=r.bar, sq=document.getElementById('seq'); if(!b||!sq||!mixFocusUpd.st.on)return; window.scrollBy(0,b.getBoundingClientRect().top-sq.getBoundingClientRect().bottom-6); if(n)setTimeout(()=>up(n-1),150); };      // twice: the pinned bar shrinks once the page scrolls
     setTimeout(()=>up(2),120); }
@@ -7581,7 +7583,7 @@ function mixKeysBtn(){ let b=document.getElementById('mixKeys'); const kb=docume
   b.onclick=()=>{ document.documentElement.classList.toggle('mixkeys'); lab(); b.blur(); }; new MutationObserver(lab).observe(document.documentElement,{attributes:true,attributeFilter:['class']}); }
 function mixFocusEnd(restore){ const st=mixFocusUpd.st; if(!st)return; st.on=false; document.documentElement.classList.remove('mixfocus','mixkeys');
   if(restore&&st.prev)fold.D.forEach(d=>{ if(d.id in st.prev)foldSet(d,st.prev[d.id]); }); st.prev=null; foldRefit(); }
-function foldTap(d){ { const st=mixFocusUpd.st; if(st&&st.on&&d.id!=='record'&&!d.open)mixFocusEnd(false); }
+function foldTap(d){ { const st=mixFocusUpd.st; if(st&&st.on&&d.id!=='record'&&!d.open){ mixFocusEnd(false); st.dismissed=true; } }
   foldSet(d,!d.open);      // 18 Nov: tablets have no KEYS bar (the keyboard is always open), so opening / closing EFFECTS must never fold it: it could not be brought back
   fold.mem[d.id]=d.open;
   if(!PHONE&&!tabFold()&&d.id==='effects'&&d.open){ const k=fold.D.find(x=>x.id==='keys'); if(k&&k.open&&fold.mem.keys!==true)foldSet(k,false); }
@@ -7633,6 +7635,7 @@ function foldView(){      // after load and after every Phone / Full view switch
   }
   list.forEach(d=>{ if(d.id in fold.mem){ foldSet(d,!!fold.mem[d.id]); foldRefit(); return; } foldSet(d,true); foldRefit(); if(!d.always&&!bigFloor&&!foldFits(d)){ foldSet(d,false); foldRefit(); } });      // always: open unless the person folded it (the scope)
   scrollTo(0,y); window.__fold=fold.D.filter(use).map(d=>d.id+':'+(d.open?'open':'shut')).join(' ');      // only the bars of this layout, in page order
+  if(PHONE)setTimeout(()=>{ try{ mixFocusUpd(); }catch(e){} },0);      // a saved loop may already be showing its mixer
 }
 window.foldView=foldView;
 // Phone scope: same picture as the full view's #scope (time-domain waveform from nodes.analyser), sharp on Retina (devicePixelRatio, max 2), only drawn when it can be seen.
