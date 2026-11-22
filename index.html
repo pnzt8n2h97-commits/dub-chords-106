@@ -365,6 +365,8 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .lmix .lk.lamp.lit::before{background:var(--ac);opacity:var(--lv,1);box-shadow:0 0 7px var(--ac)}
   /* 21 Nov: level meter next to each fader (after the fader, like the main meter: green / yellow from -12 dB / red from -3 dB, clip lamp on top stays 1.5 s) */
   .lmix .lfad{display:flex;align-items:flex-start;gap:8px}
+  /* 21 Nov (owner): phone, loop mixer on screen = the step pads and the four big knobs fold away too (see mixFocusUpd) */
+  html.phone.mixfocus #seqGrid,html.phone.mixfocus #seq .fun,html.phone.mixfocus body>header,html.phone.mixfocus #grid{display:none!important}
   .lmix .lvu{width:10px;height:132px;margin-top:-8px;flex:none}
   .lmix .lk{display:flex;flex-direction:column;align-items:center;line-height:1}
   .lmix .lk .rk{width:42px;height:42px;margin:0}
@@ -4658,7 +4660,7 @@ try{ clickOn=localStorage.getItem('dubChords106.click')!=='0'; }catch(e){}
 clickBtn.classList.toggle('on',clickOn);
 clickBtn.onclick=()=>{ clickOn=!clickOn; clickBtn.classList.toggle('on',clickOn); try{ localStorage.setItem('dubChords106.click',clickOn?'1':'0'); }catch(e){} clickBtn.blur(); };
 const recBox=document.getElementById('recBarBox'), rmRec=document.getElementById('rmRec'), rmLoop=document.getElementById('rmLoop');
-function recModeSet(m,save){ recBox.dataset.mode=m; rmRec.classList.toggle('on',m==='rec'); rmLoop.classList.toggle('on',m==='loop'); if(save){ try{ localStorage.setItem('dubChords106.recMode',m); }catch(e){} } }
+function recModeSet(m,save){ recBox.dataset.mode=m; setTimeout(()=>{ try{ mixFocusUpd(); }catch(e){} },0); rmRec.classList.toggle('on',m==='rec'); rmLoop.classList.toggle('on',m==='loop'); if(save){ try{ localStorage.setItem('dubChords106.recMode',m); }catch(e){} } }
 rmRec.onclick=()=>{ recModeSet('rec',1); rmRec.blur(); }; rmLoop.onclick=()=>{ recModeSet('loop',1); rmLoop.blur(); };
 try{ if(localStorage.getItem('dubChords106.recMode')==='loop')recModeSet('loop'); }catch(e){}
 function recClick(t,f,lv){
@@ -4911,6 +4913,7 @@ function lpMixUI(){      // a console: one vertical channel strip per layer, EQ 
     w.append(z,fk,fxr,ms,val,fd,nm);
     loopMix.appendChild(w);
   });
+  try{ mixFocusUpd(); }catch(e){}
 }
 function lpMeterRun(){ if(lpMeterRun.on)return; lpMeterRun.on=1; const FLOOR=-48, N=22, buf=new Float32Array(512);
   (function loop(){ const now=performance.now();
@@ -7540,11 +7543,25 @@ function foldMake(){
   bar('effects','Effects','Chorus · dub delay · reverb · flanger · sidechain',()=>PHONE?[]:[rowB],rowB).computerOnly=true;
   { const kb=document.querySelector('.kbrow'); if(kb)bar('keys','Keys','On-screen keyboard · computer keys · MIDI',()=>PHONE?[]:[kb],kb).computerOnly=true; }      // 17 Nov: the keyboard folds too (computers / tablets)
 }
-function foldTap(d){ foldSet(d,!d.open);      // 18 Nov: tablets have no KEYS bar (the keyboard is always open), so opening / closing EFFECTS must never fold it: it could not be brought back
+// MIXER FOCUS (owner 21 Nov: "on the phone when the mixer is visible, fold everything else including the step seq"). Phone only. When RECORD is open in LOOP mode with
+// at least one layer (= the mixer shows), PATTERN tools, SCOPE and SOUND fold and the step pads + the four big knobs hide, and so do the logo header and the synth cards (PLAY, REC, demo, meter and the SCOPE / SOUND bars stay). Leaving
+// (RECORD folded, REC mode, all layers cleared) puts back exactly what was open. Opening another bar by hand ends it and keeps the person's choice. Not remembered.
+function mixFocusUpd(){ const st=mixFocusUpd.st||(mixFocusUpd.st={on:false,prev:null});
+  if(!PHONE||!fold.made){ if(st.on)mixFocusEnd(false); return; }
+  const r=fold.D.find(d=>d.id==='record'), want=!!r&&r.open&&recBox.dataset.mode==='loop'&&lp.layers.length>0;
+  if(want&&!st.on){ st.on=true; st.prev={}; fold.D.forEach(d=>{ if(d!==r&&!d.computerOnly){ st.prev[d.id]=d.open; if(d.open)foldSet(d,false); } });
+    document.documentElement.classList.add('mixfocus'); foldRefit();
+    const up=n=>{ const b=r.bar, sq=document.getElementById('seq'); if(!b||!sq||!mixFocusUpd.st.on)return; window.scrollBy(0,b.getBoundingClientRect().top-sq.getBoundingClientRect().bottom-6); if(n)setTimeout(()=>up(n-1),150); };      // twice: the pinned bar shrinks once the page scrolls
+    setTimeout(()=>up(2),120); }
+  else if(!want&&st.on)mixFocusEnd(true); }
+function mixFocusEnd(restore){ const st=mixFocusUpd.st; if(!st)return; st.on=false; document.documentElement.classList.remove('mixfocus');
+  if(restore&&st.prev)fold.D.forEach(d=>{ if(d.id in st.prev)foldSet(d,st.prev[d.id]); }); st.prev=null; foldRefit(); }
+function foldTap(d){ { const st=mixFocusUpd.st; if(st&&st.on&&d.id!=='record'&&!d.open)mixFocusEnd(false); }
+  foldSet(d,!d.open);      // 18 Nov: tablets have no KEYS bar (the keyboard is always open), so opening / closing EFFECTS must never fold it: it could not be brought back
   fold.mem[d.id]=d.open;
   if(!PHONE&&!tabFold()&&d.id==='effects'&&d.open){ const k=fold.D.find(x=>x.id==='keys'); if(k&&k.open&&fold.mem.keys!==true)foldSet(k,false); }
   try{ localStorage.setItem(fold.key,JSON.stringify(fold.mem)); }catch(e){} foldRefit();
-  if(!PHONE&&!tabFold()&&d.id==='effects'&&!d.open&&!('keys' in fold.mem)){ const k=fold.D.find(x=>x.id==='keys'); if(k){ foldSet(k,true); foldRefit(); if(!foldFits(k)){ foldSet(k,false); foldRefit(); } } } }      // effects closed again: the keyboard comes back if it fits
+  if(!PHONE&&!tabFold()&&d.id==='effects'&&!d.open&&!('keys' in fold.mem)){ const k=fold.D.find(x=>x.id==='keys'); if(k){ foldSet(k,true); foldRefit(); if(!foldFits(k)){ foldSet(k,false); foldRefit(); } } } if(d.id==='record')mixFocusUpd(); }      // effects closed again: the keyboard comes back if it fits
 function foldFits(d){
   const H=innerHeight, kb=document.querySelector('.kbrow');
   if(!PHONE)return !kb||kb.getBoundingClientRect().bottom<=H+1;      // computers: the keyboard (at the end of the page, not pinned) still ends inside the window
@@ -7563,7 +7580,7 @@ function sfFold(list,syn){
   foldRefit();
 }
 function foldView(){      // after load and after every Phone / Full view switch
-  foldMake();
+  foldMake(); if(mixFocusUpd.st&&mixFocusUpd.st.on){ mixFocusUpd.st.on=false; mixFocusUpd.st.prev=null; document.documentElement.classList.remove('mixfocus'); }
   const de=document.documentElement; de.classList.add('fold');
   fold.key='dubChords106.fold.'+foldBucket(); fold.mem={}; try{ fold.mem=JSON.parse(localStorage.getItem(fold.key)||'{}')||{}; }catch(e){}
   const use=d=>PHONE?!d.computerOnly:!d.phoneOnly&&!(d.id==='keys'&&tabFold()),      /* tablets: keyboard always open, no KEYS bar (16 Nov) */ BIGSCR=!PHONE&&bigK(viewW())>0, pr=d=>BIGSCR&&FOLD_BIG[d.id]!=null?FOLD_BIG[d.id]:FOLD_PRIO[d.id][PHONE?0:1], list=fold.D.filter(use).sort((a,b)=>pr(a)-pr(b));      // big screens (monitor / 4K): SYNTH and EFFECTS are tried first, so they start open; laptops, iPads and phones fold them
