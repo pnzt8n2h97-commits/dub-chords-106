@@ -4954,7 +4954,7 @@ function lpMeterRun(){ if(lpMeterRun.on)return; lpMeterRun.on=1; const FLOOR=-48
     requestAnimationFrame(loop); })(); }
 // ---- Layer tags + MOVES (22 Nov 2026, owner: "random ways like Fade Drums", tags "Bass / drums etc") ----
 // Each layer gets a tag, guessed from what was played while it recorded (drum hits, the BASS / PADS / KEYS tab, chords on or off); the name under the strip changes it.
-// The MOVES row plays a mix move on the tagged layers, starting on the next bar line, and always ends with the mix back where it was. Moves change only
+// (22 Nov: the RANDOM button was "too crazy" for the site, owner; it lives in the private LAB copy only.) The MOVES row plays a mix move on the tagged layers, starting on the next bar line, and always ends with the mix back where it was. Moves change only
 // an extra gain after each fader (l.mv) and the live send / filter / EQ values for a while; nothing is saved and the WAV / STEMS are not affected.
 const LP_TAGS=['DRUMS','BASS','CHORDS','PAD','KEYS','LEAD','VOX','FX'];
 let lpHear={};
@@ -5014,7 +5014,7 @@ function lpMove(name){
   const now=ctx.currentTime, B=lpBar(); lpMoveReset(true);
   const T=lp.t0+Math.ceil((now+.1-lp.t0)/B)*B, r=m.run(T,B);
   lpMv.on=lpMv.last=m.n; lpMv.end=T+r.len; lpMovesUI();
-  lpSay((name?'':'🎲 ')+m.n+'  ·  '+r.say+'  ·  from the next bar');
+  lpSay(m.n+'  ·  '+r.say+'  ·  from the next bar');
   lpMv.timer=setTimeout(()=>{ lpMv.on=null; lpMovesUI(); },(T+r.len-now)*1000+150);
 }
 function lpMovesUI(){
@@ -5023,13 +5023,12 @@ function lpMovesUI(){
   const live=lp.layers.length>0; box.style.display=live?'flex':'none'; if(!live)return;
   if(!box.firstChild){
     const lab=document.createElement('span'); lab.className='mvlab'; lab.textContent='MOVES'; box.appendChild(lab);
-    const d=document.createElement('button'); d.className='mvdice'; d.textContent='🎲 RANDOM'; d.title='Play a random mix move on the loop, from the next bar. The mix always comes back as you set it.'; d.onclick=()=>{ lpMove(); d.blur(); }; box.appendChild(d);
     LP_MOVES.forEach(m=>{ const b=document.createElement('button'); b.dataset.mv=m.n; b.textContent=m.n; b.title=m.d+' (starts on the next bar)'; b.onclick=()=>{ lpMove(m.n); b.blur(); }; box.appendChild(b); });
     const x=document.createElement('button'); x.className='mvreset'; x.textContent='RESET'; x.title='Stop the move now: the mix goes back to how you set it'; x.onclick=()=>{ lpMoveReset(); x.blur(); }; box.appendChild(x);
   }
   const play=lp.playing&&lpLive().length>0;
   box.querySelectorAll('button[data-mv]').forEach(b=>{ const m=LP_MOVES.find(x=>x.n===b.dataset.mv); b.disabled=!play||!m.needs(); b.classList.toggle('on',lpMv.on===m.n); });
-  box.querySelector('.mvdice').disabled=!play; box.querySelector('.mvreset').disabled=!lpMv.on;
+  box.querySelector('.mvreset').disabled=!lpMv.on;
 }
 function lpOut(){ if(!lp.out){ lp.out=ctx.createGain(); lp.out.connect(nodes.sum); } return lp.out; }      // into the final sum + limiter (not nodes.analyser, which the recorder taps)
 // ---- Effect sends (19 Nov 2026 night, owner picked option B; PROTOTYPE on claude/loop-mixer, not live) ----

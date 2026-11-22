@@ -15,18 +15,18 @@ const {chromium}=require('playwright');
    lpUI(); out.chipsStopped=[...document.querySelectorAll('#loopMoves button[data-mv]')].every(b=>b.disabled);
    loopPlay.click(); await wait(100);
    out.tags=[...document.querySelectorAll('.lmix .ltag')].map(x=>x.value).join(',');
-   out.chips=[...document.querySelectorAll('#loopMoves button')].map(b=>b.textContent+(b.disabled?'-':'')).join('|');
+   out.dice=!!document.querySelector('.mvdice'); out.chips=[...document.querySelectorAll('#loopMoves button')].map(b=>b.textContent+(b.disabled?'-':'')).join('|');
    const L=lp.layers, mvs=()=>L.map(l=>+l.mv.gain.value.toFixed(2)).join(',');
    await wait(300); const B=lpBar(); out.bar=+B.toFixed(3); lpMove('DROP'); const T=lpMv.end-B; while(ctx.currentTime<T+.3*B)await wait(30); out.drop=mvs(); while(ctx.currentTime<T+B+.1)await wait(30); out.dropBack=mvs();
    lpMove('FADE DRUMS'); const B2=lpBar(), T2=lpMv.end-3*B2; while(ctx.currentTime<T2+B2)await wait(30); out.fade=mvs(); out.fadeOn=document.querySelector('#loopMoves button.on')?.textContent;
    lpMoveReset(); await wait(100); out.reset=mvs();
-   for(const m of LP_MOVES){ lpMove(m.n); await wait(60); } lpMove(); await wait(60);
+   for(const m of LP_MOVES){ lpMove(m.n); await wait(60); }
    lpMoveReset(); await wait(100); out.allBack=mvs(); out.sends=L.map(l=>l.sD.gain.value+l.sR.gain.value).join(',');
    lpMove('BASS ONLY'); loopPlay.click(); out.stopOn=lpMv.on; loopPlay.click(); await wait(100); out.afterStop=mvs();
    lpPersist(); await wait(900); const db=await lpDb(); out.saved=await new Promise(ok=>{ const q=db.transaction('kv').objectStore('kv').get('loop'); q.onsuccess=()=>ok(q.result.layers.map(x=>x.tag).join(',')); });
    return out; });
  await p.screenshot({path:'tests/loop-moves.png'});
  console.log(JSON.stringify(r,null,1));
- const ok=r.g1==='DRUMS'&&r.g2==='BASS'&&r.chipsStopped&&r.tags==='DRUMS,BASS,CHORDS'&&r.drop==='0,1,0'&&r.dropBack==='1,1,1'&&/^0\.\d+,1,1$/.test(r.fade)&&+r.fade.split(',')[0]<.9&&r.fadeOn==='FADE DRUMS'
+ const ok=r.g1==='DRUMS'&&r.g2==='BASS'&&r.chipsStopped&&r.tags==='DRUMS,BASS,CHORDS'&&!r.dice&&r.chips==='FADE DRUMS|DROP|DUB OUT|FILTER SWEEP|ECHO THROW|SPACE WASH|BASS ONLY|STRIP BACK|THIN OUT|SHUFFLE MUTE|RESET-'&&r.drop==='0,1,0'&&r.dropBack==='1,1,1'&&/^0\.\d+,1,1$/.test(r.fade)&&+r.fade.split(',')[0]<.9&&r.fadeOn==='FADE DRUMS'
    &&r.reset==='1,1,1'&&r.allBack==='1,1,1'&&r.sends==='0,0,0'&&r.stopOn===null&&r.afterStop==='1,1,1'&&r.saved==='DRUMS,BASS,CHORDS'&&!errs.length;
  console.log('errors',errs); console.log(ok?'PASS':'FAIL'); await b.close(); process.exit(ok?0:1); })();
