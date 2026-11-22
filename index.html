@@ -358,6 +358,14 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   /* 19 Nov night (owner picked option B): per-layer effect sends, DELAY + REVERB knobs in their own row under the EQ */
   .lmix .lfx{display:flex;gap:2px;justify-content:center;width:100%;margin:4px 0 2px;padding-top:6px;border-top:1px solid #3a434a}
   .lmix .lflt{width:100%;margin-top:4px;padding-top:6px;border-top:1px solid #3a434a}
+  /* 21 Nov: a small lamp on FILTER / DELAY / REVERB, lit in the knob's colour when it is turned (brighter = more) */
+  .lmix .lk.lamp{position:relative}
+  .lmix .lk.lamp::before{content:"";position:absolute;top:1px;left:50%;margin-left:17px;width:6px;height:6px;border-radius:50%;background:#262c30;box-shadow:inset 0 1px 1px #000a}
+  .lmix .lflt.lamp::before{top:7px}
+  .lmix .lk.lamp.lit::before{background:var(--ac);opacity:var(--lv,1);box-shadow:0 0 7px var(--ac)}
+  /* 21 Nov: level meter next to each fader (after the fader, like the main meter: green / yellow from -12 dB / red from -3 dB, clip lamp on top stays 1.5 s) */
+  .lmix .lfad{display:flex;align-items:flex-start;gap:8px}
+  .lmix .lvu{width:10px;height:132px;margin-top:-8px;flex:none}
   .lmix .lk{display:flex;flex-direction:column;align-items:center;line-height:1}
   .lmix .lk .rk{width:42px;height:42px;margin:0}
   .lmix .lk .rk i{inset:8px}
@@ -4859,7 +4867,7 @@ function lpKnob(lab,ac,get,set,o){      // small ring knob: bipolar -12..+12 dB 
   const pt=deg=>{ const a=(deg-90)*Math.PI/180; return [50+39*Math.cos(a),50+39*Math.sin(a)]; };
   const draw=()=>{ const v=get(), a=270*(v-lo)/(hi-lo)-135, a0=uni?-135:0, [x0,y0]=pt(a0),[x1,y1]=pt(a);
     arc.setAttribute('d',Math.abs(a-a0)<1?'':`M${x0.toFixed(1)} ${y0.toFixed(1)} A39 39 0 ${Math.abs(a-a0)>180?1:0} ${a>a0?1:0} ${x1.toFixed(1)} ${y1.toFixed(1)}`);
-    cap.style.transform='rotate('+a+'deg)'; em.textContent=uni?v+'%':v?(v>0?'+':'')+v:'0'; em.classList.toggle('set',!!v); el.setAttribute('aria-valuenow',v); el.setAttribute('aria-valuetext',v+unit); };
+    cap.style.transform='rotate('+a+'deg)'; em.textContent=uni?v+'%':v?(v>0?'+':'')+v:'0'; em.classList.toggle('set',!!v); if(o){ w.classList.add('lamp'); w.classList.toggle('lit',!!v); w.style.setProperty('--lv',(.4+.6*Math.abs(v)/Math.max(Math.abs(lo),hi)).toFixed(2)); } el.setAttribute('aria-valuenow',v); el.setAttribute('aria-valuetext',v+unit); };
   const put=v=>{ v=Math.min(hi,Math.max(lo,Math.round(v/stp)*stp)); if(v!==get()){ set(v); } draw(); };
   let y0=0,x0=0,v0=0,tap=0;
   el.addEventListener('pointerdown',e=>{ e.preventDefault(); el.setPointerCapture(e.pointerId); el.focus({preventScroll:true}); y0=e.clientY; x0=e.clientX; v0=get();
@@ -4898,11 +4906,24 @@ function lpMixUI(){      // a console: one vertical channel strip per layer, EQ 
     sl.oninput=()=>{ l.vol=sl.value/100; val.textContent=sl.value+'%'; lpApplyGain(l); lpPersist(); };
     sl.ondblclick=()=>{ sl.value=100; sl.oninput(); };
     vs.appendChild(sl);
+    const fd=document.createElement('div'); fd.className='lfad'; const mc=document.createElement('canvas'); mc.className='lvu'; mc.title='Level of layer '+(i+1)+' (after its fader). Red lamp on top = it clipped: pull the fader down'; l.mc=mc; fd.append(vs,mc);
     const nm=document.createElement('div'); nm.className='lname'; nm.textContent='Layer '+(i+1);
-    w.append(z,fk,fxr,ms,val,vs,nm);
+    w.append(z,fk,fxr,ms,val,fd,nm);
     loopMix.appendChild(w);
   });
 }
+function lpMeterRun(){ if(lpMeterRun.on)return; lpMeterRun.on=1; const FLOOR=-48, N=22, buf=new Float32Array(512);
+  (function loop(){ const now=performance.now();
+    for(const l of lp.layers){ const c=l.mc; if(!c||!c.offsetParent)continue; const st=l.vu||(l.vu={lvl:-99,pk:-99,pkT:0,clip:0});
+      let p=0; if(l.met&&lp.playing){ l.met.getFloatTimeDomainData(buf); for(let i=0;i<buf.length;i++){ const v=Math.abs(buf[i]); if(v>p)p=v; } }
+      const db=p>0?20*Math.log10(p):-99; st.lvl=db>st.lvl?db:Math.max(db,st.lvl-1.2);
+      if(db>st.pk||now-st.pkT>900){ if(db>=st.pk){ st.pk=db; st.pkT=now; } else st.pk=Math.max(db,st.pk-.8); } if(db>=-.3)st.clip=now;
+      const k=window.devicePixelRatio||1, W=Math.round(c.clientWidth*k), H=Math.round(c.clientHeight*k); if(c.width!==W||c.height!==H){ c.width=W; c.height=H; }
+      const g=c.getContext('2d'); g.setTransform(k,0,0,k,0,0); const w=c.clientWidth, h=c.clientHeight, top=14, lh=(h-top)/N;
+      g.clearRect(0,0,w,h); g.fillStyle=now-st.clip<1500?'#ff3b30':'#3a1512'; g.beginPath(); g.arc(w/2,5,4,0,7); g.fill();
+      const lit=Math.max(0,Math.min(N,Math.round((st.lvl-FLOOR)/-FLOOR*N))), pk=Math.round((st.pk-FLOOR)/-FLOOR*N)-1;
+      for(let i=0;i<N;i++){ const d=FLOOR+(i+1)/N*-FLOOR, on=i<lit||(i===pk&&st.pk>FLOOR); g.fillStyle=d>-3?(on?'#ff3b30':'#3a1512'):d>-12?(on?'#f2c230':'#3a3216'):(on?'#3fd36a':'#173a22'); g.fillRect(1,h-(i+1)*lh+1,w-2,lh-1.5); } }
+    requestAnimationFrame(loop); })(); }
 function lpOut(){ if(!lp.out){ lp.out=ctx.createGain(); lp.out.connect(ctx.destination); lp.out.connect(meterTap()); } return lp.out; }
 // ---- Effect sends (19 Nov 2026 night, owner picked option B; PROTOTYPE on claude/loop-mixer, not live) ----
 // Every strip has DELAY and REVERB knobs (0-100 %). They send the layer, after its fader (so mute / solo / level also apply to the echo), into ONE shared
@@ -4924,7 +4945,7 @@ function lpSendSet(l){ if(!l.sD)return; const f=l.fx||[0,0]; l.sD.gain.value=f[0
 // A layer's buffer always spans exactly one loop: it plays at rate = its own length / the loop period. That rate is 1 for a buffer made for the
 // current tempo, and within LOOP_NUDGE of 1 while the looper follows a small tempo change without re-stretching (see lpTempo).
 function lpPlayLayer(l,when,fade){      // join the loop at the right place in it; fade: short fade-in, used when a re-stretched buffer takes over
-  if(!l.gain){ l.gain=ctx.createGain(); l.gain.connect(lpOut()); l.eqN=lpEqNodes(ctx); l.eqN[0].connect(l.eqN[1]); l.eqN[1].connect(l.eqN[2]); l.fN=lpFltNodes(ctx); l.eqN[2].connect(l.fN[0]); l.fN[1].connect(l.gain);
+  if(!l.gain){ l.gain=ctx.createGain(); l.gain.connect(lpOut()); l.met=ctx.createAnalyser(); l.met.fftSize=512; l.gain.connect(l.met); lpMeterRun(); l.eqN=lpEqNodes(ctx); l.eqN[0].connect(l.eqN[1]); l.eqN[1].connect(l.eqN[2]); l.fN=lpFltNodes(ctx); l.eqN[2].connect(l.fN[0]); l.fN[1].connect(l.gain);
     const fx=lpFx(); l.sD=ctx.createGain(); l.sR=ctx.createGain(); l.gain.connect(l.sD); l.gain.connect(l.sR); l.sD.connect(fx.dIn); l.sR.connect(fx.rIn); } else lpFx(); lpSendSet(l); lpApplyGain(l); lpEqSet(l.eqN,l.eq); lpFltSet(l.fN,l.flt);
   const s=ctx.createBufferSource(), f=ctx.createGain(); s.buffer=l.buf; s.loop=true; s.playbackRate.value=l.buf.duration/lp.period; s.connect(f); f.connect(l.eqN[0]);
   if(when==null)when=ctx.currentTime+.05;
@@ -4937,7 +4958,7 @@ function lpStopLayer(l,when){      // when: fade out from that time (a re-stretc
   if(when!=null){ try{ f.gain.setValueAtTime(1,when); f.gain.linearRampToValueAtTime(0,when+LOOP_XF); s.stop(when+LOOP_XF+.01); }catch(e){} setTimeout(()=>{ try{s.disconnect();f.disconnect()}catch(e){} },Math.max(0,when-ctx.currentTime)*1000+400); }
   else { try{s.stop()}catch(e){} try{s.disconnect();f.disconnect()}catch(e){} }
 }
-function lpDropLayer(l){ lpStopLayer(l); if(l.gain){ try{l.gain.disconnect(); l.eqN.forEach(n=>n.disconnect()); l.fN&&l.fN.forEach(n=>n.disconnect()); l.sD&&l.sD.disconnect(); l.sR&&l.sR.disconnect();}catch(e){} l.gain=null; l.eqN=null; l.fN=null; l.sD=null; l.sR=null; } }
+function lpDropLayer(l){ lpStopLayer(l); if(l.gain){ try{l.gain.disconnect(); l.eqN.forEach(n=>n.disconnect()); l.fN&&l.fN.forEach(n=>n.disconnect()); l.met&&l.met.disconnect(); l.sD&&l.sD.disconnect(); l.sR&&l.sR.disconnect();}catch(e){} l.gain=null; l.eqN=null; l.fN=null; l.met=null; l.sD=null; l.sR=null; } }
 async function lpStart(kind){
   if(lp.state!=='idle')return;
   if(rec.state!=='idle'||pack.busy){ lpSay('Wait for the other recording to finish first.'); return; }

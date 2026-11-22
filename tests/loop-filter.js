@@ -1,6 +1,7 @@
 // 21 Nov 2026: per-layer DJ FILTER knob in the loop mixer + the level meters hearing the looper.
 // One layer = 60 Hz + 8 kHz sines. WAV mix (lpMix): FILTER 0 keeps both; -100 (low-pass) keeps the 60 Hz and kills the 8 kHz; +100 (high-pass) the other way round.
 // Live: the meter tap (meterTap) hears the playing loop; nodes.analyser (what the recorder hears) does NOT, so layers never record themselves.
+// Strip meter (after the fader) moves and its clip lamp lights only when the layer is pushed over 0 dB; lamps on FILTER / DELAY / REVERB light when turned.
 // The knob is on the strip and the save record keeps it.   node tests/loop-filter.js "$PWD/index.html"
 const {chromium}=require('playwright');
 (async()=>{ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}); const p=await b.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
@@ -18,10 +19,13 @@ const {chromium}=require('playwright');
    lp.playing=true; lp.t0=ctx.currentTime; lpPlayLayer(l); await new Promise(r=>setTimeout(r,700));
    out.meterHearsLoop=+rms(am).toFixed(4); out.recorderHearsLoop=+rms(ar).toFixed(4);
    l.flt=-100; lpFltSet(l.fN,-100); out.liveLP=Math.round(l.fN[0].frequency.value); out.liveHP=Math.round(l.fN[1].frequency.value);
-   lpMixUI(); out.knobs=[...document.querySelectorAll('.lmix .lk span')].map(x=>x.textContent).join(',');
+   { const d=fold.D.find(x=>x.id==='record'); if(d&&!d.open)foldTap(d); } recModeSet('loop'); lpUI(); lpMixUI(); await new Promise(r=>setTimeout(r,400)); out.stripDb=+l.vu.lvl.toFixed(1); out.clipLamp=performance.now()-l.vu.clip<1500;
+   l.vol=4; lpApplyGain(l); await new Promise(r=>setTimeout(r,400)); out.clipLoud=performance.now()-l.vu.clip<1500; l.vol=1; lpApplyGain(l);
+   l.fx=[50,0]; lpMixUI(); out.lamps=[...document.querySelectorAll('.lmix .lk.lamp')].map(x=>x.querySelector('span').textContent+(x.classList.contains('lit')?'*':'')).join(',');
+   out.knobs=[...document.querySelectorAll('.lmix .lk span')].map(x=>x.textContent).join(',');
    lpPersist(); await new Promise(r=>setTimeout(r,900)); const db=await lpDb(); out.saved=await new Promise(ok=>{ const q=db.transaction('kv').objectStore('kv').get('loop'); q.onsuccess=()=>ok(q.result.layers[0].flt); });
    lp.layers.forEach(x=>lpStopLayer(x)); return out; });
  console.log(JSON.stringify(r,null,1));
  const ok=r.off.lo>.25&&r.off.hi>.25&&r.lp.lo>.2&&r.lp.hi<.01&&r.hp.hi>.2&&r.hp.lo<.01&&r.half.hi<r.off.hi&&r.half.lo>.2
-   &&r.meterHearsLoop>.05&&r.recorderHearsLoop<.01&&r.liveLP===150&&r.liveHP===10&&r.knobs==='HIGH,MID,LOW,FILTER,DELAY,REVERB'&&r.saved===-100&&!errs.length;
+   &&r.meterHearsLoop>.05&&r.recorderHearsLoop<.01&&r.stripDb>-20&&!r.clipLamp&&r.clipLoud&&r.lamps==='FILTER*,DELAY*,REVERB'&&r.liveLP===150&&r.liveHP===10&&r.knobs==='HIGH,MID,LOW,FILTER,DELAY,REVERB'&&r.saved===-100&&!errs.length;
  console.log('errors',errs); console.log(ok?'PASS':'FAIL'); await b.close(); process.exit(ok?0:1); })();
