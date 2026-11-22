@@ -54,7 +54,7 @@ const {chromium}=require('playwright');
  console.log(JSON.stringify(r,null,1));
  await p.evaluate(()=>document.getElementById('loopMix').scrollIntoView({block:'center'})); await p.waitForTimeout(300);
  await p.screenshot({path:__dirname+'/loop-eq-computer.png'}); { const bb=await p.evaluate(()=>{ const r=document.getElementById('recBarBox').getBoundingClientRect(), m=document.getElementById('loopMix').getBoundingClientRect(); return {x:m.x,y:r.y,w:m.width,h:m.bottom-r.y}; }); const z=await b.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2}); await z.close(); await p.screenshot({path:__dirname+'/loop-eq-computer-zoom.png',clip:{x:bb.x,y:bb.y,width:Math.min(bb.w,520),height:bb.h}}); }
- const ok=r.layers===1&&r.defEq==='[0,0,0]'&&r.liveNodes&&r.sliders===5&&r.knobNames==='HIGH,MID,LOW,DELAY,REVERB'&&r.vertical&&r.liveHi===-12&&r.dark.hi<r.flat.hi*0.8&&r.lenSame&&r.eqsetLit&&r.liveLo===12&&r.boom.lo>r.flat.lo*1.3
+ const ok=r.layers===1&&r.defEq==='[0,0,0]'&&r.liveNodes&&r.sliders===6&&r.knobNames==='HIGH,MID,LOW,FILTER,DELAY,REVERB'&&r.vertical&&r.liveHi===-12&&r.dark.hi<r.flat.hi*0.8&&r.lenSame&&r.eqsetLit&&r.liveLo===12&&r.boom.lo>r.flat.lo*1.3
    &&r.darkSeam.jump<=r.darkSeam.maxStep&&r.boomSeam.jump<=r.boomSeam.maxStep&&r.dblReset&&r.restoredEq==='[0,-6,3.5]'&&r.restoredLive==='0,-6,3.5'&&r.eqLitAfterRestore&&r.flatBtn==='[0,0,0] 0,0,0'&&r.oldLoads&&!errs.length;
  // phone
  const ph=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}); ph.on('pageerror',e=>errs.push(e.message));

@@ -19,5 +19,5 @@ const {chromium}=require('playwright');
    lp.layers.forEach(x=>lpStopLayer(x)); return out; });
  console.log(JSON.stringify(r,null,1));
  const ok=r.off.e1<.01&&r.off.e2<.01&&r.delay.e1>.15&&r.delay.e2>.03&&r.delay.e1>r.delay.e2&&r.rev.mid>.005&&r.rev.mid<1&&r.rev.e2<r.rev.mid&&r.rev.click>.3&&r.mutedSilent
-   &&r.live[0]===.4&&r.live[1]===.7&&r.delayT===.5&&r.knobs==='HIGH,MID,LOW,DELAY,REVERB'&&r.saved==='[40,70]'&&!errs.length;
+   &&r.live[0]===.4&&r.live[1]===.7&&r.delayT===.5&&r.knobs==='HIGH,MID,LOW,FILTER,DELAY,REVERB'&&r.saved==='[40,70]'&&!errs.length;
  console.log('errors',errs); console.log(ok?'PASS':'FAIL'); await b.close(); process.exit(ok?0:1); })();
