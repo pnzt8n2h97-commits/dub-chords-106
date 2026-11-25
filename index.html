@@ -116,7 +116,11 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   #igLink:hover{background:rgba(240,138,98,.12)}
   #betaLink{display:inline-flex;align-items:center;font-size:12px;font-weight:700;letter-spacing:.06em;color:#111;background:#f08a62;text-decoration:none;white-space:nowrap;padding:6px 12px;border-radius:999px}
   #betaLink:hover{filter:brightness(1.1)}
-  .phone #betaLink{font-size:11px;padding:5px 9px;letter-spacing:.03em}
+  .phone #betaLink{display:none}
+  #betaPop{display:none;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9999;background:#1b1b1f;color:#fff;border:1px solid #f08a62;border-radius:14px;padding:10px 12px;align-items:center;gap:10px;font:600 14px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+  #betaPop.on{display:flex}
+  #betaPop a{flex:1;color:#f08a62;text-decoration:none}
+  #betaPop button{background:none;border:0;color:#aaa;font-size:20px;line-height:1;padding:4px 8px}
   .phone #igLink{font-size:0;gap:0;padding:0;width:40px;height:31px;flex:none;justify-content:center;align-self:center;border-radius:9px;position:relative}      /* phones: the Instagram logo alone at the end of the logo + Demo row; drawn as tall as the Demo menu so the row keeps its height */
   .phone #igLink::after{content:'';position:absolute;inset:-7px -2px}      /* the tap area is 44 x 44 */
   @media (max-width:359px){ .phone .seq .seqtop>#igLink{order:4} }      /* iPhone SE 1st gen: no room beside the Demo menu; it goes at the end of the SHARE / PATTERN row */
@@ -7668,6 +7672,20 @@ setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.r
 { const vv=window.visualViewport, de=document.documentElement;
   const lift=()=>{ let l=0; if(PHONE&&vv&&Math.abs((vv.scale||1)-1)<.01)l=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)); de.style.setProperty('--kbLift',l+'px'); window.__kbLift=l; };
   if(vv){ vv.addEventListener('resize',lift); vv.addEventListener('scroll',lift); } addEventListener('resize',lift); addEventListener('orientationchange',()=>setTimeout(lift,250)); lift(); }
+</script>
+<div id="betaPop"><a href="/beta" target="_blank" rel="noopener">Get the free beta plugin &rarr;</a><button type="button" aria-label="Close">&times;</button></div>
+<script>
+(function(){
+  var K='dcBetaPop', pop=document.getElementById('betaPop'); if(!pop) return;
+  try{ if(localStorage.getItem(K)) return; }catch(e){}
+  function done(){ pop.classList.remove('on'); try{ localStorage.setItem(K,'1'); }catch(e){} }
+  pop.querySelector('button').onclick=done; pop.querySelector('a').addEventListener('click',done);
+  var armed=false;
+  function arm(){ if(armed) return; armed=true; setTimeout(function(){
+    if(!document.documentElement.classList.contains('phone')) return;
+    pop.classList.add('on'); setTimeout(done,15000); },8000); }
+  addEventListener('pointerdown',arm,{once:true}); addEventListener('keydown',arm,{once:true});
+})();
 </script>
 </body>
 </html>
