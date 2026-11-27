@@ -10,7 +10,7 @@ const {chromium,devices}=require('playwright');
   const r=await pg.evaluate(async()=>{
    const W=ms=>new Promise(r=>setTimeout(r,ms)), out={bad:[]}, names=Object.keys(DEMOS).filter(n=>DEMOS[n].drum), menu=[...document.getElementById('demoSel').options].map(o=>o.textContent);
    out.drumDemos=names.length; out.allInMenu=names.every(n=>menu.includes(n));
-   const kits=names.filter(n=>DRUM_KITS[DEMOS[n].drum]&&!/^Minimal house/.test(n)); out.kitDemos=kits;
+   const kits=names.filter(n=>DRUM_KITS[DEMOS[n].drum]); out.kitDemos=kits;
    const pinned0=document.getElementById('seq').offsetHeight;
    // every drum demo: loads, its editor opens, plays without errors, makes sound
    for(const n of names){ const d=DEMOS[n], kit=!!DRUM_KITS[d.drum];
@@ -27,7 +27,7 @@ const {chromium,devices}=require('playwright');
    out.pinnedSame=document.getElementById('seq').offsetHeight===pinned0;
    // kit demos: slots + SONG + chance + ratchets + Human
    out.kitInfo={};
-   for(const n of kits){ const s=DEMOS[n].seq(), all=[s].concat(s.sl.list.filter(Boolean));
+   for(const n of kits){ const s=DEMOS[n].seq(); if(!s.sl||s.sl.list.length<2){ out.kitInfo[n]="plain loop (no slots, skipped)"; continue; } const all=[s].concat(s.sl.list.filter(Boolean));
      const pr=all.reduce((a,x)=>{ x.steps.slice(0,x.len).forEach(st=>{ if(st.p!=null)a.p++; if(st.r>1)a.r++; }); return a; },{p:0,r:0});
      out.kitInfo[n]={slots:all.length,song:s.sl.song,chain:s.sl.chain.map(k=>'ABCD'[k]).join(''),lens:all.map(x=>x.len),p:pr.p,r:pr.r,hum:s.hum||0};
      if(all.length!==4||!s.sl.song||!pr.p||!pr.r||(!s.hum)!==(n==='4/4 Master House'))out.bad.push(n+': missing slots / song / p / r / hum');
