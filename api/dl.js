@@ -2,9 +2,17 @@
 // Links are made by api/confirm.js (wrapLinks). Env: BETA_SECRET, BETA_DOWNLOADS, RESEND_API_KEY.
 const crypto = require('crypto');
 const NOTIFY = 'dubchords@proton.me';
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// "updated" date per build = the date in its GitHub release tag (.../releases/download/beta-2026-11-21/...), so a new release updates the page by itself.
+const releaseDates = links => Object.fromEntries(Object.entries(links).flatMap(([k, u]) => {
+  const m = /\/releases\/download\/[^/]*?(\d{4})-(\d{2})-(\d{2})/.exec(String(u));
+  return m ? [[k, `${+m[3]} ${MON[+m[2] - 1]} ${m[1]}`]] : [];
+}));
 module.exports = async (req, res) => {
   const f = String(req.query.f || '');
   let links = {}; try { links = JSON.parse(process.env.BETA_DOWNLOADS || '{}'); } catch (e) {}
+  // only dates go out, never the file URLs (those stay behind the email unlock)
+  if (req.query.dates) { res.setHeader('Cache-Control', 's-maxage=300'); return res.status(200).json(releaseDates(links)); }
   const url = links[f];
   if (!url) return res.status(404).send('Unknown download.');
   const [body, sig] = String(req.query.w || '').split('.');
