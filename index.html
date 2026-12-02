@@ -1908,7 +1908,7 @@ function applyParams(set){
   if(!juno.on&&!dm.on){ applyParamsRaw(set); return; }
   const V=juno.on?juno:dm, keep=[...PERF,'scale','rootKey','cSize','chType','vol'], rest=withoutKeys(set,keep), live={};
   keep.forEach(k=>{ if(k in set)live[k]=set[k]; });
-  Object.assign(V.base,rest); if(juno.on)junoApply(); else dmApply(); if(Object.keys(live).length)applyParamsRaw(live);
+  Object.assign(V.base,rest); if(juno.on&&'fc' in rest)juno.lift=true; if(juno.on)junoApply(); else dmApply(); if(Object.keys(live).length)applyParamsRaw(live);      // a new patch in the Juno view gets the lift
 }
 const presetSel=document.getElementById('preset');
 Object.keys(PRESETS).forEach(n=>{const o=document.createElement('option');o.textContent=n;presetSel.appendChild(o)});
@@ -4539,7 +4539,7 @@ function loadSelected(){      // a saved patch also brings back the view it was 
   const n=userSel.value; if(!n||!userPatches[n])return; const p=userPatches[n], v=p.view; fxFlush();
   if(v){ if(v!=='juno'&&juno.on)junoSet(false); if(v!=='deepmind'&&dm.on)dmSet(false); }      // leave the other view first, so the patch loads as it is
   loadSnapshot(p);
-  if(v==='juno'&&!juno.on)junoSet(true); else if(v==='deepmind'&&!dm.on)dmSet(true);
+  if(v==='juno'&&!juno.on)junoSet(true,true); else if(v==='deepmind'&&!dm.on)dmSet(true);
   userName.value=n;
 }
 document.getElementById('userSave').onclick=function(){
@@ -6022,7 +6022,7 @@ seqSync(); window.__seqReady=true;      // refreshKeys() (run on every Scale / K
 // the 106's 0-127 steps (as far as each slider's own step allows). What it cannot keep is listed under the buttons. The exact HPF frequencies and the 7-bit mapping of our units are estimates until a real
 // 106 is measured. Nothing else is touched: tempo, scale, key, chord, volume and the sequencer stay yours, and turning it off puts the patch back exactly.
 const JUNO_Q=['fc','fq','famt','fkey','aA','aD','aS','aR','lfoR','lfoDel','lfoD','vib','pwMod','pw','nzL','subL'], JUNO_HPFM=['Boost','Flat','240 Hz','720 Hz'];
-const JUNO_SOFT_K=.5, JUNO_ENV_G=.75, JUNO_LED_R=.3, JUNO_PICK=2, JUNO_MARGIN=1.5;      // JUNO_PICK: 0 = the old fixed rule for which envelope the 106's one ADSR follows, 1 = the loudness-curve estimate only, 2 = either
+const JUNO_SOFT_K=.5, JUNO_ENV_G=.75, JUNO_LED_R=.3, JUNO_PICK=2, JUNO_MARGIN=1.5, JUNO_OPEN=1.25;      // JUNO_PICK: 0 = the old fixed rule for which envelope the 106's one ADSR follows, 1 = the loudness-curve estimate only, 2 = either
 const junoHpfPos=p=>{ const i=JUNO_HPFM.indexOf(p.hpfM); return i>=0?i:(p.hpf<=150?1:p.hpf<=330?2:3); };   // the 106's HPF switch: 0 bass boost, 1 flat, 2 = 240 Hz, 3 = 720 Hz
 // Which envelope should the 106's single ADSR follow? A rough estimate of how loud the patch is over time (volume envelope x how much of a saw's harmonics the filter lets through,
 // from the synth's own envelope shapes), worked out for the patch itself and for each choice, then the choice that stays closest to the patch is used. No audio is rendered.
@@ -6091,7 +6091,8 @@ function junoTranslate(p){
 }
 const junoBtn=document.getElementById('junoView'), junoNote=document.getElementById('junoNote');
 function junoApply(){
-  const r=junoTranslate(juno.base); applyParamsRaw(Object.assign({},juno.base,r.q));   // the whole patch, with the Juno changes on top (q alone left filter, LFO, PWM... at whatever was loaded before)
+  // 2 Dec 2026 (owner): presets sounded a little dull in Juno view: the filter opens a little (x1.25, about 4 semitones), once per patch (juno.lift)
+  const r=junoTranslate(juno.base); if(juno.lift)r.q.fc=clamp(r.q.fc*JUNO_OPEN,40,16000); applyParamsRaw(Object.assign({},juno.base,r.q));   // the whole patch, with the Juno changes on top (q alone left filter, LFO, PWM... at whatever was loaded before)
   JUNO_Q.forEach(k=>{ if(ctl[k]&&ctl[k].r)setNorm(k,Math.round(norm(k)*127)/127); });     // the 106's 7-bit steps
   [['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']].forEach(([f,x])=>setters[f](P[x]));      // one ADSR: the filter follows the amp, step for step
   junoSync(); juno.applied=viewSnap(juno.base);
@@ -6340,10 +6341,10 @@ function viewRestore(V){
   Object.keys(V.base).forEach(k=>{ const a=V.applied[k], c=P[k]; const same=typeof a==='number'&&typeof c==='number'?Math.abs(a-c)<=1e-6*Math.max(1,Math.abs(a)):a===c; if(same&&c!==V.base[k])back[k]=V.base[k]; });
   if(Object.keys(back).length)applyParamsRaw(back);
 }
-function junoSet(on){
+function junoSet(on,restored){      // restored: a saved Juno-view sound (user patch, link, session) already has the Juno changes, so it is not brightened again
   if(on===juno.on)return;
   if(on&&dm.on)dmSet(false);
-  if(on){ juno.base=withoutKeys(Object.fromEntries(Object.keys(setters).map(k=>[k,P[k]])),[...PERF,'scale','rootKey','cSize','chType','vol']); juno.on=true; junoApply(); junoPanel(true); junoNote.style.display=''; }
+  if(on){ juno.base=withoutKeys(Object.fromEntries(Object.keys(setters).map(k=>[k,P[k]])),[...PERF,'scale','rootKey','cSize','chType','vol']); juno.on=true; juno.lift=!restored; junoApply(); junoPanel(true); junoNote.style.display=''; }
   else{ juno.on=false; viewRestore(juno); juno.base=juno.applied=null;      // the patch comes back (your own moves in the view stay)
     junoPanel(false); junoNote.style.display='none'; }
   junoBtn.classList.toggle('on',on);
@@ -7115,7 +7116,7 @@ demoInit();
     try{ fxFlush(); }catch(e){}
     const v=c.view; if(v!=='juno'&&juno.on)junoSet(false); if(v!=='deepmind'&&dm.on)dmSet(false);
     loadSnapshot(c);
-    if(v==='juno'&&!juno.on)junoSet(true); else if(v==='deepmind'&&!dm.on)dmSet(true);
+    if(v==='juno'&&!juno.on)junoSet(true,true); else if(v==='deepmind'&&!dm.on)dmSet(true);
     const go=async()=>{ try{ ensureAudio(); if(ctx.state==='suspended')await ctx.resume(); if(!seq.on&&seq.steps.some(x=>x.s>0))seqEl.play.click(); }catch(e){} };
     const gate=document.getElementById('start');      // the synth's own tap-to-start screen: on a shared link it says what is about to play and starts the pattern too
     if(gate&&gate.isConnected&&getComputedStyle(gate).display!=='none'){
