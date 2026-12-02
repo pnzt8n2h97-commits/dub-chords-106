@@ -6070,6 +6070,11 @@ function junoLoud(oscs,fc,pw){
   const groups={}; oscs.forEach(x=>{ const k=x.o+':'+Math.round(x.d/2); const h=junoHarm(x.w,fc*Math.pow(2,-x.o),x.w==='square'?pw:.5).map(v=>v*x.l); const g=groups[k]=groups[k]||[]; h.forEach((v,i)=>g[i]=(g[i]||0)+v); });
   return Math.sqrt(Object.values(groups).reduce((a,g)=>a+g.reduce((b,v)=>b+v*v,0),0));
 }
+// Juno fit (2 Dec 2026): for each built-in preset a search (tools/junofit in the plugin repo) rendered the original and tried Juno settings until they sounded closest
+// (loudness and brightness over time, short hits and held chords). JUNO_FIT holds the result by the patch's fingerprint; an edited patch no longer matches and gets junoTranslate as before.
+const JUNO_SIG=['o1w','o1o','o1d','o1l','o2w','o2o','o2d','o2l','o3w','o3o','o3d','o3l','subL','nzL','pw','fc','fq','fkey','famt','fA','fD','fS','fR','aA','aD','aS','aR','vcaMode','hpf','hpfM'];
+function junoKey(p){ let h=5381; const t=JUNO_SIG.map(k=>{ const v=p[k]; return typeof v==='number'?(+v.toPrecision(3)).toString():String(v); }).join('|'); for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0; return h.toString(36); }
+const JUNO_FIT={};      // filled by tools/junofit: key -> {aA,aD,aS,aR,fc,famt,vcaMode,g}
 function junoTranslate(p){
   const q={}, gone=[], near=(a,b)=>Math.max(a,b)/Math.max(.001,Math.min(a,b))<1.6;
   const osc=[1,2,3].map(i=>({w:p['o'+i+'w'],o:p['o'+i+'o'],l:p['o'+i+'l'],d:p['o'+i+'d']})).filter(x=>x.l>.02).sort((a,b)=>b.l-a.l);
@@ -6114,7 +6119,9 @@ function junoTranslate(p){
 const junoBtn=document.getElementById('junoView'), junoNote=document.getElementById('junoNote');
 function junoApply(){
   // 2 Dec 2026 (owner): presets sounded a little dull in Juno view: the filter opens a little (x1.25, about 4 semitones), once per patch (juno.lift)
-  const r=junoTranslate(juno.base); if(juno.lift)r.q.fc=clamp(r.q.fc*JUNO_OPEN,40,16000); applyParamsRaw(Object.assign({},juno.base,r.q));   // the whole patch, with the Juno changes on top (q alone left filter, LFO, PWM... at whatever was loaded before)
+  const r=junoTranslate(juno.base), fit=JUNO_FIT[junoKey(juno.base)]; if(juno.lift&&!fit)r.q.fc=clamp(r.q.fc*JUNO_OPEN,40,16000);
+  if(fit){ const {g,...f}=fit; Object.assign(r.q,f,{fA:f.aA,fD:f.aD,fS:f.aS,fR:f.aR}); ['o1l','o2l'].forEach(k=>r.q[k]=clamp(r.q[k]*g,0,1)); r.q.subL=clamp(r.q.subL*g,0,1); }      // a fitted built-in preset
+  applyParamsRaw(Object.assign({},juno.base,r.q));   // the whole patch, with the Juno changes on top (q alone left filter, LFO, PWM... at whatever was loaded before)
   JUNO_Q.forEach(k=>{ if(ctl[k]&&ctl[k].r)setNorm(k,Math.round(norm(k)*127)/127); });     // the 106's 7-bit steps
   [['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']].forEach(([f,x])=>setters[f](P[x]));      // one ADSR: the filter follows the amp, step for step
   junoSync(); juno.applied=viewSnap(juno.base);
