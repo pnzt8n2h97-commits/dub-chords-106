@@ -6594,7 +6594,7 @@ if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').sty
     const off=()=>EV.forEach(e=>removeEventListener(e,first,true));
     function first(ev){ if(ev.type==='keydown'&&/^(Shift|Control|Alt|Meta|CapsLock)$/.test(ev.key))return; off();
       try{ g.click(); }catch(e){}                                  // same path as a tap on the old screen: ensureAudio, remove, loop resume, welcomed flag, install-banner timer
-      setTimeout(()=>{ if(ctx&&ctx.state==='running')return;        // browser refused: show the gate again so one more tap works
+      setTimeout(()=>{ if(ctx&&ctx.state==='running'||impPaused)return;        // browser refused: show the gate again so one more tap works (not when Import paused the audio for the Files picker: that gate covered a finished import, 2 Dec 2026)
         const b=document.body; if(!b||document.getElementById('start'))return;
         const d=document.createElement('div'); d.id='start'; d.innerHTML='<div style="text-align:center">TAP TO START</div>'; d.onclick=function(){ ensureAudio(); this.remove(); lpWantPlay(); }; b.appendChild(d); },500); }
     EV.forEach(e=>addEventListener(e,first,true)); } }
