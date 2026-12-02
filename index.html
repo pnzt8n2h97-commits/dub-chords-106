@@ -6826,6 +6826,11 @@ const DEMOS={
   'Minimal house \u00b7 909':{preset:null,chords:false,drum:'909 Kit',
     params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:0,vol:.45,strum:0,porta:0}),
     seq:()=>kitGrid({K:'x...x...x...x...',C:'....x.......x...',O:'..x...x...x...x.',H:'.x.x.x.x.x.x.x.x',A:'x...x...x...x...'},{})},
+  // Afrika Bambaataa electro: one 16-step bar on the Electro Kit (808 kick, clap on 2 and 4, clave, cowbell, closed hats on every 16th, open hats on the offbeats,
+  // a crash on the 1). 122 BPM, no reverb, no echo, no Human.
+  'Afrika Bambaataa · electro':{preset:null,chords:false,drum:'Electro Kit',
+    params:()=>({bpm:122,chMode:'Off',dMix:0,rMix:.06,vol:.45,strum:0,porta:0}),
+    seq:()=>kitGrid({K:'x.x.....x.x.....',C:'....x.......x...',R:'..x.....x.....x.',P:'..x.....x.......',H:'x.x.x.x.x.x.x.x.',O:'..x...x...x...x.',X:'x...............'},{})},
   // the pedal splash and ping-pong echoes. Steppers Dub Kit.
   'Steppers · dub kit':{preset:null,chords:false,drum:'Steppers Dub Kit',
     params:()=>({bpm:138,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:.45,strum:0,porta:0}),
