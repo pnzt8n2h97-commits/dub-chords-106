@@ -4563,12 +4563,14 @@ document.getElementById('userExp').onclick=function(){
 // iPhone: opening the Files picker puts Safari in the background, and iOS may unload a busy page there (it comes back as "tap to start" and the import is lost).
 // So the audio engine is paused while the picker is open (much less for iOS to keep alive) and resumed when you come back.
 let impPaused=false;
+const IMP_PENDING='dubChords106.impPending', impDone=()=>{ try{ localStorage.removeItem(IMP_PENDING); }catch(e){} };      // set while the Files picker is open: if iOS reloads the page meanwhile, the next load knows
 const impResume=()=>{ if(!impPaused)return; impPaused=false; try{ if(typeof ctx!=='undefined'&&ctx&&ctx.state==='suspended')ctx.resume(); }catch(e){} };
 document.getElementById('userImp').onclick=function(){ this.blur(); importBox(); };
 function impPick(){
   try{ if(typeof ctx!=='undefined'&&ctx&&ctx.state==='running'){ if(typeof seq!=='undefined'&&seq.on&&typeof seqStop==='function')seqStop(); releaseAll(); ctx.suspend(); impPaused=true; } }catch(e){}
+  try{ localStorage.setItem(IMP_PENDING,String(Date.now())); }catch(e){}
   document.getElementById('userFile').click(); }
-document.getElementById('userFile').addEventListener('cancel',impResume);
+document.getElementById('userFile').addEventListener('cancel',()=>{ impDone(); impResume(); });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden)setTimeout(impResume,300); });
 // Import from text (a backup file's contents). Used by the file picker and by the paste box.
 function importText(text){
@@ -4579,19 +4581,19 @@ function importText(text){
   return n;
 }
 document.getElementById('userFile').onchange=async function(e){
-  impResume(); const f=e.target.files[0]; if(!f)return;
+  impDone(); impResume(); const f=e.target.files[0]; if(!f)return;
   try{ importText(await f.text()); }catch(err){ updNote('Could not read that file.'); }
   e.target.value='';
 };
 // iPhone / iPad: the Files picker takes Safari to the background and iOS often reloads the page there ("tap to start"), losing the import.
 // So Import opens a box first: paste the backup text (never leaves the page), or still choose a file. COPY puts this browser's backup on the clipboard.
-function importBox(){
+function importBox(msg){
   if(document.getElementById('impBox'))return;
   const b=document.createElement('div'); b.id='impBox';
   b.innerHTML='<div class="ib"><b>Import patches</b><textarea placeholder="Paste a backup here (from COPY BACKUP on another device, or a dub-chords-backup.json opened in Files: select all, copy)"></textarea>'
     +'<div class="ibb"><button type="button" data-a="paste">IMPORT PASTED</button><button type="button" data-a="file">CHOOSE FILE…</button><button type="button" data-a="copy">COPY BACKUP</button><button type="button" data-a="x">CLOSE</button></div><div class="ibn"></div></div>';
   document.body.appendChild(b);
-  const ta=b.querySelector('textarea'), note=b.querySelector('.ibn'), close=()=>b.remove();
+  const ta=b.querySelector('textarea'), note=b.querySelector('.ibn'), close=()=>b.remove(); if(msg)note.textContent=msg;
   b.onclick=async e=>{ const a=e.target.dataset&&e.target.dataset.a; if(e.target===b)return close(); if(!a)return;
     if(a==='x')close();
     else if(a==='file'){ close(); impPick(); }
@@ -4602,6 +4604,10 @@ function importBox(){
       catch(x){ ta.value=JSON.stringify(syncBundle()); ta.select(); note.textContent='Copy blocked: the backup is in the box, select all and copy.'; } } };
 }
 fillUser(); updNote();
+// 2 Dec 2026 (owner: "import on iPhone Safari goes back to tap to start"): iOS can drop the page while the Files picker is open, and the chosen file is lost with it.
+// When the page comes back within 3 minutes of opening the picker, the Import box opens again and says what happened, instead of a silent reset.
+{ let t=0; try{ t=+localStorage.getItem(IMP_PENDING)||0; }catch(e){} impDone();
+  if(t&&Date.now()-t<180000)setTimeout(()=>importBox('Your iPhone reloaded the page while Files was open, so the file did not arrive. Try CHOOSE FILE again, or open the file in Files, select all, copy, and tap IMPORT PASTED (that way never leaves this page).'),600); }
 // Mac app start-up: bring in what the backup file has (patches it lacks are added, nothing is overwritten or deleted); a newer sequencer pattern / MIDI map replaces this copy once (reload), then backing up begins
 if(window.dubSync){ (async()=>{ try{
   const r=await dubSync.load(); let reload=false;
