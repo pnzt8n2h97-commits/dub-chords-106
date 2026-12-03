@@ -4575,9 +4575,10 @@ document.getElementById('userFile').addEventListener('cancel',()=>{ impDone(); i
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden)setTimeout(impResume,300); });
 // Import from text (a backup file's contents). Used by the file picker and by the paste box.
 function importText(text){
-  const o=JSON.parse(text), src=(o&&o.patches)||o; let n=0;
-  Object.keys(src||{}).forEach(k=>{ const nm=safeName(k), c=cleanPatch(src[k]); if(nm&&c){ userPatches[nm]=c; n++; } });
-  persistUser(); fillUser(); updNote(n+' patch'+(n===1?'':'es')+' imported');
+  const o=JSON.parse(text), src=(o&&o.patches)||o; let n=0, first='';
+  Object.keys(src||{}).forEach(k=>{ const nm=safeName(k), c=cleanPatch(src[k]); if(nm&&c){ userPatches[nm]=c; n++; first=first||nm; } });
+  persistUser(); fillUser(first);      // owner: an import looked like it did nothing until you also pressed Load, so the first imported patch loads right away
+  if(first){ loadSelected(); updNote(n+' patch'+(n===1?'':'es')+' imported. Playing "'+first+'"'+(n>1?'; the others are in the USER list.':'.')); } else updNote('No patches found in that file.');
   if(o&&o.extra&&syncExtraDiffers(o.extra)&&confirm('This backup also has a sequencer pattern and MIDI settings. Replace yours with them? (The page reloads.)')){ syncWriteExtra(o.extra); sessionForget(); location.reload(); }
   return n;
 }
