@@ -7539,6 +7539,7 @@ function xpNotes(){
   return Array.from({length:n},(_,i)=>noteAt(d+i));
 }
 function xpWith(fn){ const was=P.chordOn; P.chordOn=xp.mode==='chord'; try{ return fn(); }finally{ P.chordOn=was; } }
+function xpName(m){ const q=window.__INBOUND; window.__INBOUND=true; try{ return xpWith(()=>chordName(getNotes(m))); }finally{ window.__INBOUND=q; } }      // naming only: the plugin must not hear this chord switch
 function xpArp(k,v){ xp.arp[k]=v; setters[k](v); arpSync(); }
 function xpHtml(){
   if(!xp.saved){ xp.saved={arpOn:P.arpOn,arpDir:P.arpDir,arpRate:P.arpRate,arpHold:P.arpHold}; setters.arpHold('Off'); Object.keys(xp.arp).forEach(k=>setters[k](xp.arp[k])); arpSync(); }
@@ -7546,7 +7547,7 @@ function xpHtml(){
   const opt=(list,v)=>list.map(([a,t])=>'<option value="'+a+'"'+(a===v?' selected':'')+'>'+t+'</option>').join('');
   return '<div class="gtabs">'+[['chrom','CHROMATIC'],['scale','SCALE'],['chord','CHORDS']].map(([k,t])=>'<button type="button" data-pm="'+k+'" class="'+(xp.mode===k?'on':'')+'">'+t+'</button>').join('')+'</div>'+
     '<div class="xyrow xpsel"><select data-p="arpOn" aria-label="Arpeggio">'+opt([['Off','Arp off'],['On','Arp on']],xp.arp.arpOn)+'</select><select data-p="arpDir" aria-label="Arp direction">'+opt(['Up','Down','Up-Down','Random'].map(x=>[x,x]),xp.arp.arpDir)+'</select><select data-p="arpRate" aria-label="Arp rate">'+opt(Object.keys(ARP_RATES).map(x=>[x,x]),xp.arp.arpRate)+'</select><select data-p="y" aria-label="Up and down">'+opt([['fc','↕ Filter'],['dMix','↕ Echo']],xp.y)+'</select></div>'+
-    '<div class="xypad xpplay" id="xyPlay">'+xp.notes.map((m,i)=>'<span class="xpc'+(m%12===root?' root':'')+'">'+(xp.mode==='chord'?xpWith(()=>chordName(getNotes(m))):pcName(m%12,useFlats()))+'</span>').join('')+'<i class="xdot" style="display:none"></i></div>'+
+    '<div class="xypad xpplay" id="xyPlay">'+xp.notes.map((m,i)=>'<span class="xpc'+(m%12===root?' root':'')+'">'+(xp.mode==='chord'?xpName(m):pcName(m%12,useFlats()))+'</span>').join('')+'<i class="xdot" style="display:none"></i></div>'+
     '<span class="xyread" id="xpRead">Left / right: pitch</span>';
 }
 function xpPoint(e){
