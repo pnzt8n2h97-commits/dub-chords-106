@@ -114,6 +114,14 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .logo small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.35em;font-style:normal;color:var(--dim)}
   #igLink{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;color:#f08a62;text-decoration:none;white-space:nowrap;padding:6px 10px;border:1px solid rgba(240,138,98,.45);border-radius:999px}
   #igLink:hover{background:rgba(240,138,98,.12)}
+  #betaLink{display:inline-flex;align-items:center;font-size:12px;font-weight:700;letter-spacing:.06em;color:#111;background:#f08a62;text-decoration:none;white-space:nowrap;padding:6px 12px;border-radius:999px}
+  #betaLink:hover{filter:brightness(1.1)}
+  #betaLink{display:none!important}
+  #betaPop{display:none;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9999;background:#1b1b1f;color:#fff;border:1px solid #f08a62;border-radius:14px;padding:10px 12px;align-items:center;gap:10px;font:600 14px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+  #betaPop.on{display:flex}
+  @media (min-width:700px){ #betaPop{left:auto;right:16px;bottom:16px;max-width:340px} }
+  #betaPop a{flex:1;color:#f08a62;text-decoration:none}
+  #betaPop button{background:none;border:0;color:#aaa;font-size:20px;line-height:1;padding:4px 8px}
   .phone #igLink{font-size:0;gap:0;padding:0;width:40px;height:31px;flex:none;justify-content:center;align-self:center;border-radius:9px;position:relative}      /* phones: the Instagram logo alone at the end of the logo + Demo row; drawn as tall as the Demo menu so the row keeps its height */
   .phone #igLink::after{content:'';position:absolute;inset:-7px -2px}      /* the tap area is 44 x 44 */
   @media (max-width:359px){ .phone .seq .seqtop>#igLink{order:4} }      /* iPhone SE 1st gen: no room beside the Demo menu; it goes at the end of the SHARE / PATTERN row */
@@ -911,6 +919,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   <header>
     <div class="logo">DUB CHORDS 106<small>DUAL-CHORUS POLY SYNTHESIZER</small></div>
     <a id="igLink" href="https://www.instagram.com/dubchords106/" target="_blank" rel="noopener" title="Follow Dub Chords 106 on Instagram"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>@dubchords106</a>
+    <a id="betaLink" href="/beta" target="_blank" rel="noopener" title="Get the Dub Chords 106 plugin and apps (free beta)">Get the beta plugin</a>
     <div class="stripe"></div>
     <button id="helpBtn" class="fsTop" title="Show / hide the keyboard help text">?</button>
     <button id="shareBtn" class="fsTop" title="Make a link that carries your sound and pattern: anyone who opens it hears it">Share</button>
@@ -1899,7 +1908,7 @@ function applyParams(set){
   if(!juno.on&&!dm.on){ applyParamsRaw(set); return; }
   const V=juno.on?juno:dm, keep=[...PERF,'scale','rootKey','cSize','chType','vol'], rest=withoutKeys(set,keep), live={};
   keep.forEach(k=>{ if(k in set)live[k]=set[k]; });
-  Object.assign(V.base,rest); if(juno.on)junoApply(); else dmApply(); if(Object.keys(live).length)applyParamsRaw(live);
+  Object.assign(V.base,rest); if(juno.on&&'fc' in rest)juno.lift=true; if(juno.on)junoApply(); else dmApply(); if(Object.keys(live).length)applyParamsRaw(live);      // a new patch in the Juno view gets the lift
 }
 const presetSel=document.getElementById('preset');
 Object.keys(PRESETS).forEach(n=>{const o=document.createElement('option');o.textContent=n;presetSel.appendChild(o)});
@@ -2715,18 +2724,18 @@ const DRUM_KITS={
   '808 Kit':['808 Kick (voice)','808 Rimshot (voice)','808 Snare (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat (voice)','808 High Tom (voice)','808 Cowbell (voice)','808 Cymbal (voice)','808 Open Hat (voice)','808 Maracas (voice)'],
   '909 Kit':['909 Kick (voice)','909 Rimshot (voice)','909 Snare (voice)','909 Clap (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','909 Closed Hat (voice)','909 High Tom (voice)','909 Rimshot (voice)','909 Crash (voice)','909 Open Hat (voice)','909 Ride (voice)'],
   '808 Long Kit':['808 Kick Long (voice)','808 Rimshot (voice)','808 Snare (voice)','808 Clap (voice)','808 Low Conga (voice)','808 Mid Conga (voice)','808 Closed Hat (voice)','808 High Conga (voice)','808 Clave (voice)','808 Cymbal (voice)','808 Open Hat (voice)','808 Maracas (voice)'],
-  '909 Hard Kit':['909 Kick Hard (voice)','909 Rimshot (voice)','909 Snare Snappy (voice)','909 Clap (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','909 Closed Hat (voice)','909 High Tom (voice)','Tambourine (voice)','Crash Meinl 16 (sample)','909 Open Hat (voice)','Ride Meinl Dry (sample)'],
-  '909 + Real Cymbals Kit':['909 Kick (voice)','909 Rimshot (voice)','909 Snare (voice)','909 Clap (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','Closed Hat Skiba Tip (sample)','909 High Tom (voice)','Pedal Hat Skiba (sample)','Crash Meinl 18 (sample)','Open Hat Skiba (sample)','Ride Zildjian 20 (sample)'],
-  'Dub Kit':['808 Kick Long (voice)','808 Rimshot (voice)','909 Snare (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','Closed Hat Gretsch (sample)','808 High Tom (voice)','Pedal Hat Neumann (sample)','Crash Zildjian (sample)','Open Hat Sizzle (sample)','Ride K Istanbul (sample)'],
+  '909 Hard Kit':['909 Kick Hard (voice)','909 Rimshot (voice)','909 Snare Snappy (voice)','909 Clap (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','909 Closed Hat (voice)','909 High Tom (voice)','Tambourine (voice)','909 Crash (voice)','909 Open Hat (voice)','909 Ride (voice)'],
+  '909 + Real Cymbals Kit':['909 Kick (voice)','909 Rimshot (voice)','909 Snare (voice)','909 Clap (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','909 Closed Hat (voice)','909 High Tom (voice)','909 Closed Hat (voice)','909 Crash (voice)','909 Open Hat (voice)','909 Ride (voice)'],
+  'Dub Kit':['808 Kick Long (voice)','808 Rimshot (voice)','909 Snare (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat (voice)','808 High Tom (voice)','909 Closed Hat (voice)','808 Cymbal (voice)','808 Open Hat (voice)','909 Ride (voice)'],
   'Electro Kit':['808 Kick (voice)','808 Clave (voice)','808 Snare (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat (voice)','808 High Tom (voice)','808 Cowbell (voice)','808 Cymbal (voice)','808 Open Hat (voice)','Ride Meinl Dry (sample)'],
   'Minimal Techno Kit':['909 Kick Hard (voice)','909 Rimshot (voice)','909 Rimshot (voice)','909 Clap (voice)','808 Low Conga (voice)','808 Mid Conga (voice)','909 Closed Hat (voice)','808 High Conga (voice)','808 Clave (voice)','Crash Meinl 16 (sample)','909 Open Hat (voice)','Ride Crisp (sample)'],
-  'Garage Kit':['909 Kick (voice)','808 Rimshot (voice)','909 Snare Snappy (voice)','909 Clap (voice)','Bongo Low (voice)','Bongo High (voice)','Closed Hat Skiba Edge (sample)','808 High Conga (voice)','Tambourine (voice)','Crash Meinl 16 (sample)','Open Hat Meinl Foot (sample)','Ride Meinl Dry (sample)'],
+  'Garage Kit':['909 Kick (voice)','808 Rimshot (voice)','909 Snare Snappy (voice)','909 Clap (voice)','Bongo Low (voice)','Bongo High (voice)','909 Closed Hat (voice)','808 High Conga (voice)','Tambourine (voice)','909 Crash (voice)','909 Open Hat (voice)','909 Ride (voice)'],
   'Trap Kit':['808 Kick Long (voice)','909 Rimshot (voice)','909 Snare Snappy (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','909 Closed Hat (voice)','808 High Tom (voice)','808 Maracas (voice)','909 Crash (voice)','808 Open Hat (voice)','Ride Crisp (sample)'],
-  'Lo-fi Kit':['808 Kick Long (voice)','808 Rimshot (voice)','909 Snare (voice)','808 Clap (voice)','808 Low Conga (voice)','808 Mid Conga (voice)','Closed Hat Bonham (sample)','808 High Conga (voice)','Pedal Hat Skiba (sample)','Crash Zildjian (sample)','Open Hat Sizzle (sample)','Ride Dark Soft (sample)'],
-  'Real Hats 808 Kit':['808 Kick (voice)','808 Rimshot (voice)','808 Snare (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','Closed Hat Skiba Tip (sample)','808 High Tom (voice)','Pedal Hat Skiba (sample)','Crash Meinl 18 (sample)','Open Hat Skiba (sample)','Ride Meinl Dry (sample)'],
+  'Lo-fi Kit':['808 Kick Long (voice)','808 Rimshot (voice)','909 Snare (voice)','808 Clap (voice)','808 Low Conga (voice)','808 Mid Conga (voice)','808 Closed Hat (voice)','808 High Conga (voice)','808 Closed Hat (voice)','808 Cymbal (voice)','808 Open Hat (voice)','909 Ride (voice)'],
+  'Real Hats 808 Kit':['808 Kick (voice)','808 Rimshot (voice)','808 Snare (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat (voice)','808 High Tom (voice)','808 Closed Hat (voice)','808 Cymbal (voice)','808 Open Hat (voice)','808 Cymbal (voice)'],
   'Latin Kit':['808 Low Conga (voice)','808 Clave (voice)','808 Mid Conga (voice)','808 Maracas (voice)','Bongo Low (voice)','Bongo High (voice)','Tambourine (voice)','808 High Conga (voice)','808 Cowbell (voice)','Crash Meinl 16 (sample)','Open Hat Meinl Foot (sample)','Ride Pingy (sample)'],
   'Gated 80s Kit':['909 Kick Hard (voice)','909 Rimshot (voice)','909 Snare Snappy (voice)','909 Clap (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','909 Closed Hat (voice)','909 High Tom (voice)','Tambourine (voice)','909 Crash (voice)','909 Open Hat (voice)','909 Ride (voice)'],   // for the gated reverb styles: tight kick, big snappy snare, a full set of toms for fills (16 Nov)
-  'Steppers Dub Kit':['808 Kick Long (voice)','808 Rimshot (voice)','808 Rimshot (voice)','808 Snare (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','Closed Hat Gretsch (sample)','808 High Tom (voice)','Pedal Splash Skiba (sample)','Crash Zildjian (sample)','Open Hat Sizzle (sample)','Ride K Istanbul (sample)'],
+  'Steppers Dub Kit':['808 Kick Long (voice)','808 Rimshot (voice)','808 Rimshot (voice)','808 Snare (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat (voice)','808 High Tom (voice)','808 Open Hat (voice)','808 Cymbal (voice)','808 Open Hat (voice)','808 Cymbal (voice)'],
   'Percussion Kit':['808 Low Conga (voice)','808 Clave (voice)','808 Mid Conga (voice)','808 Maracas (voice)','Bongo Low (voice)','Bongo High (voice)','Tambourine (voice)','808 High Conga (voice)','808 Cowbell (voice)','Ride Pingy (sample)','808 Open Hat (voice)','Ride Crisp (sample)']
 };
 function kitDrum(kit,midi){ return DRUM_KITS[kit][((midi%12)+12)%12]; }
@@ -3894,7 +3903,8 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     g.connect(hp.inp); o.start(t0); oscs.push(o);
   }
   // sub oscillator: one octave under the chord root only (keeps the low end tight)
-  if(P.subL>0 && isRoot){
+  if(P.subL>0 && (isRoot||(typeof juno!=='undefined'&&juno.on))){      // Juno view: a sub under every chord note, like the 106 (one sub per voice)
+
     const so=ctx.createOscillator(), sg=ctx.createGain();
     so.type=P.subW; glide(so.frequency, fromMidi!=null?mtof(fromMidi-12):null, mtof(midi-12));
     nodes.pitchBus.connect(so.detune); vfV.connect(so.detune); pitched.push(so);
@@ -4540,7 +4550,7 @@ function loadSelected(){      // a saved patch also brings back the view it was 
   const n=userSel.value; if(!n||!userPatches[n])return; const p=userPatches[n], v=p.view; fxFlush();
   if(v){ if(v!=='juno'&&juno.on)junoSet(false); if(v!=='deepmind'&&dm.on)dmSet(false); }      // leave the other view first, so the patch loads as it is
   loadSnapshot(p);
-  if(v==='juno'&&!juno.on)junoSet(true); else if(v==='deepmind'&&!dm.on)dmSet(true);
+  if(v==='juno'&&!juno.on)junoSet(true,true); else if(v==='deepmind'&&!dm.on)dmSet(true);
   userName.value=n;
 }
 document.getElementById('userSave').onclick=function(){
@@ -4564,35 +4574,38 @@ document.getElementById('userExp').onclick=function(){
 // iPhone: opening the Files picker puts Safari in the background, and iOS may unload a busy page there (it comes back as "tap to start" and the import is lost).
 // So the audio engine is paused while the picker is open (much less for iOS to keep alive) and resumed when you come back.
 let impPaused=false;
+const IMP_PENDING='dubChords106.impPending', impDone=()=>{ try{ localStorage.removeItem(IMP_PENDING); }catch(e){} };      // set while the Files picker is open: if iOS reloads the page meanwhile, the next load knows
 const impResume=()=>{ if(!impPaused)return; impPaused=false; try{ if(typeof ctx!=='undefined'&&ctx&&ctx.state==='suspended')ctx.resume(); }catch(e){} };
 document.getElementById('userImp').onclick=function(){ this.blur(); importBox(); };
 function impPick(){
   try{ if(typeof ctx!=='undefined'&&ctx&&ctx.state==='running'){ if(typeof seq!=='undefined'&&seq.on&&typeof seqStop==='function')seqStop(); releaseAll(); ctx.suspend(); impPaused=true; } }catch(e){}
+  try{ localStorage.setItem(IMP_PENDING,String(Date.now())); }catch(e){}
   document.getElementById('userFile').click(); }
-document.getElementById('userFile').addEventListener('cancel',impResume);
+document.getElementById('userFile').addEventListener('cancel',()=>{ impDone(); impResume(); });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden)setTimeout(impResume,300); });
 // Import from text (a backup file's contents). Used by the file picker and by the paste box.
 function importText(text){
-  const o=JSON.parse(text), src=(o&&o.patches)||o; let n=0;
-  Object.keys(src||{}).forEach(k=>{ const nm=safeName(k), c=cleanPatch(src[k]); if(nm&&c){ userPatches[nm]=c; n++; } });
-  persistUser(); fillUser(); updNote(n+' patch'+(n===1?'':'es')+' imported');
+  const o=JSON.parse(text), src=(o&&o.patches)||o; let n=0, first='';
+  Object.keys(src||{}).forEach(k=>{ const nm=safeName(k), c=cleanPatch(src[k]); if(nm&&c){ userPatches[nm]=c; n++; first=first||nm; } });
+  persistUser(); fillUser(first);      // owner: an import looked like it did nothing until you also pressed Load, so the first imported patch loads right away
+  if(first){ loadSelected(); updNote(n+' patch'+(n===1?'':'es')+' imported. Playing "'+first+'"'+(n>1?'; the others are in the USER list.':'.')); } else updNote('No patches found in that file.');
   if(o&&o.extra&&syncExtraDiffers(o.extra)&&confirm('This backup also has a sequencer pattern and MIDI settings. Replace yours with them? (The page reloads.)')){ syncWriteExtra(o.extra); sessionForget(); location.reload(); }
   return n;
 }
 document.getElementById('userFile').onchange=async function(e){
-  impResume(); const f=e.target.files[0]; if(!f)return;
+  impDone(); impResume(); const f=e.target.files[0]; if(!f)return;
   try{ importText(await f.text()); }catch(err){ updNote('Could not read that file.'); }
   e.target.value='';
 };
 // iPhone / iPad: the Files picker takes Safari to the background and iOS often reloads the page there ("tap to start"), losing the import.
 // So Import opens a box first: paste the backup text (never leaves the page), or still choose a file. COPY puts this browser's backup on the clipboard.
-function importBox(){
+function importBox(msg){
   if(document.getElementById('impBox'))return;
   const b=document.createElement('div'); b.id='impBox';
   b.innerHTML='<div class="ib"><b>Import patches</b><textarea placeholder="Paste a backup here (from COPY BACKUP on another device, or a dub-chords-backup.json opened in Files: select all, copy)"></textarea>'
     +'<div class="ibb"><button type="button" data-a="paste">IMPORT PASTED</button><button type="button" data-a="file">CHOOSE FILE…</button><button type="button" data-a="copy">COPY BACKUP</button><button type="button" data-a="x">CLOSE</button></div><div class="ibn"></div></div>';
   document.body.appendChild(b);
-  const ta=b.querySelector('textarea'), note=b.querySelector('.ibn'), close=()=>b.remove();
+  const ta=b.querySelector('textarea'), note=b.querySelector('.ibn'), close=()=>b.remove(); if(msg)note.textContent=msg;
   b.onclick=async e=>{ const a=e.target.dataset&&e.target.dataset.a; if(e.target===b)return close(); if(!a)return;
     if(a==='x')close();
     else if(a==='file'){ close(); impPick(); }
@@ -4603,6 +4616,10 @@ function importBox(){
       catch(x){ ta.value=JSON.stringify(syncBundle()); ta.select(); note.textContent='Copy blocked: the backup is in the box, select all and copy.'; } } };
 }
 fillUser(); updNote();
+// 2 Dec 2026 (owner: "import on iPhone Safari goes back to tap to start"): iOS can drop the page while the Files picker is open, and the chosen file is lost with it.
+// When the page comes back within 3 minutes of opening the picker, the Import box opens again and says what happened, instead of a silent reset.
+{ let t=0; try{ t=+localStorage.getItem(IMP_PENDING)||0; }catch(e){} impDone();
+  if(t&&Date.now()-t<180000)setTimeout(()=>importBox('Your iPhone reloaded the page while Files was open, so the file did not arrive. Try CHOOSE FILE again, or open the file in Files, select all, copy, and tap IMPORT PASTED (that way never leaves this page).'),600); }
 // Mac app start-up: bring in what the backup file has (patches it lacks are added, nothing is overwritten or deleted); a newer sequencer pattern / MIDI map replaces this copy once (reload), then backing up begins
 if(window.dubSync){ (async()=>{ try{
   const r=await dubSync.load(); let reload=false;
@@ -6023,7 +6040,7 @@ seqSync(); window.__seqReady=true;      // refreshKeys() (run on every Scale / K
 // the 106's 0-127 steps (as far as each slider's own step allows). What it cannot keep is listed under the buttons. The exact HPF frequencies and the 7-bit mapping of our units are estimates until a real
 // 106 is measured. Nothing else is touched: tempo, scale, key, chord, volume and the sequencer stay yours, and turning it off puts the patch back exactly.
 const JUNO_Q=['fc','fq','famt','fkey','aA','aD','aS','aR','lfoR','lfoDel','lfoD','vib','pwMod','pw','nzL','subL'], JUNO_HPFM=['Boost','Flat','240 Hz','720 Hz'];
-const JUNO_SOFT_K=.5, JUNO_ENV_G=.75, JUNO_LED_R=.3, JUNO_PICK=2, JUNO_MARGIN=1.5;      // JUNO_PICK: 0 = the old fixed rule for which envelope the 106's one ADSR follows, 1 = the loudness-curve estimate only, 2 = either
+const JUNO_SOFT_K=.5, JUNO_ENV_G=.75, JUNO_LED_R=.3, JUNO_PICK=2, JUNO_MARGIN=1.5, JUNO_OPEN=1.25, JUNO_ATK_T=.5, JUNO_ENV_MIN=.5;      // JUNO_PICK: 0 = the old fixed rule for which envelope the 106's one ADSR follows, 1 = the loudness-curve estimate only, 2 = either
 const junoHpfPos=p=>{ const i=JUNO_HPFM.indexOf(p.hpfM); return i>=0?i:(p.hpf<=150?1:p.hpf<=330?2:3); };   // the 106's HPF switch: 0 bass boost, 1 flat, 2 = 240 Hz, 3 = 720 Hz
 // Which envelope should the 106's single ADSR follow? A rough estimate of how loud the patch is over time (volume envelope x how much of a saw's harmonics the filter lets through,
 // from the synth's own envelope shapes), worked out for the patch itself and for each choice, then the choice that stays closest to the patch is used. No audio is rendered.
@@ -6052,13 +6069,26 @@ function junoLedByModel(p,fcJ){      // true when the filter's envelope is the o
   const fil=junoCurve({aA:p.fA,aD:p.fD,aS:p.fS,aR:p.fR,gate:true,fc:fcJ,famt:p.famt,fkey:p.fkey,fA:p.fA,fD:p.fD,fS:p.fS,fR:p.fR});
   return junoCurveGap(T,fil)+JUNO_MARGIN<junoCurveGap(T,amp);
 }
+// How loud one oscillator at level 1 is after a filter at fc (harmonics up to the cutoff, middle C), with the synth's own gains: a square is two saws at 0.8, the sub 1.2x (makeVoice).
+function junoWaveAmp(w,fc,pw=.5){ return Math.sqrt(junoHarm(w,fc,pw).reduce((a,x)=>a+x*x,0)); }
+function junoHarm(w,fc,pw=.5){      // the same, harmonic by harmonic
+  const H=clamp(Math.floor(fc/262),1,48), d=clamp(pw||.5,.05,.95), h=[];
+  for(let n=1;n<=H;n++)h.push(w==='sawtooth'?2/Math.PI/n:w==='triangle'?(n%2?8/(Math.PI*Math.PI*n*n):0):w==='sine'?(n===1?1:0):.8*4/(Math.PI*n)*Math.abs(Math.sin(n*Math.PI*d)));
+  return h;
+}
+// Loudness of a set of oscillators [{w,l,o,d}] after the filter. Ones at the same pitch (same octave, detune within 2 cents) start in phase and add up harmonic by harmonic;
+// detuned ones drift in and out of phase, so their powers add. (2 Dec 2026: the Juno view drops detune, so its saw + pulse add in phase: about +3 to +6 dB, mostly in the bass.)
+function junoLoud(oscs,fc,pw){
+  const groups={}; oscs.forEach(x=>{ const k=x.o+':'+Math.round(x.d/2); const h=junoHarm(x.w,fc*Math.pow(2,-x.o),x.w==='square'?pw:.5).map(v=>v*x.l); const g=groups[k]=groups[k]||[]; h.forEach((v,i)=>g[i]=(g[i]||0)+v); });
+  return Math.sqrt(Object.values(groups).reduce((a,g)=>a+g.reduce((b,v)=>b+v*v,0),0));
+}
 function junoTranslate(p){
   const q={}, gone=[], near=(a,b)=>Math.max(a,b)/Math.max(.001,Math.min(a,b))<1.6;
   const osc=[1,2,3].map(i=>({w:p['o'+i+'w'],o:p['o'+i+'o'],l:p['o'+i+'l'],d:p['o'+i+'d']})).filter(x=>x.l>.02).sort((a,b)=>b.l-a.l);
-  const main=osc.length?osc[0].o:0; let saw=0,pulse=0,sub=p.subL,layers=0;
+  const main=osc.length?osc[0].o:0; let saw=0,pulse=0,sub=p.subL,layers=0; const PL=Math.abs(p.famt)>=1&&p.fD<p.aD*.5&&p.fS<=.3&&p.vcaMode!=='Gate';
   osc.forEach(x=>{
     if(x.o===main){ if(x.w==='sawtooth')saw=Math.max(saw,x.l); else pulse=Math.max(pulse,x.w==='square'?x.l:x.l*.8); }
-    else if(x.o===main-1&&x.l>.2)sub=Math.min(.8,sub+x.l*.5);   // an octave-down layer becomes the 106's sub oscillator
+    else if(x.o===main-1&&x.l>.2)sub=Math.min(PL?1:.8,sub+x.l*(PL?1:.5));   // an octave-down layer becomes the 106's sub oscillator (plucks: full level)
     else layers++;
   });
   if(!saw&&!pulse)saw=.6;
@@ -6067,14 +6097,16 @@ function junoTranslate(p){
   if(osc.some(x=>Math.abs(x.d)>2))gone.push('detune between oscillators');
   // Keep the patch's loudness (the 106's saw / pulse levels were fixed at .7 whatever the patch used) and its brightness (a triangle or sine is much darker than the pulse
   // it is played as, so the cutoff comes down in proportion to how much of the sound was triangle / sine).
-  const lvlIn=Math.sqrt(osc.reduce((a,x)=>a+x.l*x.l,0)+p.subL*p.subL), lvlOut=Math.sqrt((saw?.49:0)+(pulse?.49:0)+sub*sub), lvlK=lvlOut?clamp(lvlIn/lvlOut,.35,1.4):1;
   const softL=osc.filter(x=>x.w==='triangle'||x.w==='sine').reduce((a,x)=>a+x.l,0), allL=osc.reduce((a,x)=>a+x.l,0)||1;
   q.fc=clamp(p.fc*Math.pow(JUNO_SOFT_K,softL/allL),40,16000);
   // An organ-like patch (mostly sine / triangle, filter wide open): the oscillators are the tone, and a plain square would add buzzy 3rd / 5th harmonics. A pulse one third wide has no 3rd harmonic at all
   // and keeps the octave; the cutoff follows the pitch at about 3x the note, which trims the upper partials.
   const organ=softL/allL>=.6&&p.fc>=2000;
   if(organ){ pulse=Math.max(saw,pulse); saw=0; q.fc=1100; q.fkey=1; q.pw=1/3; q.pwMod=0; }
-  Object.assign(q,{o1w:'sawtooth',o1l:saw?.7*lvlK:0,o2w:'square',o2l:pulse?clamp(.7*lvlK*(organ?1.15:1),0,1):0,o3l:0,o1o:clamp(main,-1,1),o2o:clamp(main,-1,1),o3o:0,o1d:0,o2d:0,o3d:0,subL:sub,pmEnv:0,pmOsc:0});
+  // 2 Dec 2026: keep the loudness by what gets through the filter, not by slider levels (through a low cutoff a pulse is about twice as loud as a saw at the same level, so sine / triangle -> pulse came out 2-5 dB louder).
+  const lvlIn=Math.hypot(junoLoud(osc,p.fc,p.pw),1.2*p.subL*junoWaveAmp(p.subW,2*p.fc,.5)), subOut=1.2*sub*junoWaveAmp(p.subW,2*q.fc,.5);
+  const wOut=junoLoud([saw&&{w:'sawtooth',l:.7,o:0,d:0},pulse&&{w:'square',l:.7,o:0,d:0}].filter(Boolean),q.fc,q.pw??p.pw), lvlK=wOut?clamp(Math.sqrt(Math.max(0,lvlIn*lvlIn-subOut*subOut))/wOut,.35,1.4):1;
+  Object.assign(q,{o1w:'sawtooth',o1l:saw?.7*lvlK:0,o2w:'square',o2l:pulse?clamp(.7*lvlK,0,1):0,o3l:0,o1o:clamp(main,-1,1),o2o:clamp(main,-1,1),o3o:0,o1d:0,o2d:0,o3d:0,subL:sub,pmEnv:0,pmOsc:0});
   const e=[['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']], split=e.some(([f,a])=>!near(p[f]+.02,p[a]+.02));
   // One ADSR for both. Normally it follows the amp. But when the filter envelope is the point of the patch (a real sweep that moves more than
   // the held volume) the Juno trick is used instead: the ADSR goes to the filter and the VCA is set to Gate, so the pluck survives and the note holds.
@@ -6082,17 +6114,26 @@ function junoTranslate(p){
   const modelLed=split&&JUNO_PICK>0&&p.vcaMode!=='Gate'&&junoLedByModel(p,q.fc), filterLed=JUNO_PICK===0?oldLed:JUNO_PICK===1?modelLed:(oldLed||modelLed);
   if(filterLed){ Object.assign(q,{aA:p.fA,aD:p.fD,aS:p.fS,aR:p.fR,fA:p.fA,fD:p.fD,fS:p.fS,fR:p.fR,vcaMode:'Gate'}); gone.push('the volume envelope (the 106 trick: the one ADSR shapes the filter, the VCA is on Gate)'); }
   else{ if(split)gone.push('a separate filter envelope (the 106 has one ADSR for both)'); Object.assign(q,{fA:p.aA,fD:p.aD,fS:p.aS,fR:p.aR});
-    if(split){ const T=clamp(p.aD,.25,2), open=(S,D)=>S+(1-S)*Math.min(1,D/T);       // how open the filter is on average over the audible note, for the patch's own filter envelope vs the amp envelope it now follows
-      q.famt=clamp(p.famt*clamp(Math.pow(open(p.fS,p.fD)/open(p.aS,p.aD),JUNO_ENV_G),.2,2.5),-6,6); } }     // the filter now sits at the amp's sustain, so the amount is rescaled to open it as far as the patch's own held note did
+    if(split){ const T=clamp(p.aD,.25,JUNO_ATK_T), open=(S,D)=>S+(1-S)*Math.min(1,D/T);       // 2 Dec 2026: judged over the first half second (where a stab's brightness is heard), not the whole decay       // how open the filter is on average over the audible note, for the patch's own filter envelope vs the amp envelope it now follows
+      q.famt=clamp(p.famt*clamp(Math.pow(open(p.fS,p.fD)/open(p.aS,p.aD),JUNO_ENV_G),JUNO_ENV_MIN,2.5),-6,6); } }     // the filter now sits at the amp's sustain, so the amount is rescaled to open it as far as the patch's own held note did
+  // Plucks (owner's listening test, 2 Dec 2026): when the filter closes much faster than the volume fades,
+  // the one ADSR takes the filter's fast shape (a little longer decay so the tail is not cut), with the full env amount and the patch's own cutoff.
+  if(Math.abs(p.famt)>=1&&p.fD<p.aD*.5&&p.fS<=.3&&p.vcaMode!=='Gate'){ const D=Math.min(p.aD,p.fD*1.5);
+    // Body: the original's volume fades slowly while its filter is already shut, so its bass keeps ringing. Hold the volume at S, and lower the cutoff /
+    // raise the env amount so the filter still peaks at the same place and settles back on the patch's closed cutoff (owner: plucks lacked low end, single notes too).
+    const S=Math.max(p.fS,Math.min(.4,1-Math.abs(p.famt)/6)), fa=clamp(p.famt/(1-S),-6,6), c0=organ?q.fc:p.fc;
+    Object.assign(q,{aA:p.fA,aD:D,aS:S,aR:Math.min(p.aR,Math.max(p.fR,.15)),fA:p.fA,fD:D,fS:S,fR:Math.min(p.aR,Math.max(p.fR,.15)),famt:fa,fc:clamp(c0*Math.pow(2,-fa*S),20,16000),vcaMode:'Env'}); gone.push('pluck rule'); }
   if(p.lfoW!=='triangle'&&(p.vib>0||p.lfoD>0||p.pwMod>0))gone.push('LFO shape (the 106 has a triangle)'); q.lfoW='triangle';
   if(p.strum>0)gone.push('strum'); q.strum=0;
   Object.assign(q,{chMix:.7,chDepth:1,chRate:1});
-  q.hpfM=JUNO_HPFM[junoHpfPos(p)]; q.hpf=20;
+  // 2 Dec 2026 (owner found it): the patch's own high-pass stays. Snapping it to the 106's Flat / 240 / 720 Hz threw away most patches' low cut (60-150 Hz -> Flat),
+  // so the bass came back (Deepchord Fog +10 dB). The HPF switch still shows the nearest 106 position, and pressing one sets that 106 mode.
   return {q,gone};
 }
 const junoBtn=document.getElementById('junoView'), junoNote=document.getElementById('junoNote');
 function junoApply(){
-  const r=junoTranslate(juno.base); applyParamsRaw(Object.assign({},juno.base,r.q));   // the whole patch, with the Juno changes on top (q alone left filter, LFO, PWM... at whatever was loaded before)
+  // 2 Dec 2026 (owner): presets sounded a little dull in Juno view: the filter opens a little (x1.25, about 4 semitones), once per patch (juno.lift)
+  const r=junoTranslate(juno.base); if(juno.lift)r.q.fc=clamp(r.q.fc*JUNO_OPEN,40,16000); applyParamsRaw(Object.assign({},juno.base,r.q));   // the whole patch, with the Juno changes on top (q alone left filter, LFO, PWM... at whatever was loaded before)
   JUNO_Q.forEach(k=>{ if(ctl[k]&&ctl[k].r)setNorm(k,Math.round(norm(k)*127)/127); });     // the 106's 7-bit steps
   [['fA','aA'],['fD','aD'],['fS','aS'],['fR','aR']].forEach(([f,x])=>setters[f](P[x]));      // one ADSR: the filter follows the amp, step for step
   junoSync(); juno.applied=viewSnap(juno.base);
@@ -6341,10 +6382,10 @@ function viewRestore(V){
   Object.keys(V.base).forEach(k=>{ const a=V.applied[k], c=P[k]; const same=typeof a==='number'&&typeof c==='number'?Math.abs(a-c)<=1e-6*Math.max(1,Math.abs(a)):a===c; if(same&&c!==V.base[k])back[k]=V.base[k]; });
   if(Object.keys(back).length)applyParamsRaw(back);
 }
-function junoSet(on){
+function junoSet(on,restored){      // restored: a saved Juno-view sound (user patch, link, session) already has the Juno changes, so it is not brightened again
   if(on===juno.on)return;
   if(on&&dm.on)dmSet(false);
-  if(on){ juno.base=withoutKeys(Object.fromEntries(Object.keys(setters).map(k=>[k,P[k]])),[...PERF,'scale','rootKey','cSize','chType','vol']); juno.on=true; junoApply(); junoPanel(true); junoNote.style.display=''; }
+  if(on){ juno.base=withoutKeys(Object.fromEntries(Object.keys(setters).map(k=>[k,P[k]])),[...PERF,'scale','rootKey','cSize','chType','vol']); juno.on=true; juno.lift=!restored; junoApply(); junoPanel(true); junoNote.style.display=''; }
   else{ juno.on=false; viewRestore(juno); juno.base=juno.applied=null;      // the patch comes back (your own moves in the view stay)
     junoPanel(false); junoNote.style.display='none'; }
   junoBtn.classList.toggle('on',on);
@@ -6580,7 +6621,7 @@ if(/Electron\//.test(navigator.userAgent)){ document.getElementById('start').sty
     const off=()=>EV.forEach(e=>removeEventListener(e,first,true));
     function first(ev){ if(ev.type==='keydown'&&/^(Shift|Control|Alt|Meta|CapsLock)$/.test(ev.key))return; off();
       try{ g.click(); }catch(e){}                                  // same path as a tap on the old screen: ensureAudio, remove, loop resume, welcomed flag, install-banner timer
-      setTimeout(()=>{ if(ctx&&ctx.state==='running')return;        // browser refused: show the gate again so one more tap works
+      setTimeout(()=>{ if(ctx&&ctx.state==='running'||impPaused)return;        // browser refused: show the gate again so one more tap works (not when Import paused the audio for the Files picker: that gate covered a finished import, 2 Dec 2026)
         const b=document.body; if(!b||document.getElementById('start'))return;
         const d=document.createElement('div'); d.id='start'; d.innerHTML='<div style="text-align:center">TAP TO START</div>'; d.onclick=function(){ ensureAudio(); this.remove(); lpWantPlay(); }; b.appendChild(d); },500); }
     EV.forEach(e=>addEventListener(e,first,true)); } }
@@ -6699,6 +6740,18 @@ function kitGrid(rows,o){
 function kitSong(o,slots,chain){ const pats=slots.map(r=>kitGrid(r,o));
   return Object.assign(pats[0],{sl:{cur:0,list:[null].concat(pats.slice(1)),song:1,chain}}); }
 const DEMOS={
+  // House drums · 16 bars (owner, 27 Nov): one 16-step house bar on the 909 Kit, looped. No fills, no extras.
+  'House drums · 16 bars':{preset:null,chords:false,drum:'909 Kit',
+    params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:.06,vol:.45,strum:0,porta:0}),
+    seq:()=>kitSong({},[{K:'x...x...x...x...',O:'..x...x...x...x.'}],[0])},
+  // Bass and chords · Am F C G (owner, 27 Nov): 16 bars in A minor, Am F C G two bars each, repeated twice.
+  'Bass and chords · Am F C G':{preset:null,chords:false,ownTempo:false,
+    params:()=>Object.assign({},PRESETS['Bright Chord Stabs'],{bpm:124,vmode:'Poly 1',porta:0,strum:0}),
+    seq:()=>{ const steps=Array.from({length:256},()=>({s:0,d:0})), CH=[[57,60,64],[53,57,60],[60,64,67],[55,59,62]], BS=[45,41,48,43];
+      for(let bar=0;bar<16;bar++){ const p=Math.floor(bar/2)%4;
+        steps[bar*16]={s:1,d:0,n:CH[p].slice()};
+        [2,6,10,14].forEach(k=>{ steps[bar*16+k]={s:1,d:0,n:[BS[p]]}; }); }
+      return {steps,len:256,rate:'1/16',gate:.5,swing:50,oct:0}; }},
   'Demo 01':{preset:'Spacious Chord Stab',params:()=>Object.assign({},PRESETS['Spacious Chord Stab']),seq:()=>DEMO01_SEQ},
   // Acid 02: an original four-bar acid-style line in G minor at 128 BPM, on the normal Juno engine (no extra oscillator or engine).
   // Single notes, G3 / Bb3 register with drops to G2; some notes HOLD over the next step (one note, no retrigger). Saw only, resonant low-pass, fast shared envelope.
@@ -6815,6 +6868,11 @@ const DEMOS={
   'Minimal house \u00b7 909':{preset:null,chords:false,drum:'909 Kit',
     params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:0,vol:.45,strum:0,porta:0}),
     seq:()=>kitGrid({K:'x...x...x...x...',C:'....x.......x...',O:'..x...x...x...x.',H:'.x.x.x.x.x.x.x.x',A:'x...x...x...x...'},{})},
+  // Afrika Bambaataa electro: one 16-step bar on the Electro Kit (808 kick, clap on 2 and 4, clave, cowbell, closed hats on every 16th, open hats on the offbeats,
+  // a crash on the 1). 122 BPM, no reverb, no echo, no Human.
+  'Afrika Bambaataa · electro':{preset:null,chords:false,drum:'Electro Kit',
+    params:()=>({bpm:122,chMode:'Off',dMix:0,rMix:.06,vol:.45,strum:0,porta:0}),
+    seq:()=>kitGrid({K:'x.x.....x.x.....',C:'....x.......x...',R:'..x.....x.....x.',P:'..x.....x.......',H:'x.x.x.x.x.x.x.x.',O:'..x...x...x...x.',X:'x...............'},{})},
   // the pedal splash and ping-pong echoes. Steppers Dub Kit.
   'Steppers · dub kit':{preset:null,chords:false,drum:'Steppers Dub Kit',
     params:()=>({bpm:138,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:.45,strum:0,porta:0}),
@@ -6957,7 +7015,7 @@ function demoLoad(name,keepTempo){      // keepTempo: picking a demo from the me
 function demoInit(){
   const sel=document.getElementById('demoSel'); sel.innerHTML='';
   // shown in the menu; the others are kept in DEMOS (add their names here to bring them back)
-  const SHOWN=['Groove 04','Demo 01','Bass 05','Dark Keys 06','Motion Lead 07','Rolling Lead 08','Xpander Chords 09','Dancefloor 10','Arpeggiato Dreams 11','Skyline 12','Tape Dub 13','Reggae Skank 14','Reggae Scream 15','Bright Chord Stabs'];
+  const SHOWN=['Groove 04','Demo 01','Bass 05','Dark Keys 06','Motion Lead 07','Rolling Lead 08','Xpander Chords 09','Dancefloor 10','Arpeggiato Dreams 11','Skyline 12','Tape Dub 13','Reggae Skank 14','Reggae Scream 15','Bright Chord Stabs','House drums · 16 bars','Bass and chords · Am F C G'];
   Object.keys(DEMOS).filter(n=>DEMOS[n].drum).forEach(n=>SHOWN.push(n));
   SHOWN.forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); });
   sel.value='Groove 04';      // opening demo: loads on a first visit (a saved session from a refresh still comes back as it was)
@@ -7099,7 +7157,7 @@ demoInit();
     try{ fxFlush(); }catch(e){}
     const v=c.view; if(v!=='juno'&&juno.on)junoSet(false); if(v!=='deepmind'&&dm.on)dmSet(false);
     loadSnapshot(c);
-    if(v==='juno'&&!juno.on)junoSet(true); else if(v==='deepmind'&&!dm.on)dmSet(true);
+    if(v==='juno'&&!juno.on)junoSet(true,true); else if(v==='deepmind'&&!dm.on)dmSet(true);
     const go=async()=>{ try{ ensureAudio(); if(ctx.state==='suspended')await ctx.resume(); if(!seq.on&&seq.steps.some(x=>x.s>0))seqEl.play.click(); }catch(e){} };
     const gate=document.getElementById('start');      // the synth's own tap-to-start screen: on a shared link it says what is about to play and starts the pattern too
     if(gate&&gate.isConnected&&getComputedStyle(gate).display!=='none'){
@@ -7674,6 +7732,19 @@ setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.r
 { const vv=window.visualViewport, de=document.documentElement;
   const lift=()=>{ let l=0; if(PHONE&&vv&&Math.abs((vv.scale||1)-1)<.01)l=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)); de.style.setProperty('--kbLift',l+'px'); window.__kbLift=l; };
   if(vv){ vv.addEventListener('resize',lift); vv.addEventListener('scroll',lift); } addEventListener('resize',lift); addEventListener('orientationchange',()=>setTimeout(lift,250)); lift(); }
+</script>
+<div id="betaPop"><a href="/beta" target="_blank" rel="noopener">Get the free beta plugin &rarr;</a><button type="button" aria-label="Close">&times;</button></div>
+<script>
+(function(){
+  var K='dcBetaPop', pop=document.getElementById('betaPop'); if(!pop) return;
+  try{ if(localStorage.getItem(K)) return; }catch(e){}
+  function done(){ pop.classList.remove('on'); try{ localStorage.setItem(K,'1'); }catch(e){} }
+  pop.querySelector('button').onclick=done; pop.querySelector('a').addEventListener('click',done);
+  var armed=false;
+  function arm(){ if(armed) return; armed=true; setTimeout(function(){
+    pop.classList.add('on'); setTimeout(done,15000); },8000); }
+  addEventListener('pointerdown',arm,{once:true}); addEventListener('keydown',arm,{once:true});
+})();
 </script>
 </body>
 </html>

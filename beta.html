@@ -277,7 +277,7 @@ const PLATFORMS=[
  {id:'android',name:'Android',logo:'android',tag:'PHONE · TV · 32 + 64-BIT',col:'#f2b632',note:'Untested on real hardware. Tell us what breaks.',
   builds:[['android-phone','Phone','APK · runs on 32-bit and 64-bit phones'],['android-tv','Android TV / Fire TV (experimental)','Lite APK · EXPERIMENTAL: may crackle on Fire TV Sticks; needs a strong box (Shield, Fire TV Cube)']]}];
 // date each build file was last replaced (update when a build on the page is refreshed)
-const UPD={'mac-au':'18 Nov 2026','mac-vst3':'18 Nov 2026','mac-app':'18 Nov 2026','win-vst3':'18 Nov 2026','win-app':'19 Nov 2026','linux-x64':'19 Nov 2026','linux-arm64':'19 Nov 2026','android-phone':'18 Nov 2026','android-tv':'18 Nov 2026'};
+let UPD={'mac-au':'21 Nov 2026','mac-vst3':'21 Nov 2026','mac-app':'21 Nov 2026','win-vst3':'21 Nov 2026','win-app':'21 Nov 2026','linux-x64':'21 Nov 2026','linux-arm64':'21 Nov 2026','android-phone':'21 Nov 2026','android-tv':'21 Nov 2026'};// fallback; live dates come from /api/dl?dates=1 (release tag of each link)
 const ua=navigator.userAgent||'';
 const OS=/Android/i.test(ua)?'android':/Windows/i.test(ua)?'win':/Linux/i.test(ua)?'linux':/Mac|iPhone|iPad/i.test(ua)?'mac':'';
 const $=id=>document.getElementById(id);
@@ -307,6 +307,7 @@ try{const s=JSON.parse(localStorage.getItem('dcLinks')||'null');if(s)LINKS=s}cat
 // Downloads unlocked before a build was added (e.g. the Windows app, 19 Nov 2026): the signed part of a saved link works for every build, so fill in the new ones.
 if(LINKS){const any=Object.values(LINKS)[0]||'',m=/[?&]w=([^&]+)/.exec(any);if(m)for(const o of PLATFORMS)for(const b of o.builds)if(!LINKS[b[0]])LINKS[b[0]]='/api/dl?f='+encodeURIComponent(b[0])+'&w='+m[1];}
 renderCards();stage(LINKS?'ok':'signup');
+fetch('/api/dl?dates=1').then(r=>r.ok?r.json():{}).then(d=>{if(d&&Object.keys(d).length){UPD=Object.assign({},UPD,d);renderCards()}}).catch(()=>{});
 $('other').onclick=forget;$('otherA').onclick=forget;
 $('f').onsubmit=async ev=>{ev.preventDefault();const er=$('err');er.style.color='';er.textContent='';
  try{const r=await fetch('/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('e').value,website:$('w').value})});const j=await r.json();
