@@ -7040,9 +7040,12 @@ demoInit();
   if(window.__PLUGIN)return;
   const SITE=(/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname))?location.host:'dub-chords-106.vercel.app';
   const shareBtn=document.getElementById('shareBtn'), clipBtn=document.getElementById('clipBtn');
-  { const home=[clipBtn,shareBtn].map(b=>({b,mk:(()=>{ const m=document.createComment('home'); b.parentNode.insertBefore(m,b); return m; })(),cls:b.className,css:b.style.cssText,txt:b.textContent}));
+  // The downloadable Mac / Android apps are this page from a local address: their links point to the website, and PASTE LINK stands in for opening one
+  const APP=location.protocol==='file:'||location.hostname==='appassets.androidplatform.net';
+  let pasteBtn=null; if(APP){ pasteBtn=document.createElement('button'); pasteBtn.id='pasteBtn'; pasteBtn.className='fsTop'; pasteBtn.textContent='Paste link'; pasteBtn.title='Load the sound and pattern from a Dub Chords link you copied'; shareBtn.after(pasteBtn); }
+  { const home=[clipBtn,pasteBtn,shareBtn].filter(Boolean).map(b=>({b,mk:(()=>{ const m=document.createComment('home'); b.parentNode.insertBefore(m,b); return m; })(),cls:b.className,css:b.style.cssText,txt:b.textContent}));
     window.shareBtnsForView=()=>{ const r=document.getElementById('seqRec'), ig=document.getElementById('igLink');
-      if(PHONE&&r){ [clipBtn,shareBtn].forEach(b=>{ b.className=r.className.replace(/\bon\b/,'').trim(); b.style.cssText=''; r.after(b); }); shareBtn.textContent='SHARE'; clipBtn.textContent='CLIP'; if(ig){ const sd=document.querySelector('#seq .seqdemo'); (sd||clipBtn).after(ig); } }   // phones: SHARE / CLIP next to PLAY / REC; the Instagram link at the end of the logo + Demo row, always visible (16 Nov fix: it was folded away in PATTERN)
+      if(PHONE&&r){ [clipBtn,pasteBtn,shareBtn].filter(Boolean).forEach(b=>{ b.className=r.className.replace(/\bon\b/,'').trim(); b.style.cssText=''; r.after(b); }); shareBtn.textContent='SHARE'; if(pasteBtn)pasteBtn.textContent='PASTE LINK'; clipBtn.textContent='CLIP'; if(ig){ const sd=document.querySelector('#seq .seqdemo'); (sd||clipBtn).after(ig); } }   // phones: SHARE / CLIP next to PLAY / REC; the Instagram link at the end of the logo + Demo row, always visible (16 Nov fix: it was folded away in PATTERN)
       else { home.forEach(h=>{ h.mk.parentNode.insertBefore(h.b,h.mk); h.b.className=h.cls; h.b.style.cssText=h.css; h.b.textContent=h.txt; }); if(ig){ const lg=document.querySelector('header .logo'); if(lg) lg.after(ig); } } };
     shareBtnsForView(); }
   const st=document.createElement('style');
@@ -7125,7 +7128,7 @@ demoInit();
     o1.view=o.w||'normal';
     return o1;
   }
-  async function makeLink(){ return location.origin+location.pathname+'#p='+await pack(JSON.stringify(shToV2(sharePayload()))); }
+  async function makeLink(){ return (APP?'https://dubchords106.com/':location.origin+location.pathname)+'#p='+await pack(JSON.stringify(shToV2(sharePayload()))); }
   window.__share={sharePayload,shToV2,shFromV2,pack,unpack};      // for tests/share-v2.js
 
   function showText(url){ const ov=document.createElement('div'); ov.className='shOv';
@@ -7137,8 +7140,8 @@ demoInit();
     try{ await navigator.clipboard.writeText(url); toast('Link copied. Anyone who opens it hears your sound and pattern.'); }catch(e){ showText(url); }
   };
   // ---- open a shared link
-  async function openShared(){
-    const m=/^#p=([A-Za-z0-9_-]+)$/.exec(location.hash||''); if(!m)return;
+  async function openShared(h){
+    const m=/^#p=([A-Za-z0-9_-]+)$/.exec(h||location.hash||''); if(!m)return;
     let o; try{ o=JSON.parse(await unpack(m[1])); }catch(e){ toast('That link looks damaged, so the opening sound stays.'); return; }
     if(!o||typeof o!=='object')return;
     if(o.v===2){ try{ o=shFromV2(o); }catch(e){ toast('That link looks damaged, so the opening sound stays.'); return; } }      // shorter links (16 Nov 2026); v1 links go straight on as before
@@ -7155,6 +7158,11 @@ demoInit();
       gate.onclick=function(){ this.remove(); go(); };
     } else go();
   }
+  if(pasteBtn)pasteBtn.onclick=function(){ this.blur(); const ov=document.createElement('div'); ov.className='shOv';
+    ov.innerHTML='<h2>PASTE A LINK</h2><p>Paste a Dub Chords link here.</p>'; const inp=document.createElement('input'); inp.style.cssText='width:min(520px,90vw);font:14px monospace;padding:12px;border-radius:8px;border:0'; inp.setAttribute('aria-label','Dub Chords link');
+    const ok=document.createElement('button'), x=document.createElement('button'); ok.className=x.className='sm'; ok.textContent='LOAD'; x.textContent='CLOSE'; x.onclick=()=>ov.remove();
+    ok.onclick=()=>{ const m=/#p=[A-Za-z0-9_-]+/.exec(inp.value); if(!m){ toast('That is not a Dub Chords link.'); return; } ov.remove(); openShared(m[0]); };
+    ov.append(inp,ok,x); document.body.appendChild(ov); inp.focus(); try{ navigator.clipboard.readText().then(t=>{ if(!inp.value&&/#p=/.test(t))inp.value=t; }).catch(()=>{}); }catch(e){} };
   // ---- 10-second clip
   let clipBusy=false;
   const MIMES=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
@@ -7587,7 +7595,7 @@ function foldSet(d,on){ d.open=on; d.els().forEach(e=>e.classList.toggle('fz',!o
 function foldRefit(){ try{ if(PHONE)fit(); else mainFit(); }catch(e){} try{ simpleFit(); }catch(e){} try{ if(!PHONE&&document.documentElement.classList.contains('jline'))junoFit(); }catch(e){} }      // Juno / DeepMind view: refit the one-row panel after a fold change (EFFECTS open used to leave it wrapped in two rows)
 function foldMake(){
   if(fold.made)return; fold.made=true;
-  const seqtop=document.querySelector('#seq .seqtop'), KEEP_P=['.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#shareBtn','.fpat','#seqSnd'], KEEP_C=['.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#seqSlots','.fpat','#seqSnd','#stepsBtn'];
+  const seqtop=document.querySelector('#seq .seqtop'), KEEP_P=['.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#shareBtn','#pasteBtn','.fpat','#seqSnd'], KEEP_C=['.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#seqSlots','#pasteBtn','.fpat','#seqSnd','#stepsBtn'];
   const btn=document.createElement('button'); btn.type='button'; btn.className='fpat'; btn.title='Pattern tools: rate, steps, slots A-D, gate, swing, octave, transpose, shift, random, clear, MIDI in, undo, build, edit, CLIP';
   btn.innerHTML='PATTERN <span class="ftri">▸</span>';
   const share=document.getElementById('shareBtn'), rec=document.getElementById('seqRec'); (share&&share.parentNode===seqtop?share:rec).after(btn);
