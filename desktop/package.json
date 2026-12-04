@@ -15,6 +15,7 @@
     "appId": "com.dubchords.dub-chords-106",
     "mac": {
       "category": "public.app-category.music-recording",
+      "icon": "icon.png",
       "target": [
         {
           "target": "dmg",
