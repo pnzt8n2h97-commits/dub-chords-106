@@ -3810,7 +3810,7 @@ function hold(p,t){
   if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t);
   else{const v=p.value;p.cancelScheduledValues(t);p.setValueAtTime(v,t)}
 }
-const allVoices=new Set(); const VOICE_CAP=(typeof LITE!=='undefined'&&LITE)?12:48, JUNO_VOICES=6;
+const allVoices=new Set(); const VOICE_CAP=(typeof LITE!=='undefined'&&LITE)?3:48, JUNO_VOICES=6;   // TV: 3 voices for now (owner, 4 Dec)
 const liveNotes=new Set(); let noteVel=100;     // every sounding note (start, release time, velocity): the recorder reads this to write MIDI
 const recHook={onNote:null};
 var lastNoteStart=-1;      // audio time of the newest note started (synth or drum): the recorders use it to tell a real tail from music that kept playing
@@ -3984,7 +3984,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     schedStop(tR+R*2+.1);
   }
   allVoices.add(voice);
-  const cap=(typeof juno!=='undefined'&&juno.on&&juno.six)?JUNO_VOICES:VOICE_CAP;   // Juno view: the 106's 6 voices; a new note steals the oldest, a ringing release tail included
+  const cap=(typeof juno!=='undefined'&&juno.on&&juno.six)?Math.min(JUNO_VOICES,VOICE_CAP):VOICE_CAP;   // Juno view: the 106's 6 voices; a new note steals the oldest, a ringing release tail included
   while(allVoices.size>cap){ let v=null; for(const x of allVoices){ if(x.isReleased()){ v=x; break; } } (v||allVoices.values().next().value).kill(); }   // steal a voice that is already fading out first, else the oldest
   return voice;
 }
