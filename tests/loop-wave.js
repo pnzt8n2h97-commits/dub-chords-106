@@ -1,4 +1,4 @@
-// 4 Dec 2026 (owner): loop waveforms on the mixer strips. 2 fake layers (a loud click track, a quiet pad): each strip draws its own waveform in its colour,
+// 4 Dec 2026 (owner): loop waveforms on the mixer strips. 2 fake layers (a loud click track, a quiet steady tone): each strip draws its own waveform in its colour, scaled to its own loudest moment (spiky clicks draw far less than the steady tone),
 // the white playhead moves while the loop plays and is gone when stopped; no FLAT button; strips keep EQ | FILTER | DELAY REVERB | M S | fader order.
 // node tests/loop-wave.js "$PWD/index.html"
 const {chromium}=require('playwright');
@@ -19,6 +19,6 @@ const {chromium}=require('playwright');
   loopPlay.click(); await sl(300); o.stopped=white(lp.layers[0].wc);
   return o; });
  console.log(JSON.stringify(r));
- const moved=((r.ph2-r.ph1+1)%1); const ok=r.peaks.join()==='200,200'&&r.loudMax>.8&&r.quietMax<.1&&r.ink[0]>r.ink[1]&&r.ink[1]>0&&r.ph1>=0&&moved>.1&&moved<.4&&r.stopped===-1
+ const moved=((r.ph2-r.ph1+1)%1); const ok=r.peaks.join()==='200,200'&&r.loudMax>.8&&r.quietMax<.1&&r.ink[0]>0&&r.ink[0]<r.ink[1]*.6&&r.ph1>=0&&moved>.1&&moved<.4&&r.stopped===-1
    &&r.order==='lwf,leq,lk,lfx,lms,lval,lfad,lname'&&r.noFlat&&r.eqLabel===2&&!errs.length;
  console.log('errors',errs); console.log(ok?'PASS':'FAIL'); await b.close(); process.exit(ok?0:1); })();
