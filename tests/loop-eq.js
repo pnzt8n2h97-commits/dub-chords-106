@@ -40,8 +40,8 @@ const {chromium}=require('playwright');
    out.restoredEq=JSON.stringify(lp.layers[0]&&lp.layers[0].eq);
    loopPlay.click(); await sleep(300); out.restoredLive=lp.layers[0].eqN.map(n=>+n.gain.value.toFixed(2)).join(',');
    const s3=strip(); out.eqLitAfterRestore=s3.querySelectorAll('.lk em.set').length===2;
-   // FLAT
-   lpMixUI(); [...strip().querySelectorAll('button')].find(x=>x.textContent==='FLAT').click(); out.flatBtn=JSON.stringify(lp.layers[0].eq)+' '+lp.layers[0].eqN.map(n=>n.gain.value).join(',');
+   // all EQ back to 0 (4 Dec: no FLAT button any more)
+   lpMixUI(); out.noFlat=![...strip().querySelectorAll('button')].some(x=>x.textContent==='FLAT'); [...strip().querySelectorAll('.leq .rk')].forEach(k=>k._set(0)); out.flatBtn=JSON.stringify(lp.layers[0].eq)+' '+lp.layers[0].eqN.map(n=>n.gain.value).join(',');
    // old record without eq loads flat
    lpPersist(); await sleep(900);
    const dbh=await lpDb(); await new Promise(ok=>{ const tx=dbh.transaction('kv','readwrite'), st=tx.objectStore('kv'), q=st.get('loop'); q.onsuccess=()=>{ const o=q.result; o.layers.forEach(d=>delete d.eq); st.put(o,'loop'); }; tx.oncomplete=ok; }); dbh.close();
@@ -55,7 +55,7 @@ const {chromium}=require('playwright');
  await p.evaluate(()=>document.getElementById('loopMix').scrollIntoView({block:'center'})); await p.waitForTimeout(300);
  await p.screenshot({path:__dirname+'/loop-eq-computer.png'}); { const bb=await p.evaluate(()=>{ const r=document.getElementById('recBarBox').getBoundingClientRect(), m=document.getElementById('loopMix').getBoundingClientRect(); return {x:m.x,y:r.y,w:m.width,h:m.bottom-r.y}; }); const z=await b.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2}); await z.close(); await p.screenshot({path:__dirname+'/loop-eq-computer-zoom.png',clip:{x:bb.x,y:bb.y,width:Math.min(bb.w,520),height:bb.h}}); }
  const ok=r.layers===1&&r.defEq==='[0,0,0]'&&r.liveNodes&&r.sliders===6&&r.knobNames==='HIGH,MID,LOW,FILTER,DELAY,REVERB'&&r.vertical&&r.liveHi===-12&&r.dark.hi<r.flat.hi*0.8&&r.lenSame&&r.eqsetLit&&r.liveLo===12&&r.boom.lo>r.flat.lo*1.3
-   &&r.darkSeam.jump<=r.darkSeam.maxStep&&r.boomSeam.jump<=r.boomSeam.maxStep&&r.dblReset&&r.restoredEq==='[0,-6,3.5]'&&r.restoredLive==='0,-6,3.5'&&r.eqLitAfterRestore&&r.flatBtn==='[0,0,0] 0,0,0'&&r.oldLoads&&!errs.length;
+   &&r.darkSeam.jump<=r.darkSeam.maxStep&&r.boomSeam.jump<=r.boomSeam.maxStep&&r.dblReset&&r.restoredEq==='[0,-6,3.5]'&&r.restoredLive==='0,-6,3.5'&&r.eqLitAfterRestore&&r.flatBtn==='[0,0,0] 0,0,0'&&r.noFlat&&r.oldLoads&&!errs.length;
  // phone
  const ph=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}); ph.on('pageerror',e=>errs.push(e.message));
  await ph.goto('file://'+process.argv[2]); await ph.waitForTimeout(1500);
