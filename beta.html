@@ -275,9 +275,9 @@ const PLATFORMS=[
   builds:[['mac-au','Audio Unit','GarageBand, Logic · universal'],['mac-vst3','VST3','Universal'],['mac-app','Standalone app','Universal .dmg']]},
  {id:'win',name:'Windows',logo:'windows',tag:'64-BIT',col:'#2f7fc1',note:'Tested and working. Tell us if something breaks.',
   builds:[['win-vst3','VST3','64-bit'],['win-app','Standalone app','64-bit · Windows 10 / 11']]},
- {id:'linux',name:'Linux &middot; Chromebook',logo:'linux',tag:'X86_64 · ARM64 · RASPBERRY PI',col:'#4fe3d6',note:'Untested on real hardware. Tell us what breaks.',
+ {id:'linux',name:'Linux',logo:'linux',tag:'X86_64 · ARM64 · RASPBERRY PI',col:'#4fe3d6',note:'Untested on real hardware. Tell us what breaks.',
   builds:[['linux-x64','VST3 + app','x86_64'],['linux-arm64','VST3 + app','arm64 · Raspberry Pi 4 / 5 on a 64-bit OS']]},
- {id:'android',name:'Android',logo:'android',tag:'PHONE · TV · 32 + 64-BIT',col:'#f2b632',note:'Untested on real hardware. Tell us what breaks.',
+ {id:'android',name:'Android &middot; Chromebook',logo:'android',tag:'PHONE · TABLET · TV · CHROMEBOOK',col:'#f2b632',note:'Untested on real hardware. Tell us what breaks.',
   builds:[['android-phone','Phone','APK · runs on 32-bit and 64-bit phones'],['android-tv','Android TV / Fire TV (experimental)','Lite APK · EXPERIMENTAL: may crackle on Fire TV Sticks; needs a strong box (Shield, Fire TV Cube)']]}];
 // date each build file was last replaced (update when a build on the page is refreshed)
 let UPD={'mac-au':'21 Nov 2026','mac-vst3':'21 Nov 2026','mac-app':'21 Nov 2026','win-vst3':'21 Nov 2026','win-app':'21 Nov 2026','linux-x64':'21 Nov 2026','linux-arm64':'21 Nov 2026','android-phone':'21 Nov 2026','android-tv':'21 Nov 2026'};// fallback; live dates come from /api/dl?dates=1 (release tag of each link)
