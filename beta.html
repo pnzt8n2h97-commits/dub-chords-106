@@ -166,7 +166,7 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
 
 <section id="get" class="hero wrap">
  <div class="l">
-  <div class="eyebrow">PUBLIC BETA · MAC · WINDOWS · LINUX · ANDROID</div>
+  <div class="eyebrow">PUBLIC BETA · MAC · WINDOWS · LINUX · ANDROID · CHROMEBOOK</div>
   <h1><span>Chords</span><span>that dub.</span></h1>
   <span class="stripe" aria-hidden="true"></span>
   <p class="lead">A Juno-style chord synth with tape delay, lush reverb, drums, a looper and an XY pad. Take the beta as a plugin for your DAW or as a standalone app.</p>
@@ -223,6 +223,9 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
    <p>Raspberry Pi: use arm64 on Raspberry Pi OS 64-bit (Pi 4 / 5). There is no 32-bit Raspberry Pi build yet. VST3: copy the folder to <code>~/.vst3</code>. Standalone: run the "Dub Chords 106" file. Details are in the README in the archive.</p></div></details>
   <details data-os="android"><summary><svg viewBox="0 0 24 24" data-i="android"></svg>Android and Fire TV</summary><div class="body">
    <p>One APK covers 32-bit and 64-bit phones. Open the APK on the device and allow "Install unknown apps" for your browser or file manager when asked. On Fire TV use the Downloader app.</p></div></details>
+  <details data-os="chromebook"><summary><svg viewBox="0 0 24 24" data-i="linux"></svg>Chromebook</summary><div class="body">
+   <p>Easiest: open <a href="/">dubchords106.com</a> in Chrome and click <b>Install</b> (the icon at the right of the address bar, or ⋮ › Cast, save and share › Install page as app). It gets its own window and app icon.</p>
+   <p>Or the full app: turn on Settings › About ChromeOS › Linux development environment, then install the Linux x86_64 build (Intel/AMD Chromebooks) or arm64 (ARM Chromebooks) as above.</p></div></details>
   <div class="foot">It is an instrument: put it on a MIDI / instrument track.</div>
  </div>
 </div></section>
@@ -279,7 +282,7 @@ const PLATFORMS=[
 // date each build file was last replaced (update when a build on the page is refreshed)
 let UPD={'mac-au':'21 Nov 2026','mac-vst3':'21 Nov 2026','mac-app':'21 Nov 2026','win-vst3':'21 Nov 2026','win-app':'21 Nov 2026','linux-x64':'21 Nov 2026','linux-arm64':'21 Nov 2026','android-phone':'21 Nov 2026','android-tv':'21 Nov 2026'};// fallback; live dates come from /api/dl?dates=1 (release tag of each link)
 const ua=navigator.userAgent||'';
-const OS=/Android/i.test(ua)?'android':/Windows/i.test(ua)?'win':/Linux/i.test(ua)?'linux':/Mac|iPhone|iPad/i.test(ua)?'mac':'';
+const OS=/CrOS/.test(ua)?'chromebook':/Android/i.test(ua)?'android':/Windows/i.test(ua)?'win':/Linux/i.test(ua)?'linux':/Mac|iPhone|iPad/i.test(ua)?'mac':'';
 const $=id=>document.getElementById(id);
 let LINKS=null;
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
