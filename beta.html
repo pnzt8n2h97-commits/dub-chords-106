@@ -326,11 +326,16 @@ $('heroIcons').innerHTML=['apple','windows','linux','android'].map(k=>'<svg view
 document.querySelectorAll('summary svg[data-i]').forEach(s=>{s.innerHTML='<path d="'+ICON[s.dataset.i]+'"/>'});
 const det=document.querySelector('#help details[data-os="'+OS+'"]');if(det)det.open=true;
 </script>
-<button type="button" id="sndBtn" aria-pressed="false" title="Play the Tape Dub loop quietly in the background"><span id="sndIc">&#9834;</span><span id="sndTx">TAPE DUB: OFF</span></button>
-<audio id="bgSnd" src="/beta-tape-dub.m4a" loop preload="none"></audio>
+<button type="button" id="sndBtn" aria-pressed="true" title="Turn the Tape Dub background loop off or on"><span id="sndIc">&#9834;</span><span id="sndTx">TAPE DUB: ON</span></button>
+<audio id="bgSnd" src="/beta-tape-dub.m4a" loop preload="auto"></audio>
 <script>
-(function(){const b=document.getElementById('sndBtn'),a=document.getElementById('bgSnd'),tx=document.getElementById('sndTx');if(!b||!a)return;a.volume=.35;
- b.addEventListener('click',()=>{ if(a.paused){ a.play().then(()=>{b.setAttribute('aria-pressed','true');tx.textContent='TAPE DUB: ON'}).catch(()=>{tx.textContent='SOUND BLOCKED'}) } else { a.pause(); b.setAttribute('aria-pressed','false'); tx.textContent='TAPE DUB: OFF' } });
+(function(){const b=document.getElementById('sndBtn'),a=document.getElementById('bgSnd'),tx=document.getElementById('sndTx');if(!b||!a)return;a.volume=.25;
+ // owner 5 Dec: the Tape Dub loop is ON by default. Browsers block sound until the first tap or click, so it starts then.
+ let off=false; const show=on=>{b.setAttribute('aria-pressed',on?'true':'false');tx.textContent=on?'TAPE DUB: ON':'TAPE DUB: OFF'};
+ const start=()=>{ if(!off&&a.paused) a.play().then(()=>show(true)).catch(()=>{}) };
+ const first=e=>{ if(b.contains(e.target))return; start(); if(!a.paused||off){document.removeEventListener('pointerdown',first,true);document.removeEventListener('keydown',first,true)} };
+ document.addEventListener('pointerdown',first,true); document.addEventListener('keydown',first,true); start();
+ b.addEventListener('click',()=>{ if(a.paused&&!off&&b.getAttribute('aria-pressed')==='true'){ off=true; show(false); return } if(a.paused){ off=false; a.play().then(()=>show(true)).catch(()=>{tx.textContent='SOUND BLOCKED'}) } else { a.pause(); off=true; show(false) } });
 })();
 </script>
 </body></html>
