@@ -329,7 +329,7 @@ const det=document.querySelector('#help details[data-os="'+OS+'"]');if(det)det.o
 <button type="button" id="sndBtn" aria-pressed="true" title="Turn the Tape Dub background loop off or on"><span id="sndIc">&#9834;</span><span id="sndTx">TAPE DUB: ON</span></button>
 <audio id="bgSnd" src="/beta-tape-dub.m4a" loop preload="auto"></audio>
 <script>
-(function(){const b=document.getElementById('sndBtn'),a=document.getElementById('bgSnd'),tx=document.getElementById('sndTx');if(!b||!a)return;a.volume=.35;
+(function(){const b=document.getElementById('sndBtn'),a=document.getElementById('bgSnd'),tx=document.getElementById('sndTx');if(!b||!a)return;a.volume=.25;
  // owner 5 Dec: the Tape Dub loop is ON by default. Browsers block sound until the first tap or click, so it starts then.
  let off=false; const show=on=>{b.setAttribute('aria-pressed',on?'true':'false');tx.textContent=on?'TAPE DUB: ON':'TAPE DUB: OFF'};
  const start=()=>{ if(!off&&a.paused) a.play().then(()=>show(true)).catch(()=>{}) };
