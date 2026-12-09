@@ -503,9 +503,14 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone){--dim:#c3c8d0}
   html:not(.phone) :is(.sl .lab,.sel .lab,.lab0,.sec h2 small){color:#eef0f3!important}
   html:not(.phone) .sl .lab{font-weight:800}
-  html:not(.phone) .sl .val{font-size:12px;color:#d6dae0}
+  html:not(.phone) .sl .val{font-size:12px}
+  html:not(.phone) #rowA .sl .val{color:#dde1e6}      /* synth row only: effects keep their own colour (--ac) */
+  html:not(.phone) :is(.fbar .fsum,h2 small,.zmLbl,.seqdemo){color:#d3d7dd!important}      /* grey hints (SCALE · KEY..., ZOOM) brighter */
   /* step 4 (bar only): sequencer bar stays at the top while the page scrolls (script: seqtopPin); it is inside the synth, so it scales with it */
-  html:not(.phone):not(.tabfold) .seqtop{position:relative;z-index:20;background:linear-gradient(#34373e,#2c2f35);box-shadow:0 6px 14px #0008;margin:0 -24px 10px;padding:8px 24px}
+  html:not(.phone):not(.tabfold) .seqtop{position:relative;z-index:20;background:linear-gradient(#34373e,#2c2f35);box-shadow:0 8px 18px #000c;margin:0 -24px 10px;padding:8px 24px}
+  html:not(.phone):not(.tabfold) .seqtop.pinned{border-bottom:2px solid #000}
+  #pinBpm{display:none;margin-left:auto;align-items:center;gap:6px} .seqtop.pinned #pinBpm{display:flex}
+  #pinBpm b{font:700 22px/1 ui-monospace,Menlo,monospace;color:#f2b632;min-width:52px;text-align:center} #pinBpm small{font-size:11px;letter-spacing:.15em;color:#d3d7dd}
   @media (max-width:1800px){
     html:not(.phone):not(.tabfold) #rowA .sl{width:44px;min-width:0}
     html:not(.phone):not(.tabfold) #rowA>.sec[data-t="LFO"] .sl{width:50px}
@@ -7755,7 +7760,7 @@ function foldSet(d,on){ d.open=on; d.els().forEach(e=>e.classList.toggle('fz',!o
 function foldRefit(){ try{ if(PHONE)fit(); else mainFit(); }catch(e){} try{ simpleFit(); }catch(e){} try{ if(!PHONE&&document.documentElement.classList.contains('jline'))junoFit(); }catch(e){} }      // Juno / DeepMind view: refit the one-row panel after a fold change (EFFECTS open used to leave it wrapped in two rows)
 function foldMake(){
   if(fold.made)return; fold.made=true;
-  const seqtop=document.querySelector('#seq .seqtop'), KEEP_P=['.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#shareBtn','#pasteBtn','.fpat','#seqSnd'], KEEP_C=['.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#seqSlots','#pasteBtn','.fpat','#seqSnd','#stepsBtn'];
+  const seqtop=document.querySelector('#seq .seqtop'), KEEP_P=['.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#shareBtn','#pasteBtn','.fpat','#seqSnd'], KEEP_C=['#pinBpm','.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#seqSlots','#pasteBtn','.fpat','#seqSnd','#stepsBtn'];
   const btn=document.createElement('button'); btn.type='button'; btn.className='fpat'; btn.title='Pattern tools: rate, steps, slots A-D, gate, swing, octave, transpose, shift, random, clear, MIDI in, undo, build, edit, CLIP';
   btn.innerHTML='PATTERN <span class="ftri">▸</span>';
   const share=document.getElementById('shareBtn'), rec=document.getElementById('seqRec'); (share&&share.parentNode===seqtop?share:rec).after(btn);
@@ -7909,8 +7914,16 @@ setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.r
 })();
 
 // 9 Dec jury r19: keep the sequencer bar (PLAY / REC / PATTERN / STEPS / A-D) on screen when a computer page scrolls. CSS sticky cannot: the bar's parent (.seq) ends under the step grid. Translate is divided by the synth's scale because the bar is inside the scaled synth.
-function seqtopPin(){ const t=document.querySelector('.seqtop'); if(!t)return; t.style.transform=''; if(PHONE||tabFold())return;
-  const top=t.getBoundingClientRect().top, k=new DOMMatrix(getComputedStyle(synthEl).transform).a||1; if(top<0)t.style.transform='translateY('+(-top/k)+'px)'; }
+function seqtopPin(){ const t=document.querySelector('.seqtop'); if(!t)return; t.style.transform=''; let pin=false;
+  if(!PHONE&&!tabFold()){ const top=t.getBoundingClientRect().top, k=new DOMMatrix(getComputedStyle(synthEl).transform).a||1; if(top<0){ t.style.transform='translateY('+(-top/k)+'px)'; pin=true; } }
+  t.classList.toggle('pinned',pin); if(pin)pinBpmShow(); }
+// While pinned the TEMPO box is scrolled away, so the bar gets its own − BPM + TAP (same setBpm / tapTempo as the TEMPO box).
+(()=>{ const t=document.querySelector('.seqtop'); if(!t)return; const d=document.createElement('span'); d.id='pinBpm';
+  d.innerHTML='<small>BPM</small><button class="step" data-k="bpmDn">&minus;</button><b></b><button class="step" data-k="bpmUp">+</button><button data-k="tapBtn">TAP</button>';
+  d.addEventListener('pointerdown',e=>{ const k=e.target.dataset&&e.target.dataset.k; if(!k)return; e.preventDefault();
+    if(k==='tapBtn')tapTempo(); else setBpm(Math.round(P.bpm)+(k==='bpmUp'?1:-1)*(e.shiftKey?5:1)); pinBpmShow(); }); t.appendChild(d); })();
+function pinBpmShow(){ const b=document.querySelector('#pinBpm b'); if(b)b.textContent=Math.round(parseFloat(document.getElementById('bpmNum').value)||0); }
+setInterval(()=>{ if(document.querySelector('.seqtop.pinned'))pinBpmShow(); },300);      // tempo can change from MIDI / demos / keys too
 addEventListener('scroll',seqtopPin,{passive:true}); addEventListener('resize',seqtopPin);
 </script>
 </body>
