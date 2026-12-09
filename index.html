@@ -665,7 +665,10 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   #sizeCtl{display:inline-flex;align-items:center;gap:4px;flex:none}
   #sizeCtl i{font-style:normal;font-size:12px;color:var(--dim);min-width:30px;text-align:center}
   html.big:not(.sf1) #bigBtn{background:#4a4f58;box-shadow:0 -2px 0 var(--orange) inset}
-  html:not(.phone) #rowB :is(.lab,.btns .lab,h2 small){color:#e4e7ec}      /* effect sub-labels (KICK DUCK, MODE, DUCKS) were dim grey */
+  html:not(.phone) #rowB :is(.lab,.btns .lab,h2 small){color:#e4e7ec}
+  html:not(.phone) .sec.rack :is(.val,.kval){filter:brightness(1.3);font-weight:700}      /* loop r4: coloured effect values were faint */
+  html:not(.phone) .fbar .fsum{font-weight:600}
+  html:not(.phone) #rowB .sel:is([data-k="flPos"],[data-k="scTarget"]){flex-basis:100%}      /* loop r4: POSITION / DUCKS on their own line at every size (they jumped between 1 and 2 lines)*/      /* effect sub-labels (KICK DUCK, MODE, DUCKS) were dim grey */
   html.wide #wideBtn{background:#4a4f58;box-shadow:0 -2px 0 var(--orange) inset}
   /* WIDE layout (ultrawide, 16 Nov): SYNTH on the left, EFFECTS on the right, everything else full width; the whole interface in about one screen. Not in Juno / DeepMind view (jline), not on the phone. */
   html.wide:not(.phone):not(.jline) #grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:18px;row-gap:18px;align-items:start}
@@ -3485,7 +3488,7 @@ function fxvGloss(g,w,h){      // the glass: a faint highlight along the top and
   const gl=g.createLinearGradient(0,0,0,h*.45); gl.addColorStop(0,'rgba(255,255,255,.07)'); gl.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gl; g.fillRect(0,0,w,h*.45);
   g.strokeStyle='rgba(0,0,0,.55)'; g.lineWidth=2; g.strokeRect(1,1,w-2,h-2);
 }
-const fxvF=n=>(PHONE?n:Math.round(n*15)/10)+'px ';      // 9 Dec juries: screen text was ~4-5 px on laptops; computers draw it 1.5x (loop r3, was 1.3x)
+const fxvF=n=>(PHONE?n:Math.round(n*16)/10)+'px ';      // 9 Dec juries: screen text was ~4-5 px on laptops; computers draw it 1.6x (loop r4; 1.7x made '1 bar' touch LO CUT)
 function fxvFilterInset(g,x,y,w,h,hp,lp,label,col){      // a small frequency-response curve (low cut and tone / damp), 40 Hz - 16 kHz on a log axis
   g.save(); fxvRR(g,x,y,w,h,3); g.fillStyle='rgba(0,0,0,.35)'; g.fill(); g.strokeStyle='rgba(150,200,210,.18)'; g.lineWidth=1; g.stroke(); g.clip();
   const f0=Math.log(40), f1=Math.log(16000); g.beginPath();
