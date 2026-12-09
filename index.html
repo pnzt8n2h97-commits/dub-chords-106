@@ -478,13 +478,19 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.sf1:not(.phone):not(.jline) #rowA{justify-content:space-between!important}
   html:not(.phone) #rowB>.sec[data-t="Chorus"]{order:-2!important}
   html.tabfold:not(.phone) #rowB>.sec[data-t="Chorus"]{order:0!important}      /* 18 Nov (owner): tablets use the Simple view's effect order: Dub Delay + Reverb on top, Chorus / Flanger / Sidechain below */
-  html.fx5:not(.phone) #rowB{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important;row-gap:10px!important}
+  html.fx5:not(.phone) #rowB{display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr)!important;gap:10px!important;row-gap:10px!important}      /* 9 Dec (owner + jury): Chorus / Flanger / Sidechain narrower, Dub delay + Reverb wider (were 5 equal columns: half-empty and cramped cards) */
   html.fx5:not(.phone) #rowB>.sec{grid-column:auto!important;grid-row:auto!important;margin:0!important}
   html.fx5:not(.phone) #rowB canvas.fxview{height:64px!important}
   html.fx5:not(.phone) #rowB .sec.rack{padding-top:6px!important;padding-bottom:6px!important}
   html:not(.phone) #rowB .stop{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;height:auto;margin:4px 0}
   html:not(.phone) #rowB .stop .sel{display:flex;flex-direction:row;align-items:center;gap:4px;height:auto;margin:0}
-  html:not(.phone) #rowB .stop .sel .lab{font-size:8px;letter-spacing:.06em;margin:0;height:auto}
+  html:not(.phone) #rowB .stop .sel .lab{font-size:11px;letter-spacing:.06em;margin:0;height:auto}
+  /* 9 Dec (owner: "very small fonts"; jury): no text under 11 px on computers, step numbers + note names 12 px. Phone sizes untouched. */
+  html:not(.phone) :is(.sl .val,.sl .lab,.sel .lab,.lab0,.seg button,.pickrow button,.fbar .fsum,.zmLbl,.seqdemo,.logo small,h2 small,.cbcap){font-size:11px}
+  html:not(.phone) .sec.rack .sl .lab{font-size:11px;white-space:nowrap}
+  html:not(.phone) .sstep em{font-size:12px;color:#c3c8d0}
+  html:not(.phone) .spitch span{font-size:12px}
+  html:not(.phone) #wideBtn.na{opacity:.35;cursor:not-allowed}
   html:not(.phone) #rowB .stop select{height:28px;font-size:11px;padding:0 2px 0 4px;min-width:46px;width:auto}
   html:not(.phone) #rowB .stop select.dstyle{width:92px}
   html:not(.phone) #rowB .sec.d{position:relative}
@@ -492,7 +498,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone) #rowB .sec.d h2{letter-spacing:.1em!important;font-size:11px}      /* the title no longer touches the mode switch */
   html:not(.phone) #rowB .sec.d .stop .seg{right:78px}
   html:not(.phone) #rowB .sec.d .stop .seg{position:absolute;top:10px;right:74px;height:auto;display:flex;width:auto}
-  html:not(.phone) #rowB .sec.d .stop .seg button{height:24px;padding:0 7px;font-size:9.5px}
+  html:not(.phone) #rowB .sec.d .stop .seg button{height:24px;padding:0 6px;font-size:11px}
   html:not(.phone) #rowB .sec.d .stop .sel:first-child .lab,html:not(.phone) #rowB .sec.d .stop .sel[data-k="dMode"]{display:none}      /* 18 Nov: was :nth-child(3), which also hid the Flanger Before / After delay switch */
 
   /* ---- Studio rack (15 Nov 2026, owner chose style A): the effect sections look like dark-metal rack modules with a lit LED, accent-coloured fader caps and a recessed display. Looks only. ---- */
@@ -849,7 +855,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.jfold:not(.jline) #rowA .sec,html.jfold #rowB .sec{border-left:1px solid #55585d;padding:0 12px;flex:0 0 auto;margin:0}
   html.jfold:not(.jline) #rowA .sec:first-child,html.jfold #rowB .sec:first-child{border-left:0}
   html.jfold:not(.jline) #rowA .sec h2,html.jfold #rowB .sec h2{letter-spacing:.24em;color:#f4f4ef;white-space:nowrap}
-  html.jfold:not(.jline) #rowC{background:linear-gradient(#37393d,#2a2c2f);border:1px solid #000;border-radius:5px;padding:12px 10px;justify-content:flex-start;gap:0;flex-wrap:wrap}
+  html.jfold:not(.jline) #rowC{background:linear-gradient(#37393d,#2a2c2f);border:1px solid #000;border-radius:5px;padding:6px 10px;justify-content:flex-start;gap:0;flex-wrap:wrap}      /* 9 Dec: was 12px, left an empty band under VOICE…AUDIO OUT */
   html.jfold:not(.jline) #rowC .sec{border-left:1px solid #55585d;padding:0 12px}
   html.jfold:not(.jline) #rowC .sec:first-child{border-left:0}
   html.jline body.dm #junoRow .jpanel.jdm{flex-wrap:nowrap;width:auto;min-width:0;row-gap:0}   /* DeepMind on one line too */
@@ -1906,7 +1912,7 @@ function mainFit(){
   let natural=0; shown.forEach(r=>{ r.style.width='max-content'; natural=Math.max(natural,r.scrollWidth); r.style.width=''; });
   const set=z=>{ rows.forEach(r=>{ r.style.zoom=Math.abs(z-1)>.001?z.toFixed(3):''; r.style.width=((gw-2)/z)+'px'; }); rowB.style.justifyContent='space-between'; fit(); };
   const fits=z=>{ set(z); return de.scrollHeight<=innerHeight+1; };
-  let hi=Math.max(.5,Math.min(2,(gw-2)/Math.max(1,natural))), lo=.5;
+  let hi=Math.max(.5,Math.min(2,(gw-2)/Math.max(1,natural))), lo=Math.min(hi,.85);      // 9 Dec (owner + jury): shrink at most to 0.85 for height, then scroll (0.5 made the text tiny in small windows / DAW plugin)
   if(fits(hi))return; for(let i=0;i<7;i++){ const m=(lo+hi)/2; if(fits(m))lo=m; else hi=m; } set(lo);
 }
 addEventListener('resize',()=>mainFit());
@@ -6409,7 +6415,7 @@ let bigAutoT=0; addEventListener('resize',()=>{ if(PHONE||(BIG_PREF!=='auto'&&!m
 // Juno / DeepMind view buttons in the header: the real ones sit in the SOUND bar, which starts folded on computers, so these press them and copy their lit state
 [['junoTop','junoView'],['dmTop','dmView']].forEach(([t,r])=>{ const tb=document.getElementById(t), rb=document.getElementById(r); if(!tb||!rb)return; tb.onclick=function(){ rb.click(); this.blur(); }; const sync=()=>tb.classList.toggle('on',rb.classList.contains('on')); new MutationObserver(sync).observe(rb,{attributes:true,attributeFilter:['class']}); sync(); });
 document.getElementById('bigBtn').onclick=function(){ bigSet(!BIG); this.blur(); };
-document.getElementById('wideBtn').onclick=function(){ wideSet(!wideOn()); this.blur(); };
+document.getElementById('wideBtn').onclick=function(){ this.blur(); if(this.classList.contains('na'))return; wideSet(!wideOn()); };
 let bigSOver=0;   // foldView picks the scale on big screens (the biggest at which SYNTH + EFFECTS fit open); 0 = the default below
 // Monitors 1700-2399 px wide in Big view (folding step 3, ported from d7a5de0, 16 Nov): scale = width / 1536 (at least 1.25 = as before, A- / A+ multiply it), panel laid out at the width that fills the window (1920 -> 1.25x; it was 1280 px wide with ~240 px dark strips each side). Laptops (< 1700) and 2400+ (bigK) unchanged.
 const midPlan=()=>{ const VW=viewW(); if(!BIG||VW<1700||VW>=2400)return null; const s=Math.min(2,Math.max(1.25,VW/1536))*SIZE_Z[sizeLvl]; return {s,w:Math.round((VW-24)/s)}; };
@@ -6431,7 +6437,7 @@ function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.min
   let w0=0; [[0,0],[1,0],[1,1]].forEach(([j,d])=>{ cl.toggle('juno',!!j); cl.toggle('dm',!!d); w=Math.max(w,synthEl.offsetWidth); if(!j&&!d)w0=synthEl.offsetWidth; }); cl.toggle('juno',wasJ); cl.toggle('dm',wasD);
   if(wasL)de.classList.add('jline'); if(wasF)de.classList.add('jfold');
   const W=wideOn(); if(W)bigSOver=wideScale(); else if(wideApplied)bigSOver=0; wideApplied=W;
-  BIG=BIG_PREF==='1'||(BIG_PREF==='auto'&&((viewW()-16)/(w0+80)<BIG_AUTO_BELOW||bigK(viewW())>0)); de.classList.toggle('big',BIG); de.classList.toggle('wide',W&&BIG); { const wb=document.getElementById('wideBtn'); if(wb)wb.style.display=(!PHONE&&viewW()>=2400)?'':'none'; }
+  BIG=BIG_PREF==='1'||(BIG_PREF==='auto'&&((viewW()-16)/(w0+80)<BIG_AUTO_BELOW||bigK(viewW())>0)); de.classList.toggle('big',BIG); de.classList.toggle('wide',W&&BIG); { const wb=document.getElementById('wideBtn'); if(wb){ wb.style.display=PHONE?'none':''; wb.classList.toggle('na',viewW()<2400); } }      // 9 Dec (owner: buttons moving): always shown, greyed below 2400 px so the toolbar never shifts
   const mp=midPlan(); synthEl.style.width=(BIG?(bigK(viewW())?Math.min(W?WIDE_MAX:BIG_PANEL_MAX,Math.round((viewW()-16)/bigK(viewW()))):mp?mp.w:Math.min(w+80,Math.round(PANEL_W/SIZE_Z[sizeLvl]))):w+80)+'px'; document.body.dataset.locked='1'; fit(); if(!wasL)mainFit(); }   // +80: headroom for text that grows later (chord name, status lines)
    // a fixed width: later text changes can't move the scale
 // Leaving Juno / DeepMind view puts the patch back: every control the view changed returns to the patch's own value, but a control you moved
