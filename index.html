@@ -504,7 +504,10 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
     html:not(.phone):not(.tabfold) header>.stripe{flex:0 0 190px}
     html:not(.phone):not(.tabfold) header>.bpm{order:1;margin-left:auto}
     html:not(.phone):not(.tabfold) header::after{content:"";order:1;flex-basis:100%;height:0}
-    html:not(.phone):not(.tabfold) #rowB .sec[data-t="Sidechain"] .sl{min-width:60px}      /* ATTACK / RELEASE labels touched */
+    html:not(.phone):not(.tabfold) #rowB .sec[data-t="Sidechain"] .sl{min-width:54px}      /* ATTACK / RELEASE labels touched */
+    html:not(.phone):not(.tabfold) #rowB .sec[data-t="Sidechain"] .sl .lab{letter-spacing:.05em}
+    html:not(.phone):not(.tabfold) #rowB .sec[data-t="Sidechain"] .btns{flex:0 0 auto}
+    html:not(.phone):not(.tabfold) #rowB .sec[data-t="Sidechain"] .btns .lab{white-space:nowrap}      /* KICK DUCK wrapped, squashing Off / On */
   }
   html:not(.phone) #rowB .stop select{height:28px;font-size:11px;padding:0 2px 0 4px;min-width:46px;width:auto}
   html:not(.phone) #rowB .stop select.dstyle{width:92px}
