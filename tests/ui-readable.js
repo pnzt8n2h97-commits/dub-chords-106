@@ -16,9 +16,9 @@ for(const [w,h] of SIZES){ const p=await (await b.newContext({viewport:{width:w,
     let min=99, who='', seen=0;
     for(const e of document.querySelectorAll('#grid *, header *, #seq *')){ if(!e.offsetParent||![...e.childNodes].some(t=>t.nodeType==3&&t.textContent.trim()))continue;
       const s=parseFloat(getComputedStyle(e).fontSize); if(!(s>0))continue; const v=s*zoomOf(e), sc=new DOMMatrix(getComputedStyle(document.querySelector('.synth')).transform).a; if(v<min){ min=v; seen=v*(e.closest('.synth')?sc:1); who=(e.className||e.tagName)+' "'+e.textContent.trim().slice(0,12)+'"'; } }
-    return {min:+min.toFixed(1),seen:+seen.toFixed(1),who,overflow:document.documentElement.scrollWidth-innerWidth,phone:document.documentElement.classList.contains('phone')}; });
+    return {min:+min.toFixed(1),seen:+seen.toFixed(1),who,overflow:document.documentElement.scrollWidth-innerWidth,phone:document.documentElement.classList.contains('phone'), tempoDrop:document.querySelector('.bpm').getBoundingClientRect().left<document.getElementById('shareBtn').getBoundingClientRect().left}; });
   await fx(); await p.waitForTimeout(900); const p2=await pos();
-  const fail=[]; if(r.phone)fail.push('phone layout'); if(r.min<9.3)fail.push('text '+r.min+'px ('+r.who+')'); if(r.overflow>1)fail.push('runs off the side '+r.overflow);
+  const fail=[]; if(r.phone)fail.push('phone layout'); if(r.min<9.3)fail.push('text '+r.min+'px ('+r.who+')'); if(r.overflow>1)fail.push('runs off the side '+r.overflow); if(r.tempoDrop)fail.push('TEMPO dropped off the toolbar row');
   if(moved(p0,p1)||moved(p0,p2))fail.push('buttons moved: '+JSON.stringify([p0,p1,p2])); if(errs.length)fail.push('errors '+errs.join('; '));
   if(fail.length)bad++; console.log((fail.length?'FAIL ':'ok   ')+(w+'x'+h).padEnd(10)+' min text '+r.min+'px (on screen '+r.seen+'px) '+r.who+(fail.length?'  <- '+fail.join(', '):''));
   if(shots){ await fx(); await p.waitForTimeout(900); await p.screenshot({path:shots+'/ui-'+w+'x'+h+'.png',fullPage:true}); }

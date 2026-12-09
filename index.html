@@ -486,11 +486,10 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone) #rowB .stop .sel{display:flex;flex-direction:row;align-items:center;gap:4px;height:auto;margin:0}
   html:not(.phone) #rowB .stop .sel .lab{font-size:11px;letter-spacing:.06em;margin:0;height:auto}
   /* 9 Dec (owner: "very small fonts"; jury): no text under 11 px on computers, step numbers + note names 12 px. Phone sizes untouched. */
-  html:not(.phone) :is(.sl .val,.sl .lab,.sel .lab,.lab0,.seg button,.pickrow button,.fbar .fsum,.zmLbl,.seqdemo,.logo small,h2 small,.cbcap){font-size:11px}
+  html:not(.phone) :is(.sl .val,.sl .lab,.sel .lab,.tg .lab0,.seg button,.pickrow button,.fbar .fsum,.seqdemo,h2 small,.cbcap){font-size:11px}      /* header (logo, ZOOM, TEMPO) keeps its sizes: bigger pushed TEMPO onto its own row */
   html:not(.phone) .sec.rack .sl .lab{font-size:11px;white-space:nowrap}
   html:not(.phone) .sstep em{font-size:12px;color:#c3c8d0}
   html:not(.phone) .spitch span{font-size:12px}
-  html:not(.phone) #wideBtn.na{opacity:.35;cursor:not-allowed}
   html:not(.phone) #rowB .stop select{height:28px;font-size:11px;padding:0 2px 0 4px;min-width:46px;width:auto}
   html:not(.phone) #rowB .stop select.dstyle{width:92px}
   html:not(.phone) #rowB .sec.d{position:relative}
@@ -6415,7 +6414,7 @@ let bigAutoT=0; addEventListener('resize',()=>{ if(PHONE||(BIG_PREF!=='auto'&&!m
 // Juno / DeepMind view buttons in the header: the real ones sit in the SOUND bar, which starts folded on computers, so these press them and copy their lit state
 [['junoTop','junoView'],['dmTop','dmView']].forEach(([t,r])=>{ const tb=document.getElementById(t), rb=document.getElementById(r); if(!tb||!rb)return; tb.onclick=function(){ rb.click(); this.blur(); }; const sync=()=>tb.classList.toggle('on',rb.classList.contains('on')); new MutationObserver(sync).observe(rb,{attributes:true,attributeFilter:['class']}); sync(); });
 document.getElementById('bigBtn').onclick=function(){ bigSet(!BIG); this.blur(); };
-document.getElementById('wideBtn').onclick=function(){ this.blur(); if(this.classList.contains('na'))return; wideSet(!wideOn()); };
+document.getElementById('wideBtn').onclick=function(){ wideSet(!wideOn()); this.blur(); };
 let bigSOver=0;   // foldView picks the scale on big screens (the biggest at which SYNTH + EFFECTS fit open); 0 = the default below
 // Monitors 1700-2399 px wide in Big view (folding step 3, ported from d7a5de0, 16 Nov): scale = width / 1536 (at least 1.25 = as before, A- / A+ multiply it), panel laid out at the width that fills the window (1920 -> 1.25x; it was 1280 px wide with ~240 px dark strips each side). Laptops (< 1700) and 2400+ (bigK) unchanged.
 const midPlan=()=>{ const VW=viewW(); if(!BIG||VW<1700||VW>=2400)return null; const s=Math.min(2,Math.max(1.25,VW/1536))*SIZE_Z[sizeLvl]; return {s,w:Math.round((VW-24)/s)}; };
@@ -6437,7 +6436,7 @@ function lockWidth(){ if(PHONE)return; synthEl.style.width=''; synthEl.style.min
   let w0=0; [[0,0],[1,0],[1,1]].forEach(([j,d])=>{ cl.toggle('juno',!!j); cl.toggle('dm',!!d); w=Math.max(w,synthEl.offsetWidth); if(!j&&!d)w0=synthEl.offsetWidth; }); cl.toggle('juno',wasJ); cl.toggle('dm',wasD);
   if(wasL)de.classList.add('jline'); if(wasF)de.classList.add('jfold');
   const W=wideOn(); if(W)bigSOver=wideScale(); else if(wideApplied)bigSOver=0; wideApplied=W;
-  BIG=BIG_PREF==='1'||(BIG_PREF==='auto'&&((viewW()-16)/(w0+80)<BIG_AUTO_BELOW||bigK(viewW())>0)); de.classList.toggle('big',BIG); de.classList.toggle('wide',W&&BIG); { const wb=document.getElementById('wideBtn'); if(wb){ wb.style.display=PHONE?'none':''; wb.classList.toggle('na',viewW()<2400); } }      // 9 Dec (owner: buttons moving): always shown, greyed below 2400 px so the toolbar never shifts
+  BIG=BIG_PREF==='1'||(BIG_PREF==='auto'&&((viewW()-16)/(w0+80)<BIG_AUTO_BELOW||bigK(viewW())>0)); de.classList.toggle('big',BIG); de.classList.toggle('wide',W&&BIG); { const wb=document.getElementById('wideBtn'); if(wb)wb.style.display=(!PHONE&&viewW()>=2400)?'':'none'; }
   const mp=midPlan(); synthEl.style.width=(BIG?(bigK(viewW())?Math.min(W?WIDE_MAX:BIG_PANEL_MAX,Math.round((viewW()-16)/bigK(viewW()))):mp?mp.w:Math.min(w+80,Math.round(PANEL_W/SIZE_Z[sizeLvl]))):w+80)+'px'; document.body.dataset.locked='1'; fit(); if(!wasL)mainFit(); }   // +80: headroom for text that grows later (chord name, status lines)
    // a fixed width: later text changes can't move the scale
 // Leaving Juno / DeepMind view puts the patch back: every control the view changed returns to the patch's own value, but a control you moved
