@@ -504,8 +504,8 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone) :is(.sl .lab,.sel .lab,.lab0,.sec h2 small){color:#eef0f3!important}
   html:not(.phone) .sl .lab{font-weight:800}
   html:not(.phone) .sl .val{font-size:12px}
-  html:not(.phone) #rowA .sl .val{color:#dde1e6}      /* synth row only: effects keep their own colour (--ac) */
-  html:not(.phone) :is(.fbar .fsum,h2 small,.zmLbl,.seqdemo){color:#d3d7dd!important}      /* grey hints (SCALE · KEY..., ZOOM) brighter */
+  html:not(.phone) #rowA .sl .val{color:#f2f4f7;font-weight:700}      /* synth row only: effects keep their own colour (--ac) */
+  html:not(.phone) :is(.fbar .fsum,h2 small,.zmLbl,.seqdemo){color:#e4e7ec!important}      /* grey hints (SCALE · KEY..., ZOOM) brighter */
   @media (max-width:1800px){
     html:not(.phone):not(.tabfold) #rowA .sl{width:44px;min-width:0}
     html:not(.phone):not(.tabfold) #rowA>.sec[data-t="LFO"] .sl{width:50px}
@@ -3461,6 +3461,7 @@ var irStamp=0;
 // the tail after every note. Delay: every echo as a bar (level in dB at its time; left up, right down; Mono and Tape both ways), the lo-cut / tone curve as an inset, and a cursor that
 // sweeps across after every note and lights the echoes as it passes. They draw what the engine really does (same times, feedback and impulse), nothing is faked.
 const FXV=[], FXC={bg:'#0a1216',grid:'rgba(150,200,210,.09)',txt:'rgba(150,190,200,.75)',cy:'#4fe3d6',bl:'#5b8cff',vi:'#a56bff',mg:'#ff6fae',am:'#f2b632'};
+if(!PHONE)FXC.txt='rgba(205,228,235,.95)';      // loop r3: screen text brighter on computers
 function fxvAdd(title,kind,tip){
   const sec=[...document.querySelectorAll('#grid .sec')].find(x=>x.dataset.t===title); if(!sec)return;
   const cv=document.createElement('canvas'); cv.className='fxview'; cv.title=tip; sec.appendChild(cv);
@@ -3484,7 +3485,7 @@ function fxvGloss(g,w,h){      // the glass: a faint highlight along the top and
   const gl=g.createLinearGradient(0,0,0,h*.45); gl.addColorStop(0,'rgba(255,255,255,.07)'); gl.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gl; g.fillRect(0,0,w,h*.45);
   g.strokeStyle='rgba(0,0,0,.55)'; g.lineWidth=2; g.strokeRect(1,1,w-2,h-2);
 }
-const fxvF=n=>(PHONE?n:Math.round(n*13)/10)+'px ';      // 9 Dec juries: screen text was ~4-5 px on laptops; computers draw it 1.3x
+const fxvF=n=>(PHONE?n:Math.round(n*15)/10)+'px ';      // 9 Dec juries: screen text was ~4-5 px on laptops; computers draw it 1.5x (loop r3, was 1.3x)
 function fxvFilterInset(g,x,y,w,h,hp,lp,label,col){      // a small frequency-response curve (low cut and tone / damp), 40 Hz - 16 kHz on a log axis
   g.save(); fxvRR(g,x,y,w,h,3); g.fillStyle='rgba(0,0,0,.35)'; g.fill(); g.strokeStyle='rgba(150,200,210,.18)'; g.lineWidth=1; g.stroke(); g.clip();
   const f0=Math.log(40), f1=Math.log(16000); g.beginPath();
