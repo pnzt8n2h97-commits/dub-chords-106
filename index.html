@@ -490,6 +490,22 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone) .sec.rack .sl .lab{font-size:11px;white-space:nowrap}
   html:not(.phone) .sstep em{font-size:12px;color:#c3c8d0}
   html:not(.phone) .spitch span{font-size:12px}
+  /* 9 Dec "middle way" (owner + jury r8, 7.1/10): laptops (<1800 css px) lay the one-row synth out ~1860 px instead of ~2140, so sfFit scales it up ~15%
+     (14" MacBook at 115%: 0.59x -> 0.68x). Fader slots 50 -> 44 px (caps never touch), header in two rows on purpose: logo + TEMPO top right, buttons below. Tablets untouched. */
+  @media (max-width:1800px){
+    html:not(.phone):not(.tabfold) #rowA .sl{width:44px;min-width:0}
+    html:not(.phone):not(.tabfold) #rowA>.sec[data-t="LFO"] .sl{width:50px}
+    html:not(.phone):not(.tabfold) #rowA .row{gap:4px}
+    html:not(.phone):not(.tabfold) #rowA>.sec{padding-left:9px;padding-right:9px}
+    html:not(.phone):not(.tabfold) #rowA .sl .lab{white-space:nowrap;letter-spacing:0}
+    html:not(.phone):not(.tabfold) header{flex-wrap:wrap;row-gap:8px}
+    html:not(.phone):not(.tabfold) header>*{order:2}
+    html:not(.phone):not(.tabfold) header>.logo,html:not(.phone):not(.tabfold) header>#igLink,html:not(.phone):not(.tabfold) header>.stripe{order:0}
+    html:not(.phone):not(.tabfold) header>.stripe{flex:0 0 190px}
+    html:not(.phone):not(.tabfold) header>.bpm{order:1;margin-left:auto}
+    html:not(.phone):not(.tabfold) header::after{content:"";order:1;flex-basis:100%;height:0}
+    html:not(.phone):not(.tabfold) #rowB .sec[data-t="Sidechain"] .sl{min-width:60px}      /* ATTACK / RELEASE labels touched */
+  }
   html:not(.phone) #rowB .stop select{height:28px;font-size:11px;padding:0 2px 0 4px;min-width:46px;width:auto}
   html:not(.phone) #rowB .stop select.dstyle{width:92px}
   html:not(.phone) #rowB .sec.d{position:relative}
@@ -1892,7 +1908,7 @@ function sfFit(){
   const fxOpen=!!(fold.D.find(x=>x.id==='effects')||{}).open;
   const bk=VW+'x'+H; if(VW>=2400&&!fxOpen){ while(bottom()>H+1&&S>1){ S=Math.max(1,S-.01); apply(S); } sfBigS={k:bk,S}; } else if(fxOpen&&sfBigS&&sfBigS.k===bk&&sfBigS.S<S){ S=sfBigS.S; apply(S); }      // the same scale with EFFECTS open as with it closed      // big screens: smaller scale (panel capped + centred) until it fits the height (not with EFFECTS open: then the page scrolls, owner's rule)
   { const Z=SIZE_Z[sizeLvl]; if(Math.abs(Z-1)>.01){ S=Math.max(.3,Math.min(3,S*Z)); apply(S); } }      // 18 Nov: ZOOM (- / +) scales the one-row layout too (it used to change only the label here); above 100% the rows wrap and the page scrolls
-  const cssW=wFor(S); de.classList.add('sf1'); if(cssW>=2000)de.classList.add('fx5'); apply(S);
+  const cssW=wFor(S); de.classList.add('sf1'); if(cssW>=1800)de.classList.add('fx5'); apply(S);      // 9 Dec: fx5 from 1800 (was 2000); the laptop layout is ~1950 px now (middle way)
   let kh=150; const kbOn=sfKeysOpen();
   if(kbOn)for(let i=0;i<5;i++){ kh=Math.min(Math.max(150,3.5*(cssW-120)/29),kh+(H-bottom())/S); de.style.setProperty('--kbH',Math.max(150,kh)+'px'); apply(S); }
   else de.style.removeProperty('--kbH');
