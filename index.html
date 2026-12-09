@@ -509,7 +509,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   /* step 4 (bar only): sequencer bar stays at the top while the page scrolls (script: seqtopPin); it is inside the synth, so it scales with it */
   html:not(.phone):not(.tabfold) .seqtop{position:relative;z-index:20;background:linear-gradient(#34373e,#2c2f35);box-shadow:0 8px 18px #000c;margin:0 -24px 10px;padding:8px 24px}
   html:not(.phone):not(.tabfold) .seqtop.pinned{border-bottom:2px solid #000}
-  #pinBpm{display:none;margin-left:auto;align-items:center;gap:6px} .seqtop.pinned.bpmgone #pinBpm{display:flex} html.bpmpin header>.bpm{visibility:hidden}
+  #pinBpm{display:none;margin-left:auto;align-items:center;gap:6px} .seqtop.pinned.bpmgone #pinBpm{display:flex} html.bpmpin header>:is(.bpm,.logo,#igLink,#betaLink,.stripe){visibility:hidden}      /* the bar covers the logo row: hide the whole row, never half of it */
   #pinBpm b{font:700 22px/1 ui-monospace,Menlo,monospace;color:#f2b632;min-width:52px;text-align:center} #pinBpm small{font-size:11px;letter-spacing:.15em;color:#d3d7dd}
   @media (max-width:1800px){
     html:not(.phone):not(.tabfold) #rowA .sl{width:44px;min-width:0}
@@ -7917,7 +7917,7 @@ setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.r
 // 9 Dec jury r19: keep the sequencer bar (PLAY / REC / PATTERN / STEPS / A-D) on screen when a computer page scrolls. CSS sticky cannot: the bar's parent (.seq) ends under the step grid. Translate is divided by the synth's scale because the bar is inside the scaled synth.
 function seqtopPin(){ const t=document.querySelector('.seqtop'); if(!t)return; t.style.transform=''; let pin=false;
   if(!PHONE&&!tabFold()){ const top=t.getBoundingClientRect().top, k=new DOMMatrix(getComputedStyle(synthEl).transform).a||1; if(top<0){ t.style.transform='translateY('+(-top/k)+'px)'; pin=true; } }
-  const hb=document.querySelector('header .bpm'); const gone=pin&&(!hb||hb.getBoundingClientRect().top<t.getBoundingClientRect().bottom);      // the bar starts covering TEMPO: show it in the bar, hide the box (tempo shown once, never twice)
+  const hb=document.querySelector('header .bpm'); const lg=document.querySelector('header>.logo'), rowTop=Math.min(hb?hb.getBoundingClientRect().top:1e9, lg?lg.getBoundingClientRect().top:1e9); const gone=pin&&rowTop<t.getBoundingClientRect().bottom;      // the bar starts covering TEMPO: show it in the bar, hide the box (tempo shown once, never twice)
   t.classList.toggle('pinned',pin); t.classList.toggle('bpmgone',gone); document.documentElement.classList.toggle('bpmpin',gone); if(gone)pinBpmShow(); }
 // While pinned the TEMPO box is scrolled away, so the bar gets its own − BPM + TAP (same setBpm / tapTempo as the TEMPO box).
 (()=>{ const t=document.querySelector('.seqtop'); if(!t)return; const d=document.createElement('span'); d.id='pinBpm';
