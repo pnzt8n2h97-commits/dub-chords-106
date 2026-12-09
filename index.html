@@ -491,7 +491,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   /* 9 Dec (owner: "very small fonts"; jury): no text under 11 px on computers, step numbers + note names 12 px. Phone sizes untouched. */
   html:not(.phone) :is(.sl .val,.sl .lab,.sel .lab,.tg .lab0,.seg button,.pickrow button,.fbar .fsum,.seqdemo,h2 small,.cbcap){font-size:11px}      /* header (logo, ZOOM, TEMPO) keeps its sizes: bigger pushed TEMPO onto its own row */
   html:not(.phone) .sec.rack .sl .lab{font-size:11px;white-space:nowrap}
-  html:not(.phone) .sstep em{font-size:12px;color:#c3c8d0}
+  html:not(.phone) .sstep em{font-size:12px;color:#e4e7ec}      /* r16: step numbers brighter (were #c3c8d0) */
   html:not(.phone) .spitch span{font-size:12px}
   /* 9 Dec "middle way" (owner + jury r8, 7.1/10): laptops (<1800 css px) lay the one-row synth out ~1860 px instead of ~2140, so sfFit scales it up ~15%
      (14" MacBook at 115%: 0.59x -> 0.68x). Fader slots 50 -> 44 px (caps never touch), header in two rows on purpose: logo + TEMPO top right, buttons below. Tablets untouched. */
@@ -701,6 +701,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone) .sec.rack .btns[data-k="scOn"]>button::before,html:not(.phone) .sec.rack .btns[data-k="scOn"]>button::after{flex:none}
   html:not(.phone) .sec.rack .btns[data-k="scOn"]>button:nth-of-type(1){border-radius:6px 0 0 6px}  html:not(.phone) .sec.rack .btns[data-k="scOn"]>button:nth-of-type(2){border-radius:0 6px 6px 0;border-left:0}      /* r10: MODE / KICK DUCK / DUCKS the same size as the knob captions */
   html:not(.phone) .fbar .fsum{font-weight:600}
+  html:not(.phone) #rowA :is(.sel .lab,.btns button,.lab0){color:#eef0f3!important}      /* r16: WAVE / MODE captions and Env / Gate text bright */
   html:not(.phone) #rowA>.sec:not(:has(.sel)) .sl{margin-top:var(--noselPad,13px)}      /* loop r5: PWM / FILTER ENV / VCA ENV have no menu, so their sliders sat higher than the rest */
   html:not(.phone) #rowB .sel:is([data-k="flPos"],[data-k="scTarget"]){flex-basis:100%}      /* loop r4: POSITION / DUCKS on their own line at every size (they jumped between 1 and 2 lines)*/      /* effect sub-labels (KICK DUCK, MODE, DUCKS) were dim grey */
   html.wide #wideBtn{background:#4a4f58;box-shadow:0 -2px 0 var(--orange) inset}
@@ -3523,6 +3524,11 @@ function fxvGloss(g,w,h){      // the glass: a faint highlight along the top and
   g.strokeStyle='rgba(0,0,0,.55)'; g.lineWidth=2; g.strokeRect(1,1,w-2,h-2);
 }
 const fxvF=n=>(PHONE?n:Math.round(n*16)/10)+'px ';      // 9 Dec juries: screen text was ~4-5 px on laptops; computers draw it 1.6x (loop r4; 1.7x made '1 bar' touch LO CUT)
+function fxvTxt(g,txt,x,y){      // r16 (cold jury): small screen readouts get a dark backing so they never sit on a graph (computers)
+  if(!PHONE){ const tw=g.measureText(txt).width, a=g.textAlign, x0=a==='center'?x-tw/2:a==='right'?x-tw:x, fs=parseFloat(g.font.match(/([\d.]+)px/)[1]), keep=g.fillStyle;
+    g.fillStyle='rgba(4,10,13,.82)'; fxvRR(g,x0-3,y-fs+1,tw+6,fs+3,3); g.fill(); g.fillStyle=keep; }
+  g.fillText(txt,x,y);
+}
 function fxvFilterInset(g,x,y,w,h,hp,lp,label,col){      // a small frequency-response curve (low cut and tone / damp), 40 Hz - 16 kHz on a log axis
   g.save(); fxvRR(g,x,y,w,h,3); g.fillStyle='rgba(0,0,0,.35)'; g.fill(); g.strokeStyle='rgba(150,200,210,.18)'; g.lineWidth=1; g.stroke(); g.clip();
   const f0=Math.log(40), f1=Math.log(16000); g.beginPath();
@@ -3530,7 +3536,7 @@ function fxvFilterInset(g,x,y,w,h,hp,lp,label,col){      // a small frequency-re
   g.lineTo(x+w,y+h); g.lineTo(x,y+h); g.closePath(); g.fillStyle=col.replace('1)','.22)'); g.fill();
   g.beginPath(); for(let i=0;i<=w;i+=1.5){ const f=Math.exp(f0+(f1-f0)*i/w); let a=1/Math.sqrt(1+Math.pow(f/lp,4)); if(hp)a*=1/Math.sqrt(1+Math.pow(hp/f,4)); const yy=y+h-3-a*(h-8); i?g.lineTo(x+i,yy):g.moveTo(x+i,yy); }
   g.strokeStyle=col; g.lineWidth=1.3; g.stroke(); g.restore();
-  g.font=(PHONE?'600 ':'700 ')+fxvF(7)+'"Helvetica Neue",Arial,sans-serif'; g.fillStyle=FXC.txt; g.textAlign='center'; { const tw=g.measureText(label).width, cw=g.canvas.width/(g.getTransform().a||1); g.fillText(label,Math.min(x+w/2,cw-tw/2-4),y+h+9); } g.textAlign='left';      // bigger text must not run off the right edge
+  g.font=(PHONE?'600 ':'700 ')+fxvF(7)+'"Helvetica Neue",Arial,sans-serif'; g.fillStyle=FXC.txt; g.textAlign='center'; { const tw=g.measureText(label).width, cw=g.canvas.width/(g.getTransform().a||1); fxvTxt(g,label,Math.min(x+w/2,cw-tw/2-4),y+h+9); } g.textAlign='left';      // bigger text must not run off the right edge
 }
 let fxLevel=0;
 function fxvTick(){
@@ -3562,7 +3568,7 @@ function fxvReverb(v,now){
   g.lineTo(X(pre+tail),y1); g.closePath(); g.save(); g.globalAlpha=.34*lit; g.fillStyle=grd; g.fill(); g.restore();
   g.beginPath(); for(let c=0;c<n;c++){ const xx=X(pre+c/n*tail), yy=Y(env[c]); c?g.lineTo(xx,yy):g.moveTo(xx,yy); }
   g.save(); g.shadowColor=FXC.cy; g.shadowBlur=9*lit; g.strokeStyle=grd; g.lineWidth=1.8; g.stroke(); g.restore();
-  if(pre>.002){ g.setLineDash([2,3]); g.strokeStyle='rgba(242,182,50,.7)'; g.beginPath(); g.moveTo(Math.round(X(pre))+.5,y0); g.lineTo(Math.round(X(pre))+.5,y1); g.stroke(); g.setLineDash([]); g.fillStyle=FXC.am; g.fillText('PRE '+Math.round(pre*1000)+' ms',X(pre)+4,y1-3); }
+  if(pre>.002){ g.setLineDash([2,3]); g.strokeStyle='rgba(242,182,50,.7)'; g.beginPath(); g.moveTo(Math.round(X(pre))+.5,y0); g.lineTo(Math.round(X(pre))+.5,y1); g.stroke(); g.setLineDash([]); g.fillStyle=FXC.am; fxvTxt(g,'PRE '+Math.round(pre*1000)+' ms',X(pre)+4,y1-3); }
   const tp=now-lastNoteStart-pre;      // where the tail is, counted from the newest note
   if(lastNoteStart>0&&tp>=0&&tp<tail){ const c=Math.min(n-1,Math.floor(tp/tail*n)), xx=X(pre+tp), yy=Y(env[c]), fade=1-tp/tail*.6;
     g.save(); g.strokeStyle='rgba(255,255,255,'+(.22*fade)+')'; g.beginPath(); g.moveTo(xx+.5,y0); g.lineTo(xx+.5,y1); g.stroke();
