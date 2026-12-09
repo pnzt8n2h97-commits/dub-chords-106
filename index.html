@@ -668,6 +668,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone) #rowB :is(.lab,.btns .lab,h2 small){color:#e4e7ec}
   html:not(.phone) .sec.rack :is(.val,.kval){filter:brightness(1.3);font-weight:700;font-family:"Helvetica Neue",Arial,sans-serif!important;font-size:12.5px}      /* loop r4-r6: faint; one value font with the synth row (colours kept) */
   html:not(.phone) #rowB .sec>h2{color:#eef0f3}
+  html:not(.phone) .sec.rack:has(.btns.fxon button:not(.on)) .sl:not(.fxon *){opacity:.42;transition:opacity .15s}      /* loop r7: an effect switched OFF looks off (knobs + values dimmed); still clickable */
   html:not(.phone) .fbar .fsum{font-weight:600}
   html:not(.phone) #rowA>.sec:not(:has(.sel)) .sl{margin-top:var(--noselPad,13px)}      /* loop r5: PWM / FILTER ENV / VCA ENV have no menu, so their sliders sat higher than the rest */
   html:not(.phone) #rowB .sel:is([data-k="flPos"],[data-k="scTarget"]){flex-basis:100%}      /* loop r4: POSITION / DUCKS on their own line at every size (they jumped between 1 and 2 lines)*/      /* effect sub-labels (KICK DUCK, MODE, DUCKS) were dim grey */
