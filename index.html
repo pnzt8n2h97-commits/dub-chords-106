@@ -492,19 +492,27 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone) .spitch span{font-size:12px}
   /* 9 Dec "middle way" (owner + jury r8, 7.1/10): laptops (<1800 css px) lay the one-row synth out ~1860 px instead of ~2140, so sfFit scales it up ~15%
      (14" MacBook at 115%: 0.59x -> 0.68x). Fader slots 50 -> 44 px (caps never touch), header in two rows on purpose: logo + TEMPO top right, buttons below. Tablets untouched. */
+  /* 9 Dec jury r19 (4 juries): TEMPO moved between sizes (top right <1800, logo row at 2056, own row at 2560+) -> same 2-row header at every computer size */
+  html:not(.phone):not(.tabfold) header{flex-wrap:wrap;row-gap:8px}
+  html:not(.phone):not(.tabfold) header>*{order:2}
+  html:not(.phone):not(.tabfold) header>.logo,html:not(.phone):not(.tabfold) header>#igLink,html:not(.phone):not(.tabfold) header>.stripe{order:0}
+  html:not(.phone):not(.tabfold) header>.stripe{flex:0 0 190px}
+  html:not(.phone):not(.tabfold) header>.bpm{order:1;margin-left:auto}
+  html:not(.phone):not(.tabfold) header::after{content:"";order:1;flex-basis:100%;height:0}
+  /* step 2: brighter bold labels, bigger value numbers (computers only) */
+  html:not(.phone){--dim:#c3c8d0}
+  html:not(.phone) :is(.sl .lab,.sel .lab,.lab0,.sec h2 small){color:#eef0f3!important}
+  html:not(.phone) .sl .lab{font-weight:800}
+  html:not(.phone) .sl .val{font-size:12px;color:#d6dae0}
+  /* step 4 (bar only): sequencer bar stays at the top while the page scrolls (script: seqtopPin); it is inside the synth, so it scales with it */
+  html:not(.phone):not(.tabfold) .seqtop{position:relative;z-index:20;background:linear-gradient(#34373e,#2c2f35);box-shadow:0 6px 14px #0008;margin:0 -24px 10px;padding:8px 24px}
   @media (max-width:1800px){
     html:not(.phone):not(.tabfold) #rowA .sl{width:44px;min-width:0}
     html:not(.phone):not(.tabfold) #rowA>.sec[data-t="LFO"] .sl{width:50px}
     html:not(.phone):not(.tabfold) #rowA .row{gap:4px}
     html:not(.phone):not(.tabfold) #rowA>.sec{padding-left:9px;padding-right:9px}
     html:not(.phone):not(.tabfold) #rowA .sl .lab{white-space:nowrap;letter-spacing:0}
-    html:not(.phone):not(.tabfold) header{flex-wrap:wrap;row-gap:8px}
-    html:not(.phone):not(.tabfold) header>*{order:2}
-    html:not(.phone):not(.tabfold) header>.logo,html:not(.phone):not(.tabfold) header>#igLink,html:not(.phone):not(.tabfold) header>.stripe{order:0}
-    html:not(.phone):not(.tabfold) header>.stripe{flex:0 0 190px}
-    html:not(.phone):not(.tabfold) header>.bpm{order:1;margin-left:auto}
-    html:not(.phone):not(.tabfold) header::after{content:"";order:1;flex-basis:100%;height:0}
-    html:not(.phone):not(.tabfold) #rowB .sec[data-t="Sidechain"] .sl{min-width:54px}      /* ATTACK / RELEASE labels touched */
+       html:not(.phone):not(.tabfold) #rowB .sec[data-t="Sidechain"] .sl{min-width:54px}      /* ATTACK / RELEASE labels touched */
     html:not(.phone):not(.tabfold) #rowB .sec[data-t="Sidechain"] .sl .lab{letter-spacing:.05em}
     html:not(.phone):not(.tabfold) #rowB .sec[data-t="Sidechain"] .btns{flex:0 0 auto}
     html:not(.phone):not(.tabfold) #rowB .sec[data-t="Sidechain"] .btns .lab{white-space:nowrap}      /* KICK DUCK wrapped, squashing Off / On */
@@ -7899,6 +7907,11 @@ setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.r
     pop.classList.add('on'); setTimeout(done,15000); },8000); }
   addEventListener('pointerdown',arm,{once:true}); addEventListener('keydown',arm,{once:true});
 })();
+
+// 9 Dec jury r19: keep the sequencer bar (PLAY / REC / PATTERN / STEPS / A-D) on screen when a computer page scrolls. CSS sticky cannot: the bar's parent (.seq) ends under the step grid. Translate is divided by the synth's scale because the bar is inside the scaled synth.
+function seqtopPin(){ const t=document.querySelector('.seqtop'); if(!t)return; t.style.transform=''; if(PHONE||tabFold())return;
+  const top=t.getBoundingClientRect().top, k=new DOMMatrix(getComputedStyle(synthEl).transform).a||1; if(top<0)t.style.transform='translateY('+(-top/k)+'px)'; }
+addEventListener('scroll',seqtopPin,{passive:true}); addEventListener('resize',seqtopPin);
 </script>
 </body>
 </html>
