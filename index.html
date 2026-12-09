@@ -480,6 +480,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.tabfold:not(.phone) #rowB>.sec[data-t="Chorus"]{order:0!important}      /* 18 Nov (owner): tablets use the Simple view's effect order: Dub Delay + Reverb on top, Chorus / Flanger / Sidechain below */
   html.fx5:not(.phone) #rowB{display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr)!important;gap:10px!important;row-gap:10px!important}      /* 9 Dec (owner + jury): Chorus / Flanger / Sidechain narrower, Dub delay + Reverb wider (were 5 equal columns: half-empty and cramped cards) */
   html.fx5:not(.phone) #rowB>.sec{grid-column:auto!important;grid-row:auto!important;margin:0!important}
+  html.fx5:not(.phone) #rowB>.sec.rack{display:flex;flex-direction:column}  html.fx5:not(.phone) #rowB>.sec.rack>:last-child{margin-top:auto}      /* r9: every card's knob row sits on the bottom line, no empty card bottoms */
   html.fx5:not(.phone) #rowB canvas.fxview{height:64px!important}
   html.fx5:not(.phone) #rowB .sec.rack{padding-top:6px!important;padding-bottom:6px!important}
   html:not(.phone) #rowB .stop{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;height:auto;margin:4px 0}
@@ -517,7 +518,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
     html:not(.phone):not(.tabfold) #rowB .sec[data-t="Sidechain"] .btns{flex:0 0 auto}
     html:not(.phone):not(.tabfold) #rowB .sec[data-t="Sidechain"] .btns .lab{white-space:nowrap}      /* KICK DUCK wrapped, squashing Off / On */
   }
-  html:not(.phone) #rowB .stop select{height:28px;font-size:11px;padding:0 2px 0 4px;min-width:46px;width:auto}
+  html:not(.phone) #rowB .stop select{height:28px;font-size:12.5px;padding:0 2px 0 4px;min-width:46px;width:auto}
   html:not(.phone) #rowB .stop select.dstyle{width:92px}
   html:not(.phone) #rowB .sec.d{position:relative}
   html:not(.phone) #rowB .sec.d h2 small{display:none}
@@ -668,8 +669,8 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone) #rowB :is(.lab,.btns .lab,h2 small){color:#e4e7ec}
   html:not(.phone) .sec.rack :is(.val,.kval){filter:brightness(1.3);font-weight:700;font-family:"Helvetica Neue",Arial,sans-serif!important;font-size:12.5px}      /* loop r4-r6: faint; one value font with the synth row (colours kept) */
   html:not(.phone) #rowB .sec>h2{color:#eef0f3}
-  html:not(.phone) .sec.rack:has(.btns.fxon button:not(.on)) .sl:not(.fxon *) :is(.kdial,svg,canvas,.knob){opacity:.45}      /* loop r8: an effect switched OFF: knobs dimmed */
-  html:not(.phone) .sec.rack:has(.btns.fxon button:not(.on)) .sl:not(.fxon *) :is(.val,.kval,.lab){opacity:.8}      /* values stay readable (r7 dimmed them to .42: too faint) */
+  html:not(.phone) .sec.rack:has(.btns.fxon button:not(.on)) .sl:not(.fxon *) :is(.kdial,svg,canvas,.knob){opacity:.4}      /* r9 (jury of 10): an effect switched OFF must clearly look off */
+  html:not(.phone) .sec.rack:has(.btns.fxon button:not(.on)) .sl:not(.fxon *) :is(.val,.kval,.lab){opacity:.55}
   html:not(.phone) .fbar .fsum{font-weight:600}
   html:not(.phone) #rowA>.sec:not(:has(.sel)) .sl{margin-top:var(--noselPad,13px)}      /* loop r5: PWM / FILTER ENV / VCA ENV have no menu, so their sliders sat higher than the rest */
   html:not(.phone) #rowB .sel:is([data-k="flPos"],[data-k="scTarget"]){flex-basis:100%}      /* loop r4: POSITION / DUCKS on their own line at every size (they jumped between 1 and 2 lines)*/      /* effect sub-labels (KICK DUCK, MODE, DUCKS) were dim grey */
@@ -3500,7 +3501,7 @@ function fxvFilterInset(g,x,y,w,h,hp,lp,label,col){      // a small frequency-re
   g.lineTo(x+w,y+h); g.lineTo(x,y+h); g.closePath(); g.fillStyle=col.replace('1)','.22)'); g.fill();
   g.beginPath(); for(let i=0;i<=w;i+=1.5){ const f=Math.exp(f0+(f1-f0)*i/w); let a=1/Math.sqrt(1+Math.pow(f/lp,4)); if(hp)a*=1/Math.sqrt(1+Math.pow(hp/f,4)); const yy=y+h-3-a*(h-8); i?g.lineTo(x+i,yy):g.moveTo(x+i,yy); }
   g.strokeStyle=col; g.lineWidth=1.3; g.stroke(); g.restore();
-  g.font='600 '+fxvF(7)+'"Helvetica Neue",Arial,sans-serif'; g.fillStyle=FXC.txt; g.textAlign='center'; { const tw=g.measureText(label).width, cw=g.canvas.width/(g.getTransform().a||1); g.fillText(label,Math.min(x+w/2,cw-tw/2-4),y+h+9); } g.textAlign='left';      // bigger text must not run off the right edge
+  g.font=(PHONE?'600 ':'700 ')+fxvF(7)+'"Helvetica Neue",Arial,sans-serif'; g.fillStyle=FXC.txt; g.textAlign='center'; { const tw=g.measureText(label).width, cw=g.canvas.width/(g.getTransform().a||1); g.fillText(label,Math.min(x+w/2,cw-tw/2-4),y+h+9); } g.textAlign='left';      // bigger text must not run off the right edge
 }
 let fxLevel=0;
 function fxvTick(){
@@ -3520,7 +3521,7 @@ function irEnvelope(n){      // dB (0 .. -72) of the impulse response in n slice
 function fxvReverb(v,now){
   const g=v.g, w=v.w, h=v.h; fxvFrame(g,w,h,'Reverb',P.rSize.toFixed(1)+' s   ·   send '+Math.round(P.rMix*100)+'%');
   const x0=30,x1=w-100,y0=26,y1=h-16, pre=P.rPre, tail=P.rSize+.1, tmax=tail+pre, X=t=>x0+t/tmax*(x1-x0), Y=db=>y1-(db+72)/72*(y1-y0);
-  g.font='600 '+fxvF(7)+'"Helvetica Neue",Arial,sans-serif'; g.textAlign='right'; g.lineWidth=1;
+  g.font=(PHONE?'600 ':'700 ')+fxvF(7)+'"Helvetica Neue",Arial,sans-serif'; g.textAlign='right'; g.lineWidth=1;
   [0,-20,-40,-60].forEach(db=>{ g.strokeStyle=FXC.grid; g.beginPath(); g.moveTo(x0,Math.round(Y(db))+.5); g.lineTo(x1,Math.round(Y(db))+.5); g.stroke(); g.fillStyle=FXC.txt; if(PHONE||db===0||db===-60)g.fillText(db+'',x0-4,Y(db)+2.5); });      // computers: bigger text, so only 0 and -60 (the 4 labels overlapped)
   g.textAlign='center'; const stepS=tmax>6?2:tmax>2.5?1:.5; for(let t=stepS;t<tmax-.05;t+=stepS){ g.strokeStyle=FXC.grid; g.beginPath(); g.moveTo(Math.round(X(t))+.5,y0); g.lineTo(Math.round(X(t))+.5,y1); g.stroke(); g.fillStyle=FXC.txt; g.fillText(t+' s',X(t),y1+10); }
   g.textAlign='left';
@@ -3553,7 +3554,7 @@ function fxvDelay(v,now){
   }
   const last=echoes.reduce((m,e)=>Math.max(m,e.t),0); tEnd=clamp(last*1.06+.05,1.5,8);
   const X=t=>x0+t/tEnd*(x1-x0), beat=60/P.bpm;
-  g.font='600 '+fxvF(7)+'"Helvetica Neue",Arial,sans-serif'; g.textAlign='center';
+  g.font=(PHONE?'600 ':'700 ')+fxvF(7)+'"Helvetica Neue",Arial,sans-serif'; g.textAlign='center';
   for(let b=1;b*beat<tEnd;b++){ const bar=b%4===0; g.strokeStyle=bar?'rgba(150,200,210,.18)':FXC.grid; g.lineWidth=1; g.beginPath(); g.moveTo(Math.round(X(b*beat))+.5,y0); g.lineTo(Math.round(X(b*beat))+.5,y1); g.stroke(); if(bar){ g.fillStyle=FXC.txt; g.fillText(b/4+' bar',X(b*beat),y1+10); } }
   g.textAlign='left'; g.strokeStyle='rgba(150,200,210,.25)'; g.beginPath(); g.moveTo(x0,Math.round(ym)+.5); g.lineTo(x1,Math.round(ym)+.5); g.stroke();
   g.fillStyle=FXC.txt; g.fillText('L',3,y0+8); g.fillText('R',3,y1-2);
