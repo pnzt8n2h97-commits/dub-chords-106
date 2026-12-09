@@ -480,7 +480,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.tabfold:not(.phone) #rowB>.sec[data-t="Chorus"]{order:0!important}      /* 18 Nov (owner): tablets use the Simple view's effect order: Dub Delay + Reverb on top, Chorus / Flanger / Sidechain below */
   html.fx5:not(.phone) #rowB{display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr)!important;gap:10px!important;row-gap:10px!important}      /* 9 Dec (owner + jury): Chorus / Flanger / Sidechain narrower, Dub delay + Reverb wider (were 5 equal columns: half-empty and cramped cards) */
   html.fx5:not(.phone) #rowB>.sec{grid-column:auto!important;grid-row:auto!important;margin:0!important}
-  html.fx5:not(.phone) #rowB>.sec.rack{display:flex;flex-direction:column}  html.fx5:not(.phone) #rowB>.sec.rack>:last-child{margin-top:auto}      /* r9: every card's knob row sits on the bottom line, no empty card bottoms */
+  html.fx5:not(.phone) #rowB>.sec.rack{display:flex;flex-direction:column}  html.fx5:not(.phone) #rowB>.sec.rack>.row{margin-top:auto}      /* r9: every card's knob row sits on the bottom line, no empty card bottoms */
   html.fx5:not(.phone) #rowB canvas.fxview{height:64px!important}
   html.fx5:not(.phone) #rowB .sec.rack{padding-top:6px!important;padding-bottom:6px!important}
   html:not(.phone) #rowB .stop{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;height:auto;margin:4px 0}
@@ -670,7 +670,10 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone) .sec.rack :is(.val,.kval){filter:brightness(1.3);font-weight:700;font-family:"Helvetica Neue",Arial,sans-serif!important;font-size:12.5px}      /* loop r4-r6: faint; one value font with the synth row (colours kept) */
   html:not(.phone) #rowB .sec>h2{color:#eef0f3}
   html:not(.phone) .sec.rack:has(.btns.fxon button:not(.on)) .sl:not(.fxon *) :is(.kdial,svg,canvas,.knob){opacity:.4}      /* r9 (jury of 10): an effect switched OFF must clearly look off */
-  html:not(.phone) .sec.rack:has(.btns.fxon button:not(.on)) .sl:not(.fxon *) :is(.val,.kval,.lab){opacity:.55}
+  html:not(.phone) .sec.rack:has(.btns.fxon button:not(.on)) .sl:not(.fxon *) :is(.val,.kval,.lab){opacity:.65}      /* r10: .55 was faint in the dark */
+  html:not(.phone) .sec.rack:has(.btns.fxon button:not(.on)) h2::before{background:#4a5258;box-shadow:none}      /* r10: the title dot goes grey with OFF */
+  html:not(.phone) .sec.rack .cbcap{display:none}      /* r10: the chorus screen shows the mode; the small "I" under the buttons looked like a leftover */
+  html:not(.phone) .sec.rack .lab{font-size:11px}      /* r10: MODE / KICK DUCK / DUCKS the same size as the knob captions */
   html:not(.phone) .fbar .fsum{font-weight:600}
   html:not(.phone) #rowA>.sec:not(:has(.sel)) .sl{margin-top:var(--noselPad,13px)}      /* loop r5: PWM / FILTER ENV / VCA ENV have no menu, so their sliders sat higher than the rest */
   html:not(.phone) #rowB .sel:is([data-k="flPos"],[data-k="scTarget"]){flex-basis:100%}      /* loop r4: POSITION / DUCKS on their own line at every size (they jumped between 1 and 2 lines)*/      /* effect sub-labels (KICK DUCK, MODE, DUCKS) were dim grey */
@@ -3541,6 +3544,19 @@ function fxvReverb(v,now){
   fxvFilterInset(g,w-86,y0-1,72,24,0,P.rDamp,'DAMP '+(P.rDamp>=1000?(P.rDamp/1000).toFixed(1)+' kHz':Math.round(P.rDamp)+' Hz'),'rgba(79,227,214,1)');
   fxvGloss(g,w,h);
 }
+// Chorus (owner 9 Dec, senior designer): the real chorus LFO(s) as moving waves: I and II use the Juno rates from CHENG (x the Rate knob), height = the Depth knob.
+// The modes that are off are drawn faint; OFF = flat faint lines. Nothing is faked: same numbers as updChorus().
+function fxvChorus(v){
+  const g=v.g, w=v.w, h=v.h, m=P.chMode||'Off', t=performance.now()/1000;
+  const on=[m==='I',m==='II',m==='I+II'], names=['I','II','I+II'], cols=['#f08a7a','#4fe3d6','#f2b632'];
+  fxvFrame(g,w,h,'Chorus',m==='Off'?'OFF':(m==='I+II'?'I + II':m)+'   ·   '+(CHENG[on.indexOf(true)].rate*P.chRate).toFixed(2)+' Hz');
+  const x0=10,x1=w-10,y0=22,y1=h-8,mid=(y0+y1)/2,amp=(y1-y0)/2*Math.min(1,.35+.65*P.chDepth), span=2.4;      // 2.4 s across the screen
+  g.strokeStyle=FXC.grid; g.lineWidth=1; g.beginPath(); g.moveTo(x0,Math.round(mid)+.5); g.lineTo(x1,Math.round(mid)+.5); g.stroke();
+  [0,1,2].forEach(i=>{ if(!on[i]&&i===2)return; const r=CHENG[i].rate*P.chRate, a=on[i]?amp:amp*.45;
+    g.strokeStyle=on[i]?cols[i]:'rgba(150,190,200,.18)'; g.lineWidth=on[i]?2:1; g.beginPath();
+    for(let x=x0;x<=x1;x+=2){ const tt=t-(x1-x)/(x1-x0)*span, y=mid-Math.sin(2*Math.PI*r*tt+i)*a*(i===2?.5:1); x===x0?g.moveTo(x,y):g.lineTo(x,y); } g.stroke(); });
+  fxvGloss(g,w,h);
+}
 function fxvDelay(v,now){
   const g=v.g, w=v.w, h=v.h, mode=P.dMode, tl=clamp(60/P.bpm*DIVS[P.div],.01,4.9), tr=clamp(60/P.bpm*DIVS[P.divR==='= L'?P.div:P.divR],.01,4.9)+(mode==='Stereo'?(P.dSpread||0)/1000:0), fb=P.dFb;
   fxvFrame(g,w,h,'Delay',mode.toUpperCase()+'   ·   '+Math.round(tl*1000)+' ms   ·   fb '+Math.round(fb*100)+'%');
@@ -3576,7 +3592,7 @@ function fxvDelay(v,now){
   const t=performance.now(); if(t-(fxvLoop.t||0)<33)return; fxvLoop.t=t;
   if(document.hidden||!FXV.length)return; fxvTick();
   const now=ctx?ctx.currentTime:0;
-  FXV.forEach(v=>{ if(!v.cv.offsetParent||!fxvSize(v))return; v.kind==='rev'?fxvReverb(v,now):fxvDelay(v,now); });
+  FXV.forEach(v=>{ if(!v.cv.offsetParent||!fxvSize(v))return; v.kind==='rev'?fxvReverb(v,now):v.kind==='cho'?fxvChorus(v):fxvDelay(v,now); });
 })();
 ['Chorus','Dub delay','Reverb','Flanger / Phaser','Sidechain'].forEach(t=>{ const e=[...document.querySelectorAll('#grid .sec')].find(x=>x.dataset.t===t); if(e)e.classList.add('rack'); });
 // Ring knobs for the rack sections: each one drives the real (hidden) slider of its control, so values, presets, MIDI and saving work as before.
@@ -3606,6 +3622,7 @@ setInterval(()=>{ if(!document.hidden)RKS.forEach(f=>f()); },120);      // slide
   if(ms){ const sel=ms.querySelector('select'), seg=document.createElement('div'); seg.className='seg'; const bs=[...sel.options].map(o=>{ const b=document.createElement('button'); b.type='button'; b.textContent=o.value; b.onclick=()=>{ sel.value=o.value; sel.dispatchEvent(new Event('change')); }; seg.appendChild(b); return b; });
     const sync=()=>bs.forEach(b=>b.classList.toggle('on',b.textContent===sel.value)); sync(); setInterval(sync,200); ms.parentNode.insertBefore(seg,ms); }
 }
+fxvAdd('Chorus','cho','Chorus: the chorus LFO as a moving wave - I and II at their own rates, height = Depth; the modes that are off are faint.');
 fxvAdd('Dub delay','del','Delay: every echo as a bar at its time (left up, right down), the Lo cut and Tone curve, and a cursor that sweeps after each note.');
 fxvAdd('Reverb','rev','Reverb: the decay of the reverb tail in dB, tinted by Damp, with the pre-delay gap and a light that follows each note.');
 
