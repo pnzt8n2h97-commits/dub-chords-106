@@ -509,7 +509,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   /* step 4 (bar only): sequencer bar stays at the top while the page scrolls (script: seqtopPin); it is inside the synth, so it scales with it */
   html:not(.phone):not(.tabfold) .seqtop{position:relative;z-index:20;background:linear-gradient(#34373e,#2c2f35);box-shadow:0 8px 18px #000c;margin:0 -24px 10px;padding:8px 24px}
   html:not(.phone):not(.tabfold) .seqtop.pinned{border-bottom:2px solid #000}
-  #pinBpm{display:none;margin-left:auto;align-items:center;gap:6px} .seqtop.pinned #pinBpm{display:flex}
+  #pinBpm{display:none;margin-left:auto;align-items:center;gap:6px} .seqtop.pinned.bpmgone #pinBpm{display:flex} html.bpmpin header>.bpm{visibility:hidden}
   #pinBpm b{font:700 22px/1 ui-monospace,Menlo,monospace;color:#f2b632;min-width:52px;text-align:center} #pinBpm small{font-size:11px;letter-spacing:.15em;color:#d3d7dd}
   @media (max-width:1800px){
     html:not(.phone):not(.tabfold) #rowA .sl{width:44px;min-width:0}
@@ -3480,7 +3480,7 @@ function fxvRR(g,x,y,w,h,r){ r=Math.min(r,w/2,h/2); g.beginPath(); g.moveTo(x+r,
 function fxvFrame(g,w,h,title,right){
   const bg=g.createLinearGradient(0,0,0,h); bg.addColorStop(0,'#0f1b20'); bg.addColorStop(1,'#070d10'); g.fillStyle=bg; g.fillRect(0,0,w,h);
   const gl=g.createRadialGradient(w*.5,h*1.1,10,w*.5,h*1.1,w*.7); gl.addColorStop(0,'rgba(79,227,214,.10)'); gl.addColorStop(1,'rgba(79,227,214,0)'); g.fillStyle=gl; g.fillRect(0,0,w,h);
-  g.font='700 8.5px "Helvetica Neue",Arial,sans-serif'; g.textBaseline='alphabetic'; g.fillStyle=FXC.txt; g.textAlign='left';
+  g.font='700 '+fxvF(8.5)+'"Helvetica Neue",Arial,sans-serif'; g.textBaseline='alphabetic'; g.fillStyle=FXC.txt; g.textAlign='left';
   g.fillText(title.split('').join(String.fromCharCode(8202)).toUpperCase(),10,13);
   if(right){ g.textAlign='right'; g.fillText(right,w-10,13); g.textAlign='left'; }
 }
@@ -3488,6 +3488,7 @@ function fxvGloss(g,w,h){      // the glass: a faint highlight along the top and
   const gl=g.createLinearGradient(0,0,0,h*.45); gl.addColorStop(0,'rgba(255,255,255,.07)'); gl.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gl; g.fillRect(0,0,w,h*.45);
   g.strokeStyle='rgba(0,0,0,.55)'; g.lineWidth=2; g.strokeRect(1,1,w-2,h-2);
 }
+const fxvF=n=>(PHONE?n:Math.round(n*13)/10)+'px ';      // 9 Dec juries: screen text was ~4-5 px on laptops; computers draw it 1.3x
 function fxvFilterInset(g,x,y,w,h,hp,lp,label,col){      // a small frequency-response curve (low cut and tone / damp), 40 Hz - 16 kHz on a log axis
   g.save(); fxvRR(g,x,y,w,h,3); g.fillStyle='rgba(0,0,0,.35)'; g.fill(); g.strokeStyle='rgba(150,200,210,.18)'; g.lineWidth=1; g.stroke(); g.clip();
   const f0=Math.log(40), f1=Math.log(16000); g.beginPath();
@@ -3495,7 +3496,7 @@ function fxvFilterInset(g,x,y,w,h,hp,lp,label,col){      // a small frequency-re
   g.lineTo(x+w,y+h); g.lineTo(x,y+h); g.closePath(); g.fillStyle=col.replace('1)','.22)'); g.fill();
   g.beginPath(); for(let i=0;i<=w;i+=1.5){ const f=Math.exp(f0+(f1-f0)*i/w); let a=1/Math.sqrt(1+Math.pow(f/lp,4)); if(hp)a*=1/Math.sqrt(1+Math.pow(hp/f,4)); const yy=y+h-3-a*(h-8); i?g.lineTo(x+i,yy):g.moveTo(x+i,yy); }
   g.strokeStyle=col; g.lineWidth=1.3; g.stroke(); g.restore();
-  g.font='600 7px "Helvetica Neue",Arial,sans-serif'; g.fillStyle=FXC.txt; g.textAlign='center'; g.fillText(label,x+w/2,y+h+9); g.textAlign='left';
+  g.font='600 '+fxvF(7)+'"Helvetica Neue",Arial,sans-serif'; g.fillStyle=FXC.txt; g.textAlign='center'; { const tw=g.measureText(label).width, cw=g.canvas.width/(g.getTransform().a||1); g.fillText(label,Math.min(x+w/2,cw-tw/2-4),y+h+9); } g.textAlign='left';      // bigger text must not run off the right edge
 }
 let fxLevel=0;
 function fxvTick(){
@@ -3515,8 +3516,8 @@ function irEnvelope(n){      // dB (0 .. -72) of the impulse response in n slice
 function fxvReverb(v,now){
   const g=v.g, w=v.w, h=v.h; fxvFrame(g,w,h,'Reverb',P.rSize.toFixed(1)+' s   ·   send '+Math.round(P.rMix*100)+'%');
   const x0=30,x1=w-100,y0=26,y1=h-16, pre=P.rPre, tail=P.rSize+.1, tmax=tail+pre, X=t=>x0+t/tmax*(x1-x0), Y=db=>y1-(db+72)/72*(y1-y0);
-  g.font='600 7px "Helvetica Neue",Arial,sans-serif'; g.textAlign='right'; g.lineWidth=1;
-  [0,-20,-40,-60].forEach(db=>{ g.strokeStyle=FXC.grid; g.beginPath(); g.moveTo(x0,Math.round(Y(db))+.5); g.lineTo(x1,Math.round(Y(db))+.5); g.stroke(); g.fillStyle=FXC.txt; g.fillText(db+'',x0-4,Y(db)+2.5); });
+  g.font='600 '+fxvF(7)+'"Helvetica Neue",Arial,sans-serif'; g.textAlign='right'; g.lineWidth=1;
+  [0,-20,-40,-60].forEach(db=>{ g.strokeStyle=FXC.grid; g.beginPath(); g.moveTo(x0,Math.round(Y(db))+.5); g.lineTo(x1,Math.round(Y(db))+.5); g.stroke(); g.fillStyle=FXC.txt; if(PHONE||db===0||db===-60)g.fillText(db+'',x0-4,Y(db)+2.5); });      // computers: bigger text, so only 0 and -60 (the 4 labels overlapped)
   g.textAlign='center'; const stepS=tmax>6?2:tmax>2.5?1:.5; for(let t=stepS;t<tmax-.05;t+=stepS){ g.strokeStyle=FXC.grid; g.beginPath(); g.moveTo(Math.round(X(t))+.5,y0); g.lineTo(Math.round(X(t))+.5,y1); g.stroke(); g.fillStyle=FXC.txt; g.fillText(t+' s',X(t),y1+10); }
   g.textAlign='left';
   const n=Math.max(60,Math.floor(x1-x0)); if(!v.cache||v.cache.stamp!==irStamp||v.cache.n!==n||!nodes.conv||!nodes.conv.buffer&&v.cache.real){ v.cache={stamp:irStamp,n,env:irEnvelope(n),real:!!(nodes&&nodes.conv&&nodes.conv.buffer)}; }
@@ -3548,7 +3549,7 @@ function fxvDelay(v,now){
   }
   const last=echoes.reduce((m,e)=>Math.max(m,e.t),0); tEnd=clamp(last*1.06+.05,1.5,8);
   const X=t=>x0+t/tEnd*(x1-x0), beat=60/P.bpm;
-  g.font='600 7px "Helvetica Neue",Arial,sans-serif'; g.textAlign='center';
+  g.font='600 '+fxvF(7)+'"Helvetica Neue",Arial,sans-serif'; g.textAlign='center';
   for(let b=1;b*beat<tEnd;b++){ const bar=b%4===0; g.strokeStyle=bar?'rgba(150,200,210,.18)':FXC.grid; g.lineWidth=1; g.beginPath(); g.moveTo(Math.round(X(b*beat))+.5,y0); g.lineTo(Math.round(X(b*beat))+.5,y1); g.stroke(); if(bar){ g.fillStyle=FXC.txt; g.fillText(b/4+' bar',X(b*beat),y1+10); } }
   g.textAlign='left'; g.strokeStyle='rgba(150,200,210,.25)'; g.beginPath(); g.moveTo(x0,Math.round(ym)+.5); g.lineTo(x1,Math.round(ym)+.5); g.stroke();
   g.fillStyle=FXC.txt; g.fillText('L',3,y0+8); g.fillText('R',3,y1-2);
@@ -7916,7 +7917,8 @@ setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.r
 // 9 Dec jury r19: keep the sequencer bar (PLAY / REC / PATTERN / STEPS / A-D) on screen when a computer page scrolls. CSS sticky cannot: the bar's parent (.seq) ends under the step grid. Translate is divided by the synth's scale because the bar is inside the scaled synth.
 function seqtopPin(){ const t=document.querySelector('.seqtop'); if(!t)return; t.style.transform=''; let pin=false;
   if(!PHONE&&!tabFold()){ const top=t.getBoundingClientRect().top, k=new DOMMatrix(getComputedStyle(synthEl).transform).a||1; if(top<0){ t.style.transform='translateY('+(-top/k)+'px)'; pin=true; } }
-  t.classList.toggle('pinned',pin); if(pin)pinBpmShow(); }
+  const hb=document.querySelector('header .bpm'); const gone=pin&&(!hb||hb.getBoundingClientRect().top<t.getBoundingClientRect().bottom);      // the bar starts covering TEMPO: show it in the bar, hide the box (tempo shown once, never twice)
+  t.classList.toggle('pinned',pin); t.classList.toggle('bpmgone',gone); document.documentElement.classList.toggle('bpmpin',gone); if(gone)pinBpmShow(); }
 // While pinned the TEMPO box is scrolled away, so the bar gets its own − BPM + TAP (same setBpm / tapTempo as the TEMPO box).
 (()=>{ const t=document.querySelector('.seqtop'); if(!t)return; const d=document.createElement('span'); d.id='pinBpm';
   d.innerHTML='<small>BPM</small><button class="step" data-k="bpmDn">&minus;</button><b></b><button class="step" data-k="bpmUp">+</button><button data-k="tapBtn">TAP</button>';
