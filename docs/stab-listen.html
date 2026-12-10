@@ -43,11 +43,16 @@ iframe{width:100%;height:100%;border:0;background:#000}
 <iframe id="app" src="../index.html" allow="autoplay; midi"></iframe>
 <script>
 const PATCHES=[
- ['Cold Breath','Each chord blooms open (60 ms) and sinks over about a second. No LFO: the steadiest one.'],
- ['Glacier Skank','Harder bite, hollow pulse, resonance 5. A slow LFO (12 s sweep) makes every stab open differently.'],
- ['Frozen Tide','Slowest drift (20 s sweep, widest range). Bloom plus tide. The hypnotic one.'],
- ['Iron Fog','Darkest and heaviest, big reverb, 25 s drift. Fog rolling in.'],
- ['Mist Bloom','Softest: 150 ms bloom, long release, shortest LFO range. Calm.']];
+ ['Cold Breath','STAB. Blooms open in 25 ms, sinks in under half a second. No LFO: the steadiest.'],
+ ['Glacier Skank','STAB. Hard bite, hollow pulse, resonance 5, 12 s LFO sweep across the phrase.'],
+ ['Frozen Tide','STAB. Slowest, widest drift (20 s sweep). The hypnotic one.'],
+ ['Iron Fog','STAB. Darkest, heaviest, 25 s drift, most echo.'],
+ ['Mist Bloom','STAB. Softest bloom (60 ms), calm.'],
+ ['Cold Breath Pad','PAD (the long version you loved).'],
+ ['Glacier Skank Pad','PAD, 12 s LFO.'],
+ ['Frozen Tide Pad','PAD, 20 s LFO.'],
+ ['Iron Fog Pad','PAD, darkest, 25 s LFO.'],
+ ['Mist Bloom Pad','PAD, softest.']];
 const PHRASE='Dm7 / Dm7 / Cmaj7 / Bbmaj7 at 118 BPM, stabs on steps 1, 4, 7, 11';
 const KEY='dubChords106.coldStabNotes';
 let S=JSON.parse(localStorage.getItem(KEY)||'{}'); const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
@@ -57,11 +62,11 @@ function phraseSeq(){ const CH=[[62,65,69,72],[62,65,69,72],[60,64,67,71],[58,62
  CH.forEach((n,b)=>A.forEach(k=>{ steps[b*16+k-1]={s:1,d:0,n:n.slice()}; })); return {steps,len:64,rate:'1/16',gate:.55,swing:50,oct:0}; }
 async function play(name){ cur=name; const w=W(); try{ document.getElementById('app').contentDocument.getElementById('start')?.click(); }catch(e){}
  await w.ensureAudio?.(); await w.ctx?.resume?.();
- w.fxFlush?.(); w.applyParams(Object.assign({},ev('JUNO_BASE'),ev('DUB_STABS')[name],{bpm:118,vmode:'Poly 1',porta:0,strum:0,vol:.7}));
+ w.fxFlush?.(); w.applyParams(Object.assign({},ev('JUNO_BASE'),ev('Object.assign({},DUB_STABS,DUB_PADS)')[name],{bpm:118,vmode:'Poly 1',porta:0,strum:0,vol:.7}));
  if(ev('!!P.chordOn'))w.toggleChords(); w.seqStop?.(); ev('(function(){seq.page=0;seq.follow=true;seq.cur=0;})()'); w.seqApply(phraseSeq());
  ev('seq.on=true;seq.startN=null;seq.lastT=-1;seq.lastN=-Infinity;seqEl.play.classList.add("on")'); draw(); }
 function stop(){ const w=W(); try{ w.seqStop(); w.releaseAll(); }catch(e){} }
-function tweaks(name){ const base=Object.assign({},ev('JUNO_BASE'),ev('DUB_STABS')[name]), P=ev('P'), out=[];
+function tweaks(name){ const base=Object.assign({},ev('JUNO_BASE'),ev('Object.assign({},DUB_STABS,DUB_PADS)')[name]), P=ev('P'), out=[];
  for(const k in base){ if(typeof base[k]==='number'&&typeof P[k]==='number'&&Math.abs(P[k]-base[k])>1e-6&&k!=='bpm'&&k!=='vol')out.push(k+': '+(+base[k].toFixed(3))+' -> '+(+P[k].toFixed(3)));
   else if(typeof base[k]==='string'&&P[k]!==base[k]&&k in P)out.push(k+': '+base[k]+' -> '+P[k]); } return out.join('\n'); }
 function draw(){ const L=document.getElementById('list'); L.innerHTML='';
