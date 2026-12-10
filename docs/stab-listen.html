@@ -43,14 +43,12 @@ iframe{width:100%;height:100%;border:0;background:#000}
 <iframe id="app" src="index.html" allow="autoplay; midi"></iframe>
 <script>
 const PATCHES=[
- ['Cold Breath','APPROVED stab. Reference.'],
- ['Glacier Skank','APPROVED stab. Reference.'],
- ['Frozen Tide','APPROVED stab. Reference.'],
- ['Env Swell','Filter opens THROUGH the note (dark to bright, 140 ms) while the amp holds.'],
- ['Env Close','Bright bite that closes fast onto a dark body that rings on.'],
- ['Env Breath','Opens, sinks, and the filter keeps sliding shut after the key is up.'],
- ['Env Reverse','Negative envelope: each chord starts muffled and opens up.'],
- ['Env Tide','Slowest bloom (350 ms), filter still opening as the amp fades, plus the slow LFO.']];
+ ['Arc Close','NEW: Env Close + 4-bar arc. Dark on bar 1, brightest on bars 2-3, dark again by bar 4, every phrase.'],
+ ['Arc Breath','NEW: Env Breath + 4-bar arc.'],
+ ['Arc Reverse','NEW: Env Reverse + 4-bar arc (smaller range).'],
+ ['Arc Glacier','NEW: Glacier Skank + 4-bar arc.'],
+ ['Env Close','Approved, no arc (for comparison).'],
+ ['Glacier Skank','Approved, live (for comparison).']];
 const PHRASE='Dm7 / Dm7 / Cmaj7 / Bbmaj7 at 118 BPM, stabs on steps 1, 4, 7, 11';
 const KEY='dubChords106.coldStabNotes';
 let S=JSON.parse(localStorage.getItem(KEY)||'{}'); const save=()=>localStorage.setItem(KEY,JSON.stringify(S));

@@ -1174,6 +1174,7 @@ const SECTIONS = [
   ['LFO','',[
     {k:'lfoW',label:'Wave',t:'sel',opts:['sine','triangle','square','sawtooth'],v:'sine',on:()=>updLFO()},
     {k:'lfoR',label:'Rate',min:.05,max:12,log:true,v:.3,fmt:v=>v.toFixed(2)+'Hz',on:()=>updLFO()},
+    {k:'lfoSync',label:'Sync',t:'sel',opts:['Free','1 bar','2 bars','4 bars','8 bars'],v:'Free',on:()=>updLFO()},
     {k:'lfoDel',label:'Delay',min:0,max:3,step:.01,v:0,fmt:v=>v.toFixed(2)+'s'},
     {k:'vib',label:'To DCO',min:0,max:100,step:1,v:0,fmt:v=>Math.round(v)+'c',on:()=>updLFO()},
     {k:'lfoD',label:'To VCF',min:0,max:2400,step:10,v:0,fmt:v=>Math.round(v)+'c',on:()=>updLFO()}]],
@@ -1219,7 +1220,7 @@ const SECTIONS = [
     {k:'dMode',label:'Mode',t:'sel',opts:['Mono','Stereo','Ping-pong','Tape'],v:'Ping-pong',on:()=>updDelay()},
     {k:'div',label:'Time L',t:'sel',opts:Object.keys(DIVS),v:'Dotted 1/8',on:()=>updDelay()},
     {k:'divR',label:'Time R',t:'sel',opts:['= L',...Object.keys(DIVS)],v:'= L',on:()=>updDelay()},
-    {k:'bpm',label:'Tempo',min:40,max:200,step:1,v:124,fmt:v=>Math.round(v)+'bpm',on:()=>updDelay()},
+    {k:'bpm',label:'Tempo',min:40,max:200,step:1,v:124,fmt:v=>Math.round(v)+'bpm',on:()=>{ updDelay(); updLFO(); }},
     {k:'dFb',label:'Feedbk',min:0,max:.95,step:.01,v:.68,on:()=>updDelay()},
     {k:'dHp',label:'Lo cut',min:20,max:1000,log:true,v:180,fmt:v=>Math.round(v)+'Hz',on:()=>updDelay()},
     {k:'dTone',label:'Tone',min:300,max:9000,log:true,v:2200,fmt:v=>Math.round(v)+'Hz',on:()=>updDelay()},
@@ -1329,7 +1330,7 @@ const ARPDEFS=[
   {k:'arpStyle',label:'Pattern',t:'btns',opts:['Smart','Manual'],v:'Smart',alias:{Classic:'Manual'},on:()=>{ if(P.arpStyle==='Manual')seedManualNotes(); drawSteps(); }},
   {k:'arpGate',label:'Gate',min:.05,max:1,step:.01,v:.5,fmt:v=>Math.round(v*100)+'%'},
   {k:'arpSwing',label:'Swing',min:50,max:75,step:1,v:50,fmt:v=>Math.round(v)+'%'},
-  {k:'bpm',label:'Tempo',min:40,max:200,step:1,v:124,fmt:v=>Math.round(v)+'bpm',on:()=>updDelay()},
+  {k:'bpm',label:'Tempo',min:40,max:200,step:1,v:124,fmt:v=>Math.round(v)+'bpm',on:()=>{ updDelay(); updLFO(); }},
   {k:'arpDens',label:'Density',min:0,max:1,step:.01,v:.5,fmt:v=>Math.round(v*100)+'%'}
 ];
 // 16-step rhythm templates. X accent, x hit, - tie (holds the hit before it), . rest
@@ -2468,7 +2469,15 @@ const ENV_STABS={
  'Env Tide':     {fc:380,fq:4,famt:2.6,fA:.35,fD:1.2,fS:.2,fR:1,aA:.06,aD:1.3,aS:.35,aR:.9,lfoW:'triangle',lfoR:.05,lfoD:900}      // slowest bloom, filter still opening as the amp fades, + the approved slow LFO
 };
 Object.keys(ENV_STABS).forEach(n=>{ DUB_STABS[n]=Object.assign({},ENV_BASE,ENV_STABS[n]); });
-const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'), o=r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; const l=[...o.filter(n=>/ Pluck$/.test(n)),...o.filter(n=>!/ Pluck$/.test(n))]; return ['Tape Skank',...COLD_NAMES,...Object.keys(ENV_STABS),...l.filter(n=>n!=='Tape Skank'&&!COLD_NAMES.includes(n))]; })();
+// PHRASE ARC stabs (10 Dec, owner: "start dark, bright in the middle of the four bars, then back"): the approved envelope stabs + LFO Sync 4 bars to the cutoff.
+// Cutoff = fc at the middle of the arc's range: lfoD 1800 c = 1.5 octaves either side, so bar 1 is about 3 octaves darker than the middle (bar 3).
+const ARC={lfoSync:'4 bars',lfoW:'sine',lfoD:1800};
+DUB_STABS['Arc Close']=Object.assign({},DUB_STABS['Env Close'],ARC,{fc:700});
+DUB_STABS['Arc Breath']=Object.assign({},DUB_STABS['Env Breath'],ARC,{fc:650});
+DUB_STABS['Arc Reverse']=Object.assign({},DUB_STABS['Env Reverse'],ARC,{fc:1500,lfoD:1500});
+DUB_STABS['Arc Glacier']=Object.assign({},DUB_STABS['Glacier Skank'],ARC,{fc:700});
+const ARC_NAMES=['Arc Close','Arc Breath','Arc Reverse','Arc Glacier'];
+const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'), o=r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; const l=[...o.filter(n=>/ Pluck$/.test(n)),...o.filter(n=>!/ Pluck$/.test(n))]; return ['Tape Skank',...COLD_NAMES,...ARC_NAMES,...Object.keys(ENV_STABS),...l.filter(n=>n!=='Tape Skank'&&!COLD_NAMES.includes(n))]; })();
 [[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel],[DUB_KEYS,keysSel],[DUB_MOTION,motSel]].forEach(([bank,sel])=>(bank===DUB_STABS?stabOrder:Object.keys(bank)).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
 dubSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_STABS[dubSel.value])); dubSel.blur(); };
 padSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_PADS[padSel.value])); padSel.blur(); };
@@ -3338,9 +3347,25 @@ function updChorus(instant){
     e.gr.gain.setTargetAtTime(-e.c.depth*P.chDepth,now,.05);
   });
 }
+// LFO SYNC (10 Dec, owner: "start dark, bright in the middle of the 4 bars, dark again"). Sync = Free (Rate in Hz, as always) or 1 / 2 / 4 / 8 bars per cycle at the tempo.
+// Synced, the LFO starts at its LOWEST point (sine / triangle become an upside-down cosine shape), and the sequencer restarts it on every phrase line (step 1, then every N bars),
+// so with To VCF the cutoff is darkest on bar 1, brightest half-way through, dark again at the end. Free = untouched (same oscillator, same wave types).
+const lfoBars=()=>({'1 bar':1,'2 bars':2,'4 bars':4,'8 bars':8})[P.lfoSync]||0;
+const lfoHz=()=>{ const b=lfoBars(); return b?P.bpm/60/(4*b):P.lfoR; };
+let lfoWaves=null;
+function lfoShape(o){
+  if(!lfoBars()||(P.lfoW!=='sine'&&P.lfoW!=='triangle')){ o.type=P.lfoW; return; }
+  if(!lfoWaves){ const N=32, mk=tri=>{ const re=new Float32Array(N), im=new Float32Array(N); if(tri){ for(let k=1;k<N;k+=2)re[k]=-8/(Math.PI*Math.PI*k*k); } else re[1]=-1; return ctx.createPeriodicWave(re,im,{disableNormalization:true}); }; lfoWaves={sine:mk(false),triangle:mk(true)}; }
+  o.setPeriodicWave(lfoWaves[P.lfoW]);      // starts at -1 (closed), +1 half-way (open)
+}
+function lfoRestart(t){      // new oscillator from the bottom of the cycle at time t; the old one stops there (both sit at -1, so no jump)
+  if(!ctx||!nodes.lfo||!lfoBars())return;
+  const o=ctx.createOscillator(); lfoShape(o); o.frequency.value=lfoHz(); o.connect(nodes.lfoG); o.connect(nodes.pwG); o.connect(nodes.vibG);
+  o.start(t); const old=nodes.lfo; try{ old.stop(t); }catch(e){} nodes.lfo=o;
+}
 function updLFO(){
   if(!ctx)return;
-  nodes.lfo.type=P.lfoW; nodes.lfo.frequency.value=P.lfoR;
+  lfoShape(nodes.lfo); nodes.lfo.frequency.value=lfoHz();
   nodes.lfoG.gain.value=P.lfoD+modVal*P.modVcf*1200;   // LFO -> VCF (cents); mod wheel adds more
   nodes.vibG.gain.value=P.vib+modVal*(P.modVib||P.modVcf?P.modVib:.3)*100;     // LFO -> DCO pitch (cents); mod wheel adds more
   nodes.pwG.gain.value=P.pwMod*0.9;
@@ -6100,6 +6125,7 @@ function seqTick(){
     }
     const i=((n-seq.startN)%seq.len+seq.len)%seq.len, sw=straight&&n%2!==0?(seq.swing/100-.5)*2*stepDur:0, t=Math.max(t0+sw,now+.002);
     if(i===0&&seq.recArm&&n>seq.startN-1&&t0>=(seq.recAt||0)-.02){ seq.recArm=false; seq.rec=true; seq.recPass.clear(); seq.recSkip.clear(); seqRecBtn.classList.remove('arm'); seqRecBtn.classList.add('on'); }   // armed REC begins on the pattern's step 1
+    { const lb=lfoBars(); if(lb&&((n-seq.startN)%(barSteps*lb)+barSteps*lb)%(barSteps*lb)===0)lfoRestart(t0); }      // LFO Sync: back to the dark end of the cycle on every phrase line
     if(seq.recSkip.delete(n)){}else seqFire(t,i,stepDur); seq.marks.push({t:t0,i}); if(seq.marks.length>4000)seq.marks.splice(0,seq.marks.length-2000); seq.lastT=t0; seq.lastN=n;      // (the screen trims the list as it plays; with the page hidden nothing does)
   }
 }
