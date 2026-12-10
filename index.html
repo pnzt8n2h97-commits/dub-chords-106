@@ -2490,6 +2490,11 @@ const R4={
 };
 Object.keys(R4).forEach(n=>{ DUB_STABS[n]=n==='Arc Breath Hollow'?Object.assign({},DUB_STABS['Arc Breath'],{o2w:'square',pw:.5,o2l:.7,pwMod:.75}):Object.assign({},DUB_STABS['Arc Reverse'],R4[n]); });
 ARC_NAMES.push(...Object.keys(R4));
+// PLUCK twins (10 Dec, owner: "I love everything, just make it more plucky"): instant attack on amp + filter, the filter snaps shut ~2x faster (positive envelopes get +0.6 oct of snap;
+// the reverse ones keep their muffled-then-open shape but open in half the time), short amp decay + release so the note is a pluck and the stereo echoes carry the tail.
+const pluckOf=p=>Object.assign({},p,{fA:.002,aA:.002,fD:Math.max(.08,p.fD*.45),fR:Math.min(p.fR,.12),aD:Math.min(p.aD,.22),aS:0,aR:Math.min(p.aR,.1),famt:p.famt>0?p.famt+.6:p.famt});
+const PLUCK_NAMES=['Arc Reverse','Arc Reverse 2 Bar','Arc Reverse 8 Bar','Arc Reverse Hollow','Arc Reverse Deep','Arc Breath Hollow','Arc Close','Arc Breath'].map(n=>{ const m=n+' Pluck'; DUB_STABS[m]=pluckOf(DUB_STABS[n]); return m; });
+ARC_NAMES.push(...PLUCK_NAMES);
 [...ARC_NAMES,...Object.keys(ENV_STABS)].forEach(n=>{ DUB_PADS[n+' Stab']=DUB_STABS[n]; });      // owner: every approved stab also in the Dub Pads tab
 const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'), o=r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; const l=[...o.filter(n=>/ Pluck$/.test(n)),...o.filter(n=>!/ Pluck$/.test(n))]; return ['Tape Skank',...COLD_NAMES,...ARC_NAMES,...Object.keys(ENV_STABS),...l.filter(n=>n!=='Tape Skank'&&!COLD_NAMES.includes(n))]; })();
 [[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel],[DUB_KEYS,keysSel],[DUB_MOTION,motSel]].forEach(([bank,sel])=>(bank===DUB_STABS?stabOrder:Object.keys(bank)).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));

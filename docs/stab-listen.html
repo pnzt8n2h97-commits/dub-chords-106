@@ -44,20 +44,22 @@ iframe{width:100%;height:100%;border:0;background:#000}
 <iframe id="app" src="index.html" allow="autoplay; midi"></iframe>
 <script>
 const PATCHES=[
- ['Arc Reverse','APPROVED ("Love it"), 4-bar arc. Reference.'],
- ['Arc Reverse 2 Bar','Quicker breathing: dark -> bright -> dark every 2 bars.'],
- ['Arc Reverse 8 Bar','One long build: dark for bars 1-2, brightest around bar 5, dark again by bar 8 (let it play 8 bars).'],
- ['Arc Reverse Hollow','Pulse wave whose width moves with the arc: hollow when dark, full when bright.'],
- ['Arc Reverse Deep','Sub oscillator an octave under the chord.'],
- ['Arc Reverse Deep Hollow','Deep + Hollow together.'],
- ['Arc Breath Hollow','Arc Breath with the hollow/full pulse movement.']];
+ ['Arc Reverse','ORIGINAL (approved), for comparison.'],
+ ['Arc Reverse Pluck','PLUCK: instant attack, filter opens in half the time, short tail; the echoes carry it.'],
+ ['Arc Reverse 2 Bar Pluck','PLUCK + 2-bar arc.'],
+ ['Arc Reverse 8 Bar Pluck','PLUCK + 8-bar build.'],
+ ['Arc Reverse Hollow Pluck','PLUCK + hollow/full pulse.'],
+ ['Arc Reverse Deep Pluck','PLUCK + sub octave.'],
+ ['Arc Breath Hollow Pluck','PLUCK version of Arc Breath Hollow.'],
+ ['Arc Close Pluck','PLUCK: bright snap that shuts fast, + 4-bar arc.'],
+ ['Arc Breath Pluck','PLUCK version of Arc Breath.']];
 const CHORDS={
  'm7 (as before)':[[50,53,57,60],[50,53,57,60],[48,52,55,59],[46,50,53,57]],
  'm9 / maj9 (bigger)':[[50,53,57,60,64],[50,53,57,60,64],[48,52,55,59,62],[46,50,53,57,60]],
  'Open fifths (deep, hollow)':[[38,45,50,57],[38,45,50,57],[36,43,48,55],[34,41,46,53]]};
 let CHK='m7 (as before)';
 const PHRASE='Dm7 / Dm7 / Cmaj7 / Bbmaj7 at 118 BPM, stabs on steps 1, 4, 7, 11';
-const KEY='dubChords106.coldStabNotes4';
+const KEY='dubChords106.coldStabNotes5';
 let S=JSON.parse(localStorage.getItem(KEY)||'{}'); const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const F=document.getElementById('app'); let cur=null;
 const W=()=>F.contentWindow, ev=c=>W().eval(c);
@@ -87,7 +89,7 @@ function draw(){ const L=document.getElementById('list'); L.innerHTML='';
 const tog=document.getElementById('tog'); tog.onclick=()=>{ const o=document.body.classList.toggle('synth'); tog.textContent=o?'BACK TO NOTES':'OPEN SYNTH'; };
 document.getElementById('stop').onclick=stop;
 document.getElementById('copy').onclick=async()=>{ const V={ok:'APPROVED',m:'CHANGES',x:'REJECTED','':'(no verdict)'};
- const t='Cold dub stabs round 4, notes (chords: '+CHK+', '+RK+', 118 BPM)\n\n'+PATCHES.map(([n])=>{ const s=S[n]||{}; return '## '+n+': '+V[s.v||'']+'\n'+(s.note||'')+(s.tw?'\nTweaks:\n'+s.tw:''); }).join('\n\n');
+ const t='Cold dub stabs round 5 (pluck), notes (chords: '+CHK+', '+RK+', 118 BPM)\n\n'+PATCHES.map(([n])=>{ const s=S[n]||{}; return '## '+n+': '+V[s.v||'']+'\n'+(s.note||'')+(s.tw?'\nTweaks:\n'+s.tw:''); }).join('\n\n');
  try{ await navigator.clipboard.writeText(t); alert('Copied. Paste it into the chat.'); }catch(e){ prompt('Copy this:',t); } };
 document.getElementById('clr').onclick=()=>{ if(confirm('Clear all notes?')){ S={}; save(); draw(); } };
 const rk=document.getElementById('rk'); Object.keys(RHY).forEach(k=>{ const o=document.createElement('option'); o.textContent=k; rk.appendChild(o); }); rk.onchange=()=>{ RK=rk.value; if(cur)play(cur); };
