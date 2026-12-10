@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cold dub stabs: envelope test</title>
+<meta name="claude:search" content="A listening and approval page for five cold dub techno chord-stab synth patches. Tap a patch to play a four-bar phrase, mark it approved, needs changes or rejected, and write notes. Dark studio look; also called a patch audition page.">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0b0f14;color:#cfe3f0;font:14px/1.45 -apple-system,system-ui,sans-serif;display:grid;grid-template-columns:380px 1fr;height:100vh}
+aside{overflow:auto;padding:14px;border-right:1px solid #1d2a36;background:#0e141b}
+h1{font-size:15px;letter-spacing:.12em;margin:0 0 4px;color:#8fd3ff}
+p.s{margin:0 0 12px;color:#7d93a5;font-size:12px}
+.card{border:1px solid #223241;border-radius:8px;padding:10px;margin:0 0 10px;background:#101922}
+.card.on{border-color:#5fb8ff;box-shadow:0 0 0 1px #5fb8ff55}
+.card h2{margin:0 0 2px;font-size:14px;color:#e6f4ff}
+.card .d{font-size:12px;color:#7d93a5;margin:0 0 8px}
+button{background:#18283a;color:#cfe3f0;border:1px solid #2c4258;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}
+button:hover{background:#1f3650}
+button.go{background:#1d4d78;border-color:#5fb8ff}
+.v button.sel{background:#2a6b3f;border-color:#6fe39a}
+.v button.sel.x{background:#7a2e2e;border-color:#ff8a8a}
+.v button.sel.m{background:#7a6a1f;border-color:#ffd96a}
+textarea{width:100%;box-sizing:border-box;min-height:54px;margin-top:8px;background:#0b1118;color:#cfe3f0;border:1px solid #223241;border-radius:6px;padding:6px;font:inherit}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+iframe{width:100%;height:100%;border:0;background:#000}
+.tw{font-size:11px;color:#8fb;margin-top:6px;white-space:pre-wrap}
+@media(max-width:800px){
+ body{display:block;height:100dvh;overflow:hidden}
+ aside{height:100dvh;border:0;padding:12px 12px calc(14px + env(safe-area-inset-bottom))}
+ iframe{position:fixed;inset:0;display:none}
+ body.synth iframe{display:block}
+ body.synth aside{display:none}
+ body #tog{display:block}
+ button{padding:10px 12px}
+}
+#tog{display:none;position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;background:#1d4d78;border-color:#5fb8ff;box-shadow:0 2px 10px #000a}
+</style></head><body>
+<aside>
+<h1>COLD DUB STABS</h1>
+<p class="s">Put headphones on. Click a patch, then PLAY PHRASE. Open the synth (right side, or the OPEN SYNTH button on a phone), tap TAP TO START once, and turn any knob; then hit CAPTURE TWEAKS and your changed values are saved with your note. Verdicts and notes are kept in this browser.</p>
+<div class="row" style="margin-bottom:12px"><button class="go" id="stop">STOP</button><button id="copy">COPY ALL NOTES</button><button id="clr">CLEAR NOTES</button></div>
+<div class="row" style="margin-bottom:12px;align-items:center"><span style="font-size:12px;color:#7d93a5">LOOP:</span><select id="rk" style="background:#18283a;color:#cfe3f0;border:1px solid #2c4258;border-radius:6px;padding:8px;font:inherit"></select><select id="chk" style="background:#18283a;color:#cfe3f0;border:1px solid #2c4258;border-radius:6px;padding:8px;font:inherit"></select></div>
+<div id="list"></div>
+</aside>
+<button id="tog">OPEN SYNTH</button>
+<iframe id="app" src="index.html" allow="autoplay; midi"></iframe>
+<script>
+const PATCHES=[
+ ['Arc Breath Hollow Pluck','YOUR BEST (live): 4-bar synced arc. Reference.'],
+ ['Breath Climb KB0','LFO off, keyboard tracking 0%: the filter ignores the notes (flat brightness). Control.'],
+ ['Breath Climb KB60','LFO off, tracking 60%: higher chords open the filter.'],
+ ['Breath Climb KB100','LFO off, tracking 100%: the filter follows the notes fully. Works on a real Juno-106 (KYBD slider up).']];
+const CHORDS={
+ 'Climb up and down (8 chords)':[[50,53,57,60],[53,57,60,64],[57,60,64,67],[60,64,67,71],[62,65,69,72],[60,64,67,71],[57,60,64,67],[53,57,60,64]],
+ 'm7 (as before)':[[50,53,57,60],[50,53,57,60],[48,52,55,59],[46,50,53,57]],
+ 'm9 / maj9 (bigger)':[[50,53,57,60,64],[50,53,57,60,64],[48,52,55,59,62],[46,50,53,57,60]],
+ 'Open fifths (deep, hollow)':[[38,45,50,57],[38,45,50,57],[36,43,48,55],[34,41,46,53]]};
+let CHK='Climb up and down (8 chords)';
+const PHRASE='Dm7 / Dm7 / Cmaj7 / Bbmaj7 at 118 BPM, stabs on steps 1, 4, 7, 11';
+const KEY='dubChords106.coldStabNotes6';
+let S=JSON.parse(localStorage.getItem(KEY)||'{}'); const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const F=document.getElementById('app'); let cur=null;
+const W=()=>F.contentWindow, ev=c=>W().eval(c);
+// RHYTHMS: 'sparse 8' (default, owner 10 Dec: "eight bars, one or two notes so we can understand the dub effect"): the 4 chords twice over 8 bars,
+// one stab on beat 1 of odd bars, beat 1 + the "and" of 3 (step 11) on even bars, so the echoes fill the space. 'busy 4' = the old 4-bar phrase.
+const RHY={'Sparse 8 bars (1-2 stabs a bar)':{bars:8,hits:b=>b%2?[1,11]:[1]},'Busy 4 bars (as before)':{bars:4,hits:()=>[1,4,7,11]}};
+let RK='Sparse 8 bars (1-2 stabs a bar)';
+function phraseSeq(){ const CH=CHORDS[CHK], R=RHY[RK], len=R.bars*16, steps=Array.from({length:len},()=>({s:0,d:0}));
+ for(let b=0;b<R.bars;b++)R.hits(b).forEach(k=>{ steps[b*16+k-1]={s:1,d:0,n:CH[b%CH.length].slice()}; }); return {steps,len,rate:'1/16',gate:.55,swing:50,oct:0}; }
+async function play(name){ cur=name; const w=W(); try{ document.getElementById('app').contentDocument.getElementById('start')?.click(); }catch(e){}
+ await w.ensureAudio?.(); await w.ctx?.resume?.();
+ w.fxFlush?.(); w.applyParams(Object.assign({},ev('JUNO_BASE'),ev('Object.assign({},DUB_STABS,DUB_PADS)')[name],{bpm:118,vmode:'Poly 1',porta:0,strum:0,vol:.7}));
+ if(ev('!!P.chordOn'))w.toggleChords(); w.seqStop?.(); ev('(function(){seq.page=0;seq.follow=true;seq.cur=0;})()'); w.seqApply(phraseSeq());
+ ev('seq.on=true;seq.startN=null;seq.lastT=-1;seq.lastN=-Infinity;seqEl.play.classList.add("on")'); draw(); }
+function stop(){ const w=W(); try{ w.seqStop(); w.releaseAll(); }catch(e){} }
+function tweaks(name){ const base=Object.assign({},ev('JUNO_BASE'),ev('Object.assign({},DUB_STABS,DUB_PADS)')[name]), P=ev('P'), out=[];
+ for(const k in base){ if(typeof base[k]==='number'&&typeof P[k]==='number'&&Math.abs(P[k]-base[k])>1e-6&&k!=='bpm'&&k!=='vol')out.push(k+': '+(+base[k].toFixed(3))+' -> '+(+P[k].toFixed(3)));
+  else if(typeof base[k]==='string'&&P[k]!==base[k]&&k in P)out.push(k+': '+base[k]+' -> '+P[k]); } return out.join('\n'); }
+function draw(){ const L=document.getElementById('list'); L.innerHTML='';
+ PATCHES.forEach(([n,d])=>{ const s=S[n]||(S[n]={v:'',note:'',tw:''}); const c=document.createElement('div'); c.className='card'+(cur===n?' on':'');
+  c.innerHTML='<h2></h2><p class="d"></p><div class="row"><button class="go">PLAY PHRASE</button><button class="cap">CAPTURE TWEAKS</button></div><div class="row v" style="margin-top:8px"><button data-v="ok">APPROVE</button><button data-v="m">CHANGES</button><button data-v="x">REJECT</button></div><textarea placeholder="Notes: too dark? too bright? more movement? less?"></textarea><div class="tw"></div>';
+  c.querySelector('h2').textContent=n; c.querySelector('.d').textContent=d; const ta=c.querySelector('textarea'); ta.value=s.note; ta.oninput=()=>{ s.note=ta.value; save(); };
+  c.querySelector('.tw').textContent=s.tw?('Your tweaks:\n'+s.tw):'';
+  c.querySelector('.go').onclick=()=>play(n); c.querySelector('.cap').onclick=()=>{ if(cur!==n){ s.tw='(not captured: PLAY PHRASE on this card first, then turn knobs, then CAPTURE)'; save(); draw(); return; } s.tw=tweaks(n); save(); draw(); };
+  c.querySelectorAll('.v button').forEach(b=>{ if(s.v===b.dataset.v)b.classList.add('sel',b.dataset.v==='x'?'x':b.dataset.v==='m'?'m':'ok'); b.onclick=()=>{ s.v=s.v===b.dataset.v?'':b.dataset.v; save(); draw(); }; });
+  L.appendChild(c); }); }
+const tog=document.getElementById('tog'); tog.onclick=()=>{ const o=document.body.classList.toggle('synth'); tog.textContent=o?'BACK TO NOTES':'OPEN SYNTH'; };
+document.getElementById('stop').onclick=stop;
+document.getElementById('copy').onclick=async()=>{ const V={ok:'APPROVED',m:'CHANGES',x:'REJECTED','':'(no verdict)'};
+ const t='Cold dub stabs round 6 (keyboard climb), notes (chords: '+CHK+', '+RK+', 118 BPM)\n\n'+PATCHES.map(([n])=>{ const s=S[n]||{}; return '## '+n+': '+V[s.v||'']+'\n'+(s.note||'')+(s.tw?'\nTweaks:\n'+s.tw:''); }).join('\n\n');
+ try{ await navigator.clipboard.writeText(t); alert('Copied. Paste it into the chat.'); }catch(e){ prompt('Copy this:',t); } };
+document.getElementById('clr').onclick=()=>{ if(confirm('Clear all notes?')){ S={}; save(); draw(); } };
+const rk=document.getElementById('rk'); Object.keys(RHY).forEach(k=>{ const o=document.createElement('option'); o.textContent=k; rk.appendChild(o); }); rk.onchange=()=>{ RK=rk.value; if(cur)play(cur); };
+const chk=document.getElementById('chk'); Object.keys(CHORDS).forEach(k=>{ const o=document.createElement('option'); o.textContent=k; chk.appendChild(o); }); chk.onchange=()=>{ CHK=chk.value; if(cur)play(cur); };
+draw();
+</script></body></html>
