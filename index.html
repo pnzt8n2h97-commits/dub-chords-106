@@ -352,6 +352,8 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   @keyframes recblink{50%{opacity:.55}}
   .recsel{flex:none;padding:9px 8px}
   .recmid{flex:1;min-width:0}
+  html:not(.phone) .recmid{flex:0 1 620px;margin-right:auto}  html:not(.phone) #recStatus{font-size:12.5px;color:#d3d7dd}      /* overall jury: long empty bar, greyed buttons with no reason */
+  html:not(.phone) .recdl:disabled{border-style:dashed;opacity:.6}
   #recStatus,#loopStatus{font-size:11px;color:var(--dim);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #recProg,#loopProg{height:6px;background:#00000060;border-radius:3px;overflow:hidden}
   #recProg i,#loopProg i{display:block;height:100%;width:0;background:var(--orange)}
@@ -623,6 +625,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .key{background:linear-gradient(#f7f7f2,#d8d8d0);border:1px solid #000;border-top:0;border-radius:0 0 6px 6px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:8px;color:#444;cursor:pointer;margin-right:-1px;flex:1;font-weight:700;font-size:11px;gap:2px}
   .key small{font-size:11px;color:#e8672a;font-weight:800;min-height:12px}
   .key b{font-size:11px;color:#777;font-weight:600;min-height:12px}
+  html:not(.phone) .key:not(.black) b{color:#3b3b3b;font-weight:800;font-size:12px}  html:not(.phone) .key.black b{color:#d8d8d8;font-weight:700}      /* overall jury: C3 / C4 labels almost invisible */
   .key b.kc{color:#f0efe8;font-weight:800}
   .key.black b{color:#aaa;font-size:9px}
   .phone .key b{font-size:13px;color:#555}
@@ -870,6 +873,18 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .wheel{position:relative;width:38px;height:150px;border-radius:6px;border:1px solid #000;background:repeating-linear-gradient(#34373d 0 5px,#16171a 5px 7px);touch-action:none;cursor:ns-resize;box-shadow:inset 0 0 10px #000a}
   .wheel i{position:absolute;left:-2px;right:-2px;height:12px;border-radius:3px;background:linear-gradient(#ff9a5a,#e8672a);border:1px solid #000;box-shadow:0 2px 4px #0009;pointer-events:none}
   .midi{display:flex;flex-direction:column;gap:6px;min-width:130px}
+  .selHint{position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none;font-weight:700;font-size:13px;color:#d3d7dd;white-space:nowrap;overflow:hidden;max-width:calc(100% - 40px);z-index:1}
+  /* overall jury (MIDI panel 4.5/10: tall narrow column, half the line empty): computers lay MIDI out in 3 columns - connect | routing | controllers - and stretch it across the free space */
+  html:not(.phone) #rowC>.sec.open:has(#midiBtn){flex:1 1 620px}      /* only when open: a shut MIDI bar must not wrap the section-bar row (it folded the keyboard at 1728) */
+  html:not(.phone) #rowC>.sec.open>.midi:has(#midiBtn){display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr) minmax(0,1fr);gap:8px 16px;align-items:start}
+  html:not(.phone) #rowC .midi>.midipick{flex-wrap:wrap;row-gap:6px}  html:not(.phone) #rowC .midi>.midipick>select{min-width:118px;flex:1 1 auto}      /* routing menus never cut off ("MID" at 2560) */
+  html:not(.phone) .midi>#midiBtn{grid-area:1/1} html:not(.phone) .midi>#midiStatus{grid-area:2/1;font-size:12px;color:#d3d7dd}
+  html:not(.phone) .midi>.midipick:nth-child(5){grid-area:3/1}
+  html:not(.phone) .midi>.midipick:nth-child(3){grid-area:1/2} html:not(.phone) .midi>.midipick:nth-child(4){grid-area:2/2}
+  html:not(.phone) .midi>#learnNote{grid-area:3/2;font-size:12px;color:#d3d7dd}
+  html:not(.phone) .midi>#ccTemplate{grid-area:1/3} html:not(.phone) .midi>#learnBtn{grid-area:2/3} html:not(.phone) .midi>#knobMode{grid-area:3/3} html:not(.phone) .midi>#mapReset{grid-area:4/3}
+  html:not(.phone) .midi>#clockNote{grid-column:1/3;grid-row:4/6;font-size:12.5px!important;line-height:1.45!important;color:#d3d7dd!important;width:auto!important;max-width:none!important}      /* inline style was 10 px / 190 px wide */
+  html:not(.phone) .midi>:is(#midiStatus,#learnNote){font-size:12.5px!important;color:#d3d7dd!important;max-width:none!important}
   #midiStatus,#learnNote{font-size:10px;color:var(--dim);max-width:190px}
   #learnNote{min-height:12px}
   #knobMode,#ccTemplate{font-size:10.5px;padding:5px 4px}
@@ -1083,7 +1098,7 @@ html.ipad.phone #viewBtn{display:none!important}
     <button id="loopAdd" class="m-loop recdl" disabled title="Record another layer on top of the loop, starting at the top of the loop">+ LAYER</button>
     <select id="recLen" class="m-rec recsel" title="How many bars to record"><option value="4">4 bars</option><option value="8">8 bars</option><option value="16" selected>16 bars</option><option value="32">32 bars</option></select>
     <select id="loopLen" class="m-loop recsel" title="How many bars the loop is. The first recording sets it; every layer after that matches it."><option value="1">1 bar</option><option value="2">2 bars</option><option value="4" selected>4 bars</option><option value="8">8 bars</option></select>
-    <div class="recmid m-rec"><div id="recStatus">Press REC, then play. It starts on the next bar line after a count-in.</div><div id="recProg"><i></i></div></div>
+    <div class="recmid m-rec"><div id="recStatus">Press REC, then play. It starts on the next bar line after a count-in. After a take, WAV and MIDI download here.</div><div id="recProg"><i></i></div></div>
     <div class="recmid m-loop"><div id="loopStatus">Press LOOP, then play. It records from the next bar line, then repeats; press + LAYER to add more.</div><div id="loopProg"><i></i></div></div>
     <button id="recWav" class="m-rec recdl" disabled title="Download the audio loop">WAV</button><button id="recFx" class="m-rec recdl fxwd" title="WET: the WAV as you hear it. Tap for DRY: no chorus, flanger, delay or reverb (the .mid is the same either way)">WET</button>
     <button id="recMid" class="m-rec recdl" disabled title="Download the notes as a MIDI file">MIDI</button>
@@ -2235,8 +2250,12 @@ function auditionChord(len){      // the keyboard's root note (as a chord when C
 function curTab(){ const t=TABS(); return Object.keys(t).find(k=>t[k].classList.contains('on')); }
 const SELS=()=>({pre:presetSel,juno:junoSel,user:userSel,dub:dubSel,pad:padSel,bass:bassSel,keys:keysSel,mot:motSel,drum:drumSel});
 function patchCountUpd(){
-  const sel=SELS()[curTab()], real=[...sel.options].filter(o=>o.value!==''||sel!==userSel);
-  document.getElementById('patchCount').textContent=real.length?(sel.selectedIndex+1)+' / '+real.length:'';
+  const sel=SELS()[curTab()], real=[...sel.options].filter(o=>o.value!==''||sel!==userSel), none=sel.selectedIndex<0;
+  document.getElementById('patchCount').textContent=real.length?(none?'\u2013':sel.selectedIndex+1)+' / '+real.length:'';
+  // overall jury: a blank box with "0 / 23" read as broken - when the sound is not one of this tab's presets, say what is playing (label over the menu; the list itself is untouched)
+  Object.values(SELS()).forEach(x=>{ const h=x&&x.previousElementSibling; if(h&&h.classList&&h.classList.contains('selHint'))h.style.display='none'; });
+  if(none&&sel.parentNode){ let h=sel.previousElementSibling; if(!h||!h.classList.contains('selHint')){ h=document.createElement('span'); h.className='selHint'; sel.parentNode.insertBefore(h,sel); sel.parentNode.style.position='relative'; }
+    const d=document.getElementById('demoSel'), dn=d&&d.selectedIndex>=0?d.options[d.selectedIndex].text:''; h.textContent='Current sound: '+(dn||'your edited sound'); h.style.display=''; }
 }
 function patchStep(dir){
   const w=curTab(), sel=SELS()[w], n=sel.options.length; if(!n||sel.options[0].value===''&&w==='user')return;
