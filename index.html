@@ -3711,7 +3711,7 @@ fxvAdd('Flanger / Phaser','fl','Flanger / Phaser: the sweep as a moving wave at 
 { const sec=[...document.querySelectorAll('#grid .sec')].find(x=>x.dataset.t==='Chorus');      // r13: chorus header ends like the other four: a state pill (I / II / I+II / OFF)
   if(sec&&setters.chMode){ const w=document.createElement('div'); w.className='btns fxon chpill'; const b=document.createElement('button'); b.title='Chorus on / off (remembers I / II)'; w.appendChild(b); sec.appendChild(w);
     let last=P.chMode!=='Off'?P.chMode:'I';
-    const show=()=>{ const on=P.chMode!=='Off'; if(on)last=P.chMode; b.classList.toggle('on',on); b.dataset.s=on?'ON':'OFF'; }      // r19: ON/OFF only (cynic jury: the mode was shown twice; the I/II keys show it), prev=setters.chMode; setters.chMode=v=>{prev(v);show()}; show();
+    const show=()=>{ const on=P.chMode!=='Off'; if(on)last=P.chMode; b.classList.toggle('on',on); b.dataset.s=on?'ON':'OFF'; /* r19: ON/OFF only - the I/II keys show the mode */ }, prev=setters.chMode; setters.chMode=v=>{prev(v);show()}; show();
     b.onclick=()=>{ setters.chMode(P.chMode==='Off'?last:'Off'); updChorus(); b.blur(); }; } }
 if(!PHONE)[['PWM','pwm','Pulse width: the shape of the pulse wave'],['Filter env','envF','Filter envelope: Attack, Decay, Sustain, Release as a shape'],['VCA env','envA','Volume envelope: Attack, Decay, Sustain, Release as a shape']].forEach(([t,kind,tip])=>{
   const sec=[...document.querySelectorAll('#rowA>.sec')].find(x=>x.dataset.t===t), st=sec&&sec.querySelector(':scope>.stop'); if(!st||st.children.length)return;
