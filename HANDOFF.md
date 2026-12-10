@@ -1,5 +1,28 @@
 # Dub Chords 106: handoff notes
 
+## REMIND THE OWNER (sound design, 10 Dec 2026) - read first, keep current
+Owner asked: "keep notes of everything prepared to remind me everything". At the start of a session, tell the owner the open items below.
+
+**LIVE on dubchords106.com (main):**
+- Cold dub stabs, Env stabs, Arc stabs (4-bar synced arc), round 4 (2 / 8 bar, Hollow, Deep), round 5 Pluck twins. Owner's favourite: **Arc Breath Hollow Pluck** (2nd in Dub Stabs after Tape Skank). Every approved stab is also in Dub Pads as "<name> Stab".
+- Engine change (web only): **LFO Sync** (Free / 1 / 2 / 4 / 8 bars, starts dark, restarts each phrase and on the first chord after a bar of silence).
+- Fix: Dub Stabs menu no longer lists the new patches twice.
+
+**WAITING ON THE OWNER:**
+1. **Round 6 listening test** (option 1: movement without sync, real-Juno-friendly = keyboard tracking): Breath Climb KB0 / KB60 / KB100 on a climbing 8-chord loop. Page: https://dub-chords-106-git-claude-kb-climb-acm-corp.vercel.app/listen.html (branch `claude/kb-climb`). Paste COPY ALL NOTES.
+2. **Plugin catch-up:** the C++ engine (AU / VST3, Mac + Windows) has NO LFO Sync, so Arc patches will not move there; offer to write the port in the plugin repo; the Mac build needs the owner's Mac. Mac / Linux / Android apps need a rebuild to get any of the new patches.
+3. **Check the live site** on the phone: new patches, no duplicate names in the Dub Stabs menu.
+
+**IDEAS ON HOLD (owner asked to wait or did not pick yet):**
+- Echo that moves with the phrase (delay tone / send following the arc): owner said "envelopes on the synth side, not auto filter yet"; code discarded, rebuild when asked.
+- Grit / saturation on the chord (no drive control exists in the app yet).
+- Short metallic delay before the filter.
+- Arc patches on a real Juno-106: it cannot sync its LFO; the keyboard-tracking climb (round 6) is the real-Juno way.
+
+**NOT SHIPPED (no verdict / not approved):** Iron Fog, Mist Bloom, the 4 other long pads (branch `claude/bold-cerf-6qqve6`), Env Swell (`claude/env-stabs`), Arc Glacier, Arc Reverse Deep Hollow (`claude/arc-variants`).
+
+**How testing works (so nobody has to explain again):** the test page `docs/stab-listen.html` (cards, PLAY PHRASE, OPEN SYNTH, APPROVE / CHANGES / REJECT, CAPTURE TWEAKS only on the playing card, COPY ALL NOTES; LOOP + CHORDS pickers) is served as `/listen.html` from a Vercel PREVIEW of project dub-chords-106 built from the test branch (`deploy/build.sh` copies it on that branch only; create_deployment with gitSource ref = branch). Production is untouched until the owner says yes. The owner cannot be served "on my computer" from the cloud session unless a Remote Control folder is shared (list_computer_folders was empty all day).
+
 Single-file Web Audio synth (`index.html`, no dependencies). Juno-106-style panel, dub-techno chord engine, arpeggiator + smart groove maker. This file is the **sound reference**: any port (Electron/Tauri standalone, JUCE/Faust AU) should be A/B'd against it.
 
 
