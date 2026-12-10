@@ -509,12 +509,14 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone) .sl .lab{font-weight:800}
   html:not(.phone) .sl .val{font-size:12px}
   html:not(.phone) #rowA .sl .val{color:#f2f4f7;font-weight:700;font-size:13px!important;white-space:nowrap}      /* r17: 12 -> 13 (widest '+2.2oct' still within its gap, measured) */
-  html:not(.phone) #rowA .sl .lab{font-size:12px!important;white-space:nowrap}      /* r15: nowrap at every width (TO DCO wrapped at 2056+ and pushed its fader up) */      /* r14: 11 -> 12 (largest size where DETUNE still clears OCT / LEVEL at 1280-1496) */      /* synth row only: effects keep their own colour (--ac) */
+  html:not(.phone) #rowA .sl .lab{font-size:12px!important;white-space:nowrap}
+  html:not(.phone) #rowA .sel select{font-size:12px}      /* r15: nowrap at every width (TO DCO wrapped at 2056+ and pushed its fader up) */      /* r14: 11 -> 12 (largest size where DETUNE still clears OCT / LEVEL at 1280-1496) */      /* synth row only: effects keep their own colour (--ac) */
   html:not(.phone) :is(.fbar .fsum,h2 small,.zmLbl,.seqdemo){color:#e4e7ec!important}      /* grey hints (SCALE · KEY..., ZOOM) brighter */
   @media (max-width:1800px){
     html:not(.phone):not(.tabfold) #rowA .sl{width:44px;min-width:0}
     html:not(.phone):not(.tabfold) #rowA>.sec[data-t="LFO"] .sl{width:50px}
     html:not(.phone):not(.tabfold) #rowA .row{gap:4px}
+    html:not(.phone):not(.tabfold) #rowA>.sec:is([data-t^="DCO"],[data-t="LFO"]) .row{gap:7px}      /* r20: only where labels crowd (DETUNE LEVEL, TO DCO TO VCF); keeps the one-row scale */
     html:not(.phone):not(.tabfold) #rowA>.sec{padding-left:9px;padding-right:9px}
     html:not(.phone):not(.tabfold) #rowA .sl .lab{white-space:nowrap;letter-spacing:0}
        html:not(.phone):not(.tabfold) #rowB .sec[data-t="Sidechain"] .sl{min-width:54px}      /* ATTACK / RELEASE labels touched */
@@ -567,7 +569,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .rk.big i{inset:14px}
   .sec.rack .btns.fxon{position:absolute;top:8px;right:14px;width:auto;margin:0}
   .sec.rack .btns.fxon button{font-size:0;height:28px;width:46px;padding:0;border-radius:6px;border:1px solid #47525a;background:#161b1e;box-shadow:none;text-align:center}
-  .sec.rack .btns.fxon button::after{content:"OFF";font:700 11px "Helvetica Neue",Arial,sans-serif;letter-spacing:.1em;color:#7f9098}
+  .sec.rack .btns.fxon button::after{content:"OFF";font:800 12.5px "Helvetica Neue",Arial,sans-serif;letter-spacing:.1em;color:#c2ccd2}      /* r20: OFF brighter / bigger (dark room) */
   .sec.rack .btns.fxon button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
   .sec.rack .btns.fxon button.on::after{content:"ON";color:var(--ac)}
   .sec.rack .btns.fxon button .led,.sec.rack .btns.fxon button::before{display:none}
@@ -706,7 +708,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone) #rowA :is(.sel .lab,.btns button,.lab0){color:#eef0f3!important}      /* r16: WAVE / MODE captions and Env / Gate text bright */
   html:not(.phone) #rowA>.sec:not(:has(.sel)) .sl{margin-top:var(--noselPad,13px)}
   html:not(.phone) #rowA .stop:has(>canvas.mini){position:relative}
-  html:not(.phone) #rowA .stop>canvas.mini{position:absolute;left:0;right:0;top:0;width:100%;height:30px;box-sizing:border-box;border-radius:5px;border:1px solid #1f2a2f;box-shadow:inset 0 2px 6px #000c}      /* absolute: the canvas pixel size must never widen the column (moved buttons at 4K) */      /* mini envelope / pulse screens in the empty top slot */      /* loop r5: PWM / FILTER ENV / VCA ENV have no menu, so their sliders sat higher than the rest */
+  html:not(.phone) #rowA .stop>canvas.mini{position:absolute;left:0;right:0;top:0;width:100%;height:40px;box-sizing:border-box;border-radius:5px;border:1px solid #1f2a2f;box-shadow:inset 0 2px 6px #000c}      /* absolute: the canvas pixel size must never widen the column (moved buttons at 4K) */      /* mini envelope / pulse screens in the empty top slot */      /* loop r5: PWM / FILTER ENV / VCA ENV have no menu, so their sliders sat higher than the rest */
   html:not(.phone) #rowB .sel:is([data-k="flPos"],[data-k="scTarget"]){flex-basis:100%}      /* loop r4: POSITION / DUCKS on their own line at every size (they jumped between 1 and 2 lines)*/      /* effect sub-labels (KICK DUCK, MODE, DUCKS) were dim grey */
   html.wide #wideBtn{background:#4a4f58;box-shadow:0 -2px 0 var(--orange) inset}
   /* WIDE layout (ultrawide, 16 Nov): SYNTH on the left, EFFECTS on the right, everything else full width; the whole interface in about one screen. Not in Juno / DeepMind view (jline), not on the phone. */
@@ -3584,7 +3586,7 @@ function fxvReverb(v,now){
 // The modes that are off are drawn faint; OFF = flat faint lines. Nothing is faked: same numbers as updChorus().
 function fxvOffLine(g,w,h){      // r19: an effect that is OFF draws a flat line and a clear OFF (no faint wave that looks alive)
   const mid=(22+h-8)/2; g.strokeStyle='rgba(150,190,200,.25)'; g.lineWidth=1.5; g.beginPath(); g.moveTo(10,mid); g.lineTo(w-10,mid); g.stroke();
-  g.font='800 '+fxvF(10)+'"Helvetica Neue",Arial,sans-serif'; g.textAlign='center'; g.fillStyle='rgba(150,190,200,.55)'; g.fillText('OFF',w/2,mid-6); g.textAlign='left'; fxvGloss(g,w,h);
+  g.font='800 '+fxvF(13)+'"Helvetica Neue",Arial,sans-serif'; g.textAlign='center'; g.fillStyle='rgba(200,230,236,.85)'; g.fillText('OFF',w/2,mid-7); g.textAlign='left'; fxvGloss(g,w,h);
 }
 function fxvChorus(v){
   const g=v.g, w=v.w, h=v.h, m=P.chMode||'Off', t=performance.now()/1000;
@@ -3628,13 +3630,13 @@ function fxvEnv(v){
   const g=v.g, w=v.w, h=v.h, f=v.kind==='envF', A=f?P.fA:P.aA, Dd=f?P.fD:P.aD, Su=f?P.fS:P.aS, R=f?P.fR:P.aR, lg=x=>Math.log10(1+Math.max(0,x)*40)/Math.log10(41);
   const bg=g.createLinearGradient(0,0,0,h); bg.addColorStop(0,'#0f1b20'); bg.addColorStop(1,'#070d10'); g.fillStyle=bg; g.fillRect(0,0,w,h);
   const a=lg(A),d=lg(Dd),r=lg(R), tot=a+d+r+.25*(a+d+r+.2), k=(w-12)/tot, y0=h-4, y1=5, x=[6,6+a*k,6+(a+d)*k,w-6-r*k,w-6], ys=y0-(y0-y1)*Su;
-  g.beginPath(); g.moveTo(x[0],y0); g.lineTo(x[1],y1); g.lineTo(x[2],ys); g.lineTo(x[3],ys); g.lineTo(x[4],y0); g.strokeStyle='#f2b632'; g.lineWidth=2; g.stroke();
-  g.lineTo(x[0],y0); g.fillStyle='rgba(242,182,50,.15)'; g.fill(); fxvGloss(g,w,h);
+  g.beginPath(); g.moveTo(x[0],y0); g.lineTo(x[1],y1); g.lineTo(x[2],ys); g.lineTo(x[3],ys); g.lineTo(x[4],y0); g.strokeStyle='#f2b632'; g.lineWidth=3; g.lineJoin='round'; g.stroke();
+  g.lineTo(x[0],y0); g.fillStyle='rgba(242,182,50,.28)'; g.fill(); fxvGloss(g,w,h);
 }
 function fxvPwm(v){
   const g=v.g, w=v.w, h=v.h, pw=Math.min(.95,Math.max(.05,P.pw>1?P.pw/100:P.pw)), per=(w-12)/2.5, y0=h-5, y1=5;
   const bg=g.createLinearGradient(0,0,0,h); bg.addColorStop(0,'#0f1b20'); bg.addColorStop(1,'#070d10'); g.fillStyle=bg; g.fillRect(0,0,w,h);
-  g.strokeStyle='#e6e6e0'; g.lineWidth=2; g.beginPath(); let xx=6; g.moveTo(xx,y0);
+  g.strokeStyle='#e6e6e0'; g.lineWidth=3; g.beginPath(); let xx=6; g.moveTo(xx,y0);
   while(xx<w-6){ g.lineTo(xx,y1); xx=Math.min(w-6,xx+per*pw); g.lineTo(xx,y1); g.lineTo(xx,y0); xx=Math.min(w-6,xx+per*(1-pw)); g.lineTo(xx,y0); } g.stroke(); fxvGloss(g,w,h);
 }
 function fxvDelay(v,now){
