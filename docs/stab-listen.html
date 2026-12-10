@@ -58,7 +58,7 @@ const KEY='dubChords106.coldStabNotes';
 let S=JSON.parse(localStorage.getItem(KEY)||'{}'); const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const F=document.getElementById('app'); let cur=null;
 const W=()=>F.contentWindow, ev=c=>W().eval(c);
-function phraseSeq(){ const CH=[[62,65,69,72],[62,65,69,72],[60,64,67,71],[58,62,65,69]], A=[1,4,7,11], steps=Array.from({length:64},()=>({s:0,d:0}));
+function phraseSeq(){ const CH=[[50,53,57,60],[50,53,57,60],[48,52,55,59],[46,50,53,57]], A=[1,4,7,11], steps=Array.from({length:64},()=>({s:0,d:0}));
  CH.forEach((n,b)=>A.forEach(k=>{ steps[b*16+k-1]={s:1,d:0,n:n.slice()}; })); return {steps,len:64,rate:'1/16',gate:.55,swing:50,oct:0}; }
 async function play(name){ cur=name; const w=W(); try{ document.getElementById('app').contentDocument.getElementById('start')?.click(); }catch(e){}
  await w.ensureAudio?.(); await w.ctx?.resume?.();
