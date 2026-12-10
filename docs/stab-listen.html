@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cold dub stabs: listening page</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0b0f14;color:#cfe3f0;font:14px/1.45 -apple-system,system-ui,sans-serif;display:grid;grid-template-columns:380px 1fr;height:100vh}
+aside{overflow:auto;padding:14px;border-right:1px solid #1d2a36;background:#0e141b}
+h1{font-size:15px;letter-spacing:.12em;margin:0 0 4px;color:#8fd3ff}
+p.s{margin:0 0 12px;color:#7d93a5;font-size:12px}
+.card{border:1px solid #223241;border-radius:8px;padding:10px;margin:0 0 10px;background:#101922}
+.card.on{border-color:#5fb8ff;box-shadow:0 0 0 1px #5fb8ff55}
+.card h2{margin:0 0 2px;font-size:14px;color:#e6f4ff}
+.card .d{font-size:12px;color:#7d93a5;margin:0 0 8px}
+button{background:#18283a;color:#cfe3f0;border:1px solid #2c4258;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}
+button:hover{background:#1f3650}
+button.go{background:#1d4d78;border-color:#5fb8ff}
+.v button.sel{background:#2a6b3f;border-color:#6fe39a}
+.v button.sel.x{background:#7a2e2e;border-color:#ff8a8a}
+.v button.sel.m{background:#7a6a1f;border-color:#ffd96a}
+textarea{width:100%;box-sizing:border-box;min-height:54px;margin-top:8px;background:#0b1118;color:#cfe3f0;border:1px solid #223241;border-radius:6px;padding:6px;font:inherit}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+iframe{width:100%;height:100%;border:0;background:#000}
+.tw{font-size:11px;color:#8fb;margin-top:6px;white-space:pre-wrap}
+</style></head><body>
+<aside>
+<h1>COLD DUB STABS</h1>
+<p class="s">Put headphones on. Click a patch, then PLAY PHRASE. You can turn any knob in the synth on the right; hit CAPTURE TWEAKS and your changed values are saved with your note. Verdicts and notes are kept in this browser.</p>
+<div class="row" style="margin-bottom:12px"><button class="go" id="stop">STOP</button><button id="copy">COPY ALL NOTES</button><button id="clr">CLEAR NOTES</button></div>
+<div id="list"></div>
+</aside>
+<iframe id="app" src="../index.html" allow="autoplay; midi"></iframe>
+<script>
+const PATCHES=[
+ ['Cold Breath','Each chord blooms open (60 ms) and sinks over about a second. No LFO: the steadiest one.'],
+ ['Glacier Skank','Harder bite, hollow pulse, resonance 5. A slow LFO (12 s sweep) makes every stab open differently.'],
+ ['Frozen Tide','Slowest drift (20 s sweep, widest range). Bloom plus tide. The hypnotic one.'],
+ ['Iron Fog','Darkest and heaviest, big reverb, 25 s drift. Fog rolling in.'],
+ ['Mist Bloom','Softest: 150 ms bloom, long release, shortest LFO range. Calm.']];
+const PHRASE='Dm7 / Dm7 / Cmaj7 / Bbmaj7 at 118 BPM, stabs on steps 1, 4, 7, 11';
+const KEY='dubChords106.coldStabNotes';
+let S=JSON.parse(localStorage.getItem(KEY)||'{}'); const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const F=document.getElementById('app'); let cur=null;
+const W=()=>F.contentWindow, ev=c=>W().eval(c);
+function phraseSeq(){ const CH=[[62,65,69,72],[62,65,69,72],[60,64,67,71],[58,62,65,69]], A=[1,4,7,11], steps=Array.from({length:64},()=>({s:0,d:0}));
+ CH.forEach((n,b)=>A.forEach(k=>{ steps[b*16+k-1]={s:1,d:0,n:n.slice()}; })); return {steps,len:64,rate:'1/16',gate:.55,swing:50,oct:0}; }
+async function play(name){ cur=name; const w=W(); try{ document.getElementById('app').contentDocument.getElementById('start')?.click(); }catch(e){}
+ await w.ensureAudio?.(); await w.ctx?.resume?.();
+ w.fxFlush?.(); w.applyParams(Object.assign({},ev('JUNO_BASE'),ev('DUB_STABS')[name],{bpm:118,vmode:'Poly 1',porta:0,strum:0,vol:.7}));
+ if(ev('!!P.chordOn'))w.toggleChords(); w.seqStop?.(); ev('(function(){seq.page=0;seq.follow=true;seq.cur=0;})()'); w.seqApply(phraseSeq());
+ ev('seq.on=true;seq.startN=null;seq.lastT=-1;seq.lastN=-Infinity;seqEl.play.classList.add("on")'); draw(); }
+function stop(){ const w=W(); try{ w.seqStop(); w.releaseAll(); }catch(e){} }
+function tweaks(name){ const base=Object.assign({},ev('JUNO_BASE'),ev('DUB_STABS')[name]), P=ev('P'), out=[];
+ for(const k in base){ if(typeof base[k]==='number'&&typeof P[k]==='number'&&Math.abs(P[k]-base[k])>1e-6&&k!=='bpm'&&k!=='vol')out.push(k+': '+(+base[k].toFixed(3))+' -> '+(+P[k].toFixed(3)));
+  else if(typeof base[k]==='string'&&P[k]!==base[k]&&k in P)out.push(k+': '+base[k]+' -> '+P[k]); } return out.join('\n'); }
+function draw(){ const L=document.getElementById('list'); L.innerHTML='';
+ PATCHES.forEach(([n,d])=>{ const s=S[n]||(S[n]={v:'',note:'',tw:''}); const c=document.createElement('div'); c.className='card'+(cur===n?' on':'');
+  c.innerHTML='<h2></h2><p class="d"></p><div class="row"><button class="go">PLAY PHRASE</button><button class="cap">CAPTURE TWEAKS</button></div><div class="row v" style="margin-top:8px"><button data-v="ok">APPROVE</button><button data-v="m">CHANGES</button><button data-v="x">REJECT</button></div><textarea placeholder="Notes: too dark? too bright? more movement? less?"></textarea><div class="tw"></div>';
+  c.querySelector('h2').textContent=n; c.querySelector('.d').textContent=d; const ta=c.querySelector('textarea'); ta.value=s.note; ta.oninput=()=>{ s.note=ta.value; save(); };
+  c.querySelector('.tw').textContent=s.tw?('Your tweaks:\n'+s.tw):'';
+  c.querySelector('.go').onclick=()=>play(n); c.querySelector('.cap').onclick=()=>{ s.tw=tweaks(n); save(); draw(); };
+  c.querySelectorAll('.v button').forEach(b=>{ if(s.v===b.dataset.v)b.classList.add('sel',b.dataset.v==='x'?'x':b.dataset.v==='m'?'m':'ok'); b.onclick=()=>{ s.v=s.v===b.dataset.v?'':b.dataset.v; save(); draw(); }; });
+  L.appendChild(c); }); }
+document.getElementById('stop').onclick=stop;
+document.getElementById('copy').onclick=async()=>{ const V={ok:'APPROVED',m:'CHANGES',x:'REJECTED','':'(no verdict)'};
+ const t='Cold dub stabs, notes ('+PHRASE+')\n\n'+PATCHES.map(([n])=>{ const s=S[n]||{}; return '## '+n+': '+V[s.v||'']+'\n'+(s.note||'')+(s.tw?'\nTweaks:\n'+s.tw:''); }).join('\n\n');
+ try{ await navigator.clipboard.writeText(t); alert('Copied. Paste it into the chat.'); }catch(e){ prompt('Copy this:',t); } };
+document.getElementById('clr').onclick=()=>{ if(confirm('Clear all notes?')){ S={}; save(); draw(); } };
+draw();
+</script></body></html>
