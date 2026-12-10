@@ -703,7 +703,8 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone) .fbar .fsum{font-weight:600}
   html:not(.phone) #rowA :is(.sel .lab,.btns button,.lab0){color:#eef0f3!important}      /* r16: WAVE / MODE captions and Env / Gate text bright */
   html:not(.phone) #rowA>.sec:not(:has(.sel)) .sl{margin-top:var(--noselPad,13px)}
-  html:not(.phone) #rowA .stop>canvas.mini{display:block;width:100%;height:30px;border-radius:5px;border:1px solid #1f2a2f;box-shadow:inset 0 2px 6px #000c}      /* mini envelope / pulse screens in the empty top slot */      /* loop r5: PWM / FILTER ENV / VCA ENV have no menu, so their sliders sat higher than the rest */
+  html:not(.phone) #rowA .stop:has(>canvas.mini){position:relative}
+  html:not(.phone) #rowA .stop>canvas.mini{position:absolute;left:0;right:0;top:0;width:100%;height:30px;box-sizing:border-box;border-radius:5px;border:1px solid #1f2a2f;box-shadow:inset 0 2px 6px #000c}      /* absolute: the canvas pixel size must never widen the column (moved buttons at 4K) */      /* mini envelope / pulse screens in the empty top slot */      /* loop r5: PWM / FILTER ENV / VCA ENV have no menu, so their sliders sat higher than the rest */
   html:not(.phone) #rowB .sel:is([data-k="flPos"],[data-k="scTarget"]){flex-basis:100%}      /* loop r4: POSITION / DUCKS on their own line at every size (they jumped between 1 and 2 lines)*/      /* effect sub-labels (KICK DUCK, MODE, DUCKS) were dim grey */
   html.wide #wideBtn{background:#4a4f58;box-shadow:0 -2px 0 var(--orange) inset}
   /* WIDE layout (ultrawide, 16 Nov): SYNTH on the left, EFFECTS on the right, everything else full width; the whole interface in about one screen. Not in Juno / DeepMind view (jline), not on the phone. */
