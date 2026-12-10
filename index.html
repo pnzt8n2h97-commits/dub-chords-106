@@ -2449,20 +2449,13 @@ DUB_STABS['Tape Skank']={o1w:'square',o2w:'triangle',o3w:'sawtooth',o1o:0,o2o:1,
 // so every stab opens a little more or less than the last. Cold = two slightly detuned saws (no sub, no noise), HPF 240 Hz (no low-mid warmth), resonance 3-5 for the icy ring.
 // Echo = the "Dub techno" style (Stereo, L dotted 1/8, R 1/4, dTone 2.4 kHz so each repeat is colder), full width for headphones; reverb dark and long. Tuned by measurement; the owner listens.
 const COLD_BASE={o1w:'sawtooth',o1o:0,o1d:-4,o1l:.8,o2w:'sawtooth',o2o:0,o2d:4,o2l:.8,o3w:'triangle',o3o:1,o3d:0,o3l:0,subW:'square',subL:0,nzL:0,pw:.5,pwMod:0,vib:0,lfoW:'sine',lfoR:.3,lfoD:0,lfoDel:0,hpf:240,hpfM:'240 Hz',fkey:.3,vcaMode:'Env',aA:.01,aS:0,chMode:'II',chMix:.6,chDepth:1,chRate:.6,dMode:'Stereo',div:'Dotted 1/8',divR:'1/4',dFb:.68,dHp:300,dTone:2400,dMix:.42,dWidth:1,rSize:4.5,rDamp:2200,rPre:.03,rMix:.28,strum:0};
-DUB_PADS['Cold Breath Pad']=Object.assign({},COLD_BASE,{fc:380,fq:4,famt:2.6,fA:.06,fD:1.1,fS:0,fR:.6,aD:1.8,aR:.6});
 DUB_PADS['Glacier Skank Pad']=Object.assign({},COLD_BASE,{o2w:'square',pw:.42,o2l:.45,fc:520,fq:5,famt:3,fA:.004,fD:.5,fS:0,fR:.3,aD:1.1,aR:.3,lfoW:'triangle',lfoR:.08,lfoD:900,rSize:3.2,rMix:.2});
-DUB_PADS['Frozen Tide Pad']=Object.assign({},COLD_BASE,{fc:600,fq:4,famt:2,fA:.08,fD:1.4,fS:0,fR:.8,aD:2.2,aR:.8,lfoW:'triangle',lfoR:.05,lfoD:1800});
-DUB_PADS['Iron Fog Pad']=Object.assign({},COLD_BASE,{o2w:'square',pw:.5,o2l:.5,fc:300,fq:2.5,famt:3.2,fA:.1,fD:1.6,fS:0,fR:1,aD:2.4,aR:1,lfoW:'triangle',lfoR:.04,lfoD:1200,dFb:.72,dMix:.46,rSize:6,rMix:.34});
-DUB_PADS['Mist Bloom Pad']=Object.assign({},COLD_BASE,{fc:450,fq:3,famt:2.4,fA:.15,fD:2,fS:0,fR:1.2,aA:.04,aD:2.8,aR:1.2,lfoW:'sine',lfoR:.06,lfoD:700,rSize:5.5,rMix:.34});
 // the long versions above are PADS (owner, 10 Dec: "I love all, but these are pads"); the STABS keep the same filter movement but a short amp (decay .3-.5 s, release .1-.25 s), short reverb: the echoes carry the tail
 const COLD_STAB={aA:.004,aD:.4,aR:.15,rSize:1.8,rMix:.16,dMix:.46};
 DUB_STABS['Cold Breath']=Object.assign({},COLD_BASE,COLD_STAB,{fc:380,fq:4,famt:2.8,fA:.025,fD:.45,fS:0,fR:.15});
 DUB_STABS['Glacier Skank']=Object.assign({},COLD_BASE,COLD_STAB,{o2w:'square',pw:.42,o2l:.45,fc:520,fq:5,famt:3.2,fA:.003,fD:.3,fS:0,fR:.12,aD:.3,aR:.1,lfoW:'triangle',lfoR:.08,lfoD:900});
 DUB_STABS['Frozen Tide']=Object.assign({},COLD_BASE,COLD_STAB,{fc:600,fq:4,famt:2.2,fA:.03,fD:.5,fS:0,fR:.2,aD:.5,aR:.2,lfoW:'triangle',lfoR:.05,lfoD:1800});
-DUB_STABS['Iron Fog']=Object.assign({},COLD_BASE,COLD_STAB,{o2w:'square',pw:.5,o2l:.5,fc:300,fq:2.5,famt:3.4,fA:.035,fD:.55,fS:0,fR:.25,aD:.5,aR:.25,lfoW:'triangle',lfoR:.04,lfoD:1200,dFb:.72,dMix:.5,rSize:2.6,rMix:.2});
-DUB_STABS['Mist Bloom']=Object.assign({},COLD_BASE,COLD_STAB,{fc:450,fq:3,famt:2.5,fA:.06,fD:.6,fS:0,fR:.3,aA:.01,aD:.55,aR:.3,lfoW:'sine',lfoR:.06,lfoD:700,rSize:2.4,rMix:.2});
-const COLD_NAMES=['Cold Breath','Glacier Skank','Frozen Tide','Iron Fog','Mist Bloom'];
-const COLD_PAD_NAMES=COLD_NAMES.map(n=>n+' Pad');
+const COLD_NAMES=['Cold Breath','Glacier Skank','Frozen Tide'];      // only the 3 stabs the owner approved (10 Dec); Glacier Skank Pad is the one approved pad
 COLD_NAMES.forEach(n=>{ DUB_PADS[n+' Stab']=DUB_STABS[n]; });      // owner 10 Dec: "add all to pads for SURE": the short stabs are also in the Dub Pads tab
 const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'), o=r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; const l=[...o.filter(n=>/ Pluck$/.test(n)),...o.filter(n=>!/ Pluck$/.test(n))]; return ['Tape Skank',...COLD_NAMES,...l.filter(n=>n!=='Tape Skank'&&!COLD_NAMES.includes(n))]; })();
 [[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel],[DUB_KEYS,keysSel],[DUB_MOTION,motSel]].forEach(([bank,sel])=>(bank===DUB_STABS?stabOrder:Object.keys(bank)).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
