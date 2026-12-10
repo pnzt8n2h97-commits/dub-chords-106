@@ -2477,6 +2477,19 @@ DUB_STABS['Arc Reverse']=Object.assign({},DUB_STABS['Env Reverse'],ARC,{fc:1500,
 DUB_STABS['Arc Close KB0']=Object.assign({},DUB_STABS['Arc Close'],{fkey:0});      // keyboard tracking test: 0 = every chord equally bright, only envelope + arc move it
 DUB_STABS['Arc Close KB60']=Object.assign({},DUB_STABS['Arc Close'],{fkey:.6});      // 60% = low chords much darker, high chords open up (Arc Close itself is 30%)
 const ARC_NAMES=['Arc Close','Arc Close KB0','Arc Close KB60','Arc Breath','Arc Reverse'];
+// ROUND 4 TEST (10 Dec, owner picked "A": more movement with what the synth already has), built around Arc Reverse ("Love it"):
+// arc length 2 / 8 bars; HOLLOW = DCO 2 becomes a pulse and the same synced LFO also sweeps its width (pwMod), so the tone goes hollow -> full -> hollow with the brightness;
+// DEEP = the sub oscillator (an octave under the chord) at .3. Test page only until the owner approves.
+const R4={
+ 'Arc Reverse 2 Bar':{lfoSync:'2 bars'},
+ 'Arc Reverse 8 Bar':{lfoSync:'8 bars'},
+ 'Arc Reverse Hollow':{o2w:'square',pw:.5,o2l:.7,pwMod:.75},
+ 'Arc Reverse Deep':{subW:'square',subL:.3},
+ 'Arc Reverse Deep Hollow':{o2w:'square',pw:.5,o2l:.7,pwMod:.75,subW:'square',subL:.3},
+ 'Arc Breath Hollow':null
+};
+Object.keys(R4).forEach(n=>{ DUB_STABS[n]=n==='Arc Breath Hollow'?Object.assign({},DUB_STABS['Arc Breath'],{o2w:'square',pw:.5,o2l:.7,pwMod:.75}):Object.assign({},DUB_STABS['Arc Reverse'],R4[n]); });
+ARC_NAMES.push(...Object.keys(R4));
 [...ARC_NAMES,...Object.keys(ENV_STABS)].forEach(n=>{ DUB_PADS[n+' Stab']=DUB_STABS[n]; });      // owner: every approved stab also in the Dub Pads tab
 const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'), o=r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; const l=[...o.filter(n=>/ Pluck$/.test(n)),...o.filter(n=>!/ Pluck$/.test(n))]; return ['Tape Skank',...COLD_NAMES,...ARC_NAMES,...Object.keys(ENV_STABS),...l.filter(n=>n!=='Tape Skank'&&!COLD_NAMES.includes(n))]; })();
 [[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel],[DUB_KEYS,keysSel],[DUB_MOTION,motSel]].forEach(([bank,sel])=>(bank===DUB_STABS?stabOrder:Object.keys(bank)).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
