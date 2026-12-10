@@ -2457,7 +2457,18 @@ DUB_STABS['Glacier Skank']=Object.assign({},COLD_BASE,COLD_STAB,{o2w:'square',pw
 DUB_STABS['Frozen Tide']=Object.assign({},COLD_BASE,COLD_STAB,{fc:600,fq:4,famt:2.2,fA:.03,fD:.5,fS:0,fR:.2,aD:.5,aR:.2,lfoW:'triangle',lfoR:.05,lfoD:1800});
 const COLD_NAMES=['Cold Breath','Glacier Skank','Frozen Tide'];      // only the 3 stabs the owner approved (10 Dec); Glacier Skank Pad is the one approved pad
 COLD_NAMES.forEach(n=>{ DUB_PADS[n+' Stab']=DUB_STABS[n]; });      // owner 10 Dec: "add all to pads for SURE": the short stabs are also in the Dub Pads tab
-const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'), o=r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; const l=[...o.filter(n=>/ Pluck$/.test(n)),...o.filter(n=>!/ Pluck$/.test(n))]; return ['Tape Skank',...COLD_NAMES,...l.filter(n=>n!=='Tape Skank'&&!COLD_NAMES.includes(n))]; })();
+// ENVELOPE STUBS (10 Dec, owner: "the envelopes should be on the synth side, not auto filter yet: use the amp and filter envelope"). Same cold voice, no echo movement; all the motion comes from
+// how the FILTER envelope (fA/fD/fS/fR, famt) and the AMP envelope (aA/aD/aS/aR) differ from each other inside one note. Test phrase notes are short (gate .55 of a 1/16), so the release stages matter.
+const ENV_BASE=Object.assign({},COLD_BASE,{aA:.005,rSize:2.2,rMix:.18,dMix:.46,lfoD:0});
+const ENV_STABS={
+ 'Env Swell':    {fc:330,fq:4,famt:3.2,fA:.14,fD:.5,fS:.35,fR:.5,aA:.005,aD:.6,aS:.55,aR:.45},      // filter opens THROUGH the note (dark -> bright) while the amp holds, then both fall
+ 'Env Close':    {fc:420,fq:4.5,famt:3.6,fA:.003,fD:.28,fS:0,fR:.3,aA:.004,aD:.8,aS:.6,aR:.4},      // bright bite that closes fast onto a dark body that rings on
+ 'Env Breath':   {fc:360,fq:4,famt:3,fA:.06,fD:.55,fS:.1,fR:.9,aA:.01,aD:.7,aS:.4,aR:.7},      // opens, sinks, and the filter keeps sliding shut after the key is up (long fR)
+ 'Env Reverse':  {fc:1500,fq:3,famt:-2.4,fA:.003,fD:.7,fS:0,fR:.4,aA:.01,aD:.9,aS:.7,aR:.45},      // negative amount: each chord starts muffled and opens up to the base cutoff
+ 'Env Tide':     {fc:380,fq:4,famt:2.6,fA:.35,fD:1.2,fS:.2,fR:1,aA:.06,aD:1.3,aS:.35,aR:.9,lfoW:'triangle',lfoR:.05,lfoD:900}      // slowest bloom, filter still opening as the amp fades, + the approved slow LFO
+};
+Object.keys(ENV_STABS).forEach(n=>{ DUB_STABS[n]=Object.assign({},ENV_BASE,ENV_STABS[n]); });
+const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'), o=r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; const l=[...o.filter(n=>/ Pluck$/.test(n)),...o.filter(n=>!/ Pluck$/.test(n))]; return ['Tape Skank',...COLD_NAMES,...Object.keys(ENV_STABS),...l.filter(n=>n!=='Tape Skank'&&!COLD_NAMES.includes(n))]; })();
 [[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel],[DUB_KEYS,keysSel],[DUB_MOTION,motSel]].forEach(([bank,sel])=>(bank===DUB_STABS?stabOrder:Object.keys(bank)).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
 dubSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_STABS[dubSel.value])); dubSel.blur(); };
 padSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_PADS[padSel.value])); padSel.blur(); };
