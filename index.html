@@ -2463,6 +2463,7 @@ DUB_STABS['Iron Fog']=Object.assign({},COLD_BASE,COLD_STAB,{o2w:'square',pw:.5,o
 DUB_STABS['Mist Bloom']=Object.assign({},COLD_BASE,COLD_STAB,{fc:450,fq:3,famt:2.5,fA:.06,fD:.6,fS:0,fR:.3,aA:.01,aD:.55,aR:.3,lfoW:'sine',lfoR:.06,lfoD:700,rSize:2.4,rMix:.2});
 const COLD_NAMES=['Cold Breath','Glacier Skank','Frozen Tide','Iron Fog','Mist Bloom'];
 const COLD_PAD_NAMES=COLD_NAMES.map(n=>n+' Pad');
+COLD_NAMES.forEach(n=>{ DUB_PADS[n+' Stab']=DUB_STABS[n]; });      // owner 10 Dec: "add all to pads for SURE": the short stabs are also in the Dub Pads tab
 const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'), o=r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; const l=[...o.filter(n=>/ Pluck$/.test(n)),...o.filter(n=>!/ Pluck$/.test(n))]; return ['Tape Skank',...COLD_NAMES,...l.filter(n=>n!=='Tape Skank'&&!COLD_NAMES.includes(n))]; })();
 [[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel],[DUB_KEYS,keysSel],[DUB_MOTION,motSel]].forEach(([bank,sel])=>(bank===DUB_STABS?stabOrder:Object.keys(bank)).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
 dubSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_STABS[dubSel.value])); dubSel.blur(); };
