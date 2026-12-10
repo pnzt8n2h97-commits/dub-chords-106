@@ -2476,7 +2476,9 @@ DUB_STABS['Arc Close']=Object.assign({},DUB_STABS['Env Close'],ARC,{fc:700});
 DUB_STABS['Arc Breath']=Object.assign({},DUB_STABS['Env Breath'],ARC,{fc:650});
 DUB_STABS['Arc Reverse']=Object.assign({},DUB_STABS['Env Reverse'],ARC,{fc:1500,lfoD:1500});
 DUB_STABS['Arc Glacier']=Object.assign({},DUB_STABS['Glacier Skank'],ARC,{fc:700});
-const ARC_NAMES=['Arc Close','Arc Breath','Arc Reverse','Arc Glacier'];
+DUB_STABS['Arc Close KB0']=Object.assign({},DUB_STABS['Arc Close'],{fkey:0});      // keyboard tracking test: 0 = every chord equally bright, only envelope + arc move it
+DUB_STABS['Arc Close KB60']=Object.assign({},DUB_STABS['Arc Close'],{fkey:.6});      // 60% = low chords much darker, high chords open up (Arc Close itself is 30%)
+const ARC_NAMES=['Arc Close','Arc Close KB0','Arc Close KB60','Arc Breath','Arc Reverse','Arc Glacier'];
 const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'), o=r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; const l=[...o.filter(n=>/ Pluck$/.test(n)),...o.filter(n=>!/ Pluck$/.test(n))]; return ['Tape Skank',...COLD_NAMES,...ARC_NAMES,...Object.keys(ENV_STABS),...l.filter(n=>n!=='Tape Skank'&&!COLD_NAMES.includes(n))]; })();
 [[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel],[DUB_KEYS,keysSel],[DUB_MOTION,motSel]].forEach(([bank,sel])=>(bank===DUB_STABS?stabOrder:Object.keys(bank)).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
 dubSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_STABS[dubSel.value])); dubSel.blur(); };
@@ -3358,6 +3360,7 @@ function lfoShape(o){
   if(!lfoWaves){ const N=32, mk=tri=>{ const re=new Float32Array(N), im=new Float32Array(N); if(tri){ for(let k=1;k<N;k+=2)re[k]=-8/(Math.PI*Math.PI*k*k); } else re[1]=-1; return ctx.createPeriodicWave(re,im,{disableNormalization:true}); }; lfoWaves={sine:mk(false),triangle:mk(true)}; }
   o.setPeriodicWave(lfoWaves[P.lfoW]);      // starts at -1 (closed), +1 half-way (open)
 }
+let lfoKeyT=-1e9;
 function lfoRestart(t){      // new oscillator from the bottom of the cycle at time t; the old one stops there (both sit at -1, so no jump)
   if(!ctx||!nodes.lfo||!lfoBars())return;
   const o=ctx.createOscillator(); lfoShape(o); o.frequency.value=lfoHz(); o.connect(nodes.lfoG); o.connect(nodes.pwG); o.connect(nodes.vibG);
@@ -4094,6 +4097,7 @@ function trigger(id,midi,el){
 function press(id,midi,el){
   if(active[id])return;
   ensureAudio();
+  if(ctx&&lfoBars()&&!seq.on&&id!=='demo'){ const now=ctx.currentTime; if(!Object.keys(active).length&&now-lfoKeyT>60/P.bpm*4)lfoRestart(now); lfoKeyT=now; }      // LFO Sync, playing the keys: the first chord after a bar of silence starts the arc from its dark end
   if(seq.rec&&!arp.on)seqRecNote(midi);      // REC: also write it into the sequencer (with the arp on, arpFire writes what is heard)
   if(arp.on){ arpPress(id,midi,el); return; }
   if(P.vmode==='Unison'){            // mono, last note wins

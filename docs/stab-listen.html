@@ -43,12 +43,13 @@ iframe{width:100%;height:100%;border:0;background:#000}
 <iframe id="app" src="index.html" allow="autoplay; midi"></iframe>
 <script>
 const PATCHES=[
- ['Arc Close','NEW: Env Close + 4-bar arc. Dark on bar 1, brightest on bars 2-3, dark again by bar 4, every phrase.'],
- ['Arc Breath','NEW: Env Breath + 4-bar arc.'],
- ['Arc Reverse','NEW: Env Reverse + 4-bar arc (smaller range).'],
- ['Arc Glacier','NEW: Glacier Skank + 4-bar arc.'],
- ['Env Close','Approved, no arc (for comparison).'],
- ['Glacier Skank','Approved, live (for comparison).']];
+ ['Arc Close','4-bar arc, keyboard tracking 30%. NEW: also try it on the KEYS (OPEN SYNTH, sequencer stopped): your first chord after a bar of silence starts dark.'],
+ ['Arc Close KB0','Same, keyboard tracking 0%: every chord equally bright, only the envelope + arc move it.'],
+ ['Arc Close KB60','Same, keyboard tracking 60%: low chords much darker, high chords open up.'],
+ ['Arc Breath','Env Breath + 4-bar arc.'],
+ ['Arc Reverse','Env Reverse + 4-bar arc (smaller range).'],
+ ['Arc Glacier','Glacier Skank + 4-bar arc.'],
+ ['Env Close','Approved, no arc (for comparison).']];
 const PHRASE='Dm7 / Dm7 / Cmaj7 / Bbmaj7 at 118 BPM, stabs on steps 1, 4, 7, 11';
 const KEY='dubChords106.coldStabNotes';
 let S=JSON.parse(localStorage.getItem(KEY)||'{}'); const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
