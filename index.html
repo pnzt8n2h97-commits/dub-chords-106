@@ -131,7 +131,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .seq{margin:0 0 14px;padding:10px 12px 12px;background:#00000030;border:1px solid #00000050;border-radius:5px}
   .seqtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:10px}
   .seqtop label{display:flex;align-items:center;gap:6px;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
-  html:not(.phone) #rowC :is(.sl .val,.sel .lab,.lab0){font-size:12px;color:#eef0f3} html:not(.phone) #rowC .sl .lab{color:#eef0f3;white-space:nowrap}      /* r23 director: smallest labels +1 px */
+  html:not(.phone) #rowC :is(.sel .lab,.lab0){font-size:12px;color:#eef0f3} html:not(.phone) #rowC .sl .val{font-size:13px;font-weight:700;color:#fff} html:not(.phone) #rowC .sl .lab{color:#eef0f3;white-space:nowrap}      /* r23 director: smallest labels +1 px */
   html:not(.phone) .seqtop label,html:not(.phone) .seqtop .seqoct>small{font-size:11px;font-weight:800;letter-spacing:.12em;color:#dfe3e8}      /* r22 jury of 6: toolbar captions 9.5 px grey -> 11 px bright */
   .seqtop select{padding:6px 8px}
   .seqtop input[type=range]{width:78px;accent-color:var(--orange)}
@@ -354,8 +354,8 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   @keyframes recblink{50%{opacity:.55}}
   .recsel{flex:none;padding:9px 8px}
   .recmid{flex:1;min-width:0}
-  html:not(.phone) .recmid{flex:0 1 620px;margin-right:auto}  html:not(.phone) #recStatus{font-size:12.5px;color:#d3d7dd}      /* overall jury: long empty bar, greyed buttons with no reason */
-  html:not(.phone) .recdl:disabled{border-style:dashed;opacity:.6}
+  html:not(.phone) .recmid{flex:0 1 760px;margin-right:auto}  html:not(.phone) #recStatus{font-size:13.5px;color:#eef0f3}      /* overall jury: long empty bar, greyed buttons with no reason */
+  html:not(.phone) .recdl{font-size:13px;padding:10px 16px} html:not(.phone) .recdl:disabled{border-style:dashed;opacity:.85;color:#c9ced5}      /* r24 director: faintest text on the page */
   #recStatus,#loopStatus{font-size:11px;color:var(--dim);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #recProg,#loopProg{height:6px;background:#00000060;border-radius:3px;overflow:hidden}
   #recProg i,#loopProg i{display:block;height:100%;width:0;background:var(--orange)}
@@ -709,7 +709,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone) .sec.rack .btns[data-k="scOn"]>button{margin:0!important;border-radius:0;min-width:0;width:46px;height:34px;padding:0 6px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}      /* same size as the chorus I|II pill, LED beside the text */
   html:not(.phone) .sec.rack .btns[data-k="scOn"]>button::before,html:not(.phone) .sec.rack .btns[data-k="scOn"]>button::after{flex:none}
   html:not(.phone) .sec.rack .btns[data-k="scOn"]>button:nth-of-type(1){border-radius:6px 0 0 6px}  html:not(.phone) .sec.rack .btns[data-k="scOn"]>button:nth-of-type(2){border-radius:0 6px 6px 0;border-left:0}      /* r10: MODE / KICK DUCK / DUCKS the same size as the knob captions */
-  html:not(.phone) .fbar .fsum{font-weight:600}
+  html:not(.phone) .fbar .fsum{font-weight:600;font-size:12px;color:#f2f4f7!important}      /* r24 director: hints bigger + brighter */
   html:not(.phone) #rowA :is(.sel .lab,.btns button,.lab0){color:#eef0f3!important}      /* r16: WAVE / MODE captions and Env / Gate text bright */
   html:not(.phone) #rowA>.sec:not(:has(.sel)) .sl{margin-top:var(--noselPad,13px)}
   html:not(.phone) #rowA .stop:has(>canvas.mini){position:relative}
@@ -877,20 +877,24 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .midi{display:flex;flex-direction:column;gap:6px;min-width:130px}
   .selHint{position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none;font-weight:700;font-size:13px;color:#d3d7dd;white-space:nowrap;overflow:hidden;max-width:calc(100% - 40px);z-index:1}
   /* overall jury (MIDI panel 4.5/10: tall narrow column, half the line empty): computers lay MIDI out in 3 columns - connect | routing | controllers - and stretch it across the free space */
-  html:not(.phone) #rowC>.sec.open:has(#midiBtn){flex:1 1 auto;margin-top:14px} html:not(.phone) #rowC>.sec.open:has(#outSel){margin-top:14px;margin-left:auto;flex:0 0 auto;align-self:flex-start}
+  html:not(.phone) #rowC>.sec.open:has(#midiBtn){flex:0 1 auto;margin-top:14px} html:not(.phone) #rowC>.sec.open:has(#outSel){margin-top:14px;flex:0 0 230px;align-self:flex-start;padding:10px 14px 12px;background:#00000030;border:1px solid #00000060;border-radius:5px}      /* r24 director: a fixed card right after the MIDI Learn column, no 700 px gap */
   html:not(.phone) #outNote.ok{font-size:0!important} html:not(.phone) #outNote.ok::before{content:"\25CF  Connected";font:700 12px "Helvetica Neue",Helvetica,Arial,sans-serif;color:#7fd98f;white-space:pre}      /* r23: status dot, the menu already names the device */      /* only when open: a shut MIDI bar must not wrap the section-bar row (it folded the keyboard at 1728) */
-  html:not(.phone) #rowC>.sec.open>.midi:has(#midiBtn){display:grid;grid-template-columns:minmax(170px,240px) minmax(320px,560px) minmax(220px,320px);gap:8px 22px;align-items:start;justify-content:space-between;max-width:1240px}      /* r22: fixed widths, no stretched form */
+  html:not(.phone) #rowC>.sec.open>.midi:has(#midiBtn){display:grid;grid-template-columns:minmax(170px,240px) minmax(320px,560px) minmax(220px,320px);gap:8px 22px;align-items:start;max-width:1240px}      /* r22: fixed widths, no stretched form */
   html:not(.phone) #rowC .midi>.midipick{flex-wrap:wrap;row-gap:6px}  html:not(.phone) #rowC .midi>.midipick>select{min-width:118px;flex:1 1 auto}      /* routing menus never cut off ("MID" at 2560) */
   html:not(.phone) .midi>#midiBtn{grid-area:1/1} html:not(.phone) .midi>#midiStatus{grid-area:2/1;font-size:12px;color:#d3d7dd}
   html:not(.phone) .midi>.midipick:nth-child(5){grid-area:3/1}
   html:not(.phone) .midi>.midipick:nth-child(3){grid-area:1/2} html:not(.phone) .midi>.midipick:nth-child(4){grid-area:2/2}
   html:not(.phone) .midi>#learnNote{grid-area:3/2;font-size:12px;color:#d3d7dd}
-  html:not(.phone) .midi>#ccTemplate{grid-area:1/3} html:not(.phone) .midi>#learnBtn{grid-area:2/3} html:not(.phone) .midi>#knobMode{grid-area:3/3} html:not(.phone) .midi>#mapReset{grid-area:4/3}
+  html:not(.phone) .midi>#ccTemplate{grid-area:2/3} html:not(.phone) .midi>#learnBtn{grid-area:3/3} html:not(.phone) .midi>#knobMode{grid-area:4/3} html:not(.phone) .midi>#mapReset{grid-area:5/3}
   html:not(.phone) .midi>#clockNote{grid-column:1/3;grid-row:4/6;font-size:12.5px!important;line-height:1.45!important;color:#d3d7dd!important;width:auto!important;max-width:none!important}      /* inline style was 10 px / 190 px wide */
   html:not(.phone) .midi>:is(#midiStatus,#learnNote){font-size:12.5px!important;color:#d3d7dd!important;max-width:none!important}
   #midiStatus,#learnNote{font-size:10px;color:var(--dim);max-width:190px}
   #learnNote{min-height:12px}
   #knobMode,#ccTemplate{font-size:10.5px;padding:5px 4px}
+  html:not(.phone) #rowC .midi>:is(#knobMode,#ccTemplate){font-size:12px;padding:8px 13px}      /* r24 director: same size as the other MIDI menus */
+  html:not(.phone) #rowC .midi>.midipick:is(:nth-child(3),:nth-child(4))::before,html:not(.phone) #rowC .midi:has(#midiBtn)::after{font:800 11px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.14em;color:#eef0f3;align-self:center}
+  html:not(.phone) #rowC .midi>.midipick:nth-child(3)::before{content:"IN";flex:0 0 34px} html:not(.phone) #rowC .midi>.midipick:nth-child(4)::before{content:"OUT";flex:0 0 34px}
+  html:not(.phone) #rowC .midi:has(#midiBtn)::after{content:"CC  MAP";white-space:pre;grid-area:1/3;align-self:end}      /* r24: column labels IN / OUT / CC */
   body.learn .sl{position:relative}
   body.learn .sl::after{content:"";position:absolute;inset:-3px;border-radius:4px;cursor:crosshair;background:#e8672a1a;outline:1px dashed #e8672a99}
   body.learn .sl[data-cc]::after{background:#3fa96a26;outline-color:#3fa96aaa}
@@ -925,9 +929,9 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   /* r22 jury of 6 (Arp 6.9: groove strip floats, empty right side): computers let the groove pattern fill the row, fader-tall, captioned */
   html:not(.phone) #rowC .sec.a.open{flex:1 1 auto}
   html:not(.phone) .arpbox{flex:1 1 360px;padding-bottom:22px}
-  html:not(.phone) .arpbox::before{content:"\25B8\00a0 GROOVE PATTERN";font:700 11.5px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.22em;color:#eef0f3;text-shadow:0 1px 0 #000b;margin-bottom:-2px}
-  html:not(.phone) .arpgrid .stp{flex:1 1 18px;width:auto;max-width:56px;height:74px}
-  html:not(.phone) .arpnotes .nt{flex:1 1 18px;width:auto;max-width:56px}
+  html:not(.phone) .arpbox::before{content:"GROOVE PATTERN";font:700 11.5px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.22em;color:#eef0f3;text-shadow:0 1px 0 #000b;margin-bottom:-2px}
+  html:not(.phone) .arpgrid .stp{flex:1 1 18px;width:auto;max-width:none;height:74px}
+  html:not(.phone) .arpnotes .nt{flex:1 1 18px;width:auto;max-width:none}
   /* big tempo control (header) */
   .bpm{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#00000040;border:1px solid #00000070;border-radius:6px;flex:none}
   .bpm .lab0{font-size:9.5px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;margin-bottom:3px;text-align:center}
