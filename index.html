@@ -508,7 +508,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html:not(.phone) :is(.sl .lab,.sel .lab,.lab0,.sec h2 small){color:#eef0f3!important}
   html:not(.phone) .sl .lab{font-weight:800}
   html:not(.phone) .sl .val{font-size:12px}
-  html:not(.phone) #rowA .sl .val{color:#f2f4f7;font-weight:700}
+  html:not(.phone) #rowA .sl .val{color:#f2f4f7;font-weight:700;font-size:13px!important;white-space:nowrap}      /* r17: 12 -> 13 (widest '+2.2oct' still within its gap, measured) */
   html:not(.phone) #rowA .sl .lab{font-size:12px!important;white-space:nowrap}      /* r15: nowrap at every width (TO DCO wrapped at 2056+ and pushed its fader up) */      /* r14: 11 -> 12 (largest size where DETUNE still clears OCT / LEVEL at 1280-1496) */      /* synth row only: effects keep their own colour (--ac) */
   html:not(.phone) :is(.fbar .fsum,h2 small,.zmLbl,.seqdemo){color:#e4e7ec!important}      /* grey hints (SCALE · KEY..., ZOOM) brighter */
   @media (max-width:1800px){
@@ -670,7 +670,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   #sizeCtl{display:inline-flex;align-items:center;gap:4px;flex:none}
   #sizeCtl i{font-style:normal;font-size:12px;color:var(--dim);min-width:30px;text-align:center}
   html.big:not(.sf1) #bigBtn{background:#4a4f58;box-shadow:0 -2px 0 var(--orange) inset}
-  html:not(.phone) #rowB :is(.lab,.btns .lab,h2 small){color:#e4e7ec}
+  html:not(.phone) #rowB :is(.lab,.btns .lab,h2 small,.sel .lab,.stop .lab){color:#eef0f3!important}      /* r17: TIME L/R, POSITION, DUCKS, DUAL CHORUS bright */
   html:not(.phone) .sec.rack :is(.val,.kval){filter:brightness(1.3);font-weight:700;font-family:"Helvetica Neue",Arial,sans-serif!important;font-size:13px}      /* loop r4-r6: faint; one value font with the synth row (colours kept) */
   html:not(.phone) #rowB .sec>h2{color:#eef0f3}  html:not(.phone) #rowB .sec>h2 small{color:#dfe3e8!important}
   html:not(.phone) .sec.rack:has(.btns.fxon button:not(.on)) .sl:not(.fxon *) :is(.kdial,svg,canvas,.knob){opacity:.7}      /* r9 (jury of 10): an effect switched OFF must clearly look off */
