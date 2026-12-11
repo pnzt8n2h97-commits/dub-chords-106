@@ -535,35 +535,40 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .sndc .seg button.on{background:#ff6a1f;color:#1a0d05}
   .sndc .seg button::before{display:none}
   .sndHide{display:none!important}
+  html.ipad .sndc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px}      /* iPad upright: sounds left, the rest right (jury: use the width) */
+  html.ipad .sndc>.blk:first-child{grid-row:span 3}
+  /* ONE TEMPO (owner 11 Dec "we have bpm 2 times"): the header tempo box goes on phones / iPad upright; the top bar has it. TAP and RESET live in the ••• menu */
+  html.phone header .bpm,html.phone #resetBtn{display:none!important}
+  .tbT input{width:58px;height:100%;border:0;background:#111;color:#ffb347;font:800 21px ui-monospace,Menlo,monospace;text-align:center}
   /* IPHONE TOP BAR (owner 11 Dec, iPhone plan step 1): row 1 = PLAY, tempo, REC NOTES; row 2 = PATTERN, XY PAD, SHARE, ••• (PASTE LINK, CLIP, FULL SCREEN, FULL VIEW).
-     XY PAD always stays visible (tilt / motion sensors, owner rule). iPhone only: iPad and computers keep their bar. */
+     XY PAD always stays visible (tilt / motion sensors, owner rule). iPhone and iPad upright (iPad jury 8.1 vs 6.6); computers keep their bar. */
   .tbT,.tbMore,.tbBr,.tbN{display:none}
   /* polish after the blind jury (7.4, 11 Dec): rows reach the right edge, tempo centred with BPM label and 44 pt -/+, SHARE without a record light */
-  html.phone:not(.ipad) .seqtop>#seqPlay,html.phone:not(.ipad) .seqtop>#seqRec,html.phone:not(.ipad) .seqtop>.fpat,html.phone:not(.ipad) .seqtop>#xyHero,html.phone:not(.ipad) .seqtop>#shareBtn,html.phone:not(.ipad) .seqtop>.tbMore{flex:1 1 auto;justify-content:center;text-align:center}
-  html.phone:not(.ipad) .seqtop>.tbT{flex:1 1 auto}
-  html.phone:not(.ipad) .seqtop>.tbMore>button{width:100%}
-  html.phone:not(.ipad) .seqtop>#shareBtn::before{display:none}
+  html.phone .seqtop>#seqPlay,html.phone .seqtop>#seqRec,html.phone .seqtop>.fpat,html.phone .seqtop>#xyHero,html.phone .seqtop>#shareBtn,html.phone .seqtop>.tbMore{flex:1 1 auto;justify-content:center;text-align:center}
+  html.phone .seqtop>.tbT{flex:1 1 auto}
+  html.phone .seqtop>.tbMore>button{width:100%}
+  html.phone .seqtop>#shareBtn::before{display:none}
   .tbT button{display:flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;padding:0;line-height:1}
   .tbT b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:100%}
   .tbT b small{font:700 8px/1 system-ui,sans-serif;color:#9a9ca2;letter-spacing:.14em}
-  html.phone:not(.ipad) .seqtop{column-gap:8px}
-  html.phone:not(.ipad) .tbBr{display:block;flex-basis:100%;height:0;order:20!important}      /* !important: beats the older phone rule that puts every button at order 3 */
-  html.phone:not(.ipad) #seqPlay{order:21!important}html.phone:not(.ipad) .tbT{order:22!important}html.phone:not(.ipad) #seqRec{order:23!important}
-  html.phone:not(.ipad) .seqtop>.fpat{order:24!important}html.phone:not(.ipad) #xyHero{order:25!important}html.phone:not(.ipad) #shareBtn{order:26!important}html.phone:not(.ipad) .tbMore{order:27!important}
-  html.phone:not(.ipad) .seqtop>button,html.phone:not(.ipad) .tbMore>button{padding-left:10px;padding-right:10px}
+  html.phone .seqtop{column-gap:8px}
+  html.phone .tbBr{display:block;flex-basis:100%;height:0;order:20!important}      /* !important: beats the older phone rule that puts every button at order 3 */
+  html.phone #seqPlay{order:21!important}html.phone .tbT{order:22!important}html.phone #seqRec{order:23!important}
+  html.phone .seqtop>.fpat{order:24!important}html.phone #xyHero{order:25!important}html.phone #shareBtn{order:26!important}html.phone .tbMore{order:27!important}
+  html.phone .seqtop>button,html.phone .tbMore>button{padding-left:10px;padding-right:10px}
   .tbMore>button,.tbMenu button{border:1px solid #0008;border-radius:6px;background:linear-gradient(#41444a,#33363b);color:#eee;font:800 15px/1 system-ui,sans-serif;letter-spacing:.1em;box-shadow:0 2px 4px #0008,inset 0 1px 0 #ffffff18}
   .tbMore>button{height:var(--tbH,36px);font-size:18px;padding-top:0;padding-bottom:0}
-  html.phone:not(.ipad) .tbN{display:inline}
-  html.phone:not(.ipad) .seqtop>:not(.pbrand):not(.seqdemo):not(#pmeter):not(#igLink):not(.tbBr):not(#seqPlay):not(.tbT):not(#seqRec):not(.fpat):not(#xyHero):not(#shareBtn):not(.tbMore){order:30!important}      /* PATTERN open: its controls go UNDER the two button rows (bug 11 Dec: PLAY dropped below them) */
-  html.phone:not(.ipad) .tbT{display:inline-flex;align-items:center;border:1px solid #555a62;border-radius:8px;overflow:hidden;height:var(--tbH,36px);background:#16171a}
+  html.phone .tbN{display:inline}
+  html.phone .seqtop>:not(.pbrand):not(.seqdemo):not(#pmeter):not(#igLink):not(.tbBr):not(#seqPlay):not(.tbT):not(#seqRec):not(.fpat):not(#xyHero):not(#shareBtn):not(.tbMore){order:30!important}      /* PATTERN open: its controls go UNDER the two button rows (bug 11 Dec: PLAY dropped below them) */
+  html.phone .tbT{display:inline-flex;align-items:center;border:1px solid #555a62;border-radius:8px;overflow:hidden;height:var(--tbH,36px);background:#16171a}
   .tbT button{width:34px;height:100%;border:0;background:#2b2e33;color:#eee;font:800 22px system-ui;touch-action:manipulation}
   .tbT b{min-width:50px;text-align:center;font:800 21px/1 ui-monospace,Menlo,monospace;color:#ffb347}
-  html.phone:not(.ipad) .tbMore{display:inline-block;position:relative}
+  html.phone .tbMore{display:inline-block;position:relative}
   .tbMore>button{min-width:52px;font-size:18px;letter-spacing:.05em}
   .tbMenu{position:absolute;right:0;top:calc(100% + 6px);z-index:60;background:#25272b;border:1px solid #555a62;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:6px;min-width:180px;box-shadow:0 10px 30px #000c}
   .tbMenu[hidden]{display:none}
   .tbMenu button{min-height:44px;text-align:left;padding:0 14px}
-  html.phone:not(.ipad) #pasteBtn,html.phone:not(.ipad) #clipBtn,html.phone:not(.ipad) #fsBtn,html.phone:not(.ipad) #viewBtn{display:none!important}
+  html.phone #pasteBtn,html.phone #clipBtn,html.phone #fsBtn,html.phone #viewBtn{display:none!important}
   #tfTag{position:fixed;z-index:99;pointer-events:none;background:#fff;color:#111;border-radius:10px;padding:6px 10px;font:800 15px/1.2 system-ui,sans-serif;box-shadow:0 6px 18px #000a;opacity:0;transition:opacity .25s;white-space:nowrap}
   #tfTag small{display:block;font:700 11px system-ui,sans-serif;color:#666;letter-spacing:.06em;text-transform:uppercase}
   #tfTag.fine{background:#ff6a1f}#tfTag.fine small{color:#3a1500}
@@ -8264,8 +8269,8 @@ window.foldView=foldView;
 }
 { let t=0, w=innerWidth, h=innerHeight; addEventListener('resize',()=>{ if(Math.abs(innerWidth-w)<2&&Math.abs(innerHeight-h)<120)return; w=innerWidth; h=innerHeight; clearTimeout(t); t=setTimeout(foldView,250); }); }      // not on the iPhone toolbar showing / hiding (a height change of ~80 px)
 setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ if(!Object.keys(fold.mem).length)setTimeout(foldView,50); });
-// IPHONE SOUND SECTION (owner 11 Dec): see the CSS note. iPhone only (PHONE and not IPAD); the view switch reloads the page, so this runs once.
-if(PHONE&&!IPAD){ const $=id=>document.getElementById(id), tabs=document.querySelector('.tools .tabs'), sg=$('scaleGrp');
+// IPHONE SOUND SECTION (owner 11 Dec): see the CSS note. iPhone and iPad upright (jury 7.7 vs 6.1); the view switch reloads the page, so this runs once.
+if(PHONE){ const $=id=>document.getElementById(id), tabs=document.querySelector('.tools .tabs'), sg=$('scaleGrp');
   if(tabs&&sg){ const tools=sg.parentElement, box=document.createElement('div'); box.className='sndc';
     const blk=t=>{ const b=document.createElement('div'); b.className='blk'; if(t){ const h=document.createElement('h3'); h.textContent=t; b.appendChild(h); } box.appendChild(b); return b; };
     const lbl=(id,txt,sub)=>{ const b=$(id); if(!b)return b; b.textContent=txt; if(sub){ const m=document.createElement('small'); m.textContent=sub; b.appendChild(m); } return b; };
@@ -8309,21 +8314,25 @@ if(PHONE&&!IPAD){ const $=id=>document.getElementById(id), tabs=document.querySe
     const vt=document.createElement('span'), vl=document.createElement('small'); vl.textContent='BPM'; val.append(vt,vl);
     const sync=()=>{ if(vt.textContent!==num.value)vt.textContent=num.value; }; sync();
     requestAnimationFrame(()=>{ const h=play.offsetHeight; if(h)row.style.setProperty('--tbH',h+'px'); });   // same height as PLAY, so the bar is no taller than before
-    val.onclick=()=>{ num.scrollIntoView({block:'center'}); num.focus(); };      // tap the number = type a tempo in the full tempo box
+    val.onclick=()=>{ if(t.querySelector('input'))return; const inp=document.createElement('input'); inp.type='text'; inp.inputMode='decimal'; inp.maxLength=5; inp.value=num.value; inp.setAttribute('aria-label','Tempo in BPM');
+      val.style.display='none'; val.after(inp); inp.focus(); inp.select();
+      let fin=false;      // remove() fires blur: run once
+      const done=ok=>{ if(fin)return; fin=true; const v=parseFloat(inp.value); if(ok&&isFinite(v))setBpm(Math.round(v)); inp.remove(); val.style.display=''; sync(); };
+      inp.onkeydown=e=>{ if(e.key==='Enter')done(true); if(e.key==='Escape')done(false); }; inp.onblur=()=>done(true); };      // tap the number = type a tempo right here
 
     setInterval(sync,250);   // shortcut: polls the tempo box 4x a second; hook the tempo setter if this ever shows up in a profile
     const rec=$('seqRec'); if(rec){ const n=document.createElement('span'); n.className='tbN'; n.textContent=' NOTES'; rec.appendChild(n); }
     const mw=document.createElement('span'); mw.className='tbMore';
     const mb=document.createElement('button'); mb.type='button';  mb.textContent='•••'; mb.setAttribute('aria-label','More'); mb.setAttribute('aria-expanded','false');
     const menu=document.createElement('div'); menu.className='tbMenu'; menu.hidden=true; mw.append(mb,menu); row.appendChild(mw);
-    const items=[['pasteBtn','Paste link'],['clipBtn','Clip'],['fsBtn','Full screen'],['viewBtn','Full view']];
+    const items=[['tapBtn','Tap tempo',1],['pasteBtn','Paste link'],['clipBtn','Clip'],['fsBtn','Full screen'],['viewBtn','Full view'],['resetBtn','Reset']];      // [id, label, stay open]
     const close=()=>{ menu.hidden=true; mb.setAttribute('aria-expanded','false'); };
     mb.onclick=e=>{ e.stopPropagation(); if(!menu.hidden){close();return;}
-      menu.innerHTML=''; items.forEach(([id,txt])=>{ const o=$(id); if(!o||(id==='clipBtn'&&(o.style.display==='none'||o.hidden)))return;   // CLIP only when the app has it switched on
+      menu.innerHTML=''; items.forEach(([id,txt,stay])=>{ const o=$(id); if(!o||(id==='clipBtn'&&(o.style.display==='none'||o.hidden)))return;   // CLIP only when the app has it switched on
         const b=document.createElement('button'); b.type='button'; b.className=mb.className;
-        b.textContent=(o.textContent.trim()||txt).toUpperCase(); b.onclick=()=>{ close(); o.click(); }; menu.appendChild(b); });
+        b.textContent=(o.textContent.trim()||txt).toUpperCase(); if(stay){ b.textContent='TAP TEMPO'; b.style.touchAction='manipulation'; b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); tapTempo(); sync(); }); b.onclick=e=>e.stopPropagation(); } else b.onclick=()=>{ close(); o.click(); }; menu.appendChild(b); });      // TAP listens on pointerdown like the real one, and the menu stays open
       menu.hidden=false; mb.setAttribute('aria-expanded','true'); };
-    document.addEventListener('click',e=>{ if(!menu.hidden&&!mw.contains(e.target))close(); });
+    document.addEventListener('click',e=>{ if(!menu.hidden&&!mw.contains(e.target)&&e.target!==$('tapBtn'))close(); });      // TAP TEMPO clicks the real TAP: keep the menu open
   }
 }
 // TOUCH FADERS (owner 11 Dec): see the CSS note. One handler for every fader (synth panel + loop mixer), touch and pen only.
