@@ -530,7 +530,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .ptSheet h4{margin:0;font:800 12px system-ui,sans-serif;letter-spacing:.16em;color:#d9d6cf}
   .ptSheet .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
   .ptSheet .g4{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .ptSheet .gp{grid-template-columns:repeat(2,minmax(0,1fr))}.ptSheet .gp>label{grid-column:1/-1}
+  .ptSheet .gp{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.ptSheet .gp>.seqoct+.seqoct{border-left:1px solid #44474d;padding-left:14px;margin-left:-14px}      /* OCTAVE + and TRANSPOSE - apart (jury: mis-taps) */.ptSheet .gp>label{grid-column:1/-1}
   .ptSheet button{min-height:44px;width:100%;margin:0;font-size:15px}
   .ptSheet .seqoct{display:flex!important;align-items:center;gap:6px;flex-wrap:nowrap}
   .ptSheet .seqoct button{flex:0 0 44px;width:44px}
