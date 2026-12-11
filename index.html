@@ -501,6 +501,38 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
     .sl.tfOn{background:#ffffff10;border-radius:8px}
     html.phone .vs input::-webkit-slider-thumb{width:24px;height:40px;margin-top:-17px;border-radius:5px}
   }
+  /* IPHONE SOUND SECTION (owner 11 Dec "so messy"; designers' layout, blind jury 7.6 vs 4.8): cards = sounds / CHORDS / PLAY TRICKS / SYNTH VIEW.
+     Built only on iPhone (the script moves the real controls into .sndc cards). No key hints, no 2nd XY PAD (top bar), no OCTAVE (keyboard has OCT), no chord readout. */
+  .sndc{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
+  .sndc .blk{background:#1d1f24;border:1px solid #33363c;border-radius:10px;padding:10px}
+  .sndc h3{margin:0 0 8px;font:800 12px system-ui,sans-serif;letter-spacing:.16em;color:#d9d6cf}
+  .sndc button{min-height:44px;width:100%;margin:0!important;font-size:15px;text-align:center;justify-content:center}
+  .sndc .tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+  .sndc .tabs button{min-height:40px;font-size:13px;padding:0 4px!important}
+  .sndc .pickrow{display:grid!important;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;margin-top:8px;align-items:stretch}
+  .sndc .pickrow select{min-height:48px;font-size:17px;width:100%}
+  .sndc .pickrow #userPane2{grid-column:1/-1}
+  .sndc .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font:600 14px system-ui,sans-serif;color:#c3c6cd}
+  .sndc .meta b{font:800 11px system-ui,sans-serif;letter-spacing:.12em;color:#1a0d05;background:#f2b533;border-radius:4px;padding:3px 6px;margin-right:6px}
+  .sndc .meta button{width:auto;min-height:38px;padding:0 14px!important}
+  .sndc #scaleGrp{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+  .sndc #scaleGrp .sel{display:flex;flex-direction:column;gap:4px;margin:0}
+  .sndc #scaleGrp .sel:nth-child(1),.sndc #scaleGrp .sel:nth-child(4),.sndc #scaleGrp #rndScaleBtn{grid-column:span 2}
+  .sndc #scaleGrp select{width:100%;min-height:44px;font-size:16px}
+  .sndc #scaleGrp .lab{font:700 12px system-ui,sans-serif;letter-spacing:.12em;color:#b9bcc4}
+  .sndc #rndScaleBtn{align-self:end;white-space:nowrap;font-size:14px;letter-spacing:.04em;padding:0 6px!important}
+  .sndc .g3 button{position:relative}.sndc .g3 button.led::before{position:absolute;left:8px;top:8px;margin:0}
+  .sndc #chordBtn::after{content:" · OFF";color:#9a9ca2}.sndc #chordBtn.on::after{content:" · ON";color:#ffb347}
+  .sndc .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .sndc .g3 button{flex-direction:column;display:flex;align-items:center;gap:3px;font-size:15px;letter-spacing:.06em;padding:6px 2px!important}
+  .sndc .g3 small{font:600 11px system-ui,sans-serif;letter-spacing:.04em;color:#b9bcc4;text-transform:none}
+  .sndc #throwBtn::before{display:none}
+  .sndc .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #555a62;border-radius:9px;overflow:hidden}
+  .sndc .seg button{border:0;border-radius:0;background:#2b2e33;color:#ddd;font-weight:800}
+  .sndc .seg button+button{border-left:1px solid #555a62}
+  .sndc .seg button.on{background:#ff6a1f;color:#1a0d05}
+  .sndc .seg button::before{display:none}
+  .sndHide{display:none!important}
   /* IPHONE TOP BAR (owner 11 Dec, iPhone plan step 1): row 1 = PLAY, tempo, REC NOTES; row 2 = PATTERN, XY PAD, SHARE, ••• (PASTE LINK, CLIP, FULL SCREEN, FULL VIEW).
      XY PAD always stays visible (tilt / motion sensors, owner rule). iPhone only: iPad and computers keep their bar. */
   .tbT,.tbMore,.tbBr,.tbN{display:none}
@@ -8229,6 +8261,39 @@ window.foldView=foldView;
 }
 { let t=0, w=innerWidth, h=innerHeight; addEventListener('resize',()=>{ if(Math.abs(innerWidth-w)<2&&Math.abs(innerHeight-h)<120)return; w=innerWidth; h=innerHeight; clearTimeout(t); t=setTimeout(foldView,250); }); }      // not on the iPhone toolbar showing / hiding (a height change of ~80 px)
 setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ if(!Object.keys(fold.mem).length)setTimeout(foldView,50); });
+// IPHONE SOUND SECTION (owner 11 Dec): see the CSS note. iPhone only (PHONE and not IPAD); the view switch reloads the page, so this runs once.
+if(PHONE&&!IPAD){ const $=id=>document.getElementById(id), tabs=document.querySelector('.tools .tabs'), sg=$('scaleGrp');
+  if(tabs&&sg){ const tools=sg.parentElement, box=document.createElement('div'); box.className='sndc';
+    const blk=t=>{ const b=document.createElement('div'); b.className='blk'; if(t){ const h=document.createElement('h3'); h.textContent=t; b.appendChild(h); } box.appendChild(b); return b; };
+    const lbl=(id,txt,sub)=>{ const b=$(id); if(!b)return b; b.textContent=txt; if(sub){ const m=document.createElement('small'); m.textContent=sub; b.appendChild(m); } return b; };
+    // 1 sounds (no title: the section bar already says SOUND)
+    const b1=blk(''); b1.appendChild(tabs.parentElement);
+    const meta=document.createElement('div'); meta.className='meta'; const st=document.createElement('span'); meta.appendChild(st);
+    b1.appendChild(meta);
+    const showPos=()=>{ const pc=$('patchCount'); if(pc&&!pc.classList.contains('sndHide'))pc.classList.add('sndHide');
+      const t=(pc&&pc.textContent||'').trim(), m=t.match(/^(.+?)\s*\/\s*(\d+)$/);
+      const h=!m?'':/[\u2013-]/.test(m[1])?'<b>EDITED</b>'+m[2]+' sounds in this bank':m[1]+' of '+m[2]; if(st.innerHTML!==h)st.innerHTML=h; };      // only when it changes
+    setTimeout(()=>{ const au=$('autoPrev'); if(au&&au.parentElement!==meta){ au.classList.add('led'); meta.appendChild(au); } showPos();      // looked up a moment later: the patch row is filled in after this runs
+      const pc=$('patchCount'); if(pc)new MutationObserver(showPos).observe(pc,{childList:true,characterData:true,subtree:true}); },0);
+    // 2 CHORDS
+    const b2=blk('CHORDS'); b2.appendChild(lbl('chordBtn','CHORDS')); b2.appendChild(sg); const rs=$('rndScaleBtn'); if(rs)sg.appendChild(rs);
+    // 3 PLAY TRICKS: one line each, the small line says what it does
+    const b3=blk('PLAY TRICKS'), g3=document.createElement('div'); g3.className='g3';
+    g3.append(lbl('throwBtn','THROW','hold · delay'),lbl('morphBtn','MORPH','blend 2 sounds'),lbl('rndBtn','RANDOM','new sound')); b3.appendChild(g3);
+    // 4 SYNTH VIEW: one switch; it clicks the real Juno / DeepMind toggles
+    const b4=blk('SYNTH VIEW'), seg=document.createElement('div'); seg.className='seg'; b4.appendChild(seg);
+    const jv=$('junoView'), dv=$('dmView');
+    const opts=[['STANDARD',()=>{ if(jv.classList.contains('on'))jv.click(); if(dv.classList.contains('on'))dv.click(); }],['JUNO',()=>{ if(!jv.classList.contains('on'))jv.click(); }],['DEEPMIND',()=>{ if(!dv.classList.contains('on'))dv.click(); }]];
+    const segB=opts.map(([t,f])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t; b.onclick=()=>{ f(); syncSeg(); b.blur(); }; seg.appendChild(b); return b; });
+    const syncSeg=()=>{ const j=jv.classList.contains('on'), d=dv.classList.contains('on'); segB[0].classList.toggle('on',!j&&!d); segB[1].classList.toggle('on',j); segB[2].classList.toggle('on',d); };
+    [jv,dv].forEach(x=>new MutationObserver(syncSeg).observe(x,{attributes:true,attributeFilter:['class']})); syncSeg();
+    [jv,dv,$('xyBtn')].forEach(x=>x&&x.classList.add('sndHide'));                          // XY PAD stays in the top bar (owner rule)
+    [$('octDn'),$('nowPlaying')].forEach(x=>x&&x.parentElement.classList.add('sndHide'));   // octave: the keyboard has OCT -/+; chord readout: later near the keys
+    tools.prepend(box);
+    // header summary: set after the folds are built
+    setTimeout(()=>{ try{ const d=fold.D.find(x=>x.id==='sound'), bar=d&&(d.bar||d.btn); if(!bar)return; const subs=[...bar.querySelectorAll('*')].filter(e=>/PATCHES/i.test(e.textContent)); const el=subs[subs.length-1]; if(el)el.textContent='SOUNDS · CHORDS · TRICKS · VIEW'; }catch(e){} },0);
+  }
+}
 // IPHONE TOP BAR (owner 11 Dec): see the CSS note. Built for every view; the CSS shows it only on iPhone. The menu clicks the real buttons.
 { const $=id=>document.getElementById(id), play=$('seqPlay'), row=play&&play.parentElement;
   if(row){
