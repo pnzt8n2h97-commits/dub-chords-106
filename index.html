@@ -358,7 +358,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .rmode button.on{background:var(--orange);color:#1a0d05}
   #recBarBox[data-mode=rec] .m-loop,#recBarBox[data-mode=loop] .m-rec{display:none!important}
   #clickBtn{margin-left:auto}
-  #recBarBox[data-mode=rec]~#loopMix,#recBarBox[data-mode=loop]~#packRow{display:none!important}
+  #recBarBox[data-mode=rec]~#loopMix{display:none!important}      /* PACK works in both modes (owner 11 Dec) */
   #clickBtn.on{background:var(--orange);color:#1a0d05}
   #countIn{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9999;pointer-events:none;display:none;text-align:center;font:800 min(34vw,260px)/1 "Helvetica Neue",Arial,sans-serif;color:#fff;text-shadow:0 0 40px #ff3b30,0 6px 30px #000a;opacity:.92}
   #countIn small{display:block;font:700 min(5vw,26px)/1.4 "Helvetica Neue",Arial,sans-serif;letter-spacing:.3em;color:#ffd7b0;text-shadow:0 2px 10px #000}
@@ -1219,8 +1219,8 @@ html.ipad.phone #viewBtn{display:none!important}
 
   <div id="junoNote" style="display:none"></div>
   <div id="grid" class="sections"><div class="srow" id="junoRow"></div><div id="drumRow"></div><div class="srow" id="rowA"></div><div class="srow" id="rowB"></div><div class="srow" id="rowC"></div></div>
-  <div class="recbar" id="recBarBox" data-mode="rec">
-    <div class="rmode" role="group" aria-label="Record mode"><button id="rmRec" class="on" title="REC: record a take of 4 to 32 bars and download it as a WAV and a MIDI file">REC</button><button id="rmLoop" title="LOOP: record a loop that repeats, then layer more on top">LOOP</button></div>
+  <div class="recbar" id="recBarBox" data-mode="loop">
+    <div class="rmode" role="group" aria-label="Record mode"><button id="rmLoop" class="on" title="LOOP: record a loop that repeats, then layer more on top">LOOP</button><button id="rmRec" title="REC: record a take of 4 to 32 bars and download it as a WAV and a MIDI file">REC</button></div>
     <button id="recBtn" class="m-rec recb" title="Record from the next bar line: a WAV that loops cleanly and a MIDI file of the notes">&#9679; REC 16 BARS</button>
     <button id="loopBtn" class="m-loop recb" title="Record a loop from the next bar line, then it repeats. Use + LAYER to record more on top.">&#9679; LOOP</button>
     <button id="loopAdd" class="m-loop recdl" disabled title="Record another layer on top of the loop, starting at the top of the loop">+ LAYER</button>
@@ -1230,11 +1230,11 @@ html.ipad.phone #viewBtn{display:none!important}
     <div class="recmid m-loop"><div id="loopStatus">Press LOOP, then play. It records from the next bar line, then repeats; press + LAYER to add more.</div><div id="loopProg"><i></i></div></div>
     <span class="m-rec recexp">EXPORT</span><button id="recWav" class="m-rec recdl" disabled title="Download the audio loop">WAV</button><button id="recFx" class="m-rec recdl fxwd" title="WET: the WAV as you hear it. Tap for DRY: no chorus, flanger, delay or reverb (the .mid is the same either way)">WET</button>
     <button id="recMid" class="m-rec recdl" disabled title="Download the notes as a MIDI file">MIDI</button>
-    <button id="packBtn" class="m-rec recdl" title="Make a sample pack of the sound you have now: one WAV per note (root note inside each file), plus an SFZ map, zipped. For MPC, Maschine, Kontakt auto-map, Sforzando and others.">PACK</button>
+    <button id="packBtn" class="recdl" title="Make a sample pack of the sound you have now: one WAV per note (root note inside each file), plus an SFZ map, zipped. For MPC, Maschine, Kontakt auto-map, Sforzando and others.">PACK</button>
     <button id="loopPlay" class="m-loop recdl" disabled title="Stop or restart the loop">&#9632; STOP</button>
     <button id="loopUndo" class="m-loop recdl" disabled title="Remove the last layer">UNDO</button>
     <button id="loopClear" class="m-loop recdl" disabled title="Remove the whole loop">CLEAR</button>
-    <button id="loopWav" class="m-loop recdl" disabled title="Download all layers mixed together (at the mixer levels and EQ) as one WAV">WAV</button>
+    <button id="loopWav" class="m-loop recdl" disabled title="Download all layers mixed together (at the mixer levels and EQ) as one WAV">WAV</button><button id="loopMid" class="m-loop recdl" disabled title="Download the notes of every layer as one MIDI loop (muted layers left out)">MIDI</button>
     <button id="loopStems" class="m-loop recdl" disabled title="Download every layer as its own WAV, in one zip, at the level it was recorded">STEMS</button><button id="loopFx" class="m-loop recdl fxwd" title="WET: WAV / STEMS as you hear them. Tap for DRY: no chorus, flanger, delay or reverb. Only layers recorded with KEEP DRY on have a dry copy; the others stay wet">WET</button><button id="loopKeep" class="m-loop recdl keepdry" aria-pressed="false" title="KEEP DRY: while on, every new layer also keeps a dry copy (no chorus, flanger, delay or reverb) for a DRY download. Off by default: it doubles the memory a layer takes">KEEP DRY</button>
     <button id="clickBtn" class="recdl on" title="Click: a metronome you hear while you record (REC, LOOP and the sequencer's REC). The count-in before a recording always plays. The click is never in the recording.">CLICK</button>
   </div>
@@ -5141,7 +5141,7 @@ clickBtn.onclick=()=>{ clickOn=!clickOn; clickBtn.classList.toggle('on',clickOn)
 const recBox=document.getElementById('recBarBox'), rmRec=document.getElementById('rmRec'), rmLoop=document.getElementById('rmLoop');
 function recModeSet(m,save){ recBox.dataset.mode=m; setTimeout(()=>{ try{ mixFocusUpd(!!save); }catch(e){} },0); rmRec.classList.toggle('on',m==='rec'); rmLoop.classList.toggle('on',m==='loop'); if(save){ try{ localStorage.setItem('dubChords106.recMode',m); }catch(e){} } }
 rmRec.onclick=()=>{ recModeSet('rec',1); rmRec.blur(); }; rmLoop.onclick=()=>{ recModeSet('loop',1); rmLoop.blur(); };
-try{ if(localStorage.getItem('dubChords106.recMode')==='loop')recModeSet('loop'); }catch(e){}
+{ let m='loop'; try{ if(localStorage.getItem('dubChords106.recMode')==='rec')m='rec'; }catch(e){} recModeSet(m); }      // LOOP first and by default (owner 11 Dec); REC if this browser picked it
 function recClick(t,f,lv){
   const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=f;
   g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(lv||.22,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+.07);
@@ -5268,6 +5268,9 @@ function encodeMidi(){
     const t1=Math.min(end-1,tk(a)); let t2=Math.min(end,tk(z)); if(t2<=t1)t2=t1+1;
     ev.push({t:t1,o:2,b:[0x90,nr.midi&127,Math.max(1,Math.min(127,nr.vel))]}); ev.push({t:t2,o:1,b:[0x80,nr.midi&127,0]});
   });
+  return midiBlob(ev,end);
+}
+function midiBlob(ev,end){      // a one-track MIDI file from note / tempo events (REC and LOOP)
   ev.sort((a,b)=>a.t-b.t||a.o-b.o);
   const vlq=n=>{ const o=[n&127]; while((n>>=7))o.unshift((n&127)|128); return o; };
   const trk=[0,0xFF,0x03,15,...'Dub Chords 106'.split('').concat([' ']).map(c=>c.charCodeAt(0)), 0,0xFF,0x58,4,4,2,24,8];
@@ -5323,7 +5326,7 @@ function lpUI(){
   loopLen.disabled=busy||has;
   loopPlay.disabled=busy||!has; loopPlay.innerHTML=lp.playing?'&#9632; STOP':'&#9654; PLAY';
   if(lp.busy&&!busy)loopAdd.disabled=true;      // being stretched to a new tempo
-  loopUndo.disabled=loopClear.disabled=loopWav.disabled=loopStems.disabled=busy||!has;
+  loopUndo.disabled=loopClear.disabled=loopWav.disabled=loopStems.disabled=busy||!has; { const lm=document.getElementById('loopMid'); if(lm)lm.disabled=busy||!lp.layers.some(l=>l.notes&&l.notes.length); }
   lpMixUI();
 }
 // A layer is heard if it is not muted, and when any layer is soloed only the soloed layers are heard.
@@ -5501,19 +5504,19 @@ async function lpStart(kind){
 }
 function lpCancel(msg){
   cdCancel();
-  clearInterval(lp.timer); lp.timer=null; lp.collect=false; lp.chunks=[]; if(rec.tap)rec.tap.port.postMessage(false);
+  clearInterval(lp.timer); lp.timer=null; lp.collect=false; lp.chunks=[]; recHook.onNote=null; if(rec.tap)rec.tap.port.postMessage(false);
   lp.state='idle'; loopProg.style.width='0'; lpUI(); lpSay(msg||'Cancelled.');
 }
 function lpTick(){
   if(!ctx)return; const now=ctx.currentTime, n=lp.layers.length+1, what=lp.kind==='first'?'loop':'layer '+n;
   if(lp.state==='armed'){
-    if(lp.start-now<.2){ lpHear={}; lp.collect=true; rec.tap.port.postMessage(true); lp.state='recording'; lpUI(); }
+    if(lp.start-now<.2){ lpHear={}; lp.collect=true; rec.tap.port.postMessage(true); lp.state='recording'; lp.pre=[...liveNotes]; lp.notes=[]; recHook.onNote=nr=>lp.notes.push(nr); lpUI(); }      // notes for the loop MIDI
     else lpSay(lp.kind==='first'?'Count-in…  recording starts on the next bar line. Play now.':'Layer '+n+' starts when the loop comes round. Play now.');
   } else if(lp.state==='recording'){
     const el=now-lp.start, bar=Math.min(lp.bars,Math.max(0,Math.floor(el/(lp.period/lp.bars)))+1);
     loopProg.style.width=Math.max(0,Math.min(100,el/lp.period*100))+'%';
     lpSay(now<lp.start?'Get ready…':'Recording '+what+'  ·  bar '+bar+' of '+lp.bars);
-    if(el>=lp.period){ lp.state='tail'; lpUI(); lpSay('Catching the delay and reverb tail…'); }
+    if(el>=lp.period){ lp.state='tail'; recHook.onNote=null; lpUI(); lpSay('Catching the delay and reverb tail…'); }
   } else if(lp.state==='tail'){
     loopProg.style.width='100%';
     if(now>=lp.start+lp.period+LOOP_TAIL+.1)lpFinish();
@@ -5533,7 +5536,7 @@ function lpFinish(){
   if(pk<1e-3){ lpUI(); loopProg.style.width='0'; lpSay('Nothing was recorded. Play something while it records, and make sure the sound is on.'); return; }
   const buf=ctx.createBuffer(2,N,sr); buf.copyToChannel(L.subarray(0,N),0); buf.copyToChannel(R.subarray(0,N),1);
   let dobuf=null; if(hasDry){ dobuf=ctx.createBuffer(2,N,sr); dobuf.copyToChannel(dL.subarray(0,N),0); dobuf.copyToChannel(dR.subarray(0,N),1); }      // never played: only for the DRY export
-  const layer={buf,obuf:buf,obpm:lp.bpm0,pbpm:lp.bpm0,src:null,gain:null,vol:1,mute:false,eq:[0,0,0],dobuf,tag:lpGuessTag()}; lp.layers.push(layer); lp.playing=true; lpPlayLayer(layer); if(lp.layers.length===1)setTimeout(()=>{ try{ mixFocusUpd(true); }catch(e){} },0);      // obuf / obpm: the recording and its tempo; buf / pbpm: what plays now and the tempo it was made for
+  const layer={buf,obuf:buf,obpm:lp.bpm0,pbpm:lp.bpm0,src:null,gain:null,vol:1,mute:false,eq:[0,0,0],dobuf,tag:lpGuessTag(),notes:lpNotes()}; lp.layers.push(layer); lp.playing=true; lpPlayLayer(layer); if(lp.layers.length===1)setTimeout(()=>{ try{ mixFocusUpd(true); }catch(e){} },0);      // obuf / obpm: the recording and its tempo; buf / pbpm: what plays now and the tempo it was made for
   lpPersist(); lpUI(); loopProg.style.width='0';
   lpSay('Layer '+lp.layers.length+' is looping  ·  '+lp.bars+' bar'+(lp.bars>1?'s':'')+' at '+bpmFmt(lp.bpm0)+' BPM. Press + LAYER to add another.');
 }
@@ -5685,7 +5688,7 @@ function lpPersist(){ clearTimeout(lpSaveT); lpSaveT=setTimeout(async()=>{
   try{
     const db=await lpDb(), tx=db.transaction('kv','readwrite'), st=tx.objectStore('kv');
     if(!lp.layers.length)st.delete('loop');
-    else st.put({v:2,bars:lp.bars,bpm0:lp.bpm0,period:lp.period,layers:lp.layers.map(l=>Object.assign({L:l.obuf.getChannelData(0).slice(),R:l.obuf.getChannelData(1).slice(),sr:l.obuf.sampleRate,bpm:l.obpm,vol:l.vol,mute:!!l.mute,solo:!!l.solo,eq:(l.eq||[0,0,0]).slice(),fx:(l.fx||[0,0]).slice(),tag:l.tag||'',flt:l.flt||0},l.dobuf?{DL:l.dobuf.getChannelData(0).slice(),DR:l.dobuf.getChannelData(1).slice()}:{}))},'loop');      // the original recordings and their tempos; stretched copies are remade
+    else st.put({v:2,bars:lp.bars,bpm0:lp.bpm0,period:lp.period,layers:lp.layers.map(l=>Object.assign({L:l.obuf.getChannelData(0).slice(),R:l.obuf.getChannelData(1).slice(),sr:l.obuf.sampleRate,bpm:l.obpm,vol:l.vol,mute:!!l.mute,solo:!!l.solo,eq:(l.eq||[0,0,0]).slice(),fx:(l.fx||[0,0]).slice(),tag:l.tag||'',flt:l.flt||0,notes:l.notes||[]},l.dobuf?{DL:l.dobuf.getChannelData(0).slice(),DR:l.dobuf.getChannelData(1).slice()}:{}))},'loop');      // the original recordings and their tempos; stretched copies are remade
     tx.oncomplete=()=>db.close();
   }catch(e){}
 },400); }
@@ -5702,7 +5705,7 @@ async function lpRestore(){
     if(!o||!o.layers||!o.layers.length||lp.layers.length||lp.state!=='idle')return;
     const oc=new OfflineAudioContext(2,1,o.layers[0].sr);      // only used to make AudioBuffers; they play in any context, so no audio has to start at page load
     o.layers.forEach(d=>{ const buf=oc.createBuffer(2,d.L.length,d.sr), b=d.bpm||o.bpm0; buf.copyToChannel(d.L,0); buf.copyToChannel(d.R,1); let dobuf=null; if(d.DL&&d.DR&&d.DL.length===d.L.length){ dobuf=oc.createBuffer(2,d.DL.length,d.sr); dobuf.copyToChannel(d.DL,0); dobuf.copyToChannel(d.DR,1); }      // DL / DR: the dry copy, only in layers recorded since 16 Nov
-      lp.layers.push({buf,obuf:buf,obpm:b,pbpm:b,src:null,gain:null,vol:d.vol,mute:d.mute,solo:d.solo,eq:Array.isArray(d.eq)&&d.eq.length===3?d.eq.slice():[0,0,0],fx:Array.isArray(d.fx)&&d.fx.length===2?d.fx.slice():[0,0],flt:+d.flt||0,tag:LP_TAGS.includes(d.tag)?d.tag:'',dobuf}); });
+      lp.layers.push({notes:Array.isArray(d.notes)?d.notes:[],buf,obuf:buf,obpm:b,pbpm:b,src:null,gain:null,vol:d.vol,mute:d.mute,solo:d.solo,eq:Array.isArray(d.eq)&&d.eq.length===3?d.eq.slice():[0,0,0],fx:Array.isArray(d.fx)&&d.fx.length===2?d.fx.slice():[0,0],flt:+d.flt||0,tag:LP_TAGS.includes(d.tag)?d.tag:'',dobuf}); });
     Object.assign(lp,{bars:o.bars,bpm0:o.bpm0,period:o.bars*4*60/o.bpm0,want:o.bars,playing:false,restored:true}); loopLen.value=lp.want;
     lpUI(); lpSay('Your loop is back  ·  '+lp.layers.length+' layer'+(lp.layers.length>1?'s':'')+', '+lp.bars+' bar'+(lp.bars>1?'s':'')+' at '+bpmFmt(lp.bpm0)+' BPM. Press PLAY.');
     lpFollow(true); lpWantPlay();
@@ -5746,6 +5749,17 @@ loopPlay.onclick=()=>{
 loopUndo.onclick=()=>{ const l=lp.layers.pop(); if(l)lpDropLayer(l); lpPersist(); if(!lp.layers.length)lpClear('Removed the last layer. Press LOOP to start again.'); else{ lpUI(); lpSay('Removed the last layer  ·  '+lp.layers.length+' left.'); } loopUndo.blur(); };
 loopClear.onclick=()=>{ lpClear(); loopClear.blur(); };
 const lpDryTag=()=>fxDry&&lp.layers.some(l=>l.dobuf)?'-dry':'';
+// LOOP MIDI (owner 11 Dec "yes to midi"): each layer keeps the notes played while it recorded, as fractions of the loop; this writes them all as one MIDI loop
+function lpNotes(){ const S=lp.start, E=lp.start+lp.period, out=[];
+  [...(lp.pre||[]),...(lp.notes||[])].forEach(nr=>{ const a=Math.max(nr.t0,S), z=nr.off==null?E:Math.min(nr.off,E); if(z<=S||a>=E-.002)return;
+    out.push({m:nr.midi&127,v:Math.max(1,Math.min(127,nr.vel)),b0:(a-S)/lp.period,b1:(z-S)/lp.period}); });
+  lp.pre=lp.notes=null; recHook.onNote=null; return out; }
+document.getElementById('loopMid').onclick=function(){ this.blur(); if(!lp.layers.length)return;
+  const end=lp.bars*4*REC_PPQ, us=Math.round(60e6/lp.bpm0), ev=[{t:0,o:0,b:[0xFF,0x51,3,(us>>16)&255,(us>>8)&255,us&255]}], solo=lp.layers.some(l=>l.solo);
+  lp.layers.forEach(l=>{ if(l.mute||(solo&&!l.solo))return; (l.notes||[]).forEach(n=>{ const t1=Math.min(end-1,Math.round(n.b0*end)); let t2=Math.min(end,Math.round(n.b1*end)); if(t2<=t1)t2=t1+1;
+    ev.push({t:t1,o:2,b:[0x90,n.m,n.v]}); ev.push({t:t2,o:1,b:[0x80,n.m,0]}); }); });
+  const a=document.createElement('a'); a.href=URL.createObjectURL(midiBlob(ev,end)); a.download='dub-chords-loop-'+Math.round(lp.bpm0)+'bpm-'+lp.bars+'bars.mid'; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); };
 loopWav.onclick=async()=>{
   loopWav.blur();
   if(lp.layers.length){ if(!lp.layers.some(lpAudible))lpSay('Every layer is muted, so the mix would be silent.'); else{ const tag=lpDryTag(); lpSave(await lpMix(!!tag),lpName(tag+'.wav')); } }
