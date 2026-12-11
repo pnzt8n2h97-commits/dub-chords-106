@@ -2513,6 +2513,15 @@ ARC_NAMES.push(...PLUCK_NAMES);
 const KBC={lfoSync:'Free',lfoD:0,lfoR:.1,lfoW:'triangle'};
 const KBC_NAMES=[['Breath Climb KB0',0],['Breath Climb KB60',.6],['Breath Climb KB100',1]].map(([n,k])=>{ DUB_STABS[n]=Object.assign({},DUB_STABS['Arc Breath Hollow Pluck'],KBC,{fkey:k}); return n; });
 ARC_NAMES.push(...KBC_NAMES);
+// ECHO variants (11 Dec, TEST ONLY, owner: "build on the existing engine, don't invent things"): Arc Breath Hollow Pluck with only the existing delay / reverb knobs changed,
+// so the echoes carry more of the movement (the arc already makes each echo darker / brighter, because the echoes copy the stab).
+const ECHO_V={
+ 'Breath Echo Tape':     {dMode:'Tape',dFb:.72,dTone:2000},                                  // Tape mode: echoes wobble and wear out as they repeat
+ 'Breath Echo Deep':     {dFb:.8,dTone:1700,dHp:450,dMix:.55},                               // longer, darker, thinner tails that build up across the phrase
+ 'Breath Echo Long':     {div:'1/4',divR:'Dotted 1/4',dFb:.74,rSize:3.5,rMix:.26},           // slower echo rhythm, wider gap between L and R, more room
+ 'Breath Echo Tape Deep':{dMode:'Tape',dFb:.8,dTone:1600,dHp:420,dMix:.55}                   // both: worn tape + long dark tails
+};
+const ECHO_NAMES=Object.keys(ECHO_V).map(n=>{ DUB_STABS[n]=Object.assign({},DUB_STABS['Arc Breath Hollow Pluck'],ECHO_V[n]); return n; });
 [...ARC_NAMES,...Object.keys(ENV_STABS)].forEach(n=>{ DUB_PADS[n+' Stab']=DUB_STABS[n]; });      // owner: every approved stab also in the Dub Pads tab
 const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'), o=r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; const l=[...o.filter(n=>/ Pluck$/.test(n)),...o.filter(n=>!/ Pluck$/.test(n))]; return [...new Set(['Tape Skank','Arc Breath Hollow Pluck',...COLD_NAMES,...ARC_NAMES.filter(n=>n!=='Arc Breath Hollow Pluck'),...Object.keys(ENV_STABS),...l.filter(n=>n!=='Tape Skank'&&!COLD_NAMES.includes(n))])]; })();      // Set: names listed up front (cold / arc / env) are not listed again further down
 [[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel],[DUB_KEYS,keysSel],[DUB_MOTION,motSel]].forEach(([bank,sel])=>(bank===DUB_STABS?stabOrder:Object.keys(bank)).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
