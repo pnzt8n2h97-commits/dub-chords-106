@@ -3320,9 +3320,11 @@ function ensureAudio(){
   loadShine();
   makeIR();
 
-  n.lfo=ctx.createOscillator(); n.lfoG=ctx.createGain(); n.lfo.connect(n.lfoG); n.lfo.start();
-  n.pwG=ctx.createGain(); n.lfo.connect(n.pwG);   // same LFO drives pulse-width modulation
-  n.vibG=ctx.createGain(); n.lfo.connect(n.vibG); // ...and vibrato (oscillator pitch)
+  n.lfo=ctx.createOscillator(); n.lfoG=ctx.createGain(); n.lfoOn=ctx.createGain(); n.lfo.connect(n.lfoOn); n.lfoOn.connect(n.lfoG); n.lfo.start();
+  n.pwG=ctx.createGain(); n.lfoOn.connect(n.pwG);   // same LFO drives pulse-width modulation
+  n.vibG=ctx.createGain(); n.lfoOn.connect(n.vibG); // ...and vibrato (oscillator pitch)
+  // LFO SYNC arc (11 Dec, Safari fix): a constant source whose level is drawn with plain linear ramps; lfoOn mutes the free LFO while the arc runs.
+  n.arc=ctx.createConstantSource(); n.arc.offset.value=0; n.arc.connect(n.lfoG); n.arc.connect(n.pwG); n.arc.connect(n.vibG); n.arc.start();
   // shared pitch bus: master tune + pitch bend, summed into every oscillator's detune
   n.pitchBus=ctx.createGain();
   n.one=ctx.createConstantSource(); n.one.offset.value=1; n.tuneG=ctx.createGain();
@@ -3374,21 +3376,28 @@ function updChorus(instant){
 // so with To VCF the cutoff is darkest on bar 1, brightest half-way through, dark again at the end. Free = untouched (same oscillator, same wave types).
 const lfoBars=()=>({'1 bar':1,'2 bars':2,'4 bars':4,'8 bars':8})[P.lfoSync]||0;
 const lfoHz=()=>{ const b=lfoBars(); return b?P.bpm/60/(4*b):P.lfoR; };
-let lfoWaves=null;
-function lfoShape(o){
-  if(!lfoBars()||(P.lfoW!=='sine'&&P.lfoW!=='triangle')){ o.type=P.lfoW; return; }
-  if(!lfoWaves){ const N=32, mk=tri=>{ const re=new Float32Array(N), im=new Float32Array(N); if(tri){ for(let k=1;k<N;k+=2)re[k]=-8/(Math.PI*Math.PI*k*k); } else re[1]=-1; return ctx.createPeriodicWave(re,im,{disableNormalization:true}); }; lfoWaves={sine:mk(false),triangle:mk(true)}; }
-  o.setPeriodicWave(lfoWaves[P.lfoW]);      // starts at -1 (closed), +1 half-way (open)
+// 11 Dec (owner: Mac + iPad Safari went silent after switching a few Dub Stabs): no custom PeriodicWave and no oscillator swapping any more.
+// Synced sine / triangle = the arc on nodes.arc (constant source, linear ramps, 16 segments a cycle, scheduled 16 cycles ahead and redrawn on every restart);
+// the free oscillator keeps running, muted by lfoOn. Synced square / saw = the oscillator at the synced rate (no restart), as before.
+const arcMode=()=>!!lfoBars()&&(P.lfoW==='sine'||P.lfoW==='triangle');
+function arcRun(t){
+  if(!ctx||!nodes.arc)return;
+  const o=nodes.arc.offset; t=Math.max(t,ctx.currentTime);
+  o.cancelScheduledValues(0);
+  if(!arcMode()){ o.setValueAtTime(0,t); return; }
+  const T=1/lfoHz(), SEG=16, tri=P.lfoW==='triangle';
+  const shape=x=>tri?(x<.5?-1+4*x:3-4*x):-Math.cos(2*Math.PI*x);      // -1 (closed) at the start, +1 (open) half-way
+  o.setValueAtTime(-1,t);
+  for(let c=0;c<16;c++)for(let k=1;k<=SEG;k++)o.linearRampToValueAtTime(shape(k/SEG),t+(c+k/SEG)*T);
 }
-let lfoKeyT=-1e9;
-function lfoRestart(t){      // new oscillator from the bottom of the cycle at time t; the old one stops there (both sit at -1, so no jump)
-  if(!ctx||!nodes.lfo||!lfoBars())return;
-  const o=ctx.createOscillator(); lfoShape(o); o.frequency.value=lfoHz(); o.connect(nodes.lfoG); o.connect(nodes.pwG); o.connect(nodes.vibG);
-  o.start(t); const old=nodes.lfo; try{ old.stop(t); }catch(e){} nodes.lfo=o;
-}
+let lfoKeyT=-1e9, arcKey='';
+function lfoRestart(t){ if(ctx&&arcMode())arcRun(t); }      // back to the dark end of the cycle at time t
 function updLFO(){
   if(!ctx)return;
-  lfoShape(nodes.lfo); nodes.lfo.frequency.value=lfoHz();
+  const arc=arcMode();
+  nodes.lfo.type=P.lfoW; nodes.lfo.frequency.value=arc?P.lfoR:lfoHz();
+  nodes.lfoOn.gain.value=arc?0:1;
+  const key=arc+'|'+P.lfoW+'|'+lfoHz(); if(key!==arcKey){ arcKey=key; arcRun(ctx.currentTime); }      // mod wheel / depth changes don't redraw (no phase jump)
   nodes.lfoG.gain.value=P.lfoD+modVal*P.modVcf*1200;   // LFO -> VCF (cents); mod wheel adds more
   nodes.vibG.gain.value=P.vib+modVal*(P.modVib||P.modVcf?P.modVib:.3)*100;     // LFO -> DCO pitch (cents); mod wheel adds more
   nodes.pwG.gain.value=P.pwMod*0.9;
@@ -3659,11 +3668,12 @@ class JunoVCF extends AudioWorkletProcessor{
     let s1=this.s1,s2=this.s2,s3=this.s3,s4=this.s4,r=this.rnd,G=0,B=0,G2=0,G3=0,G4=0;
     for(let i=0;i<out.length;i++){
       if(i===0||((nf||nd)&&(i&3)===0)){                       // coefficients every 4 samples when modulated
-        let fc=fr[nf?i:0]*Math.pow(2,dt[nd?i:0]/1200); fc=fc<8?8:fc>fmax?fmax:fc;
+        let fc=fr[nf?i:0]*Math.pow(2,dt[nd?i:0]/1200); fc=!(fc>=8)?8:fc>fmax?fmax:fc;      // !(fc>=8) also catches NaN (Safari passes NaN params through)
         const g=Math.tan(piT*fc); G=g/(1+g); B=1/(1+g); G2=G*G; G3=G2*G; G4=G3*G;
       }
       r=(r*1103515245+12345)&0x7fffffff;                       // tiny noise floor: lets resonance self-start
-      const x=(inp?inp[i]:0)+(r/0x7fffffff-.5)*2e-5;
+      let xi=inp?inp[i]:0; if(!(xi>-64&&xi<64))xi=0;      // NaN / Infinity in = silence, never poison the state
+      const x=xi+(r/0x7fffffff-.5)*2e-5;
       const S=B*(G3*s1+G2*s2+G*s3+s4);
       const y4lin=(G4*x+S)/(1+k*G4);
       const u=Math.tanh(x-k*y4lin);
@@ -3671,6 +3681,7 @@ class JunoVCF extends AudioWorkletProcessor{
       v=(y1-s2)*G; const y2=v+s2; s2=y2+v;
       v=(y2-s3)*G; const y3=v+s3; s3=y3+v;
       v=(y3-s4)*G; const y4=v+s4; s4=y4+v;
+      if(!(y4>-64&&y4<64)){ s1=s2=s3=s4=0; out[i]=0; continue; }      // 11 Dec Safari fix: a bad value resets the filter instead of reaching the echo / reverb (where it stayed forever)
       out[i]=y4*comp;                                          // partial make-up for the bass the resonance takes
     }
     this.s1=s1;this.s2=s2;this.s3=s3;this.s4=s4;this.rnd=r;
@@ -7948,6 +7959,22 @@ setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.r
   function arm(){ if(armed) return; armed=true; setTimeout(function(){
     pop.classList.add('on'); setTimeout(done,15000); },8000); }
   addEventListener('pointerdown',arm,{once:true}); addEventListener('keydown',arm,{once:true});
+})();
+</script>
+<script>
+// DIAG (11 Dec, test branch only): ?diag=1 shows the audio engine state + the first stage that goes silent / NaN, for the Safari "sound stops" hunt.
+(function(){ if(!/[?&]diag=1/.test(location.search))return;
+ const box=document.createElement('div'); box.style.cssText='position:fixed;left:4px;top:4px;z-index:99999;background:rgba(0,0,0,.85);color:#7f7;font:11px/1.35 monospace;padding:6px 8px;border-radius:6px;max-width:92vw;pointer-events:none;white-space:pre';
+ document.body.appendChild(box); let taps=null, buf=null, firstBad='', log=[];
+ const STAGES=['hpf','post','dOut','rOut','lim','master'];
+ setInterval(()=>{ try{
+  if(typeof ctx==='undefined'||!ctx){ box.textContent='DIAG: audio not started'; return; }
+  if(!taps){ taps={}; buf=new Float32Array(2048); STAGES.forEach(k=>{ if(nodes[k]){ const a=ctx.createAnalyser(); a.fftSize=2048; nodes[k].connect(a); taps[k]=a; } }); }
+  const row=[]; STAGES.forEach(k=>{ const a=taps[k]; if(!a)return; a.getFloatTimeDomainData(buf); let m=0,nan=0; for(let i=0;i<buf.length;i++){ const x=buf[i]; if(x!==x||x===Infinity||x===-Infinity)nan++; else if(Math.abs(x)>m)m=Math.abs(x); }
+    const v=nan?'NaN':m.toFixed(3); row.push(k+' '+v); if(nan&&!firstBad){ firstBad=k+' NaN at '+ctx.currentTime.toFixed(1)+'s, patch '+(P&&document.getElementById('dubSel')?document.getElementById('dubSel').selectedOptions[0]?.textContent:'?'); } });
+  const voices=typeof active==='object'?Object.keys(active).length:'?';
+  box.textContent='DIAG  state '+ctx.state+'  t '+ctx.currentTime.toFixed(1)+'  sr '+ctx.sampleRate+'  voices '+voices+'\nsync '+(P.lfoSync||'-')+'  lfoD '+P.lfoD+'  fc '+P.fc+'  famt '+P.famt+'\n'+row.join('  ')+(firstBad?'\nFIRST BAD: '+firstBad:'');
+ }catch(e){ box.textContent='DIAG error '+e.message; } },250);
 })();
 </script>
 </body>

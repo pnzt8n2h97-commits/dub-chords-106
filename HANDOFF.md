@@ -1,5 +1,32 @@
 # Dub Chords 106: handoff notes
 
+## FIXED + RESTORED 11 Dec 2026 (owner retested the fix on iPhone: "it looks like it works"). Was: ROLLED BACK 11 Dec (owner: "roll back till fixed")
+Safari (Mac + iPad + iPhone) goes silent after playing / switching Arc + Pluck stabs. Owner bisect: 6 Dec version OK, 10 Dec morning (4c615ab, first cold stabs, no LFO Sync) OK; everything after (LFO Sync + Env / Arc / Pluck stabs) breaks. A Safari-safe LFO Sync rewrite (branch `claude/safari-lfo-fix`) did NOT fix it on the owner's iPhone, so the cause is still unknown.
+index.html on main is restored to 4c615ab (Vercel Hobby can't roll back more than one deploy). LIVE now: Cold Breath, Glacier Skank, Frozen Tide, Glacier Skank Pad. Removed until fixed: LFO Sync, Env Close/Breath/Reverse/Tide, all Arc stabs, all Pluck twins, the Dub Stabs duplicate-name fix. They are kept on branch `claude/safari-lfo-fix` (+ `?diag=1` readout there for the owner's Safari screenshot).
+
+## REMIND THE OWNER (sound design, 10 Dec 2026) - read first, keep current
+Owner asked: "keep notes of everything prepared to remind me everything". At the start of a session, tell the owner the open items below.
+
+**LIVE on dubchords106.com (main):**
+- Cold dub stabs, Env stabs, Arc stabs (4-bar synced arc), round 4 (2 / 8 bar, Hollow, Deep), round 5 Pluck twins. Owner's favourite: **Arc Breath Hollow Pluck** (2nd in Dub Stabs after Tape Skank). Every approved stab is also in Dub Pads as "<name> Stab".
+- Engine change (web only): **LFO Sync** (Free / 1 / 2 / 4 / 8 bars, starts dark, restarts each phrase and on the first chord after a bar of silence).
+- Fix: Dub Stabs menu no longer lists the new patches twice.
+
+**WAITING ON THE OWNER:**
+1. **Round 6 listening test** (option 1: movement without sync, real-Juno-friendly = keyboard tracking): Breath Climb KB0 / KB60 / KB100 on a climbing 8-chord loop. Page: https://dub-chords-106-git-claude-kb-climb-acm-corp.vercel.app/listen.html (branch `claude/kb-climb`). Paste COPY ALL NOTES.
+2. **Plugin catch-up:** the C++ engine (AU / VST3, Mac + Windows) has NO LFO Sync, so Arc patches will not move there; offer to write the port in the plugin repo; the Mac build needs the owner's Mac. Mac / Linux / Android apps need a rebuild to get any of the new patches.
+3. **Check the live site** on the phone: new patches, no duplicate names in the Dub Stabs menu.
+
+**IDEAS ON HOLD (owner asked to wait or did not pick yet):**
+- Echo that moves with the phrase (delay tone / send following the arc): owner said "envelopes on the synth side, not auto filter yet"; code discarded, rebuild when asked.
+- Grit / saturation on the chord (no drive control exists in the app yet).
+- Short metallic delay before the filter.
+- Arc patches on a real Juno-106: it cannot sync its LFO; the keyboard-tracking climb (round 6) is the real-Juno way.
+
+**NOT SHIPPED (no verdict / not approved):** Iron Fog, Mist Bloom, the 4 other long pads (branch `claude/bold-cerf-6qqve6`), Env Swell (`claude/env-stabs`), Arc Glacier, Arc Reverse Deep Hollow (`claude/arc-variants`).
+
+**How testing works (so nobody has to explain again):** the test page `docs/stab-listen.html` (cards, PLAY PHRASE, OPEN SYNTH, APPROVE / CHANGES / REJECT, CAPTURE TWEAKS only on the playing card, COPY ALL NOTES; LOOP + CHORDS pickers) is served as `/listen.html` from a Vercel PREVIEW of project dub-chords-106 built from the test branch (`deploy/build.sh` copies it on that branch only; create_deployment with gitSource ref = branch). Production is untouched until the owner says yes. The owner cannot be served "on my computer" from the cloud session unless a Remote Control folder is shared (list_computer_folders was empty all day).
+
 Single-file Web Audio synth (`index.html`, no dependencies). Juno-106-style panel, dub-techno chord engine, arpeggiator + smart groove maker. This file is the **sound reference**: any port (Electron/Tauri standalone, JUCE/Faust AU) should be A/B'd against it.
 
 
@@ -970,5 +997,7 @@ Owner picked option A (more movement with the existing engine). Test patches aro
 
 **SHIPPED 10 Dec (owner: "Yes"):** round 4 + round 5 approved patches merged to main (13 patches; each also in Dub Pads as "<name> Stab"); Arc Breath Hollow Pluck listed right after Tape Skank. Left out: Arc Reverse Deep Hollow, the test page + build.sh line (still on `claude/arc-variants`). **Bug fixed in the same release:** since the first cold-stab ship the Dub Stabs menu listed the cold / arc / env names twice (`stabOrder` added them up front and again in the rest); now a Set, 107 entries = 107 patches. share-v2 OK.
 
-## 10 Dec 2026: ROUND 6 keyboard-tracking climb (branch `claude/kb-climb`, NOT main)
-Owner asked for phrase movement without bar sync ("is there any other way?") and picked option 1 = let the chords move the filter (works on a real 106: KYBD slider). Test patches `Breath Climb KB0 / KB60 / KB100` (`KBC`, `KBC_NAMES`) = Arc Breath Hollow Pluck with LFO Sync Free, To VCF 0, free slow LFO only on PWM. Test page default chords "Climb up and down": Dm7 Fmaj7 Am7 Cmaj7 Dm7(8va) Cmaj7 Am7 Fmaj7, sparse 8 bars. Measured centroid per bar: KB100 1876 2196 2503 2997 3237 3132 2694 2373 (peak bar 5); KB0 2141-2402 (nearly flat). Not listened to.
+**11 Dec: RESTORED on main.** Owner tested branch `claude/safari-lfo-fix` (NaN-proof juno-vcf + Safari-safe LFO Sync arc + hidden `?diag=1` readout) on iPhone: works. index.html from that branch is on main again: LFO Sync, Env / Arc / Pluck stabs, duplicate-name fix all back. Not yet confirmed on Mac / iPad Safari; the cause of the NaN in Safari is still unknown (the filter now blocks it). `?diag=1` stays (invisible without it). Tests before deploy: share-v2 OK, reverb-late-step 0 skipped, seq-extras OK, prob-ratchet OK.
+
+## 11 Dec: round 6 keyboard-climb test rebuilt on the Safari-fixed code (branch `claude/kb-climb`, NOT main)
+Owner asked again for the Juno-style stabs without LFO Sync (KYBD-slider movement). `Breath Climb KB0 / KB60 / KB100` (Arc Breath Hollow Pluck + Free LFO, filter LFO off, fkey 0 / .6 / 1) + climbing 8-chord test loop; branch now merged with main (NaN-proof VCF). Test page: https://dub-chords-106-git-claude-kb-climb-acm-corp.vercel.app/listen.html . Awaiting verdicts.
