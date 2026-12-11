@@ -506,6 +506,38 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
     .sl.tfOn{background:#ffffff10;border-radius:8px}
     html.phone .vs input::-webkit-slider-thumb{width:24px;height:40px;margin-top:-17px;border-radius:5px}
   }
+  /* IPHONE PATTERN (owner 11 Dec, designers' plan, blind jury 7.96 vs 5.26): 3 rows instead of 7, the rest in a MORE sheet.
+     Rows 1-2 live in .ptm (A B C D SONG / RATE STEPS SWING); row 3 = RANDOM EDIT UNDO MORE stay direct children (the pinned bar still finds UNDO / EDIT). iPhone only. */
+  .ptm,.ptMore,.ptSheet,.ptShade{display:none}
+  html.phone:not(.ipad) .seqtop>.ptm{display:grid;order:31!important;flex:1 1 100%;gap:8px}
+  html.phone:not(.ipad) .ptm .r{display:grid;gap:8px;align-items:end}
+  html.phone:not(.ipad) .ptm .r1{grid-template-columns:repeat(4,minmax(0,1fr)) 1.6fr}.ptm .r2{grid-template-columns:1fr 1fr 1.4fr}
+  html.phone:not(.ipad) .ptm #seqSlots{display:contents!important}
+  html.phone:not(.ipad) .ptm #seqSlots button{min-height:46px;font-size:18px;width:100%;margin:0}
+  html.phone:not(.ipad) .ptm label,.ptSheet label{display:flex!important;flex-direction:column;gap:4px;font:700 12px system-ui,sans-serif;letter-spacing:.12em;color:#b9bcc4;text-transform:uppercase;margin:0}
+  html.phone:not(.ipad) .ptm select,.ptSheet select{width:100%;min-height:44px;font-size:16px}
+  html.phone:not(.ipad) .ptm .songx{flex-direction:row!important;align-items:stretch;gap:6px}
+  html.phone:not(.ipad) .ptm .songx button{flex:1;min-height:46px;margin:0}
+  html.phone:not(.ipad) .ptm input[type=range],.ptSheet input[type=range]{width:100%;accent-color:#ff6a1f;height:28px}
+  html.ptOn .seqtop>#seqRnd,html.ptOn .seqtop>#seqEdit,html.ptOn .seqtop>#seqUndo,html.ptOn .seqtop>.ptMore{flex:1 1 20%;min-height:44px;margin:0;display:inline-flex;align-items:center;justify-content:center}
+  html.ptOn .seqtop>#seqUndo:disabled{opacity:.35}
+  html.ptOn .seqtop>#seqRnd{order:32!important}html.ptOn .seqtop>#seqEdit{order:33!important}html.ptOn .seqtop>#seqUndo{order:34!important}html.ptOn .seqtop>.ptMore{order:35!important}
+  html.phone:not(.ipad) .seqtop>.ptMore{display:inline-flex}
+  .ptShade{position:fixed;inset:0;background:#0009;z-index:89}
+  .ptSheet{position:fixed;left:0;right:0;bottom:0;z-index:90;background:#202227;border-top:1px solid #555a62;border-radius:16px 16px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #000c;gap:12px;max-height:80vh;overflow:auto}
+  .ptSheet.open,.ptShade.open{display:grid}.ptShade.open{display:block}
+  .ptSheet .top{display:flex;justify-content:space-between;align-items:center}.ptSheet .top b{font:800 15px system-ui,sans-serif;color:#eee;letter-spacing:.06em}
+  .ptSheet h4{margin:0;font:800 12px system-ui,sans-serif;letter-spacing:.16em;color:#d9d6cf}
+  .ptSheet .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+  .ptSheet .g4{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ptSheet .gp{grid-template-columns:repeat(2,minmax(0,1fr))}.ptSheet .gp>label{grid-column:1/-1}
+  .ptSheet button{min-height:44px;width:100%;margin:0;font-size:15px}
+  .ptSheet .seqoct{display:flex!important;align-items:center;gap:6px;flex-wrap:nowrap}
+  .ptSheet .seqoct button{flex:0 0 44px;width:44px}
+  .ptSheet .seqoct b{flex:1;text-align:center;font:800 18px system-ui,sans-serif;color:#eee}
+  .ptSheet .seqoct small{order:-1;flex:1 1 100%;font:700 12px system-ui,sans-serif;letter-spacing:.12em;color:#b9bcc4}
+  .ptSheet .seqoct{flex-wrap:wrap}
+  .ptSheet #seqVo{font-size:15px;padding-left:8px;padding-right:22px;letter-spacing:0}
   /* IPHONE SOUND SECTION (owner 11 Dec "so messy"; designers' layout, blind jury 7.6 vs 4.8): cards = sounds / CHORDS / PLAY TRICKS / SYNTH VIEW.
      Built only on iPhone (the script moves the real controls into .sndc cards). No key hints, no 2nd XY PAD (top bar), no OCTAVE (keyboard has OCT), no chord readout. */
   .sndc{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
@@ -582,7 +614,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .tbMore>button,.tbMenu button{border:1px solid #0008;border-radius:6px;background:linear-gradient(#41444a,#33363b);color:#eee;font:800 15px/1 system-ui,sans-serif;letter-spacing:.1em;box-shadow:0 2px 4px #0008,inset 0 1px 0 #ffffff18}
   .tbMore>button{height:var(--tbH,36px);font-size:18px;padding-top:0;padding-bottom:0}
   html.phone .tbN{display:inline}
-  html.phone .seqtop>:not(.pbrand):not(.seqdemo):not(#pmeter):not(#igLink):not(.tbBr):not(#seqPlay):not(.tbT):not(#seqRec):not(.fpat):not(#xyHero):not(#shareBtn):not(.tbMore){order:30!important}      /* PATTERN open: its controls go UNDER the two button rows (bug 11 Dec: PLAY dropped below them) */
+  html.phone .seqtop>:not(.pbrand):not(.seqdemo):not(#pmeter):not(#igLink):not(.tbBr):not(#seqPlay):not(.tbT):not(#seqRec):not(.fpat):not(#xyHero):not(#shareBtn):not(.tbMore):not(.ptm):not(.ptMore):not(.ptR){order:30!important}      /* PATTERN open: its controls go UNDER the two button rows (bug 11 Dec: PLAY dropped below them) */
   html.phone .tbT{display:inline-flex;align-items:center;border:1px solid #555a62;border-radius:8px;overflow:hidden;height:var(--tbH,36px);background:#16171a}
   .tbT button{width:34px;height:100%;border:0;background:#2b2e33;color:#eee;font:800 22px system-ui;touch-action:manipulation}
   .tbT b{min-width:50px;text-align:center;font:800 21px/1 ui-monospace,Menlo,monospace;color:#ffb347}
@@ -8307,6 +8339,32 @@ window.foldView=foldView;
 }
 { let t=0, w=innerWidth, h=innerHeight; addEventListener('resize',()=>{ if(Math.abs(innerWidth-w)<2&&Math.abs(innerHeight-h)<120)return; w=innerWidth; h=innerHeight; clearTimeout(t); t=setTimeout(foldView,250); }); }      // not on the iPhone toolbar showing / hiding (a height change of ~80 px)
 setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ if(!Object.keys(fold.mem).length)setTimeout(foldView,50); });
+// IPHONE PATTERN (owner 11 Dec): see the CSS note. Moves the real controls; their own handlers keep working. iPhone only.
+if(PHONE&&!IPAD&&DEVICE_PHONE){ const $=id=>document.getElementById(id), row=$('seqPlay')&&$('seqPlay').parentElement, lab=e=>e&&e.closest('label');      // real iPhones only (the Simple view on a computer keeps its pattern bar)
+  if(row&&$('seqSlots')&&$('seqRate')){ document.documentElement.classList.add('ptOn'); ['seqRnd','seqEdit','seqUndo'].forEach(id=>{ const e=$(id); if(e)e.classList.add('ptR'); });
+    const ptm=document.createElement('div'); ptm.className='ptm';
+    const r1=document.createElement('div'); r1.className='r r1'; r1.append($('seqSlots')); const song=lab($('seqSong')); if(song)r1.append(song);
+    const r2=document.createElement('div'); r2.className='r r2'; [lab($('seqRate')),lab($('seqLen')),lab($('seqSwing'))].forEach(x=>x&&r2.appendChild(x));
+    ptm.append(r1,r2); row.appendChild(ptm);
+    const more=document.createElement('button'); more.type='button'; more.className='ptMore'; more.textContent='MORE ▾'; more.setAttribute('aria-haspopup','dialog'); row.appendChild(more);
+    // MORE sheet: pitch / feel / tools
+    const shade=document.createElement('div'); shade.className='ptShade';
+    const sh=document.createElement('div'); sh.className='ptSheet'; sh.setAttribute('role','dialog'); sh.setAttribute('aria-label','Pattern: more');
+    sh.innerHTML='<div class="top"><b>PATTERN · MORE</b><button type="button" class="ptDone" style="width:auto;padding:0 18px">DONE</button></div><h4>PITCH</h4><div class="g gp"></div><h4>FEEL</h4><div class="g gf"></div><h4>TOOLS</h4><div class="g g4 gt"></div>';
+    const oct=[...row.querySelectorAll(':scope>.seqoct')];      // OCT, TRANSPOSE, SHIFT (in that order in the markup)
+    const vo=lab($('seqVo')); if(vo){ [...vo.childNodes].forEach(n=>{ if(n.nodeType===3)n.remove(); }); vo.prepend('Voicing'); }
+    [...$('seqVo').options].forEach(o=>{ o.textContent=o.textContent.replace(/\s*voicing$/i,''); });      // 'Normal' not 'Normal voicing': fits (jury blocker)
+    sh.querySelector('.gp').append(...[oct[0],oct[1],vo].filter(Boolean));
+    sh.querySelector('.gf').append(...[lab($('seqGate')),lab($('seqHum')),oct[2]].filter(Boolean));
+    sh.querySelector('.gt').append(...['seqClr','seqMidiIn','seqGen'].map($).filter(Boolean));
+    if(oct[0]){ const sm=oct[0].querySelector('small'); if(sm)sm.textContent='OCTAVE'; }
+    if(oct[2]&&!oct[2].querySelector('small')){ const sm=document.createElement('small'); sm.textContent='SHIFT'; oct[2].prepend(sm); }
+    document.body.append(shade,sh);
+    const open=on=>{ sh.classList.toggle('open',on); shade.classList.toggle('open',on); more.setAttribute('aria-expanded',on); };
+    more.onclick=()=>{ open(true); more.blur(); }; shade.onclick=()=>open(false); sh.querySelector('.ptDone').onclick=()=>open(false);
+    ['seqClr','seqMidiIn','seqGen'].forEach(id=>{ const b=$(id); if(b)b.addEventListener('click',()=>open(false)); });      // tools act on the page: close the sheet
+  }
+}
 // IPHONE SOUND SECTION (owner 11 Dec): see the CSS note. iPhone and iPad upright (jury 7.7 vs 6.1); the view switch reloads the page, so this runs once.
 if(PHONE){ const $=id=>document.getElementById(id), tabs=document.querySelector('.tools .tabs'), sg=$('scaleGrp');
   if(tabs&&sg){ const tools=sg.parentElement, box=document.createElement('div'); box.className='sndc';
