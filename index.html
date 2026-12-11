@@ -1174,6 +1174,7 @@ const SECTIONS = [
   ['LFO','',[
     {k:'lfoW',label:'Wave',t:'sel',opts:['sine','triangle','square','sawtooth'],v:'sine',on:()=>updLFO()},
     {k:'lfoR',label:'Rate',min:.05,max:12,log:true,v:.3,fmt:v=>v.toFixed(2)+'Hz',on:()=>updLFO()},
+    {k:'lfoSync',label:'Sync',t:'sel',opts:['Free','1 bar','2 bars','4 bars','8 bars'],v:'Free',on:()=>updLFO()},
     {k:'lfoDel',label:'Delay',min:0,max:3,step:.01,v:0,fmt:v=>v.toFixed(2)+'s'},
     {k:'vib',label:'To DCO',min:0,max:100,step:1,v:0,fmt:v=>Math.round(v)+'c',on:()=>updLFO()},
     {k:'lfoD',label:'To VCF',min:0,max:2400,step:10,v:0,fmt:v=>Math.round(v)+'c',on:()=>updLFO()}]],
@@ -1219,7 +1220,7 @@ const SECTIONS = [
     {k:'dMode',label:'Mode',t:'sel',opts:['Mono','Stereo','Ping-pong','Tape'],v:'Ping-pong',on:()=>updDelay()},
     {k:'div',label:'Time L',t:'sel',opts:Object.keys(DIVS),v:'Dotted 1/8',on:()=>updDelay()},
     {k:'divR',label:'Time R',t:'sel',opts:['= L',...Object.keys(DIVS)],v:'= L',on:()=>updDelay()},
-    {k:'bpm',label:'Tempo',min:40,max:200,step:1,v:124,fmt:v=>Math.round(v)+'bpm',on:()=>updDelay()},
+    {k:'bpm',label:'Tempo',min:40,max:200,step:1,v:124,fmt:v=>Math.round(v)+'bpm',on:()=>{ updDelay(); updLFO(); }},
     {k:'dFb',label:'Feedbk',min:0,max:.95,step:.01,v:.68,on:()=>updDelay()},
     {k:'dHp',label:'Lo cut',min:20,max:1000,log:true,v:180,fmt:v=>Math.round(v)+'Hz',on:()=>updDelay()},
     {k:'dTone',label:'Tone',min:300,max:9000,log:true,v:2200,fmt:v=>Math.round(v)+'Hz',on:()=>updDelay()},
@@ -1329,7 +1330,7 @@ const ARPDEFS=[
   {k:'arpStyle',label:'Pattern',t:'btns',opts:['Smart','Manual'],v:'Smart',alias:{Classic:'Manual'},on:()=>{ if(P.arpStyle==='Manual')seedManualNotes(); drawSteps(); }},
   {k:'arpGate',label:'Gate',min:.05,max:1,step:.01,v:.5,fmt:v=>Math.round(v*100)+'%'},
   {k:'arpSwing',label:'Swing',min:50,max:75,step:1,v:50,fmt:v=>Math.round(v)+'%'},
-  {k:'bpm',label:'Tempo',min:40,max:200,step:1,v:124,fmt:v=>Math.round(v)+'bpm',on:()=>updDelay()},
+  {k:'bpm',label:'Tempo',min:40,max:200,step:1,v:124,fmt:v=>Math.round(v)+'bpm',on:()=>{ updDelay(); updLFO(); }},
   {k:'arpDens',label:'Density',min:0,max:1,step:.01,v:.5,fmt:v=>Math.round(v*100)+'%'}
 ];
 // 16-step rhythm templates. X accent, x hit, - tie (holds the hit before it), . rest
@@ -2457,7 +2458,44 @@ DUB_STABS['Glacier Skank']=Object.assign({},COLD_BASE,COLD_STAB,{o2w:'square',pw
 DUB_STABS['Frozen Tide']=Object.assign({},COLD_BASE,COLD_STAB,{fc:600,fq:4,famt:2.2,fA:.03,fD:.5,fS:0,fR:.2,aD:.5,aR:.2,lfoW:'triangle',lfoR:.05,lfoD:1800});
 const COLD_NAMES=['Cold Breath','Glacier Skank','Frozen Tide'];      // only the 3 stabs the owner approved (10 Dec); Glacier Skank Pad is the one approved pad
 COLD_NAMES.forEach(n=>{ DUB_PADS[n+' Stab']=DUB_STABS[n]; });      // owner 10 Dec: "add all to pads for SURE": the short stabs are also in the Dub Pads tab
-const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'), o=r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; const l=[...o.filter(n=>/ Pluck$/.test(n)),...o.filter(n=>!/ Pluck$/.test(n))]; return ['Tape Skank',...COLD_NAMES,...l.filter(n=>n!=='Tape Skank'&&!COLD_NAMES.includes(n))]; })();
+// ENVELOPE STUBS (10 Dec, owner: "the envelopes should be on the synth side, not auto filter yet: use the amp and filter envelope"). Same cold voice, no echo movement; all the motion comes from
+// how the FILTER envelope (fA/fD/fS/fR, famt) and the AMP envelope (aA/aD/aS/aR) differ from each other inside one note. Test phrase notes are short (gate .55 of a 1/16), so the release stages matter.
+const ENV_BASE=Object.assign({},COLD_BASE,{aA:.005,rSize:2.2,rMix:.18,dMix:.46,lfoD:0});
+const ENV_STABS={
+ 'Env Close':    {fc:420,fq:4.5,famt:3.6,fA:.003,fD:.28,fS:0,fR:.3,aA:.004,aD:.8,aS:.6,aR:.4},      // bright bite that closes fast onto a dark body that rings on
+ 'Env Breath':   {fc:360,fq:4,famt:3,fA:.06,fD:.55,fS:.1,fR:.9,aA:.01,aD:.7,aS:.4,aR:.7},      // opens, sinks, and the filter keeps sliding shut after the key is up (long fR)
+ 'Env Reverse':  {fc:1500,fq:3,famt:-2.4,fA:.003,fD:.7,fS:0,fR:.4,aA:.01,aD:.9,aS:.7,aR:.45},      // negative amount: each chord starts muffled and opens up to the base cutoff
+ 'Env Tide':     {fc:380,fq:4,famt:2.6,fA:.35,fD:1.2,fS:.2,fR:1,aA:.06,aD:1.3,aS:.35,aR:.9,lfoW:'triangle',lfoR:.05,lfoD:900}      // slowest bloom, filter still opening as the amp fades, + the approved slow LFO
+};
+Object.keys(ENV_STABS).forEach(n=>{ DUB_STABS[n]=Object.assign({},ENV_BASE,ENV_STABS[n]); });
+// PHRASE ARC stabs (10 Dec, owner: "start dark, bright in the middle of the four bars, then back"): the approved envelope stabs + LFO Sync 4 bars to the cutoff.
+// Cutoff = fc at the middle of the arc's range: lfoD 1800 c = 1.5 octaves either side, so bar 1 is about 3 octaves darker than the middle (bar 3).
+const ARC={lfoSync:'4 bars',lfoW:'sine',lfoD:1800};
+DUB_STABS['Arc Close']=Object.assign({},DUB_STABS['Env Close'],ARC,{fc:700});
+DUB_STABS['Arc Breath']=Object.assign({},DUB_STABS['Env Breath'],ARC,{fc:650});
+DUB_STABS['Arc Reverse']=Object.assign({},DUB_STABS['Env Reverse'],ARC,{fc:1500,lfoD:1500});
+DUB_STABS['Arc Close KB0']=Object.assign({},DUB_STABS['Arc Close'],{fkey:0});      // keyboard tracking test: 0 = every chord equally bright, only envelope + arc move it
+DUB_STABS['Arc Close KB60']=Object.assign({},DUB_STABS['Arc Close'],{fkey:.6});      // 60% = low chords much darker, high chords open up (Arc Close itself is 30%)
+const ARC_NAMES=['Arc Close','Arc Close KB0','Arc Close KB60','Arc Breath','Arc Reverse'];
+// ROUND 4 (10 Dec, approved + shipped with round 5, owner picked "A": more movement with what the synth already has), built around Arc Reverse ("Love it"):
+// arc length 2 / 8 bars; HOLLOW = DCO 2 becomes a pulse and the same synced LFO also sweeps its width (pwMod), so the tone goes hollow -> full -> hollow with the brightness;
+// DEEP = the sub oscillator (an octave under the chord) at .3. Test page only until the owner approves.
+const R4={
+ 'Arc Reverse 2 Bar':{lfoSync:'2 bars'},
+ 'Arc Reverse 8 Bar':{lfoSync:'8 bars'},
+ 'Arc Reverse Hollow':{o2w:'square',pw:.5,o2l:.7,pwMod:.75},
+ 'Arc Reverse Deep':{subW:'square',subL:.3},
+ 'Arc Breath Hollow':null
+};
+Object.keys(R4).forEach(n=>{ DUB_STABS[n]=n==='Arc Breath Hollow'?Object.assign({},DUB_STABS['Arc Breath'],{o2w:'square',pw:.5,o2l:.7,pwMod:.75}):Object.assign({},DUB_STABS['Arc Reverse'],R4[n]); });
+ARC_NAMES.push(...Object.keys(R4));
+// PLUCK twins (10 Dec, owner: "I love everything, just make it more plucky"): instant attack on amp + filter, the filter snaps shut ~2x faster (positive envelopes get +0.6 oct of snap;
+// the reverse ones keep their muffled-then-open shape but open in half the time), short amp decay + release so the note is a pluck and the stereo echoes carry the tail.
+const pluckOf=p=>Object.assign({},p,{fA:.002,aA:.002,fD:Math.max(.08,p.fD*.45),fR:Math.min(p.fR,.12),aD:Math.min(p.aD,.22),aS:0,aR:Math.min(p.aR,.1),famt:p.famt>0?p.famt+.6:p.famt});
+const PLUCK_NAMES=['Arc Reverse','Arc Reverse 2 Bar','Arc Reverse 8 Bar','Arc Reverse Hollow','Arc Reverse Deep','Arc Breath Hollow','Arc Close','Arc Breath'].map(n=>{ const m=n+' Pluck'; DUB_STABS[m]=pluckOf(DUB_STABS[n]); return m; });
+ARC_NAMES.push(...PLUCK_NAMES);
+[...ARC_NAMES,...Object.keys(ENV_STABS)].forEach(n=>{ DUB_PADS[n+' Stab']=DUB_STABS[n]; });      // owner: every approved stab also in the Dub Pads tab
+const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'), o=r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; const l=[...o.filter(n=>/ Pluck$/.test(n)),...o.filter(n=>!/ Pluck$/.test(n))]; return [...new Set(['Tape Skank','Arc Breath Hollow Pluck',...COLD_NAMES,...ARC_NAMES.filter(n=>n!=='Arc Breath Hollow Pluck'),...Object.keys(ENV_STABS),...l.filter(n=>n!=='Tape Skank'&&!COLD_NAMES.includes(n))])]; })();      // Set: names listed up front (cold / arc / env) are not listed again further down
 [[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel],[DUB_KEYS,keysSel],[DUB_MOTION,motSel]].forEach(([bank,sel])=>(bank===DUB_STABS?stabOrder:Object.keys(bank)).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
 dubSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_STABS[dubSel.value])); dubSel.blur(); };
 padSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_PADS[padSel.value])); padSel.blur(); };
@@ -3278,9 +3316,11 @@ function ensureAudio(){
   loadShine();
   makeIR();
 
-  n.lfo=ctx.createOscillator(); n.lfoG=ctx.createGain(); n.lfo.connect(n.lfoG); n.lfo.start();
-  n.pwG=ctx.createGain(); n.lfo.connect(n.pwG);   // same LFO drives pulse-width modulation
-  n.vibG=ctx.createGain(); n.lfo.connect(n.vibG); // ...and vibrato (oscillator pitch)
+  n.lfo=ctx.createOscillator(); n.lfoG=ctx.createGain(); n.lfoOn=ctx.createGain(); n.lfo.connect(n.lfoOn); n.lfoOn.connect(n.lfoG); n.lfo.start();
+  n.pwG=ctx.createGain(); n.lfoOn.connect(n.pwG);   // same LFO drives pulse-width modulation
+  n.vibG=ctx.createGain(); n.lfoOn.connect(n.vibG); // ...and vibrato (oscillator pitch)
+  // LFO SYNC arc (11 Dec, Safari fix): a constant source whose level is drawn with plain linear ramps; lfoOn mutes the free LFO while the arc runs.
+  n.arc=ctx.createConstantSource(); n.arc.offset.value=0; n.arc.connect(n.lfoG); n.arc.connect(n.pwG); n.arc.connect(n.vibG); n.arc.start();
   // shared pitch bus: master tune + pitch bend, summed into every oscillator's detune
   n.pitchBus=ctx.createGain();
   n.one=ctx.createConstantSource(); n.one.offset.value=1; n.tuneG=ctx.createGain();
@@ -3327,9 +3367,33 @@ function updChorus(instant){
     e.gr.gain.setTargetAtTime(-e.c.depth*P.chDepth,now,.05);
   });
 }
+// LFO SYNC (10 Dec, owner: "start dark, bright in the middle of the 4 bars, dark again"). Sync = Free (Rate in Hz, as always) or 1 / 2 / 4 / 8 bars per cycle at the tempo.
+// Synced, the LFO starts at its LOWEST point (sine / triangle become an upside-down cosine shape), and the sequencer restarts it on every phrase line (step 1, then every N bars),
+// so with To VCF the cutoff is darkest on bar 1, brightest half-way through, dark again at the end. Free = untouched (same oscillator, same wave types).
+const lfoBars=()=>({'1 bar':1,'2 bars':2,'4 bars':4,'8 bars':8})[P.lfoSync]||0;
+const lfoHz=()=>{ const b=lfoBars(); return b?P.bpm/60/(4*b):P.lfoR; };
+// 11 Dec (owner: Mac + iPad Safari went silent after switching a few Dub Stabs): no custom PeriodicWave and no oscillator swapping any more.
+// Synced sine / triangle = the arc on nodes.arc (constant source, linear ramps, 16 segments a cycle, scheduled 16 cycles ahead and redrawn on every restart);
+// the free oscillator keeps running, muted by lfoOn. Synced square / saw = the oscillator at the synced rate (no restart), as before.
+const arcMode=()=>!!lfoBars()&&(P.lfoW==='sine'||P.lfoW==='triangle');
+function arcRun(t){
+  if(!ctx||!nodes.arc)return;
+  const o=nodes.arc.offset; t=Math.max(t,ctx.currentTime);
+  o.cancelScheduledValues(0);
+  if(!arcMode()){ o.setValueAtTime(0,t); return; }
+  const T=1/lfoHz(), SEG=16, tri=P.lfoW==='triangle';
+  const shape=x=>tri?(x<.5?-1+4*x:3-4*x):-Math.cos(2*Math.PI*x);      // -1 (closed) at the start, +1 (open) half-way
+  o.setValueAtTime(-1,t);
+  for(let c=0;c<16;c++)for(let k=1;k<=SEG;k++)o.linearRampToValueAtTime(shape(k/SEG),t+(c+k/SEG)*T);
+}
+let lfoKeyT=-1e9, arcKey='';
+function lfoRestart(t){ if(ctx&&arcMode())arcRun(t); }      // back to the dark end of the cycle at time t
 function updLFO(){
   if(!ctx)return;
-  nodes.lfo.type=P.lfoW; nodes.lfo.frequency.value=P.lfoR;
+  const arc=arcMode();
+  nodes.lfo.type=P.lfoW; nodes.lfo.frequency.value=arc?P.lfoR:lfoHz();
+  nodes.lfoOn.gain.value=arc?0:1;
+  const key=arc+'|'+P.lfoW+'|'+lfoHz(); if(key!==arcKey){ arcKey=key; arcRun(ctx.currentTime); }      // mod wheel / depth changes don't redraw (no phase jump)
   nodes.lfoG.gain.value=P.lfoD+modVal*P.modVcf*1200;   // LFO -> VCF (cents); mod wheel adds more
   nodes.vibG.gain.value=P.vib+modVal*(P.modVib||P.modVcf?P.modVib:.3)*100;     // LFO -> DCO pitch (cents); mod wheel adds more
   nodes.pwG.gain.value=P.pwMod*0.9;
@@ -3600,11 +3664,12 @@ class JunoVCF extends AudioWorkletProcessor{
     let s1=this.s1,s2=this.s2,s3=this.s3,s4=this.s4,r=this.rnd,G=0,B=0,G2=0,G3=0,G4=0;
     for(let i=0;i<out.length;i++){
       if(i===0||((nf||nd)&&(i&3)===0)){                       // coefficients every 4 samples when modulated
-        let fc=fr[nf?i:0]*Math.pow(2,dt[nd?i:0]/1200); fc=fc<8?8:fc>fmax?fmax:fc;
+        let fc=fr[nf?i:0]*Math.pow(2,dt[nd?i:0]/1200); fc=!(fc>=8)?8:fc>fmax?fmax:fc;      // !(fc>=8) also catches NaN (Safari passes NaN params through)
         const g=Math.tan(piT*fc); G=g/(1+g); B=1/(1+g); G2=G*G; G3=G2*G; G4=G3*G;
       }
       r=(r*1103515245+12345)&0x7fffffff;                       // tiny noise floor: lets resonance self-start
-      const x=(inp?inp[i]:0)+(r/0x7fffffff-.5)*2e-5;
+      let xi=inp?inp[i]:0; if(!(xi>-64&&xi<64))xi=0;      // NaN / Infinity in = silence, never poison the state
+      const x=xi+(r/0x7fffffff-.5)*2e-5;
       const S=B*(G3*s1+G2*s2+G*s3+s4);
       const y4lin=(G4*x+S)/(1+k*G4);
       const u=Math.tanh(x-k*y4lin);
@@ -3612,6 +3677,7 @@ class JunoVCF extends AudioWorkletProcessor{
       v=(y1-s2)*G; const y2=v+s2; s2=y2+v;
       v=(y2-s3)*G; const y3=v+s3; s3=y3+v;
       v=(y3-s4)*G; const y4=v+s4; s4=y4+v;
+      if(!(y4>-64&&y4<64)){ s1=s2=s3=s4=0; out[i]=0; continue; }      // 11 Dec Safari fix: a bad value resets the filter instead of reaching the echo / reverb (where it stayed forever)
       out[i]=y4*comp;                                          // partial make-up for the bass the resonance takes
     }
     this.s1=s1;this.s2=s2;this.s3=s3;this.s4=s4;this.rnd=r;
@@ -4058,6 +4124,7 @@ function trigger(id,midi,el){
 function press(id,midi,el){
   if(active[id])return;
   ensureAudio();
+  if(ctx&&lfoBars()&&!seq.on&&id!=='demo'){ const now=ctx.currentTime; if(!Object.keys(active).length&&now-lfoKeyT>60/P.bpm*4)lfoRestart(now); lfoKeyT=now; }      // LFO Sync, playing the keys: the first chord after a bar of silence starts the arc from its dark end
   if(seq.rec&&!arp.on)seqRecNote(midi);      // REC: also write it into the sequencer (with the arp on, arpFire writes what is heard)
   if(arp.on){ arpPress(id,midi,el); return; }
   if(P.vmode==='Unison'){            // mono, last note wins
@@ -6089,6 +6156,7 @@ function seqTick(){
     }
     const i=((n-seq.startN)%seq.len+seq.len)%seq.len, sw=straight&&n%2!==0?(seq.swing/100-.5)*2*stepDur:0, t=Math.max(t0+sw,now+.002);
     if(i===0&&seq.recArm&&n>seq.startN-1&&t0>=(seq.recAt||0)-.02){ seq.recArm=false; seq.rec=true; seq.recPass.clear(); seq.recSkip.clear(); seqRecBtn.classList.remove('arm'); seqRecBtn.classList.add('on'); }   // armed REC begins on the pattern's step 1
+    { const lb=lfoBars(); if(lb&&((n-seq.startN)%(barSteps*lb)+barSteps*lb)%(barSteps*lb)===0)lfoRestart(t0); }      // LFO Sync: back to the dark end of the cycle on every phrase line
     if(seq.recSkip.delete(n)){}else seqFire(t,i,stepDur); seq.marks.push({t:t0,i}); if(seq.marks.length>4000)seq.marks.splice(0,seq.marks.length-2000); seq.lastT=t0; seq.lastN=n;      // (the screen trims the list as it plays; with the page hidden nothing does)
   }
 }
@@ -7887,6 +7955,22 @@ setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.r
   function arm(){ if(armed) return; armed=true; setTimeout(function(){
     pop.classList.add('on'); setTimeout(done,15000); },8000); }
   addEventListener('pointerdown',arm,{once:true}); addEventListener('keydown',arm,{once:true});
+})();
+</script>
+<script>
+// DIAG (11 Dec, test branch only): ?diag=1 shows the audio engine state + the first stage that goes silent / NaN, for the Safari "sound stops" hunt.
+(function(){ if(!/[?&]diag=1/.test(location.search))return;
+ const box=document.createElement('div'); box.style.cssText='position:fixed;left:4px;top:4px;z-index:99999;background:rgba(0,0,0,.85);color:#7f7;font:11px/1.35 monospace;padding:6px 8px;border-radius:6px;max-width:92vw;pointer-events:none;white-space:pre';
+ document.body.appendChild(box); let taps=null, buf=null, firstBad='', log=[];
+ const STAGES=['hpf','post','dOut','rOut','lim','master'];
+ setInterval(()=>{ try{
+  if(typeof ctx==='undefined'||!ctx){ box.textContent='DIAG: audio not started'; return; }
+  if(!taps){ taps={}; buf=new Float32Array(2048); STAGES.forEach(k=>{ if(nodes[k]){ const a=ctx.createAnalyser(); a.fftSize=2048; nodes[k].connect(a); taps[k]=a; } }); }
+  const row=[]; STAGES.forEach(k=>{ const a=taps[k]; if(!a)return; a.getFloatTimeDomainData(buf); let m=0,nan=0; for(let i=0;i<buf.length;i++){ const x=buf[i]; if(x!==x||x===Infinity||x===-Infinity)nan++; else if(Math.abs(x)>m)m=Math.abs(x); }
+    const v=nan?'NaN':m.toFixed(3); row.push(k+' '+v); if(nan&&!firstBad){ firstBad=k+' NaN at '+ctx.currentTime.toFixed(1)+'s, patch '+(P&&document.getElementById('dubSel')?document.getElementById('dubSel').selectedOptions[0]?.textContent:'?'); } });
+  const voices=typeof active==='object'?Object.keys(active).length:'?';
+  box.textContent='DIAG  state '+ctx.state+'  t '+ctx.currentTime.toFixed(1)+'  sr '+ctx.sampleRate+'  voices '+voices+'\nsync '+(P.lfoSync||'-')+'  lfoD '+P.lfoD+'  fc '+P.fc+'  famt '+P.famt+'\n'+row.join('  ')+(firstBad?'\nFIRST BAD: '+firstBad:'');
+ }catch(e){ box.textContent='DIAG error '+e.message; } },250);
 })();
 </script>
 </body>

@@ -1,6 +1,6 @@
 # Dub Chords 106: handoff notes
 
-## ROLLED BACK 11 Dec 2026 (owner: "roll back till fixed")
+## FIXED + RESTORED 11 Dec 2026 (owner retested the fix on iPhone: "it looks like it works"). Was: ROLLED BACK 11 Dec (owner: "roll back till fixed")
 Safari (Mac + iPad + iPhone) goes silent after playing / switching Arc + Pluck stabs. Owner bisect: 6 Dec version OK, 10 Dec morning (4c615ab, first cold stabs, no LFO Sync) OK; everything after (LFO Sync + Env / Arc / Pluck stabs) breaks. A Safari-safe LFO Sync rewrite (branch `claude/safari-lfo-fix`) did NOT fix it on the owner's iPhone, so the cause is still unknown.
 index.html on main is restored to 4c615ab (Vercel Hobby can't roll back more than one deploy). LIVE now: Cold Breath, Glacier Skank, Frozen Tide, Glacier Skank Pad. Removed until fixed: LFO Sync, Env Close/Breath/Reverse/Tide, all Arc stabs, all Pluck twins, the Dub Stabs duplicate-name fix. They are kept on branch `claude/safari-lfo-fix` (+ `?diag=1` readout there for the owner's Safari screenshot).
 
@@ -996,3 +996,5 @@ Owner picked option A (more movement with the existing engine). Test patches aro
 **Owner verdicts round 5 (pluck):** ALL 8 Pluck twins APPROVED; **Arc Breath Hollow Pluck = "BEST"**. Approved and still only on branch `claude/arc-variants`: round 4 (Arc Reverse 2 Bar / 8 Bar / Hollow / Deep, Arc Breath Hollow) + all 8 Pluck twins. Arc Reverse Deep Hollow (no verdict) would be left out when shipping.
 
 **SHIPPED 10 Dec (owner: "Yes"):** round 4 + round 5 approved patches merged to main (13 patches; each also in Dub Pads as "<name> Stab"); Arc Breath Hollow Pluck listed right after Tape Skank. Left out: Arc Reverse Deep Hollow, the test page + build.sh line (still on `claude/arc-variants`). **Bug fixed in the same release:** since the first cold-stab ship the Dub Stabs menu listed the cold / arc / env names twice (`stabOrder` added them up front and again in the rest); now a Set, 107 entries = 107 patches. share-v2 OK.
+
+**11 Dec: RESTORED on main.** Owner tested branch `claude/safari-lfo-fix` (NaN-proof juno-vcf + Safari-safe LFO Sync arc + hidden `?diag=1` readout) on iPhone: works. index.html from that branch is on main again: LFO Sync, Env / Arc / Pluck stabs, duplicate-name fix all back. Not yet confirmed on Mac / iPad Safari; the cause of the NaN in Safari is still unknown (the filter now blocks it). `?diag=1` stays (invisible without it). Tests before deploy: share-v2 OK, reverb-late-step 0 skipped, seq-extras OK, prob-ratchet OK.
