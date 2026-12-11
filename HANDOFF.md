@@ -1,5 +1,9 @@
 # Dub Chords 106: handoff notes
 
+## ROLLED BACK 11 Dec 2026 (owner: "roll back till fixed")
+Safari (Mac + iPad + iPhone) goes silent after playing / switching Arc + Pluck stabs. Owner bisect: 6 Dec version OK, 10 Dec morning (4c615ab, first cold stabs, no LFO Sync) OK; everything after (LFO Sync + Env / Arc / Pluck stabs) breaks. A Safari-safe LFO Sync rewrite (branch `claude/safari-lfo-fix`) did NOT fix it on the owner's iPhone, so the cause is still unknown.
+index.html on main is restored to 4c615ab (Vercel Hobby can't roll back more than one deploy). LIVE now: Cold Breath, Glacier Skank, Frozen Tide, Glacier Skank Pad. Removed until fixed: LFO Sync, Env Close/Breath/Reverse/Tide, all Arc stabs, all Pluck twins, the Dub Stabs duplicate-name fix. They are kept on branch `claude/safari-lfo-fix` (+ `?diag=1` readout there for the owner's Safari screenshot).
+
 ## REMIND THE OWNER (sound design, 10 Dec 2026) - read first, keep current
 Owner asked: "keep notes of everything prepared to remind me everything". At the start of a session, tell the owner the open items below.
 
