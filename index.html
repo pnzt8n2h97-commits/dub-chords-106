@@ -254,6 +254,11 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .pscopebox{display:none}
   html.fold.phone .pscopebox{display:block;margin:0 0 10px}
   html.fold .fbar[data-d=scope]{margin-top:2px}
+  /* IDLE STATE (full jury 11 Dec: "empty black boxes look broken"): before any sound the meter shows its unlit lights and the scope a flat line + a hint */
+  html.phone .seqtop>#pmeter{background:repeating-linear-gradient(90deg,#173a22 0 calc(4.1% - 2px),#0000 calc(4.1% - 2px) 4.1%) 4px 3px/calc(100% - 22px) 3px no-repeat,repeating-linear-gradient(90deg,#173a22 0 calc(4.1% - 2px),#0000 calc(4.1% - 2px) 4.1%) 4px calc(100% - 3px)/calc(100% - 22px) 3px no-repeat,radial-gradient(circle,#3a1512 3px,#0000 3.5px) calc(100% - 6px) 50%/8px 8px no-repeat,#0b0e10}      /* unlit lights before any sound */
+  .pscopebox{position:relative}
+  .pscopebox:not(.live)::after{content:"press PLAY to see the sound";position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;justify-content:center;color:#8f939b;font:600 13px system-ui,sans-serif;letter-spacing:.04em;pointer-events:none}
+  .pscopebox:not(.live) #pscope{background:linear-gradient(#0000 calc(50% - 1px),#2a5a3a calc(50% - 1px) calc(50% + 1px),#0000 0),#0d0f12}
   #pscope{display:block;width:100%;height:64px;background:#0d0f12;border-radius:6px;box-shadow:0 0 0 1px #000b,inset 0 2px 8px #000c,0 1px 0 #ffffff12}
   .phone .seq.compact .seqtop>#seqUndo.fz{display:inline-block!important}.phone .seq.compact .seqtop>#seqEdit.on.fz{display:inline-block!important}.phone .seq.compact .seqtop>.seqpages.show.fz{display:inline-flex!important}      /* the shrunk bar keeps its UNDO / EDIT / bar buttons */
   .gtabs{display:flex;gap:6px;margin:0 0 8px}.gtabs button{flex:1;padding:6px 0}.gtabs button.on{box-shadow:inset 0 0 0 2px #f2b533}
@@ -535,6 +540,20 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .sndc .seg button.on{background:#ff6a1f;color:#1a0d05}
   .sndc .seg button::before{display:none}
   .sndHide{display:none!important}
+  /* RECORD ON PHONES / iPad upright (full jury 11 Dec): 3 tidy rows; CLICK a quiet toggle with a light (it looked as loud as REC); greyed WAV / MIDI say why */
+  html.phone #recBarBox{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+  html.phone #recBarBox .rmode{order:1}
+  html.phone #recBarBox .recb{order:2;flex:1 1 150px}
+  html.phone #recBarBox .recsel{order:3;flex:1 1 40%;min-height:44px}
+  html.phone #clickBtn{order:4;flex:1 1 40%;margin-left:0;min-height:44px;background:linear-gradient(#41444a,#33363b);color:#eee}
+  html.phone #clickBtn::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#3a1512;margin-right:8px;box-shadow:0 0 0 1px #000}
+  html.phone #clickBtn.on{background:linear-gradient(#41444a,#33363b);color:#eee}
+  html.phone #clickBtn.on::before{background:#ff6a1f;box-shadow:0 0 0 1px #000,0 0 8px #ff6a1f}
+  html.phone #recBarBox .recexp{display:none}
+  html.phone #recBarBox .recdl:not(#clickBtn){order:5;flex:1 1 18%;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  html.phone #recWav:disabled::after,html.phone #recMid:disabled::after,html.phone #loopAdd:disabled::after{content:"after a take";display:block;font:600 10px system-ui,sans-serif;letter-spacing:0;white-space:nowrap;margin-top:2px;opacity:.9}
+  html.phone #loopAdd:disabled::after{content:"after a loop"}
+  html.phone #recBarBox .recmid{order:6;flex:1 1 100%}
   html.ipad .sndc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px}      /* iPad upright: sounds left, the rest right (jury: use the width) */
   html.ipad .sndc>.blk:first-child{grid-row:span 3}
   /* ONE TEMPO (owner 11 Dec "we have bpm 2 times"): the header tempo box goes on phones / iPad upright; the top bar has it. TAP and RESET live in the ••• menu */
@@ -1062,7 +1081,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.jline #junoRow .jpanel .sec{padding:0 7px;flex:0 0 auto;max-width:none;border-left:1px solid #55585d}
   html.jline #junoRow .jpanel .sec:first-child{border-left:0}
   html.jline #junoRow .jpanel .sec h2{font-size:9.5px;letter-spacing:.22em;white-space:nowrap;margin-bottom:10px}
-  html.jline:not(.simple):not(.phone) #junoRow .jpanel .sec[data-t="J Chorus"],html.jline:not(.simple):not(.phone) #junoRow .jpanel .sec[data-t="J Delay"],html.jline:not(.simple):not(.phone) #junoRow .jpanel .sec[data-t="J Reverb"]{display:none!important}      /* Juno / DeepMind view on a computer: Chorus / Delay / Reverb live in the EFFECTS row (owner, 17 Nov), not twice */
+  html.jline #junoRow .jpanel .sec[data-t="J Chorus"],html.jline #junoRow .jpanel .sec[data-t="J Delay"],html.jline #junoRow .jpanel .sec[data-t="J Reverb"],body.juno #junoRow .jpanel .sec[data-t="J Chorus"],body.juno #junoRow .jpanel .sec[data-t="J Delay"],body.juno #junoRow .jpanel .sec[data-t="J Reverb"]{display:none!important}      /* Juno / DeepMind view, every device (owner 11 Dec: phones / iPad too): Chorus / Delay / Reverb live in the EFFECTS row (owner, 17 Nov), not twice */
   html.jline #junoRow .jhpfsec{flex:0 0 auto;border-top:0;padding-top:0}
   html.jline #junoRow .jhpfsec .btns,html.jline #junoRow .jhpfsec .jhpf{width:34px;flex-direction:column;gap:4px;margin:0}
   html.jline #junoRow .jhpfsec .jhpf button{flex:none;padding:6px 0;font-size:11px}
@@ -8258,6 +8277,7 @@ window.foldView=foldView;
     requestAnimationFrame(pscopeLoop);
     const c=cv(); if(!PHONE||!c||!seen||document.hidden||!ctx||ctx.state!=='running'||!nodes.analyser||!c.offsetParent)return;
     if(t-last<30)return; last=t;      // about 30 frames a second is plenty for a scope, and half the work of 60
+    if(!c.parentElement.classList.contains('live'))c.parentElement.classList.add('live');      // sound is running: drop the idle hint
     const dpr=Math.min(2,window.devicePixelRatio||1), W=Math.round(c.clientWidth*dpr), H=Math.round(c.clientHeight*dpr);
     if(c.width!==W||c.height!==H){ c.width=W; c.height=H; }
     const g=c.getContext('2d'), a=nodes.analyser; if(!buf||buf.length!==a.fftSize)buf=new Uint8Array(a.fftSize); a.getByteTimeDomainData(buf);
