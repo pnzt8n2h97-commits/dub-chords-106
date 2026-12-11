@@ -188,6 +188,15 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .sstep.cur em{color:#4fd0ff;font-weight:800}
   #seqEdit.on{background:#4fd0ff;color:#06222c;font-weight:800}
   .seq{position:relative}
+  /* STEP PANEL ON COMPUTERS (owner 11 Dec: "make the suggested notes bigger like the iPhone"): iPhone text sizes, a wider panel that scrolls inside */
+  html:not(.phone) .seqpop:not(.genpanel){width:400px;max-height:70vh;overflow-y:auto;overscroll-behavior:contain;padding:12px 12px 10px}
+  html:not(.phone) .seqpop h4{font-size:14px}
+  html:not(.phone) .seqpop p{font-size:13.5px;line-height:1.4;color:#c3c6cd}
+  html:not(.phone) .seqpop .sopt{grid-template-columns:64px 1fr 16px;padding:9px 10px;margin-bottom:6px}
+  html:not(.phone) .seqpop .sopt b{font-size:17px}
+  html:not(.phone) .seqpop .sopt span{font-size:15px}
+  html:not(.phone) .seqpop .sopt small{font-size:13px;color:#b9bcc4;margin-top:2px}
+  html:not(.phone) .seqpop .sprob button{min-width:40px;min-height:34px;padding:5px 8px!important;font-size:15px}
   .seqpop{position:absolute;z-index:40;width:330px;max-width:calc(100% - 16px);background:#1b1d23;border:1px solid #000;border-radius:6px;box-shadow:0 12px 34px #000c;padding:10px 10px 8px}
   .genpanel{width:420px;max-height:70vh;overflow:auto}
   .phone .genpanel{position:fixed!important;top:auto!important;left:8px!important;right:8px;bottom:8px;width:auto;max-height:58vh;max-height:58svh;z-index:70}      /* phone: a bottom sheet, so it stays put when the pinned bar shrinks while you scroll */
@@ -538,6 +547,13 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .ptSheet .seqoct small{order:-1;flex:1 1 100%;font:700 12px system-ui,sans-serif;letter-spacing:.12em;color:#b9bcc4}
   .ptSheet .seqoct{flex-wrap:wrap}
   .ptSheet #seqVo{font-size:15px;padding-left:8px;padding-right:22px;letter-spacing:0}
+  /* polish (jury 8.0): SONG as bold as A-D; labels line up (every control 44 pt tall, bottoms aligned); values on SWING / GATE / HUMAN */
+  html.ptOn .ptm .songx button{font-size:18px!important;font-weight:800!important;letter-spacing:.08em}
+  html.ptOn .ptm .r2>label,.ptSheet .gf>*{align-self:end}
+  html.ptOn .ptm input[type=range],.ptSheet input[type=range]{height:44px;margin:0}
+  .ptSheet .gf>.seqoct{align-content:flex-end}
+  .pv{position:absolute;right:2px;top:0;font:800 13px system-ui,sans-serif;color:#ffb347;letter-spacing:.04em;text-transform:none}
+  html.ptOn .ptm label:has(.pv),.ptSheet label:has(.pv){position:relative}
   /* IPHONE SOUND SECTION (owner 11 Dec "so messy"; designers' layout, blind jury 7.6 vs 4.8): cards = sounds / CHORDS / PLAY TRICKS / SYNTH VIEW.
      Built only on iPhone (the script moves the real controls into .sndc cards). No key hints, no 2nd XY PAD (top bar), no OCTAVE (keyboard has OCT), no chord readout. */
   .sndc{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
@@ -8360,6 +8376,8 @@ if(PHONE&&!IPAD&&DEVICE_PHONE){ const $=id=>document.getElementById(id), row=$('
     if(oct[0]){ const sm=oct[0].querySelector('small'); if(sm)sm.textContent='OCTAVE'; }
     if(oct[2]&&!oct[2].querySelector('small')){ const sm=document.createElement('small'); sm.textContent='SHIFT'; oct[2].prepend(sm); }
     document.body.append(shade,sh);
+    const pv=[['seqSwing',v=>v+'%'],['seqGate',v=>v+'%'],['seqHum',v=>v+'']].map(([id,f])=>{ const inp=$(id), l=lab(inp); if(!l)return null; const sp=document.createElement('span'); sp.className='pv'; l.insertBefore(sp,inp); const u=()=>{ sp.textContent=f(inp.value); }; inp.addEventListener('input',u); u(); return u; }).filter(Boolean);
+    const sync0=seqSync; seqSync=function(){ const r=sync0.apply(this,arguments); pv.forEach(u=>u()); return r; };      // patterns / slots set the sliders without an input event
     const open=on=>{ sh.classList.toggle('open',on); shade.classList.toggle('open',on); more.setAttribute('aria-expanded',on); };
     more.onclick=()=>{ open(true); more.blur(); }; shade.onclick=()=>open(false); sh.querySelector('.ptDone').onclick=()=>open(false);
     ['seqClr','seqMidiIn','seqGen'].forEach(id=>{ const b=$(id); if(b)b.addEventListener('click',()=>open(false)); });      // tools act on the page: close the sheet
