@@ -2471,7 +2471,7 @@ DUB_STABS['Cold Breath']=Object.assign({},COLD_BASE,COLD_STAB,{fc:380,fq:4,famt:
 DUB_STABS['Glacier Skank']=Object.assign({},COLD_BASE,COLD_STAB,{o2w:'square',pw:.42,o2l:.45,fc:520,fq:5,famt:3.2,fA:.003,fD:.3,fS:0,fR:.12,aD:.3,aR:.1,lfoW:'triangle',lfoR:.08,lfoD:900});
 DUB_STABS['Frozen Tide']=Object.assign({},COLD_BASE,COLD_STAB,{fc:600,fq:4,famt:2.2,fA:.03,fD:.5,fS:0,fR:.2,aD:.5,aR:.2,lfoW:'triangle',lfoR:.05,lfoD:1800});
 const COLD_NAMES=['Cold Breath','Glacier Skank','Frozen Tide'];      // only the 3 stabs the owner approved (10 Dec); Glacier Skank Pad is the one approved pad
-COLD_NAMES.forEach(n=>{ DUB_PADS[n+' Stab']=DUB_STABS[n]; });      // owner 10 Dec: "add all to pads for SURE": the short stabs are also in the Dub Pads tab
+// (10 Dec the short stabs were also copied into Dub Pads as '<name> Stab'; 11 Dec owner: duplicates are a mistake, removed. Old share links still find them: shBase.)
 // ENVELOPE STUBS (10 Dec, owner: "the envelopes should be on the synth side, not auto filter yet: use the amp and filter envelope"). Same cold voice, no echo movement; all the motion comes from
 // how the FILTER envelope (fA/fD/fS/fR, famt) and the AMP envelope (aA/aD/aS/aR) differ from each other inside one note. Test phrase notes are short (gate .55 of a 1/16), so the release stages matter.
 const ENV_BASE=Object.assign({},COLD_BASE,{aA:.005,rSize:2.2,rMix:.18,dMix:.46,lfoD:0});
@@ -2536,7 +2536,6 @@ const JUNO_DRIFT={
 };
 const JD_NAMES=Object.keys(JUNO_DRIFT).map(n=>{ DUB_STABS[n]=Object.assign({},JD_BASE,JUNO_DRIFT[n]); return n; });
 ARC_NAMES.push(...JD_NAMES);      // approved 11 Dec
-[...ARC_NAMES,...Object.keys(ENV_STABS)].forEach(n=>{ DUB_PADS[n+' Stab']=DUB_STABS[n]; });      // owner: every approved stab also in the Dub Pads tab
 const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'), o=r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; const l=[...o.filter(n=>/ Pluck$/.test(n)),...o.filter(n=>!/ Pluck$/.test(n))]; return [...new Set(['Tape Skank','Arc Breath Hollow Pluck',...COLD_NAMES,...ARC_NAMES.filter(n=>n!=='Arc Breath Hollow Pluck'),...Object.keys(ENV_STABS),...l.filter(n=>n!=='Tape Skank'&&!COLD_NAMES.includes(n))])]; })();      // Set: names listed up front (cold / arc / env) are not listed again further down
 [[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel],[DUB_KEYS,keysSel],[DUB_MOTION,motSel]].forEach(([bank,sel])=>(bank===DUB_STABS?stabOrder:Object.keys(bank)).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
 dubSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_STABS[dubSel.value])); dubSel.blur(); };
@@ -7294,7 +7293,9 @@ demoInit();
     Object.keys(DEMOS).forEach(n=>out.push(['X:'+n,()=>DEMOS[n].params()])); return out; }
   function shBase(id){ if(!id)return Object.assign({},DEFAULTS); const i=id.indexOf(':'), c=id.slice(0,i), n=id.slice(i+1);
     if(c==='X')return Object.assign({},DEFAULTS,DEMOS[n]?DEMOS[n].params():{});
-    const g=SH_GRP[c], b=g&&xyBank(true).find(x=>x[0]===g); return Object.assign({},DEFAULTS,b&&b[1][n]?b[1][n]():{}); }
+    const g=SH_GRP[c], b=g&&xyBank(true).find(x=>x[0]===g); if(b&&b[1][n])return Object.assign({},DEFAULTS,b[1][n]());
+    const m=/ Stab$/.test(n)&&xyBank(true).find(x=>x[1][n.replace(/ Stab$/,'')]);      // 11 Dec: the Dub Pads '<name> Stab' copies were removed; old links fall back to the stab itself
+    return Object.assign({},DEFAULTS,m?m[1][n.replace(/ Stab$/,'')]():{}); }
   const shCut=q=>Object.assign({},q,{steps:q.steps.slice(0,q.len)});
   function shDemoSeq(q){ if(!q||q.sl)return null; const me=JSON.stringify(seqClean(shCut(q)));
     return Object.keys(DEMOS).find(n=>{ try{ const d=DEMOS[n].seq(); return JSON.stringify(seqClean(shCut(d)))===me; }catch(e){ return false; } })||null; }
