@@ -5806,6 +5806,7 @@ function lpNotes(){ const S=lp.start, E=lp.start+lp.period, out=[];
   [...(lp.pre||[]),...(lp.notes||[])].forEach(nr=>{ const a=Math.max(nr.t0,S), z=nr.off==null?E:Math.min(nr.off,E); if(z<=S||a>=E-.002)return;
     out.push({m:nr.midi&127,v:Math.max(1,Math.min(127,nr.vel)),b0:(a-S)/lp.period,b1:(z-S)/lp.period}); });
   lp.pre=lp.notes=null; recHook.onNote=null; return out; }
+if(window.__PLUGIN)document.getElementById('loopMid').style.display='none';      // the app's looper runs in the engine: no notes here for a loop MIDI (yet)
 document.getElementById('loopMid').onclick=function(){ this.blur(); if(!lp.layers.length)return;
   const end=lp.bars*4*REC_PPQ, us=Math.round(60e6/lp.bpm0), ev=[{t:0,o:0,b:[0xFF,0x51,3,(us>>16)&255,(us>>8)&255,us&255]}], solo=lp.layers.some(l=>l.solo);
   lp.layers.forEach(l=>{ if(l.mute||(solo&&!l.solo))return; (l.notes||[]).forEach(n=>{ const t1=Math.min(end-1,Math.round(n.b0*end)); let t2=Math.min(end,Math.round(n.b1*end)); if(t2<=t1)t2=t1+1;
@@ -8442,7 +8443,8 @@ if(PHONE){ const $=id=>document.getElementById(id), tabs=document.querySelector(
     const items=[['tapBtn','Tap tempo',1],['pasteBtn','Paste link'],['clipBtn','Clip'],['fsBtn','Full screen'],['viewBtn','Full view'],['resetBtn','Reset']];      // [id, label, stay open]
     const close=()=>{ menu.hidden=true; mb.setAttribute('aria-expanded','false'); };
     mb.onclick=e=>{ e.stopPropagation(); if(!menu.hidden){close();return;}
-      menu.innerHTML=''; items.forEach(([id,txt,stay])=>{ const o=$(id); if(!o||(id==='clipBtn'&&(o.style.display==='none'||o.hidden)))return;   // CLIP only when the app has it switched on
+      menu.innerHTML=''; items.forEach(([id,txt,stay])=>{ const o=$(id); if(!o||(id==='clipBtn'&&(o.style.display==='none'||o.hidden)))return;
+        if(window.__PLUGIN&&(id==='clipBtn'||id==='fsBtn'||(id==='pasteBtn'&&!document.documentElement.classList.contains('nshare'))))return;      // the app has no CLIP / full screen; PASTE LINK only with its share sheet   // CLIP only when the app has it switched on
         const b=document.createElement('button'); b.type='button'; b.className=mb.className;
         b.textContent=(o.textContent.trim()||txt).toUpperCase(); if(stay){ b.textContent='TAP TEMPO'; b.style.touchAction='manipulation'; b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); tapTempo(); sync(); }); b.onclick=e=>e.stopPropagation(); } else b.onclick=()=>{ close(); o.click(); }; menu.appendChild(b); });      // TAP listens on pointerdown like the real one, and the menu stays open
       menu.hidden=false; mb.setAttribute('aria-expanded','true'); };
