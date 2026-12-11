@@ -2494,6 +2494,11 @@ ARC_NAMES.push(...Object.keys(R4));
 const pluckOf=p=>Object.assign({},p,{fA:.002,aA:.002,fD:Math.max(.08,p.fD*.45),fR:Math.min(p.fR,.12),aD:Math.min(p.aD,.22),aS:0,aR:Math.min(p.aR,.1),famt:p.famt>0?p.famt+.6:p.famt});
 const PLUCK_NAMES=['Arc Reverse','Arc Reverse 2 Bar','Arc Reverse 8 Bar','Arc Reverse Hollow','Arc Reverse Deep','Arc Breath Hollow','Arc Close','Arc Breath'].map(n=>{ const m=n+' Pluck'; DUB_STABS[m]=pluckOf(DUB_STABS[n]); return m; });
 ARC_NAMES.push(...PLUCK_NAMES);
+// KEYBOARD-TRACKING CLIMB (10-11 Dec, owner: movement without sync, the way a real 106 can; shipped 11 Dec before the owner listened, "add them, I'll tell you later"):
+// Arc Breath Hollow Pluck with the filter LFO off (Sync Free, To VCF 0), so only the notes move the filter: KB0 / KB60 / KB100 = filter follows the keys 0 / 60 / 100 %.
+const KBC={lfoSync:'Free',lfoD:0,lfoR:.1,lfoW:'triangle'};
+const KBC_NAMES=[['Breath Climb KB0',0],['Breath Climb KB60',.6],['Breath Climb KB100',1]].map(([n,k])=>{ DUB_STABS[n]=Object.assign({},DUB_STABS['Arc Breath Hollow Pluck'],KBC,{fkey:k}); return n; });
+ARC_NAMES.push(...KBC_NAMES);
 [...ARC_NAMES,...Object.keys(ENV_STABS)].forEach(n=>{ DUB_PADS[n+' Stab']=DUB_STABS[n]; });      // owner: every approved stab also in the Dub Pads tab
 const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'), o=r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; const l=[...o.filter(n=>/ Pluck$/.test(n)),...o.filter(n=>!/ Pluck$/.test(n))]; return [...new Set(['Tape Skank','Arc Breath Hollow Pluck',...COLD_NAMES,...ARC_NAMES.filter(n=>n!=='Arc Breath Hollow Pluck'),...Object.keys(ENV_STABS),...l.filter(n=>n!=='Tape Skank'&&!COLD_NAMES.includes(n))])]; })();      // Set: names listed up front (cold / arc / env) are not listed again further down
 [[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel],[DUB_KEYS,keysSel],[DUB_MOTION,motSel]].forEach(([bank,sel])=>(bank===DUB_STABS?stabOrder:Object.keys(bank)).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
