@@ -515,13 +515,15 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .sndc .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font:600 14px system-ui,sans-serif;color:#c3c6cd}
   .sndc .meta b{font:800 11px system-ui,sans-serif;letter-spacing:.12em;color:#1a0d05;background:#f2b533;border-radius:4px;padding:3px 6px;margin-right:6px}
   .sndc .meta button{width:auto;min-height:38px;padding:0 14px!important}
-  .sndc #scaleGrp{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+  .sndc #scaleGrp{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px}
   .sndc #scaleGrp .sel{display:flex;flex-direction:column;gap:4px;margin:0}
-  .sndc #scaleGrp .sel:nth-child(1),.sndc #scaleGrp .sel:nth-child(4),.sndc #scaleGrp #rndScaleBtn{grid-column:span 2}
+  .sndc #scaleGrp .sel{grid-column:span 2}.sndc #scaleGrp .sel:nth-child(4),.sndc #scaleGrp #rndScaleBtn{grid-column:span 3}      /* KEY wide enough for 'A# / Bb' (jury blocker) */
   .sndc #scaleGrp select{width:100%;min-height:44px;font-size:16px}
-  .sndc #scaleGrp .lab{font:700 12px system-ui,sans-serif;letter-spacing:.12em;color:#b9bcc4}
+  .sndc #scaleGrp .lab{font:700 12px system-ui,sans-serif;letter-spacing:.12em;color:#b9bcc4;text-align:left;padding-left:2px}
+  .sndc #scaleGrp select{letter-spacing:0!important;text-indent:0!important;padding-left:8px!important;padding-right:22px!important;font-size:15px!important;background-position:right 6px center!important}
+  .sndc #scaleGrp .sel{align-items:stretch!important}
   .sndc #rndScaleBtn{align-self:end;white-space:nowrap;font-size:14px;letter-spacing:.04em;padding:0 6px!important}
-  .sndc .g3 button{position:relative}.sndc .g3 button.led::before{position:absolute;left:8px;top:8px;margin:0}
+  .sndc .g3 button{position:relative}.sndc .g3 button::before{display:none!important}.sndc .g3 button.on{box-shadow:inset 0 0 0 2px #ff6a1f!important;color:#ffb347}      /* MORPH on = orange outline (a light sat on top of the M) */
   .sndc #chordBtn::after{content:" · OFF";color:#9a9ca2}.sndc #chordBtn.on::after{content:" · ON";color:#ffb347}
   .sndc .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .sndc .g3 button{flex-direction:column;display:flex;align-items:center;gap:3px;font-size:15px;letter-spacing:.06em;padding:6px 2px!important}
