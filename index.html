@@ -2522,6 +2522,19 @@ const ECHO_V={
  'Breath Echo Tape Deep':{dMode:'Tape',dFb:.8,dTone:1600,dHp:420,dMix:.55}                   // both: worn tape + long dark tails
 };
 const ECHO_NAMES=Object.keys(ECHO_V).map(n=>{ DUB_STABS[n]=Object.assign({},DUB_STABS['Arc Breath Hollow Pluck'],ECHO_V[n]); return n; });
+// JUNO DRIFT stabs (11 Dec, TEST ONLY, owner: "the trick you used for Sasha Xpander chords, but stabs like the Arc ones, with Juno controls"):
+// Xpander trick = cutoff parked low (~500 Hz), small envelope, and a VERY slow FREE triangle LFO (0.07 Hz, 1800 c) that opens / closes the filter over ~8 bars. No LFO Sync.
+// Juno-only voice: one DCO (saw + pulse at the same pitch, pulse width moved by the same LFO), sub, Chorus II, HPF; ONE envelope (filter ADSR = amp ADSR), or the amp on GATE.
+const JD_BASE=Object.assign({},COLD_BASE,{o1w:'sawtooth',o1d:0,o1l:.75,o2w:'square',o2d:0,o2l:.6,pw:.5,pwMod:.35,o3l:0,subW:'square',subL:.25,
+  lfoSync:'Free',lfoW:'triangle',lfoR:.07,lfoD:1800,lfoDel:0,vib:0,fc:500,fq:4,fkey:.3,chMode:'II',chMix:.7});
+const JD_ENV=(a,d,s,r)=>({fA:a,fD:d,fS:s,fR:r,aA:a,aD:d,aS:s,aR:r});      // the 106's single envelope: same ADSR on filter and amp
+const JUNO_DRIFT={
+ 'Juno Drift Pluck':  Object.assign({famt:1.2,vcaMode:'Env'},JD_ENV(.002,.3,0,.15)),            // one envelope: short pluck, the slow LFO does the opening and closing
+ 'Juno Drift Gate':   Object.assign({famt:2.2,vcaMode:'Gate',fA:.002,fD:.32,fS:0,fR:.15}),       // amp on GATE, the envelope only snaps the filter (the classic 106 stab)
+ 'Juno Drift Reverse':Object.assign({famt:-1.2,fc:900,vcaMode:'Env'},JD_ENV(.002,.35,0,.18)),   // ENV polarity inverted: each stab starts muffled and opens; LFO drifts under it
+ 'Juno Drift Slow':   Object.assign({famt:1,lfoR:.05,lfoD:2000,vcaMode:'Env'},JD_ENV(.002,.4,0,.2))   // slower and wider drift (~10 bars at 124 BPM)
+};
+const JD_NAMES=Object.keys(JUNO_DRIFT).map(n=>{ DUB_STABS[n]=Object.assign({},JD_BASE,JUNO_DRIFT[n]); return n; });
 [...ARC_NAMES,...Object.keys(ENV_STABS)].forEach(n=>{ DUB_PADS[n+' Stab']=DUB_STABS[n]; });      // owner: every approved stab also in the Dub Pads tab
 const stabOrder=(()=>{ const k=Object.keys(DUB_STABS), r=k.indexOf('Skank Organ'), m=k.indexOf('Moss Pluck'), h=k.indexOf('Haze Pluck'), o=r<0||m<0||h<m?k:[...k.slice(r),...k.slice(m,h+1),...k.slice(0,m),...k.slice(h+1,r)]; const l=[...o.filter(n=>/ Pluck$/.test(n)),...o.filter(n=>!/ Pluck$/.test(n))]; return [...new Set(['Tape Skank','Arc Breath Hollow Pluck',...COLD_NAMES,...ARC_NAMES.filter(n=>n!=='Arc Breath Hollow Pluck'),...Object.keys(ENV_STABS),...l.filter(n=>n!=='Tape Skank'&&!COLD_NAMES.includes(n))])]; })();      // Set: names listed up front (cold / arc / env) are not listed again further down
 [[DUB_STABS,dubSel],[DUB_PADS,padSel],[DUB_BASSES,bassSel],[DUB_KEYS,keysSel],[DUB_MOTION,motSel]].forEach(([bank,sel])=>(bank===DUB_STABS?stabOrder:Object.keys(bank)).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); }));
