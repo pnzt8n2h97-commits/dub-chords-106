@@ -26,7 +26,8 @@ const {chromium,devices}=require('playwright');
    return o;});
  r.loadSeconds=((Date.now()-t0)/1000).toFixed(1);
  // view switch
- const v=await p.evaluate(async()=>{ const b=[...document.querySelectorAll('button')].find(x=>/^(FULL VIEW|SIMPLE VIEW|PHONE VIEW|SIMPLE)$/i.test(x.textContent.trim())&&x.offsetParent); if(!b)return 'no view button'; const before=PHONE; b.click(); await new Promise(r=>setTimeout(r,600)); const mid=PHONE; const b2=[...document.querySelectorAll('button')].find(x=>/VIEW|SIMPLE/i.test(x.textContent.trim())&&x.offsetParent&&x!==b)||b; return before+'->'+mid; });
+ const v=await p.evaluate(async()=>{ const more=document.querySelector('.tbMore>button'); if(more&&more.offsetParent)more.click();   // iPhone top bar (11 Dec): FULL VIEW is in the ••• menu
+  const b=[...document.querySelectorAll('button')].find(x=>/^(FULL VIEW|SIMPLE VIEW|PHONE VIEW|SIMPLE)$/i.test(x.textContent.trim())&&x.offsetParent); if(!b)return 'no view button'; const before=PHONE; b.click(); await new Promise(r=>setTimeout(r,600)); const mid=PHONE; const b2=[...document.querySelectorAll('button')].find(x=>/VIEW|SIMPLE/i.test(x.textContent.trim())&&x.offsetParent&&x!==b)||b; return before+'->'+mid; });
  r.viewSwitch=v;
  await p.screenshot({path:'smoke_'+label.replace(/ /g,'')+'.png'});
  console.log(label,JSON.stringify(r)); console.log('  errors:',errs.length?errs.slice(0,6):'none'); await b.close(); }})();

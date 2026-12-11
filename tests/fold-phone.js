@@ -36,7 +36,7 @@ const {chromium,devices}=require('playwright');
      ok(n+' scopeDrawsWhenOpen',sc.running>=8); ok(n+' scopeIdleWhenFolded',sc.folded===0); ok(n+' scopeIdleWhenHidden',sc.hidden===0); ok(n+' scopeFoldRemembered',sc.memScope===true);
      await p.click('#seqPlay'); await p.evaluate(()=>scrollTo(0,0)); await p.waitForTimeout(300);
    }
-   await p.click('.fpat'); await p.waitForTimeout(200); ok(n+' patternOpens',await vis(p,'#seqRate')&&await vis(p,'#clipBtn'));
+   await p.click('.fpat'); await p.waitForTimeout(200); ok(n+' patternOpens',await vis(p,'#seqRate')&&(await vis(p,'#clipBtn')||(await vis(p,'.tbMore>button')&&await p.evaluate(()=>!!document.getElementById('clipBtn')))));   // iPhone top bar (11 Dec): CLIP lives in the ••• menu
    await p.click('.fbar[data-d="sound"]'); await p.waitForTimeout(200); ok(n+' soundOpens',await vis(p,'#tabPre'));
    await p.reload(); await p.waitForTimeout(1500); await p.evaluate(()=>{ const s=document.getElementById('start'); if(s)s.click(); }); await p.waitForTimeout(700);
    ok(n+' remembered',await p.evaluate(()=>window.__fold)==='pattern:open scope:open sound:open record:shut');
