@@ -554,6 +554,10 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.phone #recWav:disabled::after,html.phone #recMid:disabled::after,html.phone #loopAdd:disabled::after{content:"after a take";display:block;font:600 10px system-ui,sans-serif;letter-spacing:0;white-space:nowrap;margin-top:2px;opacity:.9}
   html.phone #loopAdd:disabled::after{content:"after a loop"}
   html.phone #recBarBox .recmid{order:6;flex:1 1 100%}
+  html.phone #loopAdd,html.phone #loopPlay,html.phone #loopUndo,html.phone #loopClear{order:5!important}      /* LOOP rows: controls / downloads / extras (owner 11 Dec) */
+  html.phone #loopWav,html.phone #loopMid,html.phone #loopStems,html.phone #loopFx{order:7!important;flex:1 1 18%!important}
+  html.phone #packBtn,html.phone #loopKeep{order:8!important;flex:1 1 40%!important}
+  html.phone #recBarBox[data-mode=loop] .recmid{order:9}
   html.ipad .sndc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px}      /* iPad upright: sounds left, the rest right (jury: use the width) */
   html.ipad .sndc>.blk:first-child{grid-row:span 3}
   /* ONE TEMPO (owner 11 Dec "we have bpm 2 times"): the header tempo box goes on phones / iPad upright; the top bar has it. TAP and RESET live in the ••• menu */
@@ -8189,7 +8193,7 @@ function foldMake(){
     sq.after(wrap); const d=bar('scope','Scope','The waveform you hear',()=>[wrap],wrap); d.always=true; d.phoneOnly=true; }
   const tools=document.querySelector('.tools'), rb=document.getElementById('recBarBox');
   bar('sound','Sound','Scale · key · chords · patches · XY · morph',()=>[tools],tools);
-  bar('record','Record','REC · LOOP · WAV · MIDI · PACK',()=>[rb,document.getElementById('lpStack'),document.getElementById('loopMix'),document.getElementById('packRow')].filter(Boolean),rb);
+  bar('record','Record','LOOP · REC · WAV · MIDI · PACK',()=>[rb,document.getElementById('lpStack'),document.getElementById('loopMix'),document.getElementById('packRow')].filter(Boolean),rb);
   // computers only (the phone already shows these as folding cards of its own)
   const jr=document.getElementById('junoRow');
   bar('synth','Synth','LFO · PWM · DCO 1-3 · sub · HPF · VCF · envelopes · poly-mod',()=>PHONE?[]:[rowA,jr].filter(Boolean),jr||rowA).computerOnly=true;
