@@ -606,8 +606,12 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.phone #loopWav,html.phone #loopMid,html.phone #loopStems,html.phone #loopFx{order:7!important;flex:1 1 18%!important}
   html.phone #packBtn,html.phone #loopKeep{order:8!important;flex:1 1 40%!important}
   html.phone #recBarBox[data-mode=loop] .recmid{order:9}
-  html.ipad .sndc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px}      /* iPad upright: sounds left, the rest right (jury: use the width) */
-  html.ipad .sndc>.blk:first-child{grid-row:span 3}
+  /* iPad upright (owner 11 Dec photo: empty space under the sounds column): sounds full width on top (9 banks in one row), then CHORDS left | PLAY TRICKS + SYNTH VIEW right */
+  html.ipad .sndc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:10px}
+  html.ipad .sndc>.blk:first-child{grid-column:1/-1}
+  html.ipad .sndc>.blk:nth-child(2){grid-row:span 2}
+  html.ipad .sndc .tabs{grid-template-columns:repeat(9,minmax(0,1fr))!important}
+  html.ipad .sndc .tabs button{font-size:12px;letter-spacing:.04em;padding:0 2px!important}
   /* ONE TEMPO (owner 11 Dec "we have bpm 2 times"): the header tempo box goes on phones / iPad upright; the top bar has it. TAP and RESET live in the ••• menu */
   html.phone header .bpm,html.phone #resetBtn{display:none!important}
   .tbT input{width:58px;height:100%;border:0;background:#111;color:#ffb347;font:800 21px ui-monospace,Menlo,monospace;text-align:center}
