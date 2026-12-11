@@ -7955,5 +7955,21 @@ setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.r
   addEventListener('pointerdown',arm,{once:true}); addEventListener('keydown',arm,{once:true});
 })();
 </script>
+<script>
+// DIAG (11 Dec, test branch only): ?diag=1 shows the audio engine state + the first stage that goes silent / NaN, for the Safari "sound stops" hunt.
+(function(){ if(!/[?&]diag=1/.test(location.search))return;
+ const box=document.createElement('div'); box.style.cssText='position:fixed;left:4px;top:4px;z-index:99999;background:rgba(0,0,0,.85);color:#7f7;font:11px/1.35 monospace;padding:6px 8px;border-radius:6px;max-width:92vw;pointer-events:none;white-space:pre';
+ document.body.appendChild(box); let taps=null, buf=null, firstBad='', log=[];
+ const STAGES=['hpf','post','dOut','rOut','lim','master'];
+ setInterval(()=>{ try{
+  if(typeof ctx==='undefined'||!ctx){ box.textContent='DIAG: audio not started'; return; }
+  if(!taps){ taps={}; buf=new Float32Array(2048); STAGES.forEach(k=>{ if(nodes[k]){ const a=ctx.createAnalyser(); a.fftSize=2048; nodes[k].connect(a); taps[k]=a; } }); }
+  const row=[]; STAGES.forEach(k=>{ const a=taps[k]; if(!a)return; a.getFloatTimeDomainData(buf); let m=0,nan=0; for(let i=0;i<buf.length;i++){ const x=buf[i]; if(x!==x||x===Infinity||x===-Infinity)nan++; else if(Math.abs(x)>m)m=Math.abs(x); }
+    const v=nan?'NaN':m.toFixed(3); row.push(k+' '+v); if(nan&&!firstBad){ firstBad=k+' NaN at '+ctx.currentTime.toFixed(1)+'s, patch '+(P&&document.getElementById('dubSel')?document.getElementById('dubSel').selectedOptions[0]?.textContent:'?'); } });
+  const voices=typeof active==='object'?Object.keys(active).length:'?';
+  box.textContent='DIAG  state '+ctx.state+'  t '+ctx.currentTime.toFixed(1)+'  sr '+ctx.sampleRate+'  voices '+voices+'\nsync '+(P.lfoSync||'-')+'  lfoD '+P.lfoD+'  fc '+P.fc+'  famt '+P.famt+'\n'+row.join('  ')+(firstBad?'\nFIRST BAD: '+firstBad:'');
+ }catch(e){ box.textContent='DIAG error '+e.message; } },250);
+})();
+</script>
 </body>
 </html>
