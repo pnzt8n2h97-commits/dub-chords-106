@@ -2517,15 +2517,16 @@ ARC_NAMES.push(...KBC_NAMES);
 // so the echoes carry more of the movement (the arc already makes each echo darker / brighter, because the echoes copy the stab).
 const ECHO_V={
  'Breath Echo Tape':     {dMode:'Tape',dFb:.72,dTone:2000},                                  // Tape mode: echoes wobble and wear out as they repeat
- 'Breath Echo Deep':     {dFb:.8,dTone:1700,dHp:450,dMix:.55},                               // longer, darker, thinner tails that build up across the phrase
+ 'Breath Echo Deep':     {dFb:.74,dTone:1700,dHp:450,dMix:.42},      // 11 Dec owner: fb .8 / send .55 distorted (echo peaked -0.5 dB) -> .74 / .42 (-17.5 dB)                               // longer, darker, thinner tails that build up across the phrase
  'Breath Echo Long':     {div:'1/4',divR:'Dotted 1/4',dFb:.74,rSize:3.5,rMix:.26},           // slower echo rhythm, wider gap between L and R, more room
- 'Breath Echo Tape Deep':{dMode:'Tape',dFb:.8,dTone:1600,dHp:420,dMix:.55}                   // both: worn tape + long dark tails
+ 'Breath Echo Tape Deep':{dMode:'Tape',dFb:.74,dTone:1600,dHp:420,dMix:.42}      // 11 Dec owner: distorted at .8 / .55 -> .74 / .42                   // both: worn tape + long dark tails
 };
 const ECHO_NAMES=Object.keys(ECHO_V).map(n=>{ DUB_STABS[n]=Object.assign({},DUB_STABS['Arc Breath Hollow Pluck'],ECHO_V[n]); return n; });
 // JUNO DRIFT stabs (11 Dec, TEST ONLY, owner: "the trick you used for Sasha Xpander chords, but stabs like the Arc ones, with Juno controls"):
 // Xpander trick = cutoff parked low (~500 Hz), small envelope, and a VERY slow FREE triangle LFO (0.07 Hz, 1800 c) that opens / closes the filter over ~8 bars. No LFO Sync.
 // Juno-only voice: one DCO (saw + pulse at the same pitch, pulse width moved by the same LFO), sub, Chorus II, HPF; ONE envelope (filter ADSR = amp ADSR), or the amp on GATE.
-const JD_BASE=Object.assign({},COLD_BASE,{o1w:'sawtooth',o1d:0,o1l:.75,o2w:'square',o2d:0,o2l:.6,pw:.5,pwMod:.35,o3l:0,subW:'square',subL:.25,
+const JD_BASE=Object.assign({},COLD_BASE,{o1w:'sawtooth',o1d:0,o1l:.55,o2w:'square',o2d:0,o2l:.42,pw:.5,pwMod:.35,o3l:0,subW:'square',subL:.18,      // 11 Dec owner 'a little distorted': saw + pulse + sub at one pitch line up and overdrive the VCF input; -3 dB into the filter
+ 
   lfoSync:'Free',lfoW:'triangle',lfoR:.07,lfoD:1800,lfoDel:0,vib:0,fc:500,fq:4,fkey:.3,chMode:'II',chMix:.7});
 const JD_ENV=(a,d,s,r)=>({fA:a,fD:d,fS:s,fR:r,aA:a,aD:d,aS:s,aR:r});      // the 106's single envelope: same ADSR on filter and amp
 const JUNO_DRIFT={
