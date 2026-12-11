@@ -493,6 +493,14 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   /* IPHONE TOP BAR (owner 11 Dec, iPhone plan step 1): row 1 = PLAY, tempo, REC NOTES; row 2 = PATTERN, XY PAD, SHARE, ••• (PASTE LINK, CLIP, FULL SCREEN, FULL VIEW).
      XY PAD always stays visible (tilt / motion sensors, owner rule). iPhone only: iPad and computers keep their bar. */
   .tbT,.tbMore,.tbBr,.tbN{display:none}
+  /* polish after the blind jury (7.4, 11 Dec): rows reach the right edge, tempo centred with BPM label and 44 pt -/+, SHARE without a record light */
+  html.phone:not(.ipad) .seqtop>#seqPlay,html.phone:not(.ipad) .seqtop>#seqRec,html.phone:not(.ipad) .seqtop>.fpat,html.phone:not(.ipad) .seqtop>#xyHero,html.phone:not(.ipad) .seqtop>#shareBtn,html.phone:not(.ipad) .seqtop>.tbMore{flex:1 1 auto;justify-content:center;text-align:center}
+  html.phone:not(.ipad) .seqtop>.tbT{flex:1 1 auto}
+  html.phone:not(.ipad) .seqtop>.tbMore>button{width:100%}
+  html.phone:not(.ipad) .seqtop>#shareBtn::before{display:none}
+  .tbT button{display:flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;padding:0;line-height:1}
+  .tbT b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:100%}
+  .tbT b small{font:700 8px/1 system-ui,sans-serif;color:#9a9ca2;letter-spacing:.14em}
   html.phone:not(.ipad) .seqtop{column-gap:8px}
   html.phone:not(.ipad) .tbBr{display:block;flex-basis:100%;height:0;order:20!important}      /* !important: beats the older phone rule that puts every button at order 3 */
   html.phone:not(.ipad) #seqPlay{order:21!important}html.phone:not(.ipad) .tbT{order:22!important}html.phone:not(.ipad) #seqRec{order:23!important}
@@ -8096,7 +8104,8 @@ setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.r
     [[dn,-1],[up,1]].forEach(([btn,dir])=>{ let t1=0,t2=0; const stop=()=>{ clearTimeout(t1); clearInterval(t2); };   // same as the big -/+: tap = 1, hold = repeat
       btn.addEventListener('pointerdown',e=>{ e.preventDefault(); stop(); setBpm(Math.round(P.bpm)+dir); sync(); t1=setTimeout(()=>{ t2=setInterval(()=>{ setBpm(Math.round(P.bpm)+dir); sync(); },70); },380); });
       ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,stop)); });
-    const sync=()=>{ if(val.textContent!==num.value)val.textContent=num.value; }; sync();
+    const vt=document.createElement('span'), vl=document.createElement('small'); vl.textContent='BPM'; val.append(vt,vl);
+    const sync=()=>{ if(vt.textContent!==num.value)vt.textContent=num.value; }; sync();
     requestAnimationFrame(()=>{ const h=play.offsetHeight; if(h)row.style.setProperty('--tbH',h+'px'); });   // same height as PLAY, so the bar is no taller than before
     val.onclick=()=>{ num.scrollIntoView({block:'center'}); num.focus(); };      // tap the number = type a tempo in the full tempo box
 
