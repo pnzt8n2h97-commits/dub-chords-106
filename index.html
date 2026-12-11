@@ -3664,11 +3664,12 @@ class JunoVCF extends AudioWorkletProcessor{
     let s1=this.s1,s2=this.s2,s3=this.s3,s4=this.s4,r=this.rnd,G=0,B=0,G2=0,G3=0,G4=0;
     for(let i=0;i<out.length;i++){
       if(i===0||((nf||nd)&&(i&3)===0)){                       // coefficients every 4 samples when modulated
-        let fc=fr[nf?i:0]*Math.pow(2,dt[nd?i:0]/1200); fc=fc<8?8:fc>fmax?fmax:fc;
+        let fc=fr[nf?i:0]*Math.pow(2,dt[nd?i:0]/1200); fc=!(fc>=8)?8:fc>fmax?fmax:fc;      // !(fc>=8) also catches NaN (Safari passes NaN params through)
         const g=Math.tan(piT*fc); G=g/(1+g); B=1/(1+g); G2=G*G; G3=G2*G; G4=G3*G;
       }
       r=(r*1103515245+12345)&0x7fffffff;                       // tiny noise floor: lets resonance self-start
-      const x=(inp?inp[i]:0)+(r/0x7fffffff-.5)*2e-5;
+      let xi=inp?inp[i]:0; if(!(xi>-64&&xi<64))xi=0;      // NaN / Infinity in = silence, never poison the state
+      const x=xi+(r/0x7fffffff-.5)*2e-5;
       const S=B*(G3*s1+G2*s2+G*s3+s4);
       const y4lin=(G4*x+S)/(1+k*G4);
       const u=Math.tanh(x-k*y4lin);
@@ -3676,6 +3677,7 @@ class JunoVCF extends AudioWorkletProcessor{
       v=(y1-s2)*G; const y2=v+s2; s2=y2+v;
       v=(y2-s3)*G; const y3=v+s3; s3=y3+v;
       v=(y3-s4)*G; const y4=v+s4; s4=y4+v;
+      if(!(y4>-64&&y4<64)){ s1=s2=s3=s4=0; out[i]=0; continue; }      // 11 Dec Safari fix: a bad value resets the filter instead of reaching the echo / reverb (where it stayed forever)
       out[i]=y4*comp;                                          // partial make-up for the bass the resonance takes
     }
     this.s1=s1;this.s2=s2;this.s3=s3;this.s4=s4;this.rnd=r;
