@@ -483,6 +483,26 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
     .sl.tfOn{background:#ffffff10;border-radius:8px}
     html.phone .vs input::-webkit-slider-thumb{width:24px;height:40px;margin-top:-17px;border-radius:5px}
   }
+  /* IPHONE TOP BAR (owner 11 Dec, iPhone plan step 1): row 1 = PLAY, tempo, REC NOTES; row 2 = PATTERN, XY PAD, SHARE, ••• (PASTE LINK, CLIP, FULL SCREEN, FULL VIEW).
+     XY PAD always stays visible (tilt / motion sensors, owner rule). iPhone only: iPad and computers keep their bar. */
+  .tbT,.tbMore,.tbBr,.tbN{display:none}
+  html.phone:not(.ipad) .seqtop{column-gap:8px}
+  html.phone:not(.ipad) .tbBr{display:block;flex-basis:100%;height:0;order:20!important}      /* !important: beats the older phone rule that puts every button at order 3 */
+  html.phone:not(.ipad) #seqPlay{order:21!important}html.phone:not(.ipad) .tbT{order:22!important}html.phone:not(.ipad) #seqRec{order:23!important}
+  html.phone:not(.ipad) .seqtop>.fpat{order:24!important}html.phone:not(.ipad) #xyHero{order:25!important}html.phone:not(.ipad) #shareBtn{order:26!important}html.phone:not(.ipad) .tbMore{order:27!important}
+  html.phone:not(.ipad) .seqtop>button,html.phone:not(.ipad) .tbMore>button{padding-left:10px;padding-right:10px}
+  .tbMore>button,.tbMenu button{border:1px solid #0008;border-radius:6px;background:linear-gradient(#41444a,#33363b);color:#eee;font:800 15px/1 system-ui,sans-serif;letter-spacing:.1em;box-shadow:0 2px 4px #0008,inset 0 1px 0 #ffffff18}
+  .tbMore>button{height:var(--tbH,36px);font-size:18px;padding-top:0;padding-bottom:0}
+  html.phone:not(.ipad) .tbN{display:inline}
+  html.phone:not(.ipad) .tbT{display:inline-flex;align-items:center;border:1px solid #555a62;border-radius:8px;overflow:hidden;height:var(--tbH,36px);background:#16171a}
+  .tbT button{width:34px;height:100%;border:0;background:#2b2e33;color:#eee;font:800 22px system-ui;touch-action:manipulation}
+  .tbT b{min-width:50px;text-align:center;font:800 21px/1 ui-monospace,Menlo,monospace;color:#ffb347}
+  html.phone:not(.ipad) .tbMore{display:inline-block;position:relative}
+  .tbMore>button{min-width:52px;font-size:18px;letter-spacing:.05em}
+  .tbMenu{position:absolute;right:0;top:calc(100% + 6px);z-index:60;background:#25272b;border:1px solid #555a62;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:6px;min-width:180px;box-shadow:0 10px 30px #000c}
+  .tbMenu[hidden]{display:none}
+  .tbMenu button{min-height:44px;text-align:left;padding:0 14px}
+  html.phone:not(.ipad) #pasteBtn,html.phone:not(.ipad) #clipBtn,html.phone:not(.ipad) #fsBtn,html.phone:not(.ipad) #viewBtn{display:none!important}
   #tfTag{position:fixed;z-index:99;pointer-events:none;background:#fff;color:#111;border-radius:10px;padding:6px 10px;font:800 15px/1.2 system-ui,sans-serif;box-shadow:0 6px 18px #000a;opacity:0;transition:opacity .25s;white-space:nowrap}
   #tfTag small{display:block;font:700 11px system-ui,sans-serif;color:#666;letter-spacing:.06em;text-transform:uppercase}
   #tfTag.fine{background:#ff6a1f}#tfTag.fine small{color:#3a1500}
@@ -7854,7 +7874,7 @@ function foldSet(d,on){ d.open=on; d.els().forEach(e=>e.classList.toggle('fz',!o
 function foldRefit(){ try{ if(PHONE)fit(); else mainFit(); }catch(e){} try{ simpleFit(); }catch(e){} try{ if(!PHONE&&document.documentElement.classList.contains('jline'))junoFit(); }catch(e){} }      // Juno / DeepMind view: refit the one-row panel after a fold change (EFFECTS open used to leave it wrapped in two rows)
 function foldMake(){
   if(fold.made)return; fold.made=true;
-  const seqtop=document.querySelector('#seq .seqtop'), KEEP_P=['.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#shareBtn','#pasteBtn','.fpat','#seqSnd'], KEEP_C=['.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#seqSlots','#pasteBtn','.fpat','#seqSnd','#stepsBtn'];
+  const seqtop=document.querySelector('#seq .seqtop'), KEEP_P=['.tbT','.tbMore','.tbBr','.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#shareBtn','#pasteBtn','.fpat','#seqSnd'], KEEP_C=['.tbT','.tbMore','.tbBr','.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#seqSlots','#pasteBtn','.fpat','#seqSnd','#stepsBtn'];
   const btn=document.createElement('button'); btn.type='button'; btn.className='fpat'; btn.title='Pattern tools: rate, steps, slots A-D, gate, swing, octave, transpose, shift, random, clear, MIDI in, undo, build, edit, CLIP';
   btn.innerHTML='PATTERN <span class="ftri">▸</span>';
   const share=document.getElementById('shareBtn'), rec=document.getElementById('seqRec'); (share&&share.parentNode===seqtop?share:rec).after(btn);
@@ -7988,6 +8008,34 @@ window.foldView=foldView;
 }
 { let t=0, w=innerWidth, h=innerHeight; addEventListener('resize',()=>{ if(Math.abs(innerWidth-w)<2&&Math.abs(innerHeight-h)<120)return; w=innerWidth; h=innerHeight; clearTimeout(t); t=setTimeout(foldView,250); }); }      // not on the iPhone toolbar showing / hiding (a height change of ~80 px)
 setTimeout(foldView,0); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ if(!Object.keys(fold.mem).length)setTimeout(foldView,50); });
+// IPHONE TOP BAR (owner 11 Dec): see the CSS note. Built for every view; the CSS shows it only on iPhone. The menu clicks the real buttons.
+{ const $=id=>document.getElementById(id), play=$('seqPlay'), row=play&&play.parentElement;
+  if(row){
+    const br=document.createElement('div'); br.className='tbBr'; play.before(br);
+    const t=document.createElement('span'); t.className='tbT'; t.innerHTML='<button type="button" aria-label="Slower">&minus;</button><b aria-live="polite" title="Tempo (BPM)"></b><button type="button" aria-label="Faster">+</button>';
+    play.after(t); const [dn,val,up]=t.children, num=$('bpmNum');
+    [[dn,-1],[up,1]].forEach(([btn,dir])=>{ let t1=0,t2=0; const stop=()=>{ clearTimeout(t1); clearInterval(t2); };   // same as the big -/+: tap = 1, hold = repeat
+      btn.addEventListener('pointerdown',e=>{ e.preventDefault(); stop(); setBpm(Math.round(P.bpm)+dir); sync(); t1=setTimeout(()=>{ t2=setInterval(()=>{ setBpm(Math.round(P.bpm)+dir); sync(); },70); },380); });
+      ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,stop)); });
+    const sync=()=>{ if(val.textContent!==num.value)val.textContent=num.value; }; sync();
+    requestAnimationFrame(()=>{ const h=play.offsetHeight; if(h)row.style.setProperty('--tbH',h+'px'); });   // same height as PLAY, so the bar is no taller than before
+    val.onclick=()=>{ num.scrollIntoView({block:'center'}); num.focus(); };      // tap the number = type a tempo in the full tempo box
+
+    setInterval(sync,250);   // shortcut: polls the tempo box 4x a second; hook the tempo setter if this ever shows up in a profile
+    const rec=$('seqRec'); if(rec){ const n=document.createElement('span'); n.className='tbN'; n.textContent=' NOTES'; rec.appendChild(n); }
+    const mw=document.createElement('span'); mw.className='tbMore';
+    const mb=document.createElement('button'); mb.type='button';  mb.textContent='•••'; mb.setAttribute('aria-label','More'); mb.setAttribute('aria-expanded','false');
+    const menu=document.createElement('div'); menu.className='tbMenu'; menu.hidden=true; mw.append(mb,menu); row.appendChild(mw);
+    const items=[['pasteBtn','Paste link'],['clipBtn','Clip'],['fsBtn','Full screen'],['viewBtn','Full view']];
+    const close=()=>{ menu.hidden=true; mb.setAttribute('aria-expanded','false'); };
+    mb.onclick=e=>{ e.stopPropagation(); if(!menu.hidden){close();return;}
+      menu.innerHTML=''; items.forEach(([id,txt])=>{ const o=$(id); if(!o||(id==='clipBtn'&&(o.style.display==='none'||o.hidden)))return;   // CLIP only when the app has it switched on
+        const b=document.createElement('button'); b.type='button'; b.className=mb.className;
+        b.textContent=(o.textContent.trim()||txt).toUpperCase(); b.onclick=()=>{ close(); o.click(); }; menu.appendChild(b); });
+      menu.hidden=false; mb.setAttribute('aria-expanded','true'); };
+    document.addEventListener('click',e=>{ if(!menu.hidden&&!mw.contains(e.target))close(); });
+  }
+}
 // TOUCH FADERS (owner 11 Dec): see the CSS note. One handler for every fader (synth panel + loop mixer), touch and pen only.
 { const tag=document.createElement('div'); tag.id='tfTag'; tag.innerHTML='<small></small><span></span>'; document.body.appendChild(tag);
   let cur=null, hideT=0, lastTap={r:null,t:0};
