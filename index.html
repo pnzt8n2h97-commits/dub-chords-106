@@ -927,19 +927,19 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   body.dgon #drumRow{display:block;margin-top:12px}
   body.dgon #rowA,body.dgon #rowB,body.dgon #junoRow{display:none!important}      /* drum mode: the synth's panels hide */
   body.dgon #rowCtabs>:is([data-t="Voice"],[data-t="Tune"],[data-t="Bender"],[data-t="Mod wheel"]){display:none}      /* and the synth-only menus */
-  #dgrid .leg,#dgrid .more label{font-size:12px;color:#eef0f3}
+  #dgrid .leg,#dgrid .more label{font-size:12px;color:#eef0f3} #dgrid .swv{font-style:normal;width:38px;font-variant-numeric:tabular-nums}
   body.dgon #drumRow .dk .v{font-size:11px;color:#e4e7ec} body.dgon #drumRow .dk .l{font-size:10.5px}
   #drumRow .dsnd .dtitle{font-size:16px}
   #dgrid .hd,#dgrid .row{display:grid;grid-template-columns:30px 30px 150px repeat(16,minmax(0,1fr));gap:4px;align-items:center;margin-bottom:4px}
   #dgrid .hd{margin:2px 0 6px;font:800 11px "Helvetica Neue",Arial,sans-serif;color:#c9ced5;text-align:center}
   #dgrid .hd button{all:unset;cursor:pointer;padding:3px 0;border-radius:3px;text-align:center}
-  #dgrid .hd button.b{color:#ffd27a} #dgrid .hd button.ac{background:#f2b533;color:#111} #dgrid .hd button.off{opacity:.35}
+  #dgrid .hd button.b{color:#ffd27a} #dgrid .hd button.ac{outline:2px solid #fff;outline-offset:-2px;color:#fff} #dgrid .hd button.off{opacity:.35}
   #dgrid .hd span{font-size:9.5px;letter-spacing:.1em}
   #dgrid .nm{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;background:linear-gradient(#34373c,#2a2c30);border:1px solid #000;border-radius:4px;font:800 11.5px "Helvetica Neue",Arial,sans-serif;letter-spacing:.12em;color:#eef0f3;cursor:pointer;white-space:nowrap;overflow:hidden}
   #dgrid .nm i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--k)}
   #dgrid .nm.pick{background:var(--k);color:#111;box-shadow:0 0 10px var(--k)} #dgrid .nm.pick i{background:#111}
   #dgrid .c{all:unset;box-sizing:border-box;height:30px;border-radius:3px;background:#1b1e22;border:1px solid #000;box-shadow:inset 0 1px 3px #000a;position:relative;cursor:pointer}
-  #dgrid .c.q{background:#22262b} #dgrid .c.off{opacity:.3;pointer-events:none}
+  #dgrid .c.q{background:#2e333b;border-color:#0b0c0e}      /* steps 5-8 and 13-16: a lighter band, count beats at a glance */ #dgrid .c.off{opacity:.3;pointer-events:none}
   #dgrid .c.on{background:var(--k);opacity:.75} #dgrid .c.ac{opacity:1;box-shadow:inset 0 0 0 2px #fff7,0 0 8px var(--k)}
   #dgrid .c.ch{opacity:.42} #dgrid .c b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 10.5px "Helvetica Neue",Arial;color:#fff;text-shadow:0 1px 2px #000}
   #dgrid .c.now::after{content:"";position:absolute;left:-3px;right:-3px;bottom:-4px;height:3px;background:#fff;border-radius:2px}
@@ -959,7 +959,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   #dgrid .more select{background:#1b1c1f;color:#eef0f3;border:1px solid #000;border-radius:4px;padding:4px 6px;font:700 11px "Helvetica Neue",Arial}
   #dgrid .more input[type=range]{width:90px;accent-color:#e8672a}
   #dgrid .leg{display:flex;align-items:center;gap:5px;font-weight:700;letter-spacing:.04em;color:#c9ced5}
-  #dgrid .leg u{display:inline-block;width:14px;height:11px;border-radius:2px;background:#ef7a2e;margin-left:8px}
+  #dgrid .leg u{display:inline-block;width:14px;height:11px;border-radius:2px;background:#c9ced5;margin-left:8px}
   #drumRow .wk{margin-left:auto;padding-left:18px;border-left:1px solid #ffffff1c}
   #drumRow .wk .wkh{font-size:10.5px;letter-spacing:.24em;margin-bottom:8px;color:var(--fg)}
   #dgrid .more{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;font:800 10.5px "Helvetica Neue",Arial;letter-spacing:.12em;color:#c9ced5}
@@ -3507,7 +3507,7 @@ function kitViewRender(compact){      // compact: under the drum grid (no pads: 
 // Same pattern data as the note strip (a step's n[] holds drum notes, pad = note % 12; s 2 = accent for the whole step), so A-D, SONG, save, share keep working.
 // Row name = pick that drum (its knobs, volume, mute, solo open under the grid) + hear it. Step number = accent on / off.
 // shortcut: phones keep the old strip (16 columns too small to tap at 390 px) until option D (pick a drum, tap its steps) is built.
-const DG_COL=['#ef7a2e','#e0463c','#e0463c','#e0463c','#4f95e0','#4f95e0','#f2b533','#4f95e0','#a97cf0','#4fbf7f','#f2b533','#4fbf7f'];
+const DG_COL=['#ef7a2e','#e0463c','#e0463c','#e8579c','#4f95e0','#4f95e0','#f2b533','#4f95e0','#a97cf0','#4fbf7f','#f2b533','#4fbf7f'];
 var dgEl=document.getElementById('dgrid'), dgHome={p:drumRow.parentNode,next:drumRow.nextSibling}, dgExtra=new Set();      // var: the page may draw before this line runs
 const dgPc=n=>((n%12)+12)%12;
 function dgOn(){ return !!dgEl&&!PHONE&&document.body.classList.contains('drumtab')&&!!DRUM_KITS[drumSel.value]; }
@@ -3540,8 +3540,8 @@ function dgDraw(){ if(!dgEl)return;
   const rest=[...Array(12).keys()].filter(i=>!used.has(i));
   h+='<div class="more">'+(rest.length?'<span class="tag">ADD A DRUM</span>'+rest.map(i=>'<button data-x="'+i+'" style="--k:'+DG_COL[i]+'" title="Hear it and add its row"><b>+</b>'+KIT_SLOTS[i].toUpperCase()+'</button>').join(''):'')+
     '<span class="sp"></span><label>LENGTH <select data-len>'+[...seqEl.len.options].map(o=>'<option'+(+o.textContent===seq.len?' selected':'')+'>'+o.textContent+'</option>').join('')+'</select></label>'+
-    '<label>SWING <input type="range" data-sw min="50" max="72" value="'+seq.swing+'"></label>'+
-    '<span class="leg"><u></u>hit<u style="box-shadow:inset 0 0 0 2px #fff7,0 0 6px #ef7a2e"></u>accent (outline + dot): click a step number to accent the whole column<u style="opacity:.42"></u>40% = plays 4 times in 10</span></div>';
+    '<label>SWING <input type="range" data-sw min="50" max="72" value="'+seq.swing+'"><em class="swv">'+(seq.swing>50?seq.swing+'%':'OFF')+'</em></label>'+
+    '<span class="leg"><u></u>hit<u style="outline:2px solid #fff;outline-offset:-2px"></u>accent (outline + dot): click a step number to accent the whole column<u style="opacity:.42"></u>40% = plays 4 times in 10</span></div>';
   dgEl.innerHTML=h; dgEl.dataset.kit=kit;
 }
 dgEl.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!dgOn())return; const d=b.dataset;
@@ -3552,7 +3552,7 @@ dgEl.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!d
   else if(d.x!=null){ dgExtra.add(+d.x); dgPick(+d.x); }
   b.blur(); });
 dgEl.addEventListener('input',e=>{ const d=e.target.dataset;
-  if(d.sw!=null){ seqEl.swing.value=e.target.value; seqEl.swing.oninput(); return; }
+  if(d.sw!=null){ seqEl.swing.value=e.target.value; seqEl.swing.oninput(); const v=+e.target.value; e.target.nextElementSibling.textContent=v>50?v+'%':'OFF'; return; }
 });
 dgEl.addEventListener('change',e=>{ const d=e.target.dataset;
   if(d.len!=null){ seqEl.len.value=e.target.value; seqEl.len.onchange(); return; }
