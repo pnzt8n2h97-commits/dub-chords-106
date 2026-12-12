@@ -925,6 +925,8 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   /* DRUM GRID (12 Dec, option 3): a kit is the sound -> one row per drum replaces the note strip; the kit's sounds sit right under it */
   #dgrid{display:none} body.dgon #dgrid{display:block} body.dgon #seqGrid,body.dgon #seqSnd,body.dgon #kitViewBtn{display:none!important}
   body.dgon #drumRow{display:block;margin-top:12px}
+  body.dgon #rowA,body.dgon #rowB,body.dgon #junoRow{display:none!important}      /* drum mode: the synth's panels hide */
+  #drumRow .dsnd .dtitle{font-size:16px}
   #dgrid .hd,#dgrid .row{display:grid;grid-template-columns:150px repeat(16,minmax(0,1fr));gap:4px;align-items:center;margin-bottom:4px}
   #dgrid .hd{margin:2px 0 6px;font:800 11px "Helvetica Neue",Arial,sans-serif;color:#c9ced5;text-align:center}
   #dgrid .hd button{all:unset;cursor:pointer;padding:3px 0;border-radius:3px;text-align:center}
@@ -3363,6 +3365,12 @@ function drumViewRender(){
   if(!T&&drumPatch&&drumPatch.sweep>0){ const sp=dvPanel(drumRow,'PITCH START · THIS "(106 ENGINE)" DRUM','var(--or)'), k=dvEl('div','dks',null,sp), nm=drumPatchName, def=drumPatch.sweep;
     dvKnob(k,'SWEEP','#e8672a',62,{lo:0,hi:24,fmt:x=>'+'+x.toFixed(1)+' st',def,get:()=>sdSweep[nm]==null?def:sdSweep[nm],set:x=>{ sdSweep[nm]=Math.abs(x-def)<.05?undefined:+x.toFixed(2); if(sdSweep[nm]===undefined)delete sdSweep[nm]; },after:()=>{ dvJput(SD_KEY,sdSweep); dvAudition(); }}); }
   if(!T){ dvEl('div','dnote',''+(drumPatch?'This is a "(106 engine)" drum (the synth itself): the six macros above work on it. Its details are the synth\'s own knobs (oscillators, filter, envelopes, HPF, glide): close DRUM VIEW to see them. Pick a Voice drum above for the Tone / Noise / Metal / Click panels.':'The drum picked in the Drums tab is not a Voice drum (an old fixed drum), so it has no Drum view. Pick a Voice drum above or in the Drums list; picking a kit? use KIT VIEW.')+'',drumRow); return; }
+  dvDetail(T);
+  // whole-drum level of this voice
+  const lv=dvEl('div','dnote','Double-click a knob: back to the preset. Shift-drag: fine. Edits are a copy; the preset stays as it is'+(pad?' (this pad only: the kit keeps the rest).':'.'),drumRow);
+}
+// the sound's own paths (TONE / NOISE / METAL / CLICK / SAMPLE) of dvTarget(): Drum view, and the kit under the drum grid (dvw.pad = the picked drum)
+function dvDetail(T){
   const v=T.v, r1=dvEl('div','drow2',null,drumRow), r2=dvEl('div','drow2',null,drumRow), O='#e8672a', Y='#f2b632', R='#d6372f', B='#2f7fc1', G='#9aa0a6';
   // TONE: up to 3 oscillators
   const ts=dvPanel(r1,'TONE','var(--or)',!v.tone.length), tw=dvEl('div',null,null,ts);
@@ -3428,8 +3436,6 @@ function drumViewRender(){
     vk(k,'HPF',G,part,null,{lo:20,hi:12000,log:1,fmt:fHz,dflt:20,get:P=>P.hpf||20,set:(P,x)=>{ P.hpf=x<=21?0:x; }});
     vk(k,'LPF',G,part,null,{lo:200,hi:20000,log:1,fmt:x=>x>=19900?'off':fHz(x),dflt:20000,get:P=>P.lpf||20000,set:(P,x)=>{ P.lpf=x>=19900?0:x; }});
     vk(k,'LEVEL',G,part,'lvl',{lo:0,hi:1.5,fmt:fPct,dflt:0}); }
-  // whole-drum level of this voice
-  const lv=dvEl('div','dnote','Double-click a knob: back to the preset. Shift-drag: fine. Edits are a copy; the preset stays as it is'+(pad?' (this pad only: the kit keeps the rest).':'.'),drumRow);
 }
 // ---- KIT VIEW
 function padColor(v){ return !v?'#555':v.sample?'#9aa0a6':v.metal?'#d6372f':v.tone.length?'#e8672a':'#f2b632'; }
@@ -3475,10 +3481,14 @@ function kitViewRender(compact){      // compact: under the drum grid (no pads: 
   const tb=(par,lab,on,fn)=>{ const b=dvEl('button','db'+(on?' on':''),lab,par); b.onclick=()=>{ fn(); save(); dvRender(); dgDraw(); }; return b; };
   tb(c1,'MUTE',p.mute,()=>{ W().mute=!p.mute; }); tb(c1,'SOLO',p.solo,()=>{ W().solo=!p.solo; });
   const chk=p.choke!==undefined?p.choke:(v&&v.choke||''); tb(c2,'CHOKE: HATS',!!chk,()=>{ W().choke=chk?'':'hat'; });
-  const es2=dvEl('button','db nl','EDIT SOUND ▸',c2); es2.onclick=()=>{ dvw.pad={kit,slot:sel}; dvMode('drum'); };
+  if(!compact){ const es2=dvEl('button','db nl','EDIT SOUND ▸',c2); es2.onclick=()=>{ dvw.pad={kit,slot:sel}; dvMode('drum'); }; }
   if(padEdited(p)){ const rp=dvEl('button','db nl','RESET PAD',c2); rp.onclick=()=>{ const base=(userKits[kit]||DRUM_KITS[kit].map(padNew))[sel]; kitEditPads(kit)[sel]=Object.assign(padNew(base.drum),dvClone(base)); save(); dvRender(); }; }
   if(compact){ const wk=dvEl('div','wk','<div class="wkh">WHOLE KIT</div>',ed), kk=dvEl('div','dks',null,wk), M=drumMacro;      // kit-wide, automatable in the DAW
     [['SNAP','snap',.25,4,1,fX,1],['DRIVE','drive',0,4,0,x=>x.toFixed(1),0],['KIT VOLUME','level',0,2,0,fDb,1]].forEach(([l,key,lo,hi,lg,fmt,def])=>dvKnob(kk,l,'#e8672a',48,{lo,hi,log:!!lg,fmt,def,get:()=>M[key],set:x=>{ M[key]=x; },after:dvAudition}));
+    dvw.pad={kit,slot:sel}; const T=dvTarget(); if(T&&T.v){
+      const hd=dvEl('div','dp dtop dsnd',null,drumRow); dvEl('div','dtitle',KIT_SLOTS[sel].toUpperCase()+' SOUND<small>EVERY CONTROL OF THIS DRUM · A DIMMED PART IS OFF: TURN ONE OF ITS KNOBS TO SWITCH IT ON</small>',hd).style.color=DG_COL[sel];
+      dvEl('div','dsp',null,hd); const rs=dvEl('button','db nl','RESET SOUND',hd); rs.disabled=!T.edited; rs.onclick=()=>{ kitEditPads(kit)[sel].voice=null; dvSave(); dvRerender(); };
+      dvDetail(T); }
     return; }
   dvEl('div','dnote','Pad edits are this kit\'s copy: the drum presets stay as they are. SAVE AS NEW KIT keeps them under a new name; RESET KIT drops them.',drumRow);
 }
@@ -3500,7 +3510,7 @@ function dgToggle(i,pad){ const st=seq.steps[i]; let n=dgNotes(st).slice(); cons
 function dgDraw(){ if(!dgEl)return;
   const on=dgOn(); document.body.classList.toggle('dgon',on);
   if(on&&drumRow.parentNode!==dgEl.parentNode){ if(dvw.mode==='kit')dvMode(null); dgEl.after(drumRow); dvRender(); }
-  if(!on){ if(drumRow.parentNode!==dgHome.p){ dgHome.p.insertBefore(drumRow,dgHome.next); dvRender(); } dgEl.innerHTML=''; return; }
+  if(!on){ if(dvw.mode!=='drum')dvw.pad=null; if(drumRow.parentNode!==dgHome.p){ dgHome.p.insertBefore(drumRow,dgHome.next); dvRender(); } dgEl.innerHTML=''; return; }
   const kit=drumSel.value, pads=kitPads(kit), used=new Set(dgExtra), pg=seq.page*16, solo=pads.some(p=>p.solo);
   seq.steps.slice(0,seq.len).forEach(st=>dgNotes(st).forEach(n=>used.add(dgPc(n))));
   const rows=[...used].sort((a,b)=>a-b), sel=clamp(dvw.sel|0,0,11);
