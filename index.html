@@ -927,7 +927,6 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   body.dgon #drumRow{display:block;margin-top:12px}
   body.dgon #rowA,body.dgon #rowB,body.dgon #junoRow{display:none!important}      /* drum mode: the synth's panels hide */
   body.dgon #rowCtabs>:is([data-t="Voice"],[data-t="Tune"],[data-t="Bender"],[data-t="Mod wheel"]){display:none}      /* and the synth-only menus */
-  #seq .seqtop>.bpm{margin-left:auto;padding:3px 8px;gap:6px} #seq .seqtop>.bpm .step{width:30px;height:34px;font-size:18px} #seq .seqtop>.bpm .lab0{display:none}      /* drum mode: tempo next to PLAY */
   #dgrid .leg,#dgrid .more label{font-size:12px;color:#eef0f3}
   body.dgon #drumRow .dk .v{font-size:11px;color:#e4e7ec} body.dgon #drumRow .dk .l{font-size:10.5px}
   #drumRow .dsnd .dtitle{font-size:16px}
@@ -3521,8 +3520,7 @@ function dgToggle(i,pad){ const st=seq.steps[i]; let n=dgNotes(st).slice(); cons
   seq.cur=i; seqDraw(); seqSave(); if(!has&&!seq.on)dgHear(pad); }
 function dgDraw(){ if(!dgEl)return;
   const on=dgOn(), was=document.body.classList.contains('dgon'); document.body.classList.toggle('dgon',on);
-  if(on!==was){ const bpm=document.querySelector('.bpm'), top=document.querySelector('#seq .seqtop'), hd=document.querySelector('#synth header');
-    if(bpm&&top&&hd){ if(on)top.appendChild(bpm); else hd.appendChild(bpm); }
+  if(on!==was){      // tempo stays where it always is on the synth (owner 12 Dec): drum mode only folds the keyboard once
     if(on)try{ const k=fold.D.find(x=>x.id==='keys'); if(k&&k.open){ foldSet(k,false); foldRefit(); } }catch(e){} }
   if(on&&drumRow.parentNode!==dgEl.parentNode){ if(dvw.mode==='kit')dvMode(null); dgEl.after(drumRow); dvRender(); }
   if(!on){ if(dvw.mode!=='drum')dvw.pad=null; if(drumRow.parentNode!==dgHome.p){ dgHome.p.insertBefore(drumRow,dgHome.next); dvRender(); } dgEl.innerHTML=''; return; }
