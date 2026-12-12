@@ -926,6 +926,10 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   #dgrid{display:none} body.dgon #dgrid{display:block} body.dgon #seqGrid,body.dgon #seqSnd,body.dgon #kitViewBtn{display:none!important}
   body.dgon #drumRow{display:block;margin-top:12px}
   body.dgon #rowA,body.dgon #rowB,body.dgon #junoRow{display:none!important}      /* drum mode: the synth's panels hide */
+  body.dgon #rowCtabs>:is([data-t="Voice"],[data-t="Tune"],[data-t="Bender"],[data-t="Mod wheel"]){display:none}      /* and the synth-only menus */
+  #seq .seqtop>.bpm{margin-left:auto;padding:3px 8px;gap:6px} #seq .seqtop>.bpm .step{width:30px;height:34px;font-size:18px} #seq .seqtop>.bpm .lab0{display:none}      /* drum mode: tempo next to PLAY */
+  #dgrid .leg,#dgrid .more label{font-size:12px;color:#eef0f3}
+  body.dgon #drumRow .dk .v{font-size:11px;color:#e4e7ec} body.dgon #drumRow .dk .l{font-size:10.5px}
   #drumRow .dsnd .dtitle{font-size:16px}
   #dgrid .hd,#dgrid .row{display:grid;grid-template-columns:150px repeat(16,minmax(0,1fr));gap:4px;align-items:center;margin-bottom:4px}
   #dgrid .hd{margin:2px 0 6px;font:800 11px "Helvetica Neue",Arial,sans-serif;color:#c9ced5;text-align:center}
@@ -3508,7 +3512,10 @@ function dgToggle(i,pad){ const st=seq.steps[i]; let n=dgNotes(st).slice(); cons
   if(n.length){ st.n=[...new Set(n)].sort((a,b)=>a-b); if(!st.s)st.s=1; } else { st.s=0; delete st.n; }
   seq.cur=i; seqDraw(); seqSave(); if(!has&&!seq.on)dgHear(pad); }
 function dgDraw(){ if(!dgEl)return;
-  const on=dgOn(); document.body.classList.toggle('dgon',on);
+  const on=dgOn(), was=document.body.classList.contains('dgon'); document.body.classList.toggle('dgon',on);
+  if(on!==was){ const bpm=document.querySelector('.bpm'), top=document.querySelector('#seq .seqtop'), hd=document.querySelector('#synth header');
+    if(bpm&&top&&hd){ if(on)top.appendChild(bpm); else hd.appendChild(bpm); }
+    if(on)try{ const k=fold.D.find(x=>x.id==='keys'); if(k&&k.open){ foldSet(k,false); foldRefit(); } }catch(e){} }
   if(on&&drumRow.parentNode!==dgEl.parentNode){ if(dvw.mode==='kit')dvMode(null); dgEl.after(drumRow); dvRender(); }
   if(!on){ if(dvw.mode!=='drum')dvw.pad=null; if(drumRow.parentNode!==dgHome.p){ dgHome.p.insertBefore(drumRow,dgHome.next); dvRender(); } dgEl.innerHTML=''; return; }
   const kit=drumSel.value, pads=kitPads(kit), used=new Set(dgExtra), pg=seq.page*16, solo=pads.some(p=>p.solo);
@@ -3528,7 +3535,7 @@ function dgDraw(){ if(!dgEl)return;
   h+='<div class="more">'+(rest.length?'<span class="tag">ADD A DRUM</span>'+rest.map(i=>'<button data-x="'+i+'" style="--k:'+DG_COL[i]+'" title="Hear it and add its row"><b>+</b>'+KIT_SLOTS[i].toUpperCase()+'</button>').join(''):'')+
     '<span class="sp"></span><label>STEPS <select data-len>'+[...seqEl.len.options].map(o=>'<option'+(+o.textContent===seq.len?' selected':'')+'>'+o.textContent+'</option>').join('')+'</select></label>'+
     '<label>SWING <input type="range" data-sw min="50" max="72" value="'+seq.swing+'"></label>'+
-    '<span class="leg"><u></u>hit<u style="box-shadow:inset 0 0 0 2px #fff7,0 0 6px #ef7a2e"></u>accent (click a step number)<u style="opacity:.42"></u>% = sometimes</span></div>';
+    '<span class="leg"><u></u>hit<u style="box-shadow:inset 0 0 0 2px #fff7,0 0 6px #ef7a2e"></u>accent: click a step number<u style="opacity:.42"></u>40% = plays 4 times in 10</span></div>';
   dgEl.innerHTML=h; dgEl.dataset.kit=kit;
 }
 dgEl.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!dgOn())return; const d=b.dataset;
