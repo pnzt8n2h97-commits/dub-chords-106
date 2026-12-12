@@ -16,10 +16,12 @@ const {chromium,devices}=require('playwright');
    for(const n of names){ const d=DEMOS[n], kit=!!DRUM_KITS[d.drum];
      demoLoad(n,true); const scrolled=scrollY;
      if(!(d.drum in DRUM_KITS)&&!DRUM_VOICE[d.drum])out.bad.push(n+': not an editable drum ('+d.drum+')');
-     if(dvw.mode!==(kit?'kit':'drum'))out.bad.push(n+': editor not open ('+dvw.mode+')');
+     const grid=kit&&document.body.classList.contains('dgon');      // computer: a kit shows the drum grid + its sounds under it (12 Dec), phone: Kit view
+     if(dvw.mode!==(grid?null:kit?'kit':'drum'))out.bad.push(n+': editor not open ('+dvw.mode+')');
      if(!kit&&drumRow.querySelector('.dnote')&&/not a Voice drum/.test(drumRow.textContent))out.bad.push(n+': Drum view has no panels');
      if(!kit){ const T=dvTarget(); if(!T||T.name!==d.drum||!drumRow.textContent.includes('TONE'))out.bad.push(n+': Drum view not on its voice ('+(T&&T.name)+')'); if(!d.seq().hum!==/^Clap/.test(n))out.bad.push(n+': Human'); }
-     if(kit&&!drumRow.textContent.includes('PADS'))out.bad.push(n+': Kit view has no pads');
+     if(kit&&!drumRow.textContent.includes(grid?'THIS DRUM':'PADS'))out.bad.push(n+': Kit view has no pads');
+     if(grid&&document.querySelectorAll('#dgrid .row').length<2)out.bad.push(n+': drum grid has no rows');
      if(scrolled!==0)out.bad.push(n+': page scrolled');
      if(!seq.on)document.getElementById('seqPlay').click(); await W(kit?350:150);
    }
@@ -52,7 +54,7 @@ const {chromium,devices}=require('playwright');
    // DRUM SOUNDS button: hidden on a synth sound, shown on a drum, opens the editor
    const bt=document.getElementById('seqSnd'); out.btnHiddenOnSynth=!bt.offsetParent;
    demoLoad('Clap · 909 on 2 and 4',true); dvMode(null); out.btnShownOnDrum=!!bt.offsetParent; bt.click(); await W(400); out.btnOpens=dvw.mode;
-   demoLoad('UK garage · 2-step',true); dvMode(null); bt.click(); await W(400); out.btnOpensKit=dvw.mode;
+   demoLoad('UK garage · 2-step',true); dvMode(null); bt.click(); await W(400); out.btnOpensKit=document.body.classList.contains('dgon')?(bt.offsetParent?'shown':'kit'):dvw.mode;      // computer: a kit's sounds are under the drum grid, the button hides
    // the user's own slots are not cleared by a synth demo
    demoLoad('Groove 04',true); slotGo(1); slotGo(0); demoLoad('Demo 01',true); out.userSlotsKept=!!seq.slots[1];
    return out; });
