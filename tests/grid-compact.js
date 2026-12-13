@@ -5,6 +5,7 @@ const {chromium}=require('playwright');
   await p.goto('file://'+process.argv[2]+'?phone=0'); await p.waitForTimeout(2500);
   await p.evaluate(()=>document.getElementById('seqDrums').click()); await p.waitForTimeout(800);
   const ok={}, g='#dgrid';
+  for(let k=0;k<12;k++){ const x=await p.$('#dgrid [data-x]'); if(!x)break; await x.click(); await p.waitForTimeout(150); }      // every drum on the grid: no name may be cut
   const m=await p.evaluate(()=>{ const g=document.getElementById('dgrid'), row=g.querySelector('.row'), c=row.querySelector('.c'), gw=g.getBoundingClientRect().width;
     const cut=[...g.querySelectorAll('.nm .ts, .dghint')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent);
     const hintCut=[...g.querySelectorAll('.dghint')].some(e=>e.scrollWidth>e.clientWidth+1);
