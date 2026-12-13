@@ -6,6 +6,7 @@ const {chromium,devices}=require('playwright');
   const ok={}, ev=f=>p.evaluate(f), tap=s=>p.locator(s).first().click();
   await tap('#pnav [data-nav="drums"]'); await p.waitForTimeout(800);
   ok.drumTab=await ev(()=>document.body.classList.contains('drumtab')&&document.body.classList.contains('dgon'));
+  ok.rate16=await ev(()=>seq.rate==='1/16'&&seq.len===16&&seqEl.rate.value==='1/16');      // owner 14 Dec
   // 1 top row = PLAY, tempo, XY, ••• on one line; the rest is in •••
   ok.topRow=await ev(()=>{ const t=['#seqPlay','.tbT','#xyHero','.tbMore'].map(s=>{ const r=document.querySelector(s).getBoundingClientRect(); return r.top+r.height/2; }); return Math.max(...t)-Math.min(...t)<6&&['#seqRec','.fpat','#shareBtn','#seqDrums','#seqUndo'].every(s=>!document.querySelector(s).offsetParent); });
   await tap('.tbMore>button'); ok.moreMenu=await ev(()=>{ const t=[...document.querySelectorAll('.tbMenu button')].map(b=>b.textContent); return ['SHARE','UNDO','PATTERN','REC NOTES'].every(w=>t.some(x=>x.includes(w))); }); await tap('.tbMore>button');
