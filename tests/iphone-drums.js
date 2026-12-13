@@ -3,7 +3,7 @@
 const {chromium,devices}=require('playwright');
 (async()=>{ const b=await chromium.launch(); const c=await b.newContext({...devices['iPhone 15 Pro']}); const p=await c.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file://'+process.argv[2]); await p.waitForTimeout(2500);
-  const ok={}, ev=f=>p.evaluate(f), tap=s=>p.locator(s).first().click();
+  const ok={}, ev=(f,a)=>p.evaluate(f,a), tap=s=>p.locator(s).first().click();
   await tap('#pnav [data-nav="drums"]'); await p.waitForTimeout(800);
   ok.drumTab=await ev(()=>document.body.classList.contains('drumtab')&&document.body.classList.contains('dgon'));
   ok.rate16=await ev(()=>seq.rate==='1/16'&&seq.len===16&&seqEl.rate.value==='1/16');      // owner 14 Dec
@@ -21,19 +21,22 @@ const {chromium,devices}=require('playwright');
   // 5 length + swing
   await p.selectOption('#dgrid select[data-len]','8'); ok.length=await ev(()=>seq.len===8); await p.selectOption('#dgrid select[data-len]','16');
   await ev(()=>{ const r=document.querySelector('#dgrid input[data-sw]'); r.value=60; r.dispatchEvent(new Event('input',{bubbles:true})); }); ok.swing=await ev(()=>seq.swing==60&&/60%/.test(document.querySelector('#dgrid .pbox.sw').textContent));
-  // 5b each drum's ECHO + REVERB send on the page, no EDIT needed (owner 14 Dec)
-  await ev(()=>{ const r=document.querySelector('#dgrid input[data-send="ds"]'); r.value=.4; r.dispatchEvent(new Event('input',{bubbles:true})); });
-  ok.sends=await ev(()=>{ const R=+document.querySelector('#dgrid .pchips .pick').dataset.p; return kitPads(drumSel.value)[R].ds===.4&&!document.querySelector('#dgrid .pfd')&&/DUB SENDS/.test(document.querySelector('#dgrid .psend').textContent)&&!!document.querySelector('#dgrid input[data-send="rs"]').offsetParent; });
+  // 5b the picked drum's card like the computer, always shown: VOLUME..ACCENT + DUB SENDS ECHO / REVERB as faders (owner 14 Dec)
+  ok.sends=await ev(()=>{ const l=[...document.querySelectorAll('#drumRow .slotEd .pfd')].filter(e=>e.offsetParent).map(e=>e.querySelector('.l').textContent).join(); return /VOLUME,PITCH,LENGTH,TONE,PAN,ACCENT AMT/.test(l)&&!!document.querySelector('#dgrid .psend input[data-send="rs"]').offsetParent; });
+  { const R=await ev(()=>+document.querySelector('#dgrid .pchips .pick').dataset.p); await ev(()=>{ const r=document.querySelector('#dgrid input[data-send="ds"]'); r.value=.5; r.dispatchEvent(new Event('input',{bubbles:true})); }); ok.sendMoves=await ev(R=>kitPads(drumSel.value)[R].ds>0.4,R);
+  // 5c mute + solo the picked drum
+    await tap('#dgrid .pms [data-m]'); ok.mute=await ev(R=>kitPads(drumSel.value)[R].mute&&document.querySelector('#dgrid .pchips .pick').classList.contains('mute'),R); await tap('#dgrid .pms [data-m]');
+    await tap('#dgrid .pms [data-s]'); ok.solo=await ev(R=>kitPads(drumSel.value)[R].solo&&document.querySelectorAll('#dgrid .pchips .nm.mute').length>0,R); await tap('#dgrid .pms [data-s]'); }
   // 6 swap the picked drum's sound with ◀ ▶ (no menu)
   await tap('#dgrid .pchips [data-p="0"]'); const s0=await ev(()=>kitPads(drumSel.value)[0].drum); await tap('#dgrid [data-ss="1"]'); const s1=await ev(()=>kitPads(drumSel.value)[0].drum);
   ok.swap=s1!==s0&&await ev(()=>document.querySelector('#dgrid .psnd b').textContent.length>0); await tap('#dgrid [data-ss="-1"]'); ok.swapBack=await ev(()=>kitPads(drumSel.value)[0].drum)===s0;
   // 7 EDIT -> 5 faders, move TUNE, CLOSE
-  await tap('#dgrid [data-ed]'); ok.faders=await ev(()=>[...document.querySelectorAll('#dgrid .pfd small')].map(x=>x.textContent).join()==='TUNE,DECAY,TONE,LEVEL');
-  await ev(()=>{ const r=document.querySelector('#dgrid .pfd input[data-k="tune"]'); r.value=5; r.dispatchEvent(new Event('input',{bubbles:true})); }); ok.tune=await ev(()=>kitPads(drumSel.value)[0].tune===5);
+  await tap('#dgrid [data-ed]'); ok.faders=await ev(()=>!!document.querySelector('#drumRow .dsnd').offsetParent&&!!document.querySelector('#dgrid .prem'));
+  await ev(()=>{ const r=[...document.querySelectorAll('#drumRow .slotEd .pfd')].find(e=>e.querySelector('.l').textContent==='PITCH').querySelector('input'); r.value=.6; r.dispatchEvent(new Event('input',{bubbles:true})); }); ok.tune=await ev(()=>kitPads(drumSel.value)[0].tune>0);
   // 8 REMOVE + UNDO
   const nC=await p.locator('#dgrid .pchips [data-p]').count(); await tap('#dgrid .prem'); const nC1=await p.locator('#dgrid .pchips [data-p]').count();
   const undoVis=await p.locator('#dgrid .pundo [data-undel]').isVisible(); await tap('#dgrid .pundo [data-undel]'); ok.removeUndo=nC1===nC-1&&undoVis&&await p.locator('#dgrid .pchips [data-p]').count()===nC;
-  await tap('#dgrid [data-ed]'); const o1=await ev(()=>!!document.querySelector('#dgrid .pfd')); await tap('#dgrid [data-ed]'); ok.close=o1&&await ev(()=>!document.querySelector('#dgrid .pfd'));
+  await tap('#dgrid [data-ed]'); const o1=await ev(()=>!!document.querySelector('#drumRow .dsnd').offsetParent); await tap('#dgrid [data-ed]'); ok.close=o1&&await ev(()=>!document.querySelector('#drumRow .dsnd').offsetParent);
   // 8b the whole drum page is faders (owner 14 Dec): no knob canvases on the phone; EDIT open shows the deep panels, closed hides them; no 2nd kit menu
   await tap('#dgrid [data-ed]'); ok.allFaders=await ev(()=>!document.querySelector('#drumRow canvas')&&document.querySelectorAll('#drumRow .pfd').length>10&&!!document.querySelector('#drumRow .dsnd').offsetParent);
   await tap('#dgrid [data-ed]'); ok.editHides=await ev(()=>!document.querySelector('#drumRow .dsnd').offsetParent&&!!document.querySelector('#drumRow .dtop').offsetParent&&!document.querySelector('#drumRow .pdup').offsetParent);
