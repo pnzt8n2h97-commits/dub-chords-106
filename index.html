@@ -959,7 +959,43 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.phone #dgrid .ppads .c:not(.on):nth-child(-n+4),html.phone #dgrid .ppads .c:not(.on):nth-child(n+9):nth-child(-n+12){background:#2b2f36} html.phone #dgrid .ppads .c:not(.on):nth-child(n+5):nth-child(-n+8),html.phone #dgrid .ppads .c:not(.on):nth-child(n+13){background:#3a3f48}
   html.phone #dgrid .ppads .c.on{background:var(--k)} html.phone #dgrid .ppads .c.ac{box-shadow:0 0 0 3px #fff inset,0 0 10px var(--k)}
   html.phone #dgrid .ppads .sn{font:800 12px "Helvetica Neue",Arial;color:#e6e9ed;text-shadow:0 1px 2px #000;text-align:left}
-  html.phone #dgrid .ppads .dots{display:flex;gap:2px;justify-content:center;min-height:6px} html.phone #dgrid .ppads .dots i{width:6px;height:6px;border-radius:50%}
+  html.phone #dgrid .ppads .dots{display:flex;gap:2px;justify-content:center;min-height:6px} html.phone #dgrid .ppads .dots i{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 2px #0009}
+  /* IPHONE DRUM PAGE (owner 13 Dec: build Mockups/iphone-whole 1-drums.png + 2-drums-sound-open.png as they are): KIT bar, drum chips + "+ DRUM", steps, LENGTH / SWING, "<DRUM> SOUND ◀ ▶ EDIT" with 5 faders */
+  html.phone body.dgon .seqtop>#seqRec,html.phone body.dgon .seqtop>.fpat,html.phone body.dgon .seqtop>#shareBtn,html.phone body.dgon .seqtop>#seqDrums,html.phone body.dgon .seqtop>#seqUndo,html.phone body.dgon .xyw{display:none!important}
+  html.phone body.dgon #xyHero{order:23!important;flex:0 0 auto} html.phone body.dgon .seqtop>#seqPlay{flex:1 1 0;min-width:0;white-space:nowrap;flex-direction:row;padding-left:6px;padding-right:6px} html.phone body.dgon .tbT button{flex-basis:32px;width:32px} html.phone body.dgon .tbT b{min-width:44px} html.phone body.dgon #xyHero{padding-left:8px;padding-right:8px} html.phone body.dgon .seqtop>.tbT{flex:0 0 auto} html.phone body.dgon .seqtop>.tbMore{flex:0 0 52px}
+  html.phone #dgrid{--pbx:#16171a}
+  html.phone #dgrid .pkit{display:flex;gap:8px;margin:4px 0 14px} html.phone #dgrid .pkit>div{flex:1;min-width:0;background:var(--pbx);border-radius:10px;padding:8px 14px;display:flex;flex-direction:column;justify-content:center}
+  html.phone #dgrid .pkit small,html.phone #dgrid .pst small{font:800 10px "Helvetica Neue",Arial;letter-spacing:.16em;color:#9aa0a8}
+  html.phone #dgrid .pkit b,html.phone #dgrid .pst b{font:800 19px "Helvetica Neue",Arial;color:#f2f3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.phone #dgrid .pkit button,html.phone #dgrid .psh button[data-ss]{all:unset;box-sizing:border-box;flex:0 0 52px;height:52px;border-radius:10px;background:linear-gradient(#3a3d43,#2e3136);box-shadow:0 2px 0 #0008;display:flex;align-items:center;justify-content:center;color:#eee;font-size:17px;cursor:pointer}
+  html.phone #dgrid .plab{font:800 12px "Helvetica Neue",Arial;letter-spacing:.2em;color:#9aa0a8;margin:4px 0 8px}
+  html.phone #dgrid .pchips .nm{height:42px;padding:0 14px;border-radius:9px;font-size:13px;letter-spacing:.1em}
+  html.phone #dgrid .padd,html.phone #dgrid .ptiles button{all:unset;box-sizing:border-box;height:42px;padding:0 14px;border-radius:9px;border:2px dashed #555b63;font:800 13px "Helvetica Neue",Arial;letter-spacing:.1em;color:#c9ced5;display:flex;align-items:center;gap:6px;cursor:pointer}
+  html.phone #dgrid .padd.on{border-color:#ef7a2e;color:#ef7a2e}
+  html.phone #dgrid .ptiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:-4px 0 12px} html.phone #dgrid .ptiles button{border-style:solid;border-color:#3a3f47;background:#1d1f23;font-size:12px;padding:0 10px}
+  html.phone #dgrid .ptiles i{width:9px;height:9px;border-radius:50%;background:var(--k);flex:none}
+  html.phone #dgrid .pls{display:flex;gap:8px;margin:2px 0 10px} html.phone #dgrid .pbox{flex:1;position:relative;display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 14px;background:var(--pbx);border-radius:10px;font:800 11px "Helvetica Neue",Arial;letter-spacing:.18em;color:#9aa0a8}
+  html.phone #dgrid .pbox select{all:unset;font:800 19px "Helvetica Neue",Arial;color:#f2f3f5;text-align:right;padding-right:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23ddd'/%3E%3C/svg%3E") right center no-repeat}
+  html.phone #dgrid .pbox.sw em{font:800 19px "Helvetica Neue",Arial;letter-spacing:0;color:#f2f3f5;font-style:normal}
+  html.phone #dgrid .pbox.sw input{position:absolute;left:12px;right:12px;bottom:4px;width:auto;height:14px;margin:0;accent-color:#ef7a2e}
+  html.phone #dgrid .psnd{background:var(--pbx);border-radius:12px;padding:10px;margin-bottom:10px} html.phone #dgrid .psh{display:flex;align-items:center;gap:8px}
+  html.phone #dgrid .psh button[data-ss]{flex-basis:40px;height:44px} html.phone #dgrid .pst{flex:1;min-width:0;display:flex;flex-direction:column}
+  html.phone #dgrid .ped{all:unset;cursor:pointer;font:800 15px "Helvetica Neue",Arial;letter-spacing:.12em;color:#ef7a2e;padding:12px 4px 12px 6px}
+  html.phone #dgrid .pfds{display:flex;justify-content:space-around;margin-top:12px;padding:12px 0 4px;border-top:3px solid #ef7a2e;border-radius:10px 10px 0 0}
+  html.phone #dgrid .pfd{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1}
+  html.phone #dgrid .pfd em{font:500 13px "Helvetica Neue",Arial;color:#c9ced5;font-style:normal;white-space:nowrap} html.phone #dgrid .pfd small{font:800 11px "Helvetica Neue",Arial;letter-spacing:.1em;color:#f2f3f5}
+  html.phone #dgrid .pfd input{writing-mode:vertical-lr;direction:rtl;width:44px;height:190px;margin:0;touch-action:none;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,transparent 19px,#0c0c0d 19px,#0c0c0d 25px,transparent 25px)}
+  html.phone #dgrid .pfd input::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:28px;border-radius:5px;background:linear-gradient(transparent 12px,#333 12px,#333 15px,transparent 15px),linear-gradient(#f4f4f4,#bdbdbd);box-shadow:0 2px 4px #000a,inset 0 -2px 0 #0003;border:0}
+  html.phone #dgrid .prem{all:unset;box-sizing:border-box;display:block;width:100%;margin-top:12px;height:44px;border-radius:9px;border:1px solid #e0463c;color:#ff6b5e;font:800 13px "Helvetica Neue",Arial;letter-spacing:.12em;text-align:center;cursor:pointer}
+  html.phone #dgrid .pundo{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:80;display:flex;align-items:center;justify-content:space-between;background:#f2f3f5;color:#111;border-radius:10px;padding:0 6px 0 14px;height:48px;font:800 13px "Helvetica Neue",Arial;letter-spacing:.06em;box-shadow:0 6px 20px #000a}
+  html.phone #dgrid .pundo button{all:unset;cursor:pointer;padding:10px 14px;color:#d45a12;font-weight:900;letter-spacing:.12em}
+  #pnav{display:none}
+  html.phone #pnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:#1c1e22;border-top:1px solid #3a3f47;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);gap:6px}
+  html.phone body{padding-bottom:calc(env(safe-area-inset-bottom) + 70px)}
+  #pnav button{all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 5px;border-radius:12px;font:800 11px "Helvetica Neue",Arial;letter-spacing:.14em;color:#9aa0a8;position:relative}
+  #pnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2} #pnav i{width:22px;height:22px;border-radius:50%;background:#e0463c;box-shadow:0 0 0 2px #5a1d19;margin:1px}
+  body.drumtab #pnav [data-nav="drums"],body:not(.drumtab) #pnav [data-nav="synth"]{background:#30343a;color:#f2f3f5}
+  body.drumtab #pnav [data-nav="drums"]::after,body:not(.drumtab) #pnav [data-nav="synth"]::after{content:"";position:absolute;bottom:1px;width:26px;height:3px;border-radius:2px;background:#ef7a2e}
   #dgrid .nm .t{display:none}
   html.phone #dgrid .more{flex-wrap:wrap} html.phone #dgrid .more .adds{flex:1 1 100%}
   html.phone body.dgon #drumRow .slotEd,html.phone body.dgon #drumRow .slotEd .dks{flex-wrap:wrap} html.phone body.dgon #drumRow .dubs{margin-left:0}      /* the sound strip under the phone grid wraps instead of running off the screen */
@@ -3647,6 +3683,9 @@ function kitViewRender(compact){      // compact: under the drum grid (no pads: 
 // shortcut: phones keep the old strip (16 columns too small to tap at 390 px) until option D (pick a drum, tap its steps) is built.
 const DG_COL=['#ef7a2e','#e0463c','#e0463c','#e8579c','#4f95e0','#4f95e0','#f2b533','#4f95e0','#a97cf0','#4fbf7f','#f2b533','#4fbf7f'];
 var dgLastDel=null;      // the row just deleted (its UNDO sits where it was)
+var dgAdd=false, dgEd=false, dgUndoT=0;      // phone: + DRUM tiles open, the drum's EDIT faders open, UNDO bar timer
+const DG_FD=[['TUNE','tune',-24,24,1,fSt],['DECAY','decay',-2,2,.01,fX,1],['TONE','tone',-2,2,.1,fOct],['SPACE','rs',0,1,.01,x=>Math.round(x*100)+'%'],['LEVEL','lvl',0,2,.01,fDb]];      // phone EDIT faders: [label, pad key, min, max, step, show, log2 slider]
+function dgSnd(kit,r,n){ const q=kitEditPads(kit)[r]; q.drum=n; q.voice=null; dvSave(); if(DRUM_SAMPLE_PRESETS[n])dvLoadSamples(); dvw.sel=r; dgHear(r); dgDraw(); dvRender(); }
 var dgEl=document.getElementById('dgrid'), dgHome={p:drumRow.parentNode,next:drumRow.nextSibling}, dgExtra=new Set();      // var: the page may draw before this line runs
 const dgPc=n=>((n%12)+12)%12;
 function dgOn(){ return !!dgEl&&document.body.classList.contains('drumtab')&&!!DRUM_KITS[drumSel.value]; }      // phone too (jury 13 Dec: the phone had no drum grid)
@@ -3672,11 +3711,24 @@ function dgDraw(){ if(!dgEl)return;
   const rows=[...used].sort((a,b)=>a-b), sel=clamp(dvw.sel|0,0,11);
   let h;
   if(PHONE){ const R=rows.includes(sel)?sel:(rows[0]??sel), hits=r=>seq.steps.slice(0,seq.len).filter(st=>dgNotes(st).some(n=>dgPc(n)===r)).length;
-    h='<div class="pchips"><span class="tag">DRUM</span>'+rows.map(r=>'<button class="nm'+(r===R?' pick':'')+'" data-p="'+r+'" style="--k:'+DG_COL[r]+'"><i></i>'+(DG_SHORT[r]||KIT_SLOTS[r]).toUpperCase()+' <em>'+hits(r)+'</em></button>').join('')+'</div><div class="ppads" style="--k:'+DG_COL[R]+'">';
+    const nm=r=>(DG_SHORT[r]||KIT_SLOTS[r]).toUpperCase(), rest=[...Array(12).keys()].filter(i=>!used.has(i));
+    h='<div class="pkit"><button data-kit="-1" aria-label="Previous kit">\u25C0</button><div><small>KIT</small><b></b></div><button data-kit="1" aria-label="Next kit">\u25B6</button></div>'
+     +'<div class="plab">DRUMS \u00B7 TAP ONE TO EDIT</div><div class="pchips">'+rows.map(r=>'<button class="nm'+(r===R?' pick':'')+'" data-p="'+r+'" style="--k:'+DG_COL[r]+'"><i></i>'+nm(r)+' <em>'+hits(r)+'</em></button>').join('')+(rest.length?'<button class="padd'+(dgAdd?' on':'')+'" data-add="1">+ DRUM</button>':'')+'</div>'
+     +(dgAdd&&rest.length?'<div class="ptiles">'+rest.map(i=>'<button data-x="'+i+'" style="--k:'+DG_COL[i]+'"><i></i>'+nm(i)+'</button>').join('')+'</div>':'')
+     +'<div class="plab st">'+nm(R)+' \u00B7 STEPS</div><div class="ppads" style="--k:'+DG_COL[R]+'">';
     for(let c=0;c<16;c++){ const i=pg+c, st=seq.steps[i]||{s:0}, ns=i<seq.len?dgNotes(st).map(dgPc):[], hit=ns.includes(R);
       let cl='c'+(i>=seq.len?' off':''); if(hit){ cl+=' on'; if(st.s===2||(st.a&&st.a.includes(R)))cl+=' ac'; }
       h+='<button class="'+cl+'" data-i="'+i+'" data-r="'+R+'"><span class="sn">'+(i+1)+'</span><span class="dots">'+[...new Set(ns)].filter(x=>x!==R).map(x=>'<i style="background:'+DG_COL[x]+'"></i>').join('')+'</span></button>'; }
-    h+='</div>'; }
+    h+='</div><div class="pls"><label class="pbox">LENGTH<select data-len>'+[...seqEl.len.options].map(o=>'<option'+(+o.textContent===seq.len?' selected':'')+'>'+o.textContent+'</option>').join('')+'</select></label>'
+     +'<label class="pbox sw">SWING<input type="range" data-sw min="50" max="72" value="'+seq.swing+'"><em class="swv">'+(seq.swing>50?seq.swing+'%':'OFF')+'</em></label></div>'
+     +'<div class="psnd"><div class="psh"><button data-ss="-1" aria-label="Previous sound">\u25C0</button><div class="pst"><small>'+nm(R)+' SOUND</small><b></b></div><button data-ss="1" aria-label="Next sound">\u25B6</button><button class="ped" data-ed="1">'+(dgEd?'CLOSE \u25B4':'EDIT \u25BE')+'</button></div>'
+     +(dgEd?'<div class="pfds">'+DG_FD.map(f=>'<label class="pfd"><em></em><input type="range" data-k="'+f[1]+'" min="'+f[2]+'" max="'+f[3]+'" step="'+f[4]+'"><small>'+f[0]+'</small></label>').join('')+'</div><button class="prem" data-del="'+R+'">REMOVE '+nm(R)+'</button>':'')+'</div>'
+     +(dgLastDel?'<div class="pundo">'+nm(dgLastDel.r)+' removed <button data-undel="1">UNDO</button></div>':'');
+    dgEl.innerHTML=h; dgEl.dataset.kit=kit; dgEl.querySelector('.pkit b').textContent=kit; dgEl.querySelector('.pst b').textContent=pads[R].drum.replace(/ \((voice|sample)\)/,'')+(pads[R].voice?' *':'');
+    dgEl.querySelectorAll('.pfd input').forEach(r=>{ const f=DG_FD.find(x=>x[1]===r.dataset.k), k=f[1], show=()=>{ r.previousElementSibling.textContent=f[5](kitPads(kit)[R][k]); };
+      r.value=f[6]?Math.log2(pads[R][k]):pads[R][k]; show();
+      r.oninput=()=>{ const v=f[6]?Math.pow(2,+r.value):+r.value; kitEditPads(kit)[R][k]=k==='tune'?Math.round(v):v; dvSave(); dvRefreshPad(kit,R); show(); }; r.onchange=()=>{ dgHear(R); dvRender(); }; });
+    return; }
   else{
   h='<div class="hd"><span class="dghint">'+(dgLastDel?'<span class="undel"><button data-undel="1" title="Bring back the '+KIT_SLOTS[dgLastDel.r]+' row and its hits">\u21B6 UNDO: BRING BACK '+KIT_SLOTS[dgLastDel.r].toUpperCase()+'</button></span>':'CLICK: HIT \u203A ACCENT \u203A OFF<br>SLIDE: FILL \u00B7 NUMBER: COLUMN')+'</span>';      // a deleted row's UNDO takes the hint line: nothing moves
   for(let c=0;c<16;c++){ const i=pg+c, st=seq.steps[i]||{}; h+='<button data-a="'+i+'" class="'+(c%4===0?'b':'')+(st.s===2?' ac':'')+(i>=seq.len?' off':'')+'" title="Step '+(i+1)+': click = accent on / off">'+(i+1)+'</button>'; }
@@ -3694,20 +3746,25 @@ function dgDraw(){ if(!dgEl)return;
     '<label>SWING <input type="range" data-sw min="50" max="72" value="'+seq.swing+'"><em class="swv">'+(seq.swing>50?seq.swing+'%':'OFF')+'</em></label>'+
     '</div>';
   dgEl.innerHTML=h; dgEl.dataset.kit=kit;
-  dgEl.querySelectorAll('.snm').forEach(c=>{ const r=+c.dataset.snd, pk=n=>{ const q=kitEditPads(kit)[r]; q.drum=n; q.voice=null; dvSave(); if(DRUM_SAMPLE_PRESETS[n])dvLoadSamples(); dvw.sel=r; dgHear(r); dgDraw(); dvRender(); }, sl=dvSelect(c,[],pads[r].drum,null,pk,DV_GROUPS());
+  dgEl.querySelectorAll('.snm').forEach(c=>{ const r=+c.dataset.snd, pk=n=>dgSnd(kit,r,n), sl=dvSelect(c,[],pads[r].drum,null,pk,DV_GROUPS());
     const ref=sl.nextSibling; [['\u25C0',-1],['\u25B6',1]].forEach(([t,d])=>{ const b=document.createElement('button'); b.className='rstep'; b.textContent=t; b.title=(d<0?'Previous':'Next')+' sound of this type, and hear it'; b.onclick=()=>{ const g=DV_GROUPS().find(x=>x[1].includes(pads[r].drum)); dvStep(g?g[1]:DV_GROUPS().flatMap(x=>x[1]),pads[r].drum,d,pk); }; c.insertBefore(b,ref); });      /* jury 12 Dec: try sounds without opening the menu (same type only: kicks on a kick row) */ const was=!userKits[kit]&&DRUM_KITS[kit]&&DRUM_KITS[kit][r]; if(was&&was!==pads[r].drum){ sl.classList.add('chg'); sl.title='Changed from the kit (it was '+was.replace(/ \(voice\)$/,'')+')'; const b=document.createElement('button'); b.className='rsnd'; b.dataset.rsnd=r; b.textContent='\u21BA'; b.title='Changed: back to the kit\'s sound ('+was.replace(/ \(voice\)$/,'')+')'; c.appendChild(b); } else { sl.title='This row\'s sound'; c.appendChild(document.createElement('i')).className='rsnd-ph'; } });      // FL-style: swap a row's sound on the row
 }
 dgEl.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!dgOn())return; const d=b.dataset;
   if(d.i!=null)return;      // squares: pointer painting below
   if(d.p!=null)dgPick(+d.p);
+  else if(d.kit!=null){ dvStep(kitList(),drumSel.value,+d.kit,k=>{ drumSel.value=k; drumSel.onchange(); }); patchCountUpd(); dgDraw(); }
+  else if(d.add!=null){ dgAdd=!dgAdd; dgDraw(); }
+  else if(d.ed!=null){ dgEd=!dgEd; dgDraw(); }
+  else if(d.ss!=null){ const kit=drumSel.value, pk=dgEl.querySelector('.pchips .pick'), r=pk?+pk.dataset.p:clamp(dvw.sel|0,0,11), cur=kitPads(kit)[r].drum, g=DV_GROUPS().find(x=>x[1].includes(cur)); dvStep(g?g[1]:DV_GROUPS().flatMap(x=>x[1]),cur,+d.ss,n=>dgSnd(kit,r,n)); }
   else if(d.a!=null){ const st=seq.steps[+d.a]; if(st.s){ st.s=st.s===2?1:2; seqDraw(); seqSave(); } }
   else if(d.m!=null||d.s!=null){ const q=kitEditPads(drumSel.value)[+(d.m!=null?d.m:d.s)]; if(d.m!=null)q.mute=!q.mute; else q.solo=!q.solo; dvSave(); dgDraw(); if(!dvw.mode)dvRender(); }
-  else if(d.x!=null){ dgExtra.add(+d.x); dgPick(+d.x); }
+  else if(d.x!=null){ dgExtra.add(+d.x); dgAdd=false; dgPick(+d.x); }
   else if(d.rsnd!=null){ const r=+d.rsnd, q=kitEditPads(drumSel.value)[r]; q.drum=DRUM_KITS[drumSel.value][r]; q.voice=null; dvSave(); dgHear(r); dgDraw(); dvRender(); }
   else if(d.undel!=null){ const u=dgLastDel; dgLastDel=null; if(u){ JSON.parse(u.steps).forEach((x,k)=>seq.steps[k]=x); dgExtra.add(u.r); seqDraw(); seqSave(); } }
   else if(d.del!=null){ const r=+d.del, q=kitEditPads(drumSel.value)[r]; dgLastDel={r,steps:JSON.stringify(seq.steps)}; dgExtra.delete(r); q.solo=false; q.mute=false; dvSave();      // delete a row: its hits leave every step; a step with no drum left goes off
     seq.steps.forEach(st=>{ if(st.a){ st.a=st.a.filter(x=>x!==r); if(!st.a.length)delete st.a; } if(!st.n)return; st.n=st.n.filter(x=>dgPc(x)!==r); if(!st.n.length){ st.s=0; delete st.n; } }); seqDraw(); seqSave();
-    if((dvw.sel|0)===r){ const f=dgEl.querySelector('.nm'); dvw.sel=f?+f.dataset.p:0; dgDraw(); dvRender(); } }      // the picked drum was deleted: show the first row left
+    if((dvw.sel|0)===r){ const f=dgEl.querySelector('.nm:not([data-p="'+r+'"])'); dvw.sel=f?+f.dataset.p:0; dgDraw(); dvRender(); }
+    if(PHONE){ dgEd=false; dgDraw(); clearTimeout(dgUndoT); dgUndoT=setTimeout(()=>{ if(dgLastDel&&dgLastDel.r===r){ dgLastDel=null; dgDraw(); } },6000); } }      // phone: the UNDO bar stays 6 s      // the picked drum was deleted: show the first row left
   b.blur(); });
 // paint: press a square and slide; every square passed takes the first one's new state (on or off), any row
 let dgPaint=null;
@@ -8641,9 +8698,9 @@ function foldMake(){
   if(fold.made)return; fold.made=true;
   const seqtop=document.querySelector('#seq .seqtop'), KEEP_P=['.tbT','.tbMore','.tbBr','.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#shareBtn','#pasteBtn','.fpat','#seqSnd','#seqDrums'], KEEP_C=['.tbT','.tbMore','.tbBr','.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#seqSlots','#pasteBtn','.fpat','#seqSnd','#seqDrums','#stepsBtn'];
   const btn=document.createElement('button'); btn.type='button'; btn.className='fpat'; btn.title='Pattern tools: rate, steps, slots A-D, gate, swing, octave, transpose, shift, random, clear, MIDI in, undo, build, edit, CLIP';
-  btn.innerHTML='PATTERN <span class="ftri">▸</span>';
+  btn.id='fpatBtn'; btn.innerHTML='PATTERN <span class="ftri">▸</span>';
   const share=document.getElementById('shareBtn'), rec=document.getElementById('seqRec'); (share&&share.parentNode===seqtop?share:rec).after(btn);
-  if(PHONE){ const xb=document.createElement('button'); xb.type='button'; xb.id='xyHero'; xb.className='xyhero'; xb.textContent='✦ XY PAD'; xb.title='Play the sound with your finger: slide on the pad to open the filter and add echo';
+  if(PHONE){ const xb=document.createElement('button'); xb.type='button'; xb.id='xyHero'; xb.className='xyhero'; xb.innerHTML='✦ XY<span class="xyw"> PAD</span>'; xb.title='Play the sound with your finger: slide on the pad to open the filter and add echo';
     let seen=false; try{ seen=!!localStorage.getItem('dubChords106.xySeen'); }catch(e){} if(!seen)xb.classList.add('new');
     xb.onclick=()=>{ xyOpen('xy'); xb.blur(); }; btn.after(xb); }
   const pat={id:'pattern',btn,open:true,els:()=>{ const K=PHONE?KEEP_P:KEEP_C; return [...seqtop.children].filter(c=>!K.some(s=>c.matches(s))); }};
@@ -8860,10 +8917,10 @@ if(PHONE){ const $=id=>document.getElementById(id), tabs=document.querySelector(
     const mw=document.createElement('span'); mw.className='tbMore';
     const mb=document.createElement('button'); mb.type='button';  mb.textContent='•••'; mb.setAttribute('aria-label','More'); mb.setAttribute('aria-expanded','false');
     const menu=document.createElement('div'); menu.className='tbMenu'; menu.hidden=true; mw.append(mb,menu); row.appendChild(mw);
-    const items=[['tapBtn','Tap tempo',1],['pasteBtn','Paste link'],['clipBtn','Clip'],['fsBtn','Full screen'],['viewBtn','Full view'],['resetBtn','Reset']];      // [id, label, stay open]
+    const items=[['tapBtn','Tap tempo',1],['pasteBtn','Paste link'],['clipBtn','Clip'],['fsBtn','Full screen'],['viewBtn','Full view'],['resetBtn','Reset'],['shareBtn','Share',0,1],['seqUndo','Undo',0,1],['seqRec','Rec notes',0,1],['fpatBtn','Pattern',0,1]];      // [id, label, stay open, phone drum page only]
     const close=()=>{ menu.hidden=true; mb.setAttribute('aria-expanded','false'); };
     mb.onclick=e=>{ e.stopPropagation(); if(!menu.hidden){close();return;}
-      menu.innerHTML=''; items.forEach(([id,txt,stay])=>{ const o=$(id); if(!o||(id==='clipBtn'&&(o.style.display==='none'||o.hidden)))return;
+      menu.innerHTML=''; items.forEach(([id,txt,stay,dg])=>{ const o=$(id); if(!o||(dg&&!document.body.classList.contains('dgon'))||(id==='clipBtn'&&(o.style.display==='none'||o.hidden)))return;
         if(window.__PLUGIN&&(id==='clipBtn'||id==='fsBtn'||(id==='pasteBtn'&&!document.documentElement.classList.contains('nshare'))))return;      // the app has no CLIP / full screen; PASTE LINK only with its share sheet   // CLIP only when the app has it switched on
         const b=document.createElement('button'); b.type='button'; b.className=mb.className;
         b.textContent=(o.textContent.trim()||txt).toUpperCase(); if(stay){ b.textContent='TAP TEMPO'; b.style.touchAction='manipulation'; b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); tapTempo(); sync(); }); b.onclick=e=>e.stopPropagation(); } else b.onclick=()=>{ close(); o.click(); }; menu.appendChild(b); });      // TAP listens on pointerdown like the real one, and the menu stays open
@@ -8871,6 +8928,16 @@ if(PHONE){ const $=id=>document.getElementById(id), tabs=document.querySelector(
     document.addEventListener('click',e=>{ if(!menu.hidden&&!mw.contains(e.target)&&e.target!==$('tapBtn'))close(); });      // TAP TEMPO clicks the real TAP: keep the menu open
   }
 }
+// IPHONE BOTTOM BAR (owner 13 Dec, Mockups/iphone-whole): SYNTH / DRUMS / MIX / REC. Built for every view; the CSS shows it only on phones. It clicks the real buttons.
+{ const nav=document.createElement('nav'); nav.id='pnav'; nav.setAttribute('aria-label','Pages');
+  nav.innerHTML=[['synth','SYNTH','<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 6v7M12 6v7M16 6v7"/>'],['drums','DRUMS','<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'],
+    ['mix','MIX','<path d="M6 3v18M12 3v18M18 3v18"/><circle cx="6" cy="14" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="18" cy="15" r="2.2"/>'],['rec','REC','']]
+    .map(([k,t,svg])=>'<button type="button" data-nav="'+k+'">'+(svg?'<svg viewBox="0 0 24 24" aria-hidden="true">'+svg+'</svg>':'<i></i>')+t+'</button>').join('');
+  document.body.appendChild(nav);
+  nav.onclick=e=>{ const b=e.target.closest('button'); if(!b)return; const k=b.dataset.nav, dr=document.body.classList.contains('drumtab'), sd=document.getElementById('seqDrums');
+    if(k==='synth'||k==='drums'){ if((k==='drums')!==dr&&sd)sd.click(); scrollTo(0,0); }
+    else{ const r=fold.D.find(d=>d.id==='record'); if(r&&!r.open)foldSet(r,true); const m=document.getElementById('loopMix'), t=k==='mix'&&m&&m.offsetParent?m:document.getElementById('recBarBox'); t.scrollIntoView({block:'center'}); }
+    b.blur(); }; }
 // TOUCH FADERS (owner 11 Dec): see the CSS note. One handler for every fader (synth panel + loop mixer), touch and pen only.
 { const tag=document.createElement('div'); tag.id='tfTag'; tag.innerHTML='<small></small><span></span>'; document.body.appendChild(tag);
   let cur=null, hideT=0, lastTap={r:null,t:0};

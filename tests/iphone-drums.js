@@ -1,0 +1,44 @@
+// 13 Dec (owner: build Mockups/iphone-whole 1-drums.png + 2-drums-sound-open.png as they are). Job list: what a user must be able to DO on the iPhone drum page.
+// node tests/iphone-drums.js /path/to/index.html     (pass/fail per job; runs before any looks jury)
+const {chromium,devices}=require('playwright');
+(async()=>{ const b=await chromium.launch(); const c=await b.newContext({...devices['iPhone 15 Pro']}); const p=await c.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.goto('file://'+process.argv[2]); await p.waitForTimeout(2500);
+  const ok={}, ev=f=>p.evaluate(f), tap=s=>p.locator(s).first().click();
+  await tap('#pnav [data-nav="drums"]'); await p.waitForTimeout(800);
+  ok.drumTab=await ev(()=>document.body.classList.contains('drumtab')&&document.body.classList.contains('dgon'));
+  // 1 top row = PLAY, tempo, XY, ••• on one line; the rest is in •••
+  ok.topRow=await ev(()=>{ const t=['#seqPlay','.tbT','#xyHero','.tbMore'].map(s=>{ const r=document.querySelector(s).getBoundingClientRect(); return r.top+r.height/2; }); return Math.max(...t)-Math.min(...t)<6&&['#seqRec','.fpat','#shareBtn','#seqDrums','#seqUndo'].every(s=>!document.querySelector(s).offsetParent); });
+  await tap('.tbMore>button'); ok.moreMenu=await ev(()=>{ const t=[...document.querySelectorAll('.tbMenu button')].map(b=>b.textContent); return ['SHARE','UNDO','PATTERN','REC NOTES'].every(w=>t.some(x=>x.includes(w))); }); await tap('.tbMore>button');
+  // 2 kit arrows
+  const k0=await ev(()=>drumSel.value); await tap('#dgrid [data-kit="1"]'); const k1=await ev(()=>drumSel.value); await tap('#dgrid [data-kit="-1"]');
+  ok.kitArrows=k1!==k0&&await ev(()=>drumSel.value)===k0&&await ev(()=>document.querySelector('#dgrid .pkit b').textContent===drumSel.value);
+  // 3 pick a drum, tap its steps
+  await tap('#dgrid .pchips [data-p="2"]'); ok.pick=await ev(()=>/SNARE · STEPS/.test(document.querySelector('#dgrid').textContent)&&/SNARE SOUND/.test(document.querySelector('#dgrid .psnd').textContent));
+  await tap('#dgrid .ppads [data-i="4"]'); await p.waitForTimeout(200); ok.hit=await ev(()=>dgHas(4,2)&&document.querySelector('#dgrid .pchips [data-p="2"] em').textContent==='1');
+  // 4 + DRUM -> tiles -> add
+  await tap('#dgrid [data-add]'); const nT=await p.locator('#dgrid .ptiles [data-x]').count(); await tap('#dgrid .ptiles [data-x]'); ok.addDrum=nT>0&&await p.locator('#dgrid .pchips [data-p]').count()===4;
+  // 5 length + swing
+  await p.selectOption('#dgrid select[data-len]','8'); ok.length=await ev(()=>seq.len===8); await p.selectOption('#dgrid select[data-len]','16');
+  await ev(()=>{ const r=document.querySelector('#dgrid input[data-sw]'); r.value=60; r.dispatchEvent(new Event('input',{bubbles:true})); }); ok.swing=await ev(()=>seq.swing==60&&/60%/.test(document.querySelector('#dgrid .pbox.sw').textContent));
+  // 6 swap the picked drum's sound with ◀ ▶ (no menu)
+  await tap('#dgrid .pchips [data-p="0"]'); const s0=await ev(()=>kitPads(drumSel.value)[0].drum); await tap('#dgrid [data-ss="1"]'); const s1=await ev(()=>kitPads(drumSel.value)[0].drum);
+  ok.swap=s1!==s0&&await ev(()=>document.querySelector('#dgrid .psnd b').textContent.length>0); await tap('#dgrid [data-ss="-1"]'); ok.swapBack=await ev(()=>kitPads(drumSel.value)[0].drum)===s0;
+  // 7 EDIT -> 5 faders, move TUNE, CLOSE
+  await tap('#dgrid [data-ed]'); ok.faders=await ev(()=>[...document.querySelectorAll('#dgrid .pfd small')].map(x=>x.textContent).join()==='TUNE,DECAY,TONE,SPACE,LEVEL');
+  await ev(()=>{ const r=document.querySelector('#dgrid .pfd input[data-k="tune"]'); r.value=5; r.dispatchEvent(new Event('input',{bubbles:true})); }); ok.tune=await ev(()=>kitPads(drumSel.value)[0].tune===5);
+  // 8 REMOVE + UNDO
+  const nC=await p.locator('#dgrid .pchips [data-p]').count(); await tap('#dgrid .prem'); const nC1=await p.locator('#dgrid .pchips [data-p]').count();
+  const undoVis=await p.locator('#dgrid .pundo [data-undel]').isVisible(); await tap('#dgrid .pundo [data-undel]'); ok.removeUndo=nC1===nC-1&&undoVis&&await p.locator('#dgrid .pchips [data-p]').count()===nC;
+  await tap('#dgrid [data-ed]'); const o1=await ev(()=>!!document.querySelector('#dgrid .pfd')); await tap('#dgrid [data-ed]'); ok.close=o1&&await ev(()=>!document.querySelector('#dgrid .pfd'));
+  // 9 nothing wider than the phone, bottom bar does not hide the page's end
+  ok.noSideScroll=await ev(()=>document.documentElement.scrollWidth<=innerWidth+1);
+  ok.navFixed=await ev(()=>{ const n=document.getElementById('pnav').getBoundingClientRect(); return n.bottom>=innerHeight-1&&parseFloat(getComputedStyle(document.body).paddingBottom)>=n.height-1; });
+  // 10 bottom bar: SYNTH leaves drums, DRUMS comes back with the beat, REC + MIX open the record bar
+  await tap('#pnav [data-nav="synth"]'); ok.navSynth=await ev(()=>!document.body.classList.contains('drumtab'));
+  await tap('#pnav [data-nav="drums"]'); ok.navDrums=await ev(()=>document.body.classList.contains('drumtab')&&dgHas(4,2));
+  await tap('#pnav [data-nav="rec"]'); await p.waitForTimeout(400); ok.navRec=await ev(()=>{ const r=document.getElementById('recBarBox'); return !!r.offsetParent&&!r.closest('.fz'); });
+  await tap('#pnav [data-nav="mix"]'); await p.waitForTimeout(400); ok.navMix=await ev(()=>{ const r=document.getElementById('recBarBox'); const y=r.getBoundingClientRect().top; return y>=0&&y<innerHeight; });
+  if(process.argv[3]){ await tap('#pnav [data-nav="drums"]'); await p.evaluate(()=>scrollTo(0,0)); await p.waitForTimeout(300); await p.screenshot({path:process.argv[3]+'-1.png'});
+    await tap('#dgrid [data-ed]'); await p.evaluate(()=>document.querySelector('#dgrid .plab.st').scrollIntoView()); await p.evaluate(()=>scrollBy(0,60)); await p.waitForTimeout(300); await p.screenshot({path:process.argv[3]+'-2.png'}); }
+  const bad=Object.keys(ok).filter(k=>!ok[k]); console.log(JSON.stringify(ok)); console.log(errs, bad.length||errs.length?'FAIL '+bad:'OK');
+  await b.close(); process.exit(bad.length||errs.length?1:0); })();
