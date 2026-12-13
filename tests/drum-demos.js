@@ -21,7 +21,7 @@ const {chromium,devices}=require('playwright');
      if(!kit&&drumRow.querySelector('.dnote')&&/not a Voice drum/.test(drumRow.textContent))out.bad.push(n+': Drum view has no panels');
      if(!kit){ const T=dvTarget(); if(!T||T.name!==d.drum||!drumRow.textContent.includes('TONE'))out.bad.push(n+': Drum view not on its voice ('+(T&&T.name)+')'); if(!d.seq().hum!==/^Clap/.test(n))out.bad.push(n+': Human'); }
      if(kit&&!drumRow.textContent.includes(grid?'THIS DRUM':'PADS'))out.bad.push(n+': Kit view has no pads');
-     if(grid&&document.querySelectorAll('#dgrid .row').length<2)out.bad.push(n+': drum grid has no rows');
+     if(grid&&document.querySelectorAll('#dgrid .row,#dgrid .ppads .c').length<2)out.bad.push(n+': drum grid has no rows');
      if(scrolled!==0)out.bad.push(n+': page scrolled');
      if(!seq.on)document.getElementById('seqPlay').click(); await W(kit?350:150);
    }

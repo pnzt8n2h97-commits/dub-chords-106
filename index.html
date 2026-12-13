@@ -951,6 +951,21 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   #dgrid .hd .dgexp{color:#9aa1ab} #dgrid .hd .dgexp b{color:#ff8a3d;font-weight:800}      /* owner 12 Dec: drums are for fun, say so */
   #dgrid .hd .dghint{grid-column:1 / span 4;text-align:left;overflow:hidden;color:#e6e9ed;font-size:11.5px;letter-spacing:.08em;white-space:nowrap}
   #dgrid .nm.pick::after{content:"\25B8";margin-left:auto;font-size:13px}
+  /* phone drum grid = option D (owner mock-up 10 Dec): drum chips, then the picked drum's 16 steps as 8 + 8 pads; dots = the other drums on that step */
+  html.phone #dgrid .pchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px;font:800 10.5px "Helvetica Neue",Arial;letter-spacing:.14em;color:#c9ced5}
+  html.phone #dgrid .pchips .nm{flex:none;height:38px;padding:0 12px;font-size:12px}
+  html.phone #dgrid .pchips .nm em{font-style:normal;opacity:.6;margin-left:2px} html.phone #dgrid .nm.pick::after{content:none}
+  html.phone #dgrid .ppads{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-bottom:10px}
+  html.phone #dgrid .ppads .c{height:auto;aspect-ratio:1/1.1;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:5px 6px}
+  html.phone #dgrid .ppads .c:not(.on):nth-child(-n+4),html.phone #dgrid .ppads .c:not(.on):nth-child(n+9):nth-child(-n+12){background:#2b2f36} html.phone #dgrid .ppads .c:not(.on):nth-child(n+5):nth-child(-n+8),html.phone #dgrid .ppads .c:not(.on):nth-child(n+13){background:#3a3f48}
+  html.phone #dgrid .ppads .c.on{background:var(--k)} html.phone #dgrid .ppads .c.ac{box-shadow:0 0 0 3px #fff inset,0 0 10px var(--k)}
+  html.phone #dgrid .ppads .sn{font:800 12px "Helvetica Neue",Arial;color:#e6e9ed;text-shadow:0 1px 2px #000;text-align:left}
+  html.phone #dgrid .ppads .dots{display:flex;gap:2px;justify-content:center;min-height:6px} html.phone #dgrid .ppads .dots i{width:6px;height:6px;border-radius:50%}
+  #dgrid .nm .ts,html.phone #dgrid .nm .t{display:none} html.phone #dgrid .nm .ts{display:inline}
+  html.phone #dgrid .more{flex-wrap:wrap} html.phone #dgrid .more .adds{flex:1 1 100%}
+  html.phone body.dgon #drumRow .slotEd,html.phone body.dgon #drumRow .slotEd .dks{flex-wrap:wrap} html.phone body.dgon #drumRow .dubs{margin-left:0}      /* the sound strip under the phone grid wraps instead of running off the screen */
+  html.phone #dgrid .c{height:34px;border-radius:3px} html.phone #dgrid .hd{font-size:9px} html.phone #dgrid .hd button{padding:4px 0}
+
   #dgrid .more .tag{margin-right:2px}
   #dgrid .m{all:unset;box-sizing:border-box;height:30px;border-radius:4px;background:#2a2c30;border:1px solid #000;font:800 11px "Helvetica Neue",Arial;color:#c9ced5;display:flex;align-items:center;justify-content:center;cursor:pointer}
   #dgrid .row>.m.x+.m{justify-self:end;width:30px;box-sizing:border-box}      /* a gap between delete and M (blind A/B 3-1) */ #dgrid .m.x{font-size:18px;color:#ff7a6c;width:30px;background:#2a1715;border-color:#6a2c26} #dgrid .m.x:hover{background:#ff4a3c;color:#111;border-color:#ff4a3c} #dgrid .undel button{all:unset;cursor:pointer;padding:2px 10px;border-radius:4px;background:#3a2a1a;border:1px solid #ffd27a;color:#ffd27a;font:800 12px "Helvetica Neue",Arial;letter-spacing:.06em} #dgrid .leg{flex-basis:100%;order:9} #dgrid .m.x:hover{color:#ff4a3c;border-color:#ff4a3c} #dgrid .m.on{background:#ff4a3c;color:#111} #dgrid .m.s.on{background:#f2b533}
@@ -3304,6 +3319,7 @@ const dvUsesSamples=name=>{ const k=DRUM_KITS[name]; return k?k.some(n=>DRUM_SAM
 function dvSampleBuf(id){ if(!dvBufs[id])dvLoadSamples(); return dvBufs[id]||null; }     // the very first hit before decoding finishes is silent
 // KITS: every key plays a different drum; the layout repeats each octave (C kick, D snare, F# closed hat, A# open hat ... like the GM drum map's first octave)
 const KIT_SLOTS=['Kick','Rimshot','Snare','Clap','Low Tom','Mid Tom','Closed Hat','High Tom','Perc','Crash','Open Hat','Ride'];
+const DG_SHORT={1:'Rim',4:'Lo tom',6:'C. hat',7:'Hi tom',10:'O. hat'};      // phone drum grid row names
 const DRUM_KITS={
   'Rides Kit':['Ride Studio Wash (voice)','Ride Ping Stick (voice)','Ride Dry Tight (voice)','Ride Bright House (voice)','Ride Bell (voice)','Ride Jazz Dark (voice)','Ride Dub Dark (voice)','Ride Big Wash (voice)','Ride Studio (sample)','Ride Meinl Dry (sample)','Ride Crisp (sample)','Ride K Istanbul (sample)'],   // every key a different ride (8 new voice rides + 4 real-sample rides)
   '808 Kit':['808 Kick (voice)','808 Rimshot (voice)','808 Snare (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat (voice)','808 High Tom (voice)','808 Cowbell (voice)','808 Cymbal (voice)','808 Open Hat (voice)','808 Maracas (voice)'],
@@ -3634,7 +3650,7 @@ const DG_COL=['#ef7a2e','#e0463c','#e0463c','#e8579c','#4f95e0','#4f95e0','#f2b5
 var dgLastDel=null;      // the row just deleted (its UNDO sits where it was)
 var dgEl=document.getElementById('dgrid'), dgHome={p:drumRow.parentNode,next:drumRow.nextSibling}, dgExtra=new Set();      // var: the page may draw before this line runs
 const dgPc=n=>((n%12)+12)%12;
-function dgOn(){ return !!dgEl&&!PHONE&&document.body.classList.contains('drumtab')&&!!DRUM_KITS[drumSel.value]; }
+function dgOn(){ return !!dgEl&&document.body.classList.contains('drumtab')&&!!DRUM_KITS[drumSel.value]; }      // phone too (jury 13 Dec: the phone had no drum grid)
 const dgNotes=st=>st.s?(st.n||[seqMidi(st.d)]):[];
 function dgHear(i){ if(plugHit(60+i))return; if(!ctx)try{ ensureAudio(); }catch(e){} if(ctx)kitHit(drumSel.value,60+i,ctx.currentTime+.03,.9); }
 function dgPick(i){ dvw.sel=i; dgHear(i); dgDraw(); if(!dvw.mode)dvRender(); }
@@ -3645,7 +3661,7 @@ function dgToggle(i,pad,want){ dgLastDel=null; const st=seq.steps[i]; let n=dgNo
   seq.cur=i; seqDraw(); seqSave(); if(!has&&!seq.on)dgHear(pad); }
 function dgDraw(){ if(!dgEl)return;
   const on=dgOn(), was=document.body.classList.contains('dgon'); document.body.classList.toggle('dgon',on);
-  if(on!==was){      // drum mode: tempo next to PLAY (owner 12 Dec, "for now"), back in the header outside it; the keyboard folds once
+  if(on!==was&&!PHONE){      // drum mode (computer): tempo next to PLAY (owner 12 Dec, "for now"), back in the header outside it; the keyboard folds once
     const bpm=document.querySelector('.bpm'), top=document.querySelector('#seq .seqtop'), hd=document.querySelector('#synth header');
     if(bpm&&top&&hd){ if(on)top.appendChild(bpm); else hd.appendChild(bpm); }
     if(on)try{ const k=fold.D.find(x=>x.id==='keys'); if(k&&k.open){ foldSet(k,false); foldRefit(); } }catch(e){}
@@ -3655,16 +3671,25 @@ function dgDraw(){ if(!dgEl)return;
   const kit=drumSel.value, pads=kitPads(kit), used=new Set(dgExtra), pg=seq.page*16, solo=pads.some(p=>p.solo);
   seq.steps.slice(0,seq.len).forEach(st=>dgNotes(st).forEach(n=>used.add(dgPc(n)))); pads.forEach((p,i)=>{ if(p.solo)used.add(i); });      // a soloed drum always has a row: a hidden one silenced every row (12 Dec)
   const rows=[...used].sort((a,b)=>a-b), sel=clamp(dvw.sel|0,0,11);
-  let h='<div class="hd"><span class="dghint"><span class="dgexp"><b>EXPERIMENTAL</b> \u00B7 JUST FOR FUN, NOT A DRUM MACHINE</span><br>'+(dgLastDel?'<span class="undel"><button data-undel="1" title="Bring back the '+KIT_SLOTS[dgLastDel.r]+' row and its hits">\u21B6 UNDO: BRING BACK '+KIT_SLOTS[dgLastDel.r].toUpperCase()+'</button></span>':'CLICK: HIT \u203A ACCENT \u203A OFF \u00B7 SLIDE: FILL \u00B7 NUMBER: COLUMN')+'</span>';      // a deleted row's UNDO takes the hint line: nothing moves
+  let h;
+  if(PHONE){ const R=rows.includes(sel)?sel:(rows[0]??sel), hits=r=>seq.steps.slice(0,seq.len).filter(st=>dgNotes(st).some(n=>dgPc(n)===r)).length;
+    h='<div class="pchips"><span class="tag">DRUM</span>'+rows.map(r=>'<button class="nm'+(r===R?' pick':'')+'" data-p="'+r+'" style="--k:'+DG_COL[r]+'"><i></i>'+(DG_SHORT[r]||KIT_SLOTS[r]).toUpperCase()+' <em>'+hits(r)+'</em></button>').join('')+'</div><div class="ppads" style="--k:'+DG_COL[R]+'">';
+    for(let c=0;c<16;c++){ const i=pg+c, st=seq.steps[i]||{s:0}, ns=i<seq.len?dgNotes(st).map(dgPc):[], hit=ns.includes(R);
+      let cl='c'+(i>=seq.len?' off':''); if(hit){ cl+=' on'; if(st.s===2||(st.a&&st.a.includes(R)))cl+=' ac'; }
+      h+='<button class="'+cl+'" data-i="'+i+'" data-r="'+R+'"><span class="sn">'+(i+1)+'</span><span class="dots">'+[...new Set(ns)].filter(x=>x!==R).map(x=>'<i style="background:'+DG_COL[x]+'"></i>').join('')+'</span></button>'; }
+    h+='</div>'; }
+  else{
+  h='<div class="hd"><span class="dghint"><span class="dgexp"><b>EXPERIMENTAL</b> \u00B7 JUST FOR FUN, NOT A DRUM MACHINE</span><br>'+(dgLastDel?'<span class="undel"><button data-undel="1" title="Bring back the '+KIT_SLOTS[dgLastDel.r]+' row and its hits">\u21B6 UNDO: BRING BACK '+KIT_SLOTS[dgLastDel.r].toUpperCase()+'</button></span>':'CLICK: HIT \u203A ACCENT \u203A OFF \u00B7 SLIDE: FILL \u00B7 NUMBER: COLUMN')+'</span>';      // a deleted row's UNDO takes the hint line: nothing moves
   for(let c=0;c<16;c++){ const i=pg+c, st=seq.steps[i]||{}; h+='<button data-a="'+i+'" class="'+(c%4===0?'b':'')+(st.s===2?' ac':'')+(i>=seq.len?' off':'')+'" title="Step '+(i+1)+': click = accent on / off">'+(i+1)+'</button>'; }
   h+='</div>';
   rows.forEach(r=>{ const p=pads[r], mute=p.mute||(solo&&!p.solo);
-    h+='<div class="row'+(mute?' mute':'')+'" style="--k:'+DG_COL[r]+'"><button class="m x" data-del="'+r+'" title="Delete the '+KIT_SLOTS[r]+' row: its hits go (UNDO brings them back)">\u00D7</button><button class="m'+(p.mute?' on':'')+'" data-m="'+r+'" title="Mute '+KIT_SLOTS[r]+'">M</button><button class="m s'+(p.solo?' on':'')+'" data-s="'+r+'" title="Solo '+KIT_SLOTS[r]+': hear only the soloed drums">S</button><span class="snm" data-snd="'+r+'"><button class="nm'+(r===sel?' pick':'')+'" data-p="'+r+'" title="Pick '+KIT_SLOTS[r]+': hear it, shape it below"><i></i>'+KIT_SLOTS[r].toUpperCase()+'</button></span>';
+    h+='<div class="row'+(mute?' mute':'')+'" style="--k:'+DG_COL[r]+'"><button class="m x" data-del="'+r+'" title="Delete the '+KIT_SLOTS[r]+' row: its hits go (UNDO brings them back)">\u00D7</button><button class="m'+(p.mute?' on':'')+'" data-m="'+r+'" title="Mute '+KIT_SLOTS[r]+'">M</button><button class="m s'+(p.solo?' on':'')+'" data-s="'+r+'" title="Solo '+KIT_SLOTS[r]+': hear only the soloed drums">S</button><span class="snm" data-snd="'+r+'"><button class="nm'+(r===sel?' pick':'')+'" data-p="'+r+'" title="Pick '+KIT_SLOTS[r]+': hear it, shape it below"><i></i><span class="t">'+KIT_SLOTS[r].toUpperCase()+'</span><span class="ts">'+(DG_SHORT[r]||KIT_SLOTS[r]).toUpperCase()+'</span></button></span>';
     for(let c=0;c<16;c++){ const i=pg+c, st=seq.steps[i]||{s:0}, hit=i<seq.len&&dgNotes(st).some(n=>dgPc(n)===r);
       let cl='c'+(Math.floor(c/4)%2?' q':'')+(i>=seq.len?' off':''), t='';
       if(hit){ cl+=' on'; if(st.s===2||(st.a&&st.a.includes(r)))cl+=' ac'; if(st.r>1)t=(t?t+' ':'')+'×'+st.r; }
       h+='<button class="'+cl+'" data-i="'+i+'" data-r="'+r+'"><b>'+t+'</b></button>'; }
     h+='</div>'; });
+  }
   const rest=[...Array(12).keys()].filter(i=>!used.has(i));
   h+='<div class="more"><span class="adds">'+(rest.length?'<span class="tag">ADD A DRUM</span>'+rest.map(i=>'<button data-x="'+i+'" style="--k:'+DG_COL[i]+'" title="Hear it and add its row"><b>+</b>'+KIT_SLOTS[i].toUpperCase()+'</button>').join(''):'')+'</span><label>LENGTH <select data-len>'+[...seqEl.len.options].map(o=>'<option'+(+o.textContent===seq.len?' selected':'')+'>'+o.textContent+'</option>').join('')+'</select></label>'+
     '<label>SWING <input type="range" data-sw min="50" max="72" value="'+seq.swing+'"><em class="swv">'+(seq.swing>50?seq.swing+'%':'OFF')+'</em></label>'+
