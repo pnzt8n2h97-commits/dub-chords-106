@@ -21,11 +21,14 @@ const {chromium,devices}=require('playwright');
   // 5 length + swing
   await p.selectOption('#dgrid select[data-len]','8'); ok.length=await ev(()=>seq.len===8); await p.selectOption('#dgrid select[data-len]','16');
   await ev(()=>{ const r=document.querySelector('#dgrid input[data-sw]'); r.value=60; r.dispatchEvent(new Event('input',{bubbles:true})); }); ok.swing=await ev(()=>seq.swing==60&&/60%/.test(document.querySelector('#dgrid .pbox.sw').textContent));
+  // 5b each drum's ECHO + REVERB send on the page, no EDIT needed (owner 14 Dec)
+  await ev(()=>{ const r=document.querySelector('#dgrid input[data-send="ds"]'); r.value=.4; r.dispatchEvent(new Event('input',{bubbles:true})); });
+  ok.sends=await ev(()=>{ const R=+document.querySelector('#dgrid .pchips .pick').dataset.p; return kitPads(drumSel.value)[R].ds===.4&&!document.querySelector('#dgrid .pfd')&&/DUB SENDS/.test(document.querySelector('#dgrid .psend').textContent)&&!!document.querySelector('#dgrid input[data-send="rs"]').offsetParent; });
   // 6 swap the picked drum's sound with ◀ ▶ (no menu)
   await tap('#dgrid .pchips [data-p="0"]'); const s0=await ev(()=>kitPads(drumSel.value)[0].drum); await tap('#dgrid [data-ss="1"]'); const s1=await ev(()=>kitPads(drumSel.value)[0].drum);
   ok.swap=s1!==s0&&await ev(()=>document.querySelector('#dgrid .psnd b').textContent.length>0); await tap('#dgrid [data-ss="-1"]'); ok.swapBack=await ev(()=>kitPads(drumSel.value)[0].drum)===s0;
   // 7 EDIT -> 5 faders, move TUNE, CLOSE
-  await tap('#dgrid [data-ed]'); ok.faders=await ev(()=>[...document.querySelectorAll('#dgrid .pfd small')].map(x=>x.textContent).join()==='ECHO,REVERB,TUNE,DECAY,TONE,LEVEL');
+  await tap('#dgrid [data-ed]'); ok.faders=await ev(()=>[...document.querySelectorAll('#dgrid .pfd small')].map(x=>x.textContent).join()==='TUNE,DECAY,TONE,LEVEL');
   await ev(()=>{ const r=document.querySelector('#dgrid .pfd input[data-k="tune"]'); r.value=5; r.dispatchEvent(new Event('input',{bubbles:true})); }); ok.tune=await ev(()=>kitPads(drumSel.value)[0].tune===5);
   // 8 REMOVE + UNDO
   const nC=await p.locator('#dgrid .pchips [data-p]').count(); await tap('#dgrid .prem'); const nC1=await p.locator('#dgrid .pchips [data-p]').count();
