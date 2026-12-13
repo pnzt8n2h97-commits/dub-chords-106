@@ -43,6 +43,9 @@ const {chromium,devices}=require('playwright');
   const undoVis=await p.locator('#dgrid .pundo [data-undel]').isVisible(); await tap('#dgrid .pundo [data-undel]'); ok.removeUndo=nC1===nC-1&&undoVis&&await p.locator('#dgrid .pchips [data-p]').count()===nC;
   await tap('#dgrid [data-ed]'); const o1=await ev(()=>!!document.querySelector('#drumRow .dsnd').offsetParent); await tap('#dgrid [data-ed]'); ok.close=o1&&await ev(()=>!document.querySelector('#drumRow .dsnd').offsetParent);
   // 8b the whole drum page is faders (owner 14 Dec): no knob canvases on the phone; EDIT open shows the deep panels, closed hides them; no 2nd kit menu
+  // 8a HIDE PATTERN folds steps + LENGTH / SWING, SHOW brings them back (owner 13 Dec)
+  await tap('#dgrid [data-hp]'); ok.hidePattern=await ev(()=>!document.querySelector('#dgrid .ppads').offsetParent&&!document.querySelector('#dgrid .pls').offsetParent&&!!document.querySelector('#dgrid .psnd').offsetParent);
+  await tap('#dgrid [data-hp]'); ok.showPattern=await ev(()=>!!document.querySelector('#dgrid .ppads').offsetParent);
   await tap('#dgrid [data-ed]'); ok.kitKnobs=await ev(()=>{ const c=[...document.querySelectorAll('#drumRow .wk canvas')].map(e=>e.getBoundingClientRect()); return c.length===3&&c.every(r=>Math.abs(r.top-c[0].top)<2&&r.width>=50); }); ok.allKnobs=await ev(()=>!document.querySelector('#drumRow .pfd')&&document.querySelectorAll('#drumRow .drow2 canvas').length>10&&!!document.querySelector('#drumRow .dsnd').offsetParent);
   await tap('#dgrid [data-ed]'); ok.editHides=await ev(()=>!document.querySelector('#drumRow .dsnd').offsetParent&&!!document.querySelector('#drumRow .dtop').offsetParent&&!document.querySelector('#drumRow .pdup').offsetParent);
   // 9 nothing wider than the phone, bottom bar does not hide the page's end
