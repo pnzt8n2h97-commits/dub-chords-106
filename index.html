@@ -958,19 +958,19 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   body.dgon #junoTop,body.dgon #dmTop{display:none!important}
   #dgrid .more button{border:1px solid #6d737c;background:linear-gradient(#3a3d43,#2c2f34)}
   #dgrid .more button b{color:var(--k);margin-right:5px;font-size:13px;line-height:0}
-  #dgrid .more .sp{flex:1}
-  #dgrid .more label{display:flex;align-items:center;gap:6px;color:#c9ced5}
+  #dgrid .more .adds{flex:1;display:flex;flex-wrap:wrap;gap:4px;align-items:center}      /* ADD buttons wrap inside their own group: LENGTH / SWING stay put on the right (jury r10) */
+  #dgrid .more label{display:flex;align-items:center;gap:6px;color:#c9ced5;min-height:30px}
   #dgrid .more select{background:#1b1c1f;color:#eef0f3;border:1px solid #000;border-radius:4px;padding:4px 6px;font:700 11px "Helvetica Neue",Arial}
   #dgrid .more input[type=range]{width:90px;accent-color:#e8672a}
   #dgrid .leg{display:flex;align-items:center;gap:5px;font-weight:700;letter-spacing:.04em;color:#c9ced5}
   #dgrid .leg u{display:inline-block;width:16px;height:12px;border-radius:2px;background:#c9ced5;margin-left:8px;position:relative;vertical-align:-1px}
   #dgrid .leg u.ac{outline:2px solid #fff;outline-offset:-2px;box-shadow:inset 0 3px 0 #fff} #dgrid .leg u.ac::after{content:"";position:absolute;right:2px;top:4px;width:5px;height:5px;border-radius:50%;background:#fff}
-  #drumRow .dubs{padding:0 0 0 14px;border-left:3px solid #3fb6a8} #drumRow .dubs .wkh{font-size:10.5px;letter-spacing:.24em;margin-bottom:8px;color:#3fb6a8}
+  #drumRow .dubs{padding:0 0 0 14px;margin-left:16px;border-left:3px solid #3fb6a8} #drumRow .dubs .wkh{font-size:10.5px;letter-spacing:.24em;margin-bottom:8px;color:#3fb6a8}
   #drumRow .wk{margin-left:auto;padding-left:18px;border-left:1px solid #ffffff1c} #drumRow .dtop .wk{margin-left:18px;display:flex;align-items:center;gap:12px} #drumRow .dtop .wk .wkh{margin:0} #drumRow .dtop .wk .dks{gap:10px}
-  body.dgon #drumRow .who .big{font-size:24px} body.dgon #drumRow .who{min-width:0;align-self:center;margin-right:10px} body.dgon #drumRow .slotEd{justify-content:flex-start} body.dgon #drumRow .dpanel.dim{flex-basis:100%;order:2}      /* the picked drum's name, big (jury: the left of THIS DRUM looked empty) */
+  body.dgon #drumRow .who .big{font-size:24px} body.dgon #drumRow .who{min-width:0;align-self:center;margin-right:10px} body.dgon #drumRow .slotEd{justify-content:flex-start} body.dgon #drumRow .dpanel.dim{order:2}      /* the picked drum's name, big (jury: the left of THIS DRUM looked empty) */
   #drumRow .wk .wkh{font-size:10.5px;letter-spacing:.24em;margin-bottom:8px;color:var(--fg)}
-  #dgrid .more{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;font:800 10.5px "Helvetica Neue",Arial;letter-spacing:.12em;color:#c9ced5}
-  #dgrid .more button{all:unset;cursor:pointer;padding:6px 10px;border:1px dashed #80868f;border-radius:4px;color:#eef0f3}
+  #dgrid .more{display:flex;flex-wrap:nowrap;gap:6px;align-items:flex-start;margin-top:4px;font:800 10.5px "Helvetica Neue",Arial;letter-spacing:.12em;color:#c9ced5}
+  #dgrid .more button{all:unset;cursor:pointer;padding:6px 7px;letter-spacing:.07em;border:1px dashed #80868f;border-radius:4px;color:#eef0f3}
   #dgrid .more button i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--k);margin-right:6px}
   #dgrid .more button:hover{border-style:solid;border-color:var(--k)}
   body.drumtab.dv #drumRow,body.drumtab.kv #drumRow{display:block}
@@ -3575,8 +3575,7 @@ function dgDraw(){ if(!dgEl)return;
       h+='<button class="'+cl+'" data-i="'+i+'" data-r="'+r+'"><b>'+t+'</b></button>'; }
     h+='</div>'; });
   const rest=[...Array(12).keys()].filter(i=>!used.has(i));
-  h+='<div class="more">'+(rest.length?'<span class="tag">ADD A DRUM</span>'+rest.map(i=>'<button data-x="'+i+'" style="--k:'+DG_COL[i]+'" title="Hear it and add its row"><b>+</b>'+KIT_SLOTS[i].toUpperCase()+'</button>').join(''):'')+
-    '<span class="sp"></span><label>LENGTH <select data-len>'+[...seqEl.len.options].map(o=>'<option'+(+o.textContent===seq.len?' selected':'')+'>'+o.textContent+'</option>').join('')+'</select></label>'+
+  h+='<div class="more"><span class="adds">'+(rest.length?'<span class="tag">ADD A DRUM</span>'+rest.map(i=>'<button data-x="'+i+'" style="--k:'+DG_COL[i]+'" title="Hear it and add its row"><b>+</b>'+KIT_SLOTS[i].toUpperCase()+'</button>').join(''):'')+'</span><label>LENGTH <select data-len>'+[...seqEl.len.options].map(o=>'<option'+(+o.textContent===seq.len?' selected':'')+'>'+o.textContent+'</option>').join('')+'</select></label>'+
     '<label>SWING <input type="range" data-sw min="50" max="72" value="'+seq.swing+'"><em class="swv">'+(seq.swing>50?seq.swing+'%':'OFF')+'</em></label>'+
     '</div>';
   dgEl.innerHTML=h; dgEl.dataset.kit=kit;
