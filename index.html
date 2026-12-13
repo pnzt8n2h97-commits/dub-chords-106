@@ -974,7 +974,6 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.phone #dgrid .psend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 10px} html.phone #dgrid .psend .plab{grid-column:1/-1;margin:0;color:#3fb6a8}
   html.phone #dgrid .psend .pbox{color:#3fb6a8} html.phone #dgrid .psend em{font:800 19px "Helvetica Neue",Arial;letter-spacing:0;color:#f2f3f5;font-style:normal}
   html.phone #dgrid .psend input{position:absolute;left:12px;right:12px;bottom:4px;width:auto;height:14px;margin:0;accent-color:#3fb6a8}
-  html.phone #dgrid .pty{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #2a2d32} html.phone #dgrid .psh button[data-ty]{all:unset;box-sizing:border-box;flex:0 0 40px;height:44px;border-radius:10px;background:linear-gradient(#3a3d43,#2e3136);box-shadow:0 2px 0 #0008;display:flex;align-items:center;justify-content:center;color:#eee;font-size:17px;cursor:pointer}
   html.phone #dgrid .plab.st{display:flex;align-items:center} html.phone #dgrid .pms{margin-left:auto;display:flex;gap:6px}
   html.phone #dgrid .pms button{all:unset;cursor:pointer;height:34px;padding:0 12px;border-radius:8px;background:#2e3136;color:#c9ced5;font:800 11px "Helvetica Neue",Arial;letter-spacing:.12em}
   html.phone #dgrid .pms [data-m].on{background:#e0463c;color:#fff} html.phone #dgrid .pms [data-s].on{background:#f2b533;color:#111}
@@ -987,7 +986,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.phone #dgrid .pbox.sw em{font:800 19px "Helvetica Neue",Arial;letter-spacing:0;color:#f2f3f5;font-style:normal}
   html.phone #dgrid .pbox.sw input{position:absolute;left:12px;right:12px;bottom:4px;width:auto;height:14px;margin:0;accent-color:#ef7a2e}
   html.phone #dgrid .psnd{background:var(--pbx);border-radius:12px;padding:10px;margin-bottom:10px} html.phone #dgrid .psh{display:flex;align-items:center;gap:8px}
-  html.phone #dgrid .psh button[data-ss]{flex-basis:40px;height:44px} html.phone #dgrid .pst{flex:1;min-width:0;display:flex;flex-direction:column}
+  html.phone #dgrid .psh button[data-ss]{flex-basis:40px;height:44px} html.phone #dgrid .pst{flex:1;min-width:0;display:flex;flex-direction:column;position:relative} html.phone #dgrid .psel{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
   html.phone #dgrid .ped{all:unset;cursor:pointer;font:800 15px "Helvetica Neue",Arial;letter-spacing:.12em;color:#ef7a2e;padding:12px 4px 12px 6px}
   html.phone .pfds{display:flex;justify-content:space-around;margin-top:12px;padding:12px 0 4px;border-top:3px solid #ef7a2e;border-radius:10px 10px 0 0}
   html.phone .pfd{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1}
@@ -3705,8 +3704,6 @@ var dgAdd=false, dgEd=false, dgUndoT=0;      // phone: + DRUM tiles open, the dr
 const DG_SEND=[['ECHO','ds'],['REVERB','rs']];      // owner 14 Dec: each drum's dub sends always on the drum page, under its steps (not inside EDIT)
 function dgTN(g){ return ({'Kicks':'KICK','Snares':'SNARE','Claps':'CLAP','Rimshots':'RIM','Closed hats':'C. HAT','Open & pedal hats':'O. HAT','Rides':'RIDE','Crashes & cymbals':'CRASH','Toms':'TOM','Congas & bongos':'CONGA','Other percussion':'PERC'})[g]; }      // owner 14 Dec: any drum can become any type (snare -> clap, a 2nd clap)
 function dgGrp(n){ return DV_GROUPS().find(g=>g[1].includes(n)); }      // functions: the page may draw before these lines run
-function dgType(kit,r,d){ const G=DV_GROUPS(), cur=kitPads(kit)[r].drum, i=Math.max(0,G.findIndex(g=>g[1].includes(cur))), ng=G[(i+d+G.length)%G.length][1], w=cur.split(' ')[0];
-  dgSnd(kit,r,ng.find(n=>n.split(' ')[0]===w)||ng[0]); }      // the same family (808 / 909 ...) when the new type has one
 function dgSnd(kit,r,n){ const q=kitEditPads(kit)[r]; q.drum=n; q.voice=null; dvSave(); if(DRUM_SAMPLE_PRESETS[n])dvLoadSamples(); dvw.sel=r; dgHear(r); dgDraw(); dvRender(); }
 var dgEl=document.getElementById('dgrid'), dgHome={p:drumRow.parentNode,next:drumRow.nextSibling}, dgExtra=new Set();      // var: the page may draw before this line runs
 const dgPc=n=>((n%12)+12)%12;
@@ -3743,11 +3740,12 @@ function dgDraw(){ if(!dgEl)return;
       h+='<button class="'+cl+'" data-i="'+i+'" data-r="'+R+'"><span class="sn">'+(i+1)+'</span><span class="dots">'+[...new Set(ns)].filter(x=>x!==R).map(x=>'<i style="background:'+DG_COL[x]+'"></i>').join('')+'</span></button>'; }
     h+='</div><div class="psend"><div class="plab">'+nm(R)+' \u00B7 DUB SENDS</div>'+[['ECHO','ds'],['REVERB','rs']].map(([l,k])=>'<label class="pbox">'+l+'<em>'+Math.round((pads[R][k]||0)*100)+'%</em><input type="range" data-send="'+k+'" min="0" max="1" step="0.01" value="'+(pads[R][k]||0)+'"></label>').join('')+'</div><div class="pls"><label class="pbox">LENGTH<select data-len>'+[...seqEl.len.options].map(o=>'<option'+(+o.textContent===seq.len?' selected':'')+'>'+o.textContent+'</option>').join('')+'</select></label>'
      +'<label class="pbox sw">SWING<input type="range" data-sw min="50" max="72" value="'+seq.swing+'"><em class="swv">'+(seq.swing>50?seq.swing+'%':'OFF')+'</em></label></div>'
-     +'<div class="psnd"><div class="psh pty"><button data-ty="-1" aria-label="Previous drum type">\u25C0</button><div class="pst"><small>TYPE</small><b>'+(dgTN((dgGrp(pads[R].drum)||[''])[0])||'')+'</b></div><button data-ty="1" aria-label="Next drum type">\u25B6</button></div><div class="psh"><button data-ss="-1" aria-label="Previous sound">\u25C0</button><div class="pst"><small>'+nm(R)+' SOUND</small><b></b></div><button data-ss="1" aria-label="Next sound">\u25B6</button><button class="ped" data-ed="1">'+(dgEd?'LESS \u25B4':'MORE \u25BE')+'</button></div>'
+     +'<div class="psnd"><div class="psh"><button data-ss="-1" aria-label="Previous sound">\u25C0</button><div class="pst"><small>'+nm(R)+' SOUND \u25BE</small><b></b></div><button data-ss="1" aria-label="Next sound">\u25B6</button><button class="ped" data-ed="1">'+(dgEd?'LESS \u25B4':'MORE \u25BE')+'</button></div>'
      +(dgEd?'<button class="prem" data-del="'+R+'">REMOVE '+nm(R)+'</button>':'')+'</div>'
      +(dgLastDel?'<div class="pundo">'+nm(dgLastDel.r)+' removed <button data-undel="1">UNDO</button></div>':'');
     document.body.classList.toggle('dged',dgEd); dgEl.innerHTML=h;
-    dgEl.querySelectorAll('[data-send]').forEach(r=>{ r.oninput=()=>{ kitEditPads(kit)[R][r.dataset.send]=+r.value; dvSave(); r.previousElementSibling.textContent=Math.round(r.value*100)+'%'; }; r.onchange=()=>{ dgHear(R); dvRender(); }; });      /* owner 14 Dec: each drum's dub sends right under its steps */ dgEl.dataset.kit=kit; dgEl.querySelector('.pkit b').textContent=kit; dgEl.querySelector('.psh:not(.pty) .pst b').textContent=pads[R].drum.replace(/ \((voice|sample)\)/,'')+(pads[R].voice?' *':'');
+    { const sl=dvSelect(dgEl.querySelector('.pst'),[],pads[R].drum,null,n=>dgSnd(kit,R,n),DV_GROUPS()); sl.className='psel'; sl.setAttribute('aria-label','Pick the '+nm(R).toLowerCase()+' sound'); }      /* owner 14 Dec: tap the sound name = pick ANY sound (snare -> clap), grouped by type */
+    dgEl.querySelectorAll('[data-send]').forEach(r=>{ r.oninput=()=>{ kitEditPads(kit)[R][r.dataset.send]=+r.value; dvSave(); r.previousElementSibling.textContent=Math.round(r.value*100)+'%'; }; r.onchange=()=>{ dgHear(R); dvRender(); }; });      /* owner 14 Dec: each drum's dub sends right under its steps */ dgEl.dataset.kit=kit; dgEl.querySelector('.pkit b').textContent=kit; dgEl.querySelector('.pst b').textContent=pads[R].drum.replace(/ \((voice|sample)\)/,'')+(pads[R].voice?' *':'');
     return; }
   else{
   h='<div class="hd"><span class="dghint">'+(dgLastDel?'<span class="undel"><button data-undel="1" title="Bring back the '+KIT_SLOTS[dgLastDel.r]+' row and its hits">\u21B6 UNDO: BRING BACK '+KIT_SLOTS[dgLastDel.r].toUpperCase()+'</button></span>':'CLICK: HIT \u203A ACCENT \u203A OFF<br>SLIDE: FILL \u00B7 NUMBER: COLUMN')+'</span>';      // a deleted row's UNDO takes the hint line: nothing moves
@@ -3774,7 +3772,6 @@ dgEl.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!d
   if(d.p!=null)dgPick(+d.p);
   else if(d.kit!=null){ dvStep(kitList(),drumSel.value,+d.kit,k=>{ drumSel.value=k; drumSel.onchange(); }); patchCountUpd(); dgDraw(); }
   else if(d.add!=null){ dgAdd=!dgAdd; dgDraw(); }
-  else if(d.ty!=null){ const pk=dgEl.querySelector('.pchips .pick'); dgType(drumSel.value,pk?+pk.dataset.p:clamp(dvw.sel|0,0,11),+d.ty); }
   else if(d.ed!=null){ dgEd=!dgEd; dgDraw(); }
   else if(d.ss!=null){ const kit=drumSel.value, pk=dgEl.querySelector('.pchips .pick'), r=pk?+pk.dataset.p:clamp(dvw.sel|0,0,11), cur=kitPads(kit)[r].drum, g=DV_GROUPS().find(x=>x[1].includes(cur)); dvStep(g?g[1]:DV_GROUPS().flatMap(x=>x[1]),cur,+d.ss,n=>dgSnd(kit,r,n)); }
   else if(d.a!=null){ const st=seq.steps[+d.a]; if(st.s){ st.s=st.s===2?1:2; seqDraw(); seqSave(); } }
