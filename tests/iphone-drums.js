@@ -41,12 +41,12 @@ const {chromium,devices}=require('playwright');
   ok.type=await ev(()=>dgGrp(kitPads(drumSel.value)[2].drum)[0]==='Claps'&&/CLAP/.test(document.querySelector('#dgrid .pchips [data-p="2"]').textContent)&&/CLAP SOUND/.test(document.querySelector('#dgrid .psnd').textContent)&&!document.querySelector('#dgrid [data-ty]'));
   await ev(w=>{ const s=document.querySelector('#dgrid .psel'); s.value=w; s.dispatchEvent(new Event('change',{bubbles:true})); },was2); ok.typeBack=await ev(w=>kitPads(drumSel.value)[2].drum===w,was2); await tap('#dgrid .pchips [data-p="0"]');
   // 7 EDIT -> 5 faders, move TUNE, CLOSE
-  await tap('#dgrid [data-ed]'); ok.faders=await ev(()=>!!document.querySelector('#drumRow .dsnd').offsetParent&&!!document.querySelector('#dgrid .prem'));
+  await tap('#dgrid [data-ed]'); ok.faders=await ev(()=>!!document.querySelector('#drumRow .dpanel').offsetParent&&!!document.querySelector('#dgrid .prem'));
   { const h=await p.evaluateHandle(()=>[...document.querySelectorAll('#drumRow .slotEd .dk')].find(e=>e.querySelector('.l').textContent==='PITCH').querySelector('canvas')); await h.scrollIntoViewIfNeeded(); const b=await h.boundingBox(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2); await p.mouse.down(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2-40,{steps:5}); await p.mouse.up(); } /* drag the PITCH knob up */ ok.tune=await ev(()=>kitPads(drumSel.value)[0].tune>0);
   // 8 REMOVE + UNDO
   const nC=await p.locator('#dgrid .pchips [data-p]').count(); await tap('#dgrid .prem'); const nC1=await p.locator('#dgrid .pchips [data-p]').count();
   const undoVis=await p.locator('#dgrid .pundo [data-undel]').isVisible(); await tap('#dgrid .pundo [data-undel]'); ok.removeUndo=nC1===nC-1&&undoVis&&await p.locator('#dgrid .pchips [data-p]').count()===nC;
-  await tap('#dgrid [data-ed]'); const o1=await ev(()=>!!document.querySelector('#drumRow .dsnd').offsetParent); await tap('#dgrid [data-ed]'); ok.close=o1&&await ev(()=>!document.querySelector('#drumRow .dsnd').offsetParent);
+  await tap('#dgrid [data-ed]'); const o1=await ev(()=>!!document.querySelector('#drumRow .dpanel').offsetParent); await tap('#dgrid [data-ed]'); ok.close=o1&&await ev(()=>!document.querySelector('#drumRow .dpanel').offsetParent);
   // 8b the whole drum page is faders (owner 14 Dec): no knob canvases on the phone; EDIT open shows the deep panels, closed hides them; no 2nd kit menu
   // 8a pattern panel folds to SWING on the drum page; ••• > PATTERN opens A B C D / RATE / STEPS and folds again (owner 13 Dec); only where the iPhone panel is built
   if(await ev(()=>document.documentElement.classList.contains('ptOn'))){
@@ -57,8 +57,8 @@ const {chromium,devices}=require('playwright');
     a=await st(); ok.patOpens=a.sw&&a.rate&&a.slots; ok.playRowOk=await ev(()=>{ const p=document.getElementById('seqPlay').getBoundingClientRect(); return p.width>100; });
     await tap('.tbMore>button'); await tap('.tbMenu .ptItem'); a=await st(); ok.patFoldsAgain=!a.rate;
   }
-  await tap('#dgrid [data-ed]'); ok.kitKnobs=await ev(()=>{ const c=[...document.querySelectorAll('#drumRow .wk canvas')].map(e=>e.getBoundingClientRect()); return c.length===3&&c.every(r=>Math.abs(r.top-c[0].top)<2&&r.width>=50); }); ok.allKnobs=await ev(()=>!document.querySelector('#drumRow .pfd')&&document.querySelectorAll('#drumRow .drow2 canvas').length>10&&!!document.querySelector('#drumRow .dsnd').offsetParent);
-  await tap('#dgrid [data-ed]'); ok.editHides=await ev(()=>!document.querySelector('#drumRow .dsnd').offsetParent&&!!document.querySelector('#drumRow .dtop').offsetParent&&!document.querySelector('#drumRow .pdup').offsetParent);
+  await tap('#dgrid [data-ed]'); ok.kitKnobs=await ev(()=>{ const c=[...document.querySelectorAll('#drumRow .wk canvas')].map(e=>e.getBoundingClientRect()); return c.length===3&&c.every(r=>Math.abs(r.top-c[0].top)<2&&r.width>=50); }); ok.allKnobs=await ev(()=>!document.querySelector('#drumRow .pfd')&&document.querySelectorAll('#drumRow .drow2 canvas').length>10&&!!document.querySelector('#drumRow .dpanel').offsetParent);
+  await tap('#dgrid [data-ed]'); ok.editHides=await ev(()=>!document.querySelector('#drumRow .dpanel').offsetParent&&!!document.querySelector('#drumRow .dtop').offsetParent&&!document.querySelector('#drumRow .pdup').offsetParent);
   // 9 nothing wider than the phone, bottom bar does not hide the page's end
   ok.noSideScroll=await ev(()=>document.documentElement.scrollWidth<=innerWidth+1);
   ok.navFixed=await ev(()=>{ const n=document.getElementById('pnav').getBoundingClientRect(); return n.bottom>=innerHeight-1&&parseFloat(getComputedStyle(document.body).paddingBottom)>=n.height-1; });
