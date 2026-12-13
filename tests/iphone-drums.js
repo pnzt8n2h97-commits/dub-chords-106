@@ -51,6 +51,12 @@ const {chromium,devices}=require('playwright');
   // 10 bottom bar: SYNTH leaves drums, DRUMS comes back with the beat, REC + MIX open the record bar
   await tap('#pnav [data-nav="synth"]'); ok.navSynth=await ev(()=>!document.body.classList.contains('drumtab'));
   await tap('#pnav [data-nav="drums"]'); ok.navDrums=await ev(()=>document.body.classList.contains('drumtab')&&dgHas(4,2));
+  // 10b from DRUMS, MIX must show the mixer: the drum grid folds away (it sat in the pinned bar, taller than the screen, and covered RECORD), DRUMS brings it back; with a loop (mix focus on)
+  await ev(()=>{ lp.layers.push({}); recBox.dataset.mode='loop'; });
+  await tap('#pnav [data-nav="mix"]'); await p.waitForTimeout(1200);
+  ok.mixFromDrums=await ev(()=>{ const r=document.getElementById('recBarBox').getBoundingClientRect(), sq=document.getElementById('seq').getBoundingClientRect(), e=document.elementFromPoint(r.x+r.width/2,r.y+10); return sq.height<innerHeight/2&&r.top>=0&&r.top<innerHeight&&!!e&&!!e.closest('#recBarBox')&&document.querySelector('#pnav [data-nav="mix"]').matches('body[data-nav="mix"] #pnav *'); });
+  await tap('#pnav [data-nav="drums"]'); ok.drumsBack=await ev(()=>!!document.getElementById('dgrid').offsetParent&&document.body.classList.contains('drumtab'));
+  await ev(()=>{ lp.layers.pop(); });
   await tap('#pnav [data-nav="rec"]'); await p.waitForTimeout(400); ok.navRec=await ev(()=>{ const r=document.getElementById('recBarBox'); return !!r.offsetParent&&!r.closest('.fz'); });
   await tap('#pnav [data-nav="mix"]'); await p.waitForTimeout(400); ok.navMix=await ev(()=>{ const r=document.getElementById('recBarBox'); const y=r.getBoundingClientRect().top; return y>=0&&y<innerHeight; });
   if(process.argv[3]){ await tap('#pnav [data-nav="drums"]'); await p.evaluate(()=>scrollTo(0,0)); await p.waitForTimeout(300); await p.screenshot({path:process.argv[3]+'-1.png'});
