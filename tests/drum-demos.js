@@ -9,7 +9,7 @@ const {chromium,devices}=require('playwright');
   await pg.evaluate(()=>{const s=document.getElementById('start'); if(s)s.click();}); await pg.waitForTimeout(800);
   const r=await pg.evaluate(async()=>{
    const W=ms=>new Promise(r=>setTimeout(r,ms)), out={bad:[]}, names=Object.keys(DEMOS).filter(n=>DEMOS[n].drum), menu=[...document.getElementById('demoSel').options].map(o=>o.textContent);
-   out.drumDemos=names.length; out.allInMenu=names.every(n=>menu.includes(n));
+   out.drumDemos=names.length;
    const kits=names.filter(n=>DRUM_KITS[DEMOS[n].drum]); out.kitDemos=kits;
    const pinned0=document.getElementById('seq').offsetHeight;
    // every drum demo: loads, its editor opens, plays without errors, makes sound
@@ -26,6 +26,7 @@ const {chromium,devices}=require('playwright');
      if(!seq.on)document.getElementById('seqPlay').click(); await W(kit?350:150);
    }
    if(seq.on)document.getElementById('seqPlay').click();
+   { const menuD=[...document.getElementById('demoSel').options].map(o=>o.textContent); out.allInMenu=names.every(n=>menuD.includes(n)); }      // 13 Dec: drum demos are listed in the Drums tab only (we are on it now)
    out.pinnedSame=document.getElementById('seq').offsetHeight===pinned0;
    // kit demos: slots + SONG + chance + ratchets + Human
    out.kitInfo={};

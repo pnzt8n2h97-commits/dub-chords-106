@@ -2509,6 +2509,7 @@ Object.entries(JUNO_BANK).forEach(([g,list])=>{
 junoSel.onchange=()=>{fxFlush();applyParams(Object.assign({},JUNO_BASE,JUNO_FLAT[junoSel.value]));junoSel.blur()};
 const tabUser=document.getElementById('tabUser'), userPane=document.getElementById('userPane'), userPane2=document.getElementById('userPane2');
 function showTab(which){   // 'pre' | 'juno' | 'user' | 'dub' | 'pad' | 'bass'
+  setTimeout(demoFill,0);      // after the tab buttons below are switched
   tabPre.classList.toggle('on',which==='pre'); tabJuno.classList.toggle('on',which==='juno'); tabUser.classList.toggle('on',which==='user'); tabDub.classList.toggle('on',which==='dub'); tabPad.classList.toggle('on',which==='pad'); tabBass.classList.toggle('on',which==='bass'); tabKeys.classList.toggle('on',which==='keys'); tabMotion.classList.toggle('on',which==='mot'); tabDrums.classList.toggle('on',which==='drum'); if(which!=='drum')drumSet(null);
   presetSel.style.display=which==='pre'?'':'none'; junoSel.style.display=which==='juno'?'':'none'; userPane.style.display=which==='user'?'':'none'; userPane2.style.display=which==='user'?'':'none'; dubSel.style.display=which==='dub'?'':'none'; padSel.style.display=which==='pad'?'':'none'; bassSel.style.display=which==='bass'?'':'none'; keysSel.style.display=which==='keys'?'':'none'; motSel.style.display=which==='mot'?'':'none'; drumSel.style.display=which==='drum'?'':'none';
   bassChords(which==='bass'); document.body.classList.toggle('drumtab',which==='drum'); { const b=document.getElementById('seqDrums'); if(b){ b.classList.toggle('on',which==='drum'); b.textContent=which==='drum'?'\u25C0 SYNTH':'DRUMS'; } } if(typeof dgDraw==='function')dgDraw();
@@ -7946,6 +7947,7 @@ function demoLoad(name,keepTempo){      // keepTempo: picking a demo from the me
   if(d.preset){ presetSel.value=d.preset; } else presetSel.selectedIndex=-1;
   if(d.drum){ showTab('drum'); drumSel.value=d.drum; drumSet(d.drum); patchCountUpd(); dvw.pad=null; dvMode(dvFor(d.drum),true); }      // drum demos open the Drums tab on their sound, with its editor (Kit view / Drum view) open, without scrolling
   else{ if(drumVoice||drumPatch){ showTab('pre'); patchCountUpd(); } if(dvw.mode)dvMode(null); }      // a synth demo closes the drum editor
+  demoFill(); document.getElementById('demoSel').value=name;      // the tab may have changed: menu = that tab's demos
   if(d.groove){ const g=cleanGroove(d.groove); if(g){ arp.pat=g; drawSteps(); } }      // arpeggiator demos bring their own step pattern
   const sq=d.seq();      // kit demos bring slots B-D + SONG (`sl`); a demo without them clears slots a demo filled (slots you filled yourself stay, as before)
   if(sq.sl)demoSlots=true; else if(demoSlots){ demoSlots=false; slotsLoad({cur:0,list:[null,null,null,null],song:0,chain:[0,1]}); }
@@ -7953,12 +7955,19 @@ function demoLoad(name,keepTempo){      // keepTempo: picking a demo from the me
   if(wasOn){ seq.on=true; seq.startN=null; seq.lastT=-1; seq.lastN=-Infinity; seq.follow=true; seqEl.play.classList.add('on'); }
   if(d.press&&keepTempo&&ctx){ const m=d.press, el=keyEls[m-startMidi()]; try{ press('demo',m,el); setTimeout(()=>release('demo'),170); }catch(e){} }      // an arpeggiator demo has nothing to arpeggiate until a chord is played: play its first one (Hold keeps it going)
 }
+// owner 13 Dec: the Drums tab lists only drum demos, the synth tabs only synth demos. Options are rebuilt (iPhone Safari ignores hidden <option>s).
+var DEMO_SHOWN=null;
+function demoFill(){ const sel=document.getElementById('demoSel'); if(!DEMO_SHOWN||!sel)return;
+  const drum=curTab()==='drum', v=sel.value, ph=sel.querySelector('option[value=""]');
+  sel.innerHTML=''; if(ph&&drum)sel.appendChild(ph);
+  DEMO_SHOWN.filter(n=>!!DEMOS[n].drum===drum).forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); });
+  sel.value=v; }
 function demoInit(){
   const sel=document.getElementById('demoSel'); sel.innerHTML='';
   // shown in the menu; the others are kept in DEMOS (add their names here to bring them back)
   const SHOWN=['Groove 04','Demo 01','Bass 05','Dark Keys 06','Motion Lead 07','Rolling Lead 08','Xpander Chords 09','Dancefloor 10','Arpeggiato Dreams 11','Skyline 12','Tape Dub 13','Reggae Skank 14','Reggae Scream 15','Cold Arc Dub 16','Bright Chord Stabs','House drums · 16 bars','Bass and chords · Am F C G'];
   Object.keys(DEMOS).filter(n=>DEMOS[n].drum).forEach(n=>SHOWN.push(n));
-  SHOWN.forEach(n=>{ const o=document.createElement('option'); o.textContent=n; sel.appendChild(o); });
+  DEMO_SHOWN=SHOWN; demoFill();
   sel.value='Groove 04';      // opening demo: loads on a first visit (a saved session from a refresh still comes back as it was)
   demoLoad('Groove 04');
   sel.onchange=()=>{ demoLoad(sel.value,true); sel.blur(); };
