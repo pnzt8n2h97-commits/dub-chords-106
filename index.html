@@ -3350,7 +3350,8 @@ function dvGet(name){ return dvEdits[name]||DRUM_VOICE[name]; }
 const padNew=drum=>({drum,lvl:1,tune:0,decay:1,tone:0,pan:0,vs:1,ds:0,rs:0,mute:false,solo:false,voice:null});      // ds / rs: the pad's own echo / reverb send
 const KIT_SENDS={'Steppers Dub Kit':{1:{ds:.35,rs:.15},3:{ds:.25,rs:.2}},
   'Roots Dub Kit':{2:{ds:.3,rs:.15},10:{ds:.2,rs:.1}}, 'Steppers Punch Kit':{2:{ds:.2,rs:.1},10:{ds:.15,rs:.05}}, 'Dub Techno Kit':{2:{ds:.35,rs:.25},6:{ds:0,rs:.1},10:{ds:.25,rs:.2}},
-  'Tape Dub Kit':{2:{ds:.3,rs:.15},10:{ds:.2,rs:.1}}, 'Soft Dub Kit':{2:{ds:.25,rs:.2},10:{ds:.15,rs:.15}}};      // the Drum Lab kits open with some dub on snare + open hat (jury 12 Dec)      // a built-in kit's own echo / reverb sends per pad (pad index: {ds, rs})
+  'Tape Dub Kit':{2:{ds:.3,rs:.15},10:{ds:.2,rs:.1}}, 'Soft Dub Kit':{2:{ds:.25,rs:.2},10:{ds:.15,rs:.15}},
+  'Gated 80s Kit':{0:{rs:.35},2:{rs:.6},3:{rs:.45},4:{rs:.55},5:{rs:.55},7:{rs:.55}}};      // owner 13 Dec: no general reverb on kits, so the gated room is sent per drum      // the Drum Lab kits open with some dub on snare + open hat (jury 12 Dec)      // a built-in kit's own echo / reverb sends per pad (pad index: {ds, rs})
 function kitPads(kit){ const ed=kitEdits[kit]; if(ed)return ed;
   return (userKits[kit]||DRUM_KITS[kit].map((d,i)=>Object.assign(padNew(d),KIT_SENDS[kit]&&KIT_SENDS[kit][i]))).map(p=>Object.assign(padNew(p.drum),p)); }
 // what the AU / VST plays for the drum in use (its page sends this as 'drumProg'; unused on the web): one Voice drum, or a kit's 12 pads, as plain data
@@ -7613,7 +7614,7 @@ function kitSong(o,slots,chain){ const pats=slots.map(r=>kitGrid(r,o));
 const DEMOS={
   // House drums · 16 bars (owner, 27 Nov): one 16-step house bar on the 909 Kit, looped. No fills, no extras.
   'House drums · 16 bars':{preset:null,chords:false,drum:'909 Kit',
-    params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:.06,vol:.45,strum:0,porta:0}),
+    params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:0,vol:.45,strum:0,porta:0}),
     seq:()=>kitSong({},[{K:'x...x...x...x...',O:'..x...x...x...x.'}],[0])},
   // Bass and chords · Am F C G (owner, 27 Nov): 16 bars in A minor, Am F C G two bars each, repeated twice.
   'Bass and chords · Am F C G':{preset:null,chords:false,ownTempo:false,
@@ -7689,7 +7690,7 @@ const DEMOS={
   // FULL DRUMS: a 4-bar 4/4 house beat on the "909 + Real Cymbals Kit". A is the original beat (kick on every beat, clap on 2 and 4, open hat on every
   // offbeat, closed 16ths, rim ghosts, crash on the one, snare / clap build in bar 4) plus chance on two ghost hats a bar, a hat roll and a snare roll.
   'Full drums · house 4/4':{preset:null,chords:false,drum:'909 + Real Cymbals Kit',
-    params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:.06,vol:.45,strum:0,porta:0}),
+    params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:0,vol:.45,strum:0,porta:0}),
     seq:()=>kitSong({swing:54,hum:15},[
       {K:'x...x...x...x... x...x...x...x... x...x...x...x... x...x...x...x...',      // A: the beat
        C:'....x.......x... ....x.......x... ....x.......x... ....x.......x..x',
@@ -7728,7 +7729,7 @@ const DEMOS={
   // 4/4 Master House: the simple one-bar beat on the classic 909 Kit (kick on every beat, clap on 2 and 4, open hat on the offbeats); A is exactly that.
   // B adds ghost 16th hats, C a ride and a late clap, D a tom break. SONG: A A A B, A A B C, A A A B, D. No Human (exact timing, the claps reference).
   '4/4 Master House':{preset:null,chords:false,drum:'909 Kit',
-    params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:.06,vol:.45,strum:0,porta:0}),
+    params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:0,vol:.45,strum:0,porta:0}),
     seq:()=>kitSong({},[      // Human 0 here: this demo is the clap-timing reference (tests/drums-no-strum.js, loop-tempo.js)
       {K:'x...x...x...x...',C:'....x.......x...',O:'..x...x...x...x.',A:'x...............'},
       {K:'x...x...x...x...',C:'....x.......x...',O:'..x...x...x...x.',H:'.x.x.x.x.x.x.x.x',A:'x...............','%':'.6...6...6...6..',r:'...............2'},
@@ -7742,73 +7743,73 @@ const DEMOS={
   // Afrika Bambaataa electro: one 16-step bar on the Electro Kit (808 kick, clap on 2 and 4, clave, cowbell, closed hats on every 16th, open hats on the offbeats,
   // a crash on the 1). 122 BPM, no reverb, no echo, no Human.
   'Afrika Bambaataa · electro':{preset:null,chords:false,drum:'Electro Kit',
-    params:()=>({bpm:122,chMode:'Off',dMix:0,rMix:.06,vol:.45,strum:0,porta:0}),
+    params:()=>({bpm:122,chMode:'Off',dMix:0,rMix:0,vol:.45,strum:0,porta:0}),
     seq:()=>kitGrid({K:'x.x.....x.x.....',C:'....x.......x...',R:'..x.....x.....x.',P:'..x.....x.......',H:'x.x.x.x.x.x.x.x.',O:'..x...x...x...x.',X:'x...............'},{})},
   // the pedal splash and ping-pong echoes. Steppers Dub Kit.
   // Kit demos for the kits that had none (owner 13 Dec): the 808 / 909 Drum Lab beats + one beat per Dub Drum Lab kit. One bar, looped, no fills (owner 13 Dec).
   '808 beat · 808 kit':{preset:null,chords:false,drum:'808 Kit',
-    params:()=>({bpm:110,chMode:'Off',dMix:0,rMix:.06,vol:0.23,strum:0,porta:0}),
+    params:()=>({bpm:110,chMode:'Off',dMix:0,rMix:0,vol:0.23,strum:0,porta:0}),
     seq:()=>kitSong({hum:0},[
       {K:'x......xx..x....',S:'....x.......x...',C:'............x...',H:'x.x.x.x.x.x.x...',O:'..............x.',A:'x.......x.......'}
     ],[0])},
   '909 beat · 909 kit':{preset:null,chords:false,drum:'909 Kit',
-    params:()=>({bpm:126,chMode:'Off',dMix:0,rMix:.06,vol:0.22,strum:0,porta:0}),
+    params:()=>({bpm:126,chMode:'Off',dMix:0,rMix:0,vol:0.22,strum:0,porta:0}),
     seq:()=>kitSong({hum:0},[
       {K:'x...x...x...x...',S:'............x...',C:'....x.......x...',H:'xx.xxx.xxx.xxx.x',O:'..x...x...x...x.',A:'x...x...x...x...'}
     ],[0])},
   'Roots dub · one drop':{preset:null,chords:false,drum:'Roots Dub Kit',
-    params:()=>({bpm:76,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:0.3,strum:0,porta:0}),
+    params:()=>({bpm:76,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:0,vol:0.3,strum:0,porta:0}),
     seq:()=>kitSong({hum:15},[
       {K:'........x.......',S:'........x.......',H:'x.x.x.x.x.x.x.x.',P:'...x.......x..x.',O:'..............x.',A:'........x.......'}
     ],[0])},
   'Steppers punch · four on the floor':{preset:null,chords:false,drum:'Steppers Punch Kit',
-    params:()=>({bpm:136,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:0.24,strum:0,porta:0}),
+    params:()=>({bpm:136,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:0,vol:0.24,strum:0,porta:0}),
     seq:()=>kitSong({hum:15},[
       {K:'x...x...x...x...',S:'....x.......x...',H:'.x.x.x.x.x.x.x.x',O:'..x...x...x...x.',P:'...x..x....x..x.',A:'x...x...x...x...'}
     ],[0])},
   'Dub techno · deep kit':{preset:null,chords:false,drum:'Dub Techno Kit',
-    params:()=>({bpm:120,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:0.3,strum:0,porta:0}),
+    params:()=>({bpm:120,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:0,vol:0.3,strum:0,porta:0}),
     seq:()=>kitSong({hum:15},[
       {K:'x...x...x...x...',S:'......x..x......',H:'.x.x.x.x.x.x.x.x',O:'..x...x...x...x.',P:'x.xxx.xxx.xxx.xx',A:'x...............'}
     ],[0])},
   'Tape dub · rockers':{preset:null,chords:false,drum:'Tape Dub Kit',
-    params:()=>({bpm:88,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:0.21,strum:0,porta:0}),
+    params:()=>({bpm:88,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:0,vol:0.21,strum:0,porta:0}),
     seq:()=>kitSong({hum:15},[
       {K:'x.......x.......',S:'....x.......x...',H:'x.x.x.x.x.x.x.x.',P:'....x.......x...',O:'......x.......x.',A:'....x.......x...'}
     ],[0])},
   'Soft dub · half time':{preset:null,chords:false,drum:'Soft Dub Kit',
-    params:()=>({bpm:80,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:0.25,strum:0,porta:0}),
+    params:()=>({bpm:80,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:0,vol:0.25,strum:0,porta:0}),
     seq:()=>kitSong({hum:15},[
       {K:'x.........x.....',S:'........x.......',H:'x.x.x.x.x.x.x.x.',Y:'..x...x...x...x.',P:'...x..x.....x...',A:'........x.......'}
     ],[0])},
   // House + techno kit demos (owner 13 Dec): one bar looped, no fills, little reverb, no echo
   'Deep house · 909':{preset:null,chords:false,drum:'Deep House Kit',
-    params:()=>({bpm:120,chMode:'Off',dMix:0,rMix:.03,vol:.25,strum:0,porta:0}),
+    params:()=>({bpm:120,chMode:'Off',dMix:0,rMix:0,vol:.25,strum:0,porta:0}),
     seq:()=>kitSong({},[
       {K:'x...x...x...x...',C:'....x.......x...',H:'..x...x...x...x.',P:'.x.x.x.x.x.x.x.x',A:'x...x...x...x...'}
     ],[0])},
   'Classic house · 909':{preset:null,chords:false,drum:'Classic House Kit',
-    params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:.03,vol:.25,strum:0,porta:0}),
+    params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:0,vol:.25,strum:0,porta:0}),
     seq:()=>kitSong({},[
       {K:'x...x...x...x...',C:'....x.......x...',H:'.x.x.x.x.x.x.x.x',O:'..x...x...x...x.',A:'x...x...x...x...'}
     ],[0])},
   '808 house':{preset:null,chords:false,drum:'808 House Kit',
-    params:()=>({bpm:122,chMode:'Off',dMix:0,rMix:.03,vol:.22,strum:0,porta:0}),
+    params:()=>({bpm:122,chMode:'Off',dMix:0,rMix:0,vol:.22,strum:0,porta:0}),
     seq:()=>kitSong({},[
       {K:'x...x...x...x...',C:'....x.......x...',H:'.x.x.x.x.x.x.x.x',O:'..x...x...x...x.',P:'...x......x.....',A:'x...x...x...x...'}
     ],[0])},
   'Warehouse techno · 909':{preset:null,chords:false,drum:'Warehouse Techno Kit',
-    params:()=>({bpm:130,chMode:'Off',dMix:0,rMix:.03,vol:.25,strum:0,porta:0}),
+    params:()=>({bpm:130,chMode:'Off',dMix:0,rMix:0,vol:.25,strum:0,porta:0}),
     seq:()=>kitSong({},[
       {K:'x...x...x...x...',C:'....x.......x...',H:'xx.xxx.xxx.xxx.x',O:'..x...x...x...x.',A:'x...x...x...x...'}
     ],[0])},
   'Deep techno · 808':{preset:null,chords:false,drum:'Deep Techno Kit',
-    params:()=>({bpm:126,chMode:'Off',dMix:0,rMix:.03,vol:.19,strum:0,porta:0}),
+    params:()=>({bpm:126,chMode:'Off',dMix:0,rMix:0,vol:.19,strum:0,porta:0}),
     seq:()=>kitSong({},[
       {K:'x...x...x...x...',R:'...x..x....x..x.',H:'..x...x...x...x.',C:'............x...',A:'x...x...x...x...'}
     ],[0])},
   'Steppers · dub kit':{preset:null,chords:false,drum:'Steppers Dub Kit',
-    params:()=>({bpm:138,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:.45,strum:0,porta:0}),
+    params:()=>({bpm:138,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:0,vol:.45,strum:0,porta:0}),
     seq:()=>kitSong({hum:20},[
       {K:'x...x...x...x...',C:'........x.......',H:'..x...x...x...x.',P:'.x...x...x...x..',R:'...x.......x....',A:'x.......x.......','%':'.4...4...4...4..'},
       {K:'x...x...x...x...',C:'........x.......',H:'..x...x...x.....',O:'..............x.',P:'.x...x...x...x..',R:'...x.......x...x',A:'x.......x.......','%':'.4...4...4...4..',r:'...............2'},
@@ -7818,7 +7819,7 @@ const DEMOS={
   // Dub techno: hard kick on every beat, soft open hats on the offbeats, a syncopated rim that the stereo dotted-1/8 echo turns into a chord-stab-like
   // pattern, congas that only sometimes play. Minimal Techno Kit. B is two bars with the congas, C adds the clap and ride, D a hat-roll break.
   'Dub techno · minimal kit':{preset:null,chords:false,drum:'Minimal Techno Kit',
-    params:()=>({bpm:122,chMode:'Off',dMode:'Stereo',div:'Dotted 1/8',divR:'1/4',dFb:.55,dHp:600,dTone:2400,dMix:.16,dWidth:.9,rSize:2.4,rMix:.12,vol:.45,strum:0,porta:0}),
+    params:()=>({bpm:122,chMode:'Off',dMode:'Stereo',div:'Dotted 1/8',divR:'1/4',dFb:.55,dHp:600,dTone:2400,dMix:.16,dWidth:.9,rSize:2.4,rMix:0,vol:.45,strum:0,porta:0}),
     seq:()=>kitSong({hum:15},[
       {K:'x...x...x...x...',O:'..x...x...x...x.',R:'......x..x......',H:'.x.x.x.x.x.x.x.x',A:'x...............','%':'.4.6.4.6.4.6.4.6'},
       {K:'x...x...x...x... x...x...x...x...',O:'..x...x...x...x. ..x...x...x...x.',R:'......x..x...... ......x..x....x.',H:'.x...x...x...x.. .x...x...x...x..',
@@ -7830,7 +7831,7 @@ const DEMOS={
   // so every snare / tom / kick gets a huge room that is cut off dead about 350-400 ms after the hit. No hats (they would hold the gate open). B ends in a tom fall, C is a sparse
   // half-time break with the toms rolling in, D is a snare roll into the crash.
   'Gated 80s · big snare':{preset:null,chords:false,drum:'Gated 80s Kit',
-    params:()=>({bpm:100,chMode:'Off',dMode:'Mono',div:'1/4',divR:'= L',dFb:.25,dHp:500,dTone:3500,dMix:.05,dWidth:.6,rSize:3,rDamp:11000,rPre:0,rMix:.6,rShim:0,rLush:0,rGate:.25,vol:.45,strum:0,porta:0}),
+    params:()=>({bpm:100,chMode:'Off',dMode:'Mono',div:'1/4',divR:'= L',dFb:.25,dHp:500,dTone:3500,dMix:.05,dWidth:.6,rSize:3,rDamp:11000,rPre:0,rMix:0,rShim:0,rLush:0,rGate:.25,vol:.45,strum:0,porta:0}),
     seq:()=>kitSong({hum:10},[
       {K:'x.......x.x..... x.......x.....x.',S:'....x.......x... ....x.......x...',A:'x...x.......x... x...x.......x...',X:'x...............'},
       {K:'x.......x.x..... x.......x.......',S:'....x.......x... ....x.......x...',A:'x...x.......x... x...x.......x...',T:'................ ..............x.',M:'................ ...............x',L:'................ ............x...',X:'x...............'},
@@ -7840,7 +7841,7 @@ const DEMOS={
   // UK garage 2-step: shuffled (swing 62), kick on 1 and the "and" of 3 (the second bar pushes one in), snare + clap on 2 and 4, offbeat hats with
   // ghosts, tambourine and bongos that come and go. Garage Kit. C is a one-bar break, D a snare roll.
   'UK garage · 2-step':{preset:null,chords:false,drum:'Garage Kit',
-    params:()=>({bpm:132,chMode:'Off',dMode:'Ping-pong',div:'1/8 triplet',divR:'= L',dFb:.3,dHp:500,dTone:4500,dMix:.1,dWidth:.8,rMix:.07,vol:.45,strum:0,porta:0}),
+    params:()=>({bpm:132,chMode:'Off',dMode:'Ping-pong',div:'1/8 triplet',divR:'= L',dFb:.3,dHp:500,dTone:4500,dMix:.1,dWidth:.8,rMix:0,vol:.45,strum:0,porta:0}),
     seq:()=>kitSong({swing:62,hum:15},[
       {K:'x.........x..... x......x..x.....',S:'....x.......x... ....x.......x...',C:'....x.......x... ....x.......x...',
        H:'..x...x...x...x. ..x...x...x...x.',P:'...x.......x.... ...x.......x...x',A:'x...x.......x... x...x.......x...','%':'...7.......7.... ...7.......7...6'},
