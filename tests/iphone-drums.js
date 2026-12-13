@@ -19,8 +19,13 @@ const {chromium,devices}=require('playwright');
   // 4 + DRUM -> tiles -> add
   await tap('#dgrid [data-add]'); const nT=await p.locator('#dgrid .ptiles [data-x]').count(); await tap('#dgrid .ptiles [data-x]'); ok.addDrum=nT>0&&await p.locator('#dgrid .pchips [data-p]').count()===4;
   // 5 length + swing
+  if(await ev(()=>document.documentElement.classList.contains('ptOn'))){      /* iPhone: STEPS lives in the pattern panel (••• > PATTERN), SWING stays on screen */
+    await ev(()=>{ const l=document.getElementById('seqLen'); l.value='8'; l.dispatchEvent(new Event('change',{bubbles:true})); }); ok.length=await ev(()=>seq.len===8); await ev(()=>{ const l=document.getElementById('seqLen'); l.value='16'; l.dispatchEvent(new Event('change',{bubbles:true})); });
+    await ev(()=>{ const r=document.getElementById('seqSwing'); r.value=60; r.dispatchEvent(new Event('input',{bubbles:true})); }); ok.swing=await ev(()=>seq.swing==60);
+  } else {
   await p.selectOption('#dgrid select[data-len]','8'); ok.length=await ev(()=>seq.len===8); await p.selectOption('#dgrid select[data-len]','16');
   await ev(()=>{ const r=document.querySelector('#dgrid input[data-sw]'); r.value=60; r.dispatchEvent(new Event('input',{bubbles:true})); }); ok.swing=await ev(()=>seq.swing==60&&/60%/.test(document.querySelector('#dgrid .pbox.sw').textContent));
+  }
   // 5b the picked drum's card like the computer, always shown: VOLUME..ACCENT + DUB SENDS ECHO / REVERB as faders (owner 14 Dec)
   ok.sends=await ev(()=>{ const l=[...document.querySelectorAll('#drumRow .slotEd .dk')].filter(e=>e.offsetParent).map(e=>e.querySelector('.l').textContent).join(); return /VOLUME,PITCH,LENGTH,TONE,PAN,ACCENT AMT/.test(l)&&!!document.querySelector('#dgrid .psend input[data-send="rs"]').offsetParent; });
   { const R=await ev(()=>+document.querySelector('#dgrid .pchips .pick').dataset.p); await ev(()=>{ const r=document.querySelector('#dgrid input[data-send="ds"]'); r.value=.5; r.dispatchEvent(new Event('input',{bubbles:true})); }); ok.sendMoves=await ev(R=>kitPads(drumSel.value)[R].ds>0.4,R);
@@ -43,9 +48,15 @@ const {chromium,devices}=require('playwright');
   const undoVis=await p.locator('#dgrid .pundo [data-undel]').isVisible(); await tap('#dgrid .pundo [data-undel]'); ok.removeUndo=nC1===nC-1&&undoVis&&await p.locator('#dgrid .pchips [data-p]').count()===nC;
   await tap('#dgrid [data-ed]'); const o1=await ev(()=>!!document.querySelector('#drumRow .dsnd').offsetParent); await tap('#dgrid [data-ed]'); ok.close=o1&&await ev(()=>!document.querySelector('#drumRow .dsnd').offsetParent);
   // 8b the whole drum page is faders (owner 14 Dec): no knob canvases on the phone; EDIT open shows the deep panels, closed hides them; no 2nd kit menu
-  // 8a HIDE PATTERN folds steps + LENGTH / SWING, SHOW brings them back (owner 13 Dec)
-  await tap('#dgrid [data-hp]'); ok.hideSettings=await ev(()=>!!document.querySelector('#dgrid .ppads').offsetParent&&!document.querySelector('.seqtop>.ptm').offsetParent&&!document.querySelector('#dgrid .pls').offsetParent&&!!document.querySelector('#dgrid .psnd').offsetParent);
-  await tap('#dgrid [data-hp]'); ok.showSettings=await ev(()=>!!document.querySelector('#dgrid .pls').offsetParent);
+  // 8a pattern panel folds to SWING on the drum page; ••• > PATTERN opens A B C D / RATE / STEPS and folds again (owner 13 Dec); only where the iPhone panel is built
+  if(await ev(()=>document.documentElement.classList.contains('ptOn'))){
+    await ev(()=>document.querySelectorAll('.ptm, .ptm *').forEach(e=>e.classList.remove('fz')));
+    const st=()=>ev(()=>({sw:!!document.getElementById('seqSwing').offsetParent, rate:!!document.getElementById('seqRate').offsetParent, slots:!!document.querySelector('#seqSlots button').offsetParent}));
+    let a=await st(); ok.patFolded=a.sw&&!a.rate&&!a.slots;
+    await tap('.tbMore>button'); ok.patFirst=await ev(()=>{ const b=document.querySelector('.tbMenu button'); return !!b&&b.classList.contains('ptItem'); }); await tap('.tbMenu .ptItem');
+    a=await st(); ok.patOpens=a.sw&&a.rate&&a.slots; ok.playRowOk=await ev(()=>{ const p=document.getElementById('seqPlay').getBoundingClientRect(); return p.width>100; });
+    await tap('.tbMore>button'); await tap('.tbMenu .ptItem'); a=await st(); ok.patFoldsAgain=!a.rate;
+  }
   await tap('#dgrid [data-ed]'); ok.kitKnobs=await ev(()=>{ const c=[...document.querySelectorAll('#drumRow .wk canvas')].map(e=>e.getBoundingClientRect()); return c.length===3&&c.every(r=>Math.abs(r.top-c[0].top)<2&&r.width>=50); }); ok.allKnobs=await ev(()=>!document.querySelector('#drumRow .pfd')&&document.querySelectorAll('#drumRow .drow2 canvas').length>10&&!!document.querySelector('#drumRow .dsnd').offsetParent);
   await tap('#dgrid [data-ed]'); ok.editHides=await ev(()=>!document.querySelector('#drumRow .dsnd').offsetParent&&!!document.querySelector('#drumRow .dtop').offsetParent&&!document.querySelector('#drumRow .pdup').offsetParent);
   // 9 nothing wider than the phone, bottom bar does not hide the page's end
