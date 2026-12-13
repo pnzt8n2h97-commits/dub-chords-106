@@ -3315,6 +3315,12 @@ const DRUM_KITS={
   'Dub Techno Kit':['Kick Muffled Techno (voice)','808 Rimshot (voice)','Snare Dark Dub (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','Closed Hat Soft Techno (voice)','808 High Tom (voice)','808 Maracas (voice)','808 Cymbal (voice)','Open Hat Breath (voice)','Ride Studio Wash (voice)'],
   'Tape Dub Kit':['Kick Tape Boom (voice)','808 Rimshot (voice)','Snare Roots Crack (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','Closed Hat Metal Chick (voice)','808 High Tom (voice)','Tambourine (voice)','808 Cymbal (voice)','Open Hat Dark Wash (voice)','Ride Jazz Dark (voice)'],
   'Soft Dub Kit':['Kick Felt Mallet (voice)','808 Rimshot (voice)','Snare Clappy (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','Closed Hat Crisp Hiss (voice)','808 High Tom (voice)','808 Clave (voice)','808 Cymbal (voice)','Open Hat Long Sizzle (voice)','Ride Big Wash (voice)'],
+  // House + techno kits (owner 13 Dec): simple, built on the 808 / 909 Drum Lab sounds, no echo/reverb sends
+  'Deep House Kit':['909 Kick Low Tuned (voice)','909 Rimshot (voice)','909 Snare Tight Dry (voice)','909 Clap Big (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','909 Closed Hat Loose (voice)','909 High Tom (voice)','Tambourine (voice)','909 Crash (voice)','909 Open Hat Short (voice)','909 Ride (voice)'],
+  'Classic House Kit':['909 Kick Punchy (voice)','909 Rimshot (voice)','909 Snare Snappy Max (voice)','909 Clap Bright (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','909 Closed Hat Grit (voice)','909 High Tom (voice)','Tambourine (voice)','909 Crash (voice)','909 Open Hat Grit (voice)','909 Ride (voice)'],
+  '808 House Kit':['808 Kick Short (voice)','808 Rimshot (voice)','808 Snare Snappy (voice)','808 Clap Room (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat Tight (voice)','808 High Tom (voice)','808 Cowbell (voice)','808 Cymbal (voice)','808 Open Hat Short (voice)','909 Ride (voice)'],
+  'Warehouse Techno Kit':['909 Kick Long Techno (voice)','909 Rimshot (voice)','909 Snare Tone Heavy (voice)','909 Clap Tight (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','909 Closed Hat Tight (voice)','909 High Tom (voice)','808 Clave (voice)','909 Crash (voice)','909 Open Hat Long (voice)','909 Ride (voice)'],
+  'Deep Techno Kit':['808 Kick Deep Sine (voice)','808 Rimshot (voice)','808 Snare Low Tuned (voice)','808 Clap Dark (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat Metal (voice)','808 High Tom (voice)','808 Maracas (voice)','808 Cymbal (voice)','808 Open Hat Dark (voice)','909 Ride (voice)'],
   'Dub Kit':['808 Kick Long (voice)','808 Rimshot (voice)','909 Snare (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat (voice)','808 High Tom (voice)','909 Closed Hat (voice)','808 Cymbal (voice)','808 Open Hat (voice)','909 Ride (voice)'],
   'Electro Kit':['808 Kick (voice)','808 Clave (voice)','808 Snare (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat (voice)','808 High Tom (voice)','808 Cowbell (voice)','808 Cymbal (voice)','808 Open Hat (voice)','Ride Meinl Dry (sample)'],
   'Minimal Techno Kit':['909 Kick Hard (voice)','909 Rimshot (voice)','909 Rimshot (voice)','909 Clap (voice)','808 Low Conga (voice)','808 Mid Conga (voice)','909 Closed Hat (voice)','808 High Conga (voice)','808 Clave (voice)','Crash Meinl 16 (sample)','909 Open Hat (voice)','Ride Crisp (sample)'],
@@ -3370,7 +3376,8 @@ const DV_GROUPS=()=>{ const all=[...Object.keys(DRUM_VOICE).filter(n=>!DRUM_SAMP
   return DV_TYPES.map(([g,re])=>[g,all.filter(n=>!seen.has(n)&&re.test(n)&&seen.add(n))]).filter(g=>g[1].length); };
 // kit order: the dub kits first (Drum Lab ones + Dub Kit + Steppers), the older 808/909 shuffles after, your own kits last (owner 12 Dec)
 const DUB_KITS=['Dub Kit','Roots Dub Kit','Steppers Punch Kit','Dub Techno Kit','Tape Dub Kit','Soft Dub Kit','Steppers Dub Kit'];
-const kitGroups=()=>{ const own=Object.keys(userKits), dub=DUB_KITS.filter(n=>DRUM_KITS[n]); return [['Dub kits',dub],['Old kits',Object.keys(DRUM_KITS).filter(n=>!userKits[n]&&!dub.includes(n))],['My kits',own]]; };
+const HOUSE_KITS=['Deep House Kit','Classic House Kit','808 House Kit','Warehouse Techno Kit','Deep Techno Kit'];
+const kitGroups=()=>{ const own=Object.keys(userKits), dub=DUB_KITS.filter(n=>DRUM_KITS[n]), hou=HOUSE_KITS.filter(n=>DRUM_KITS[n]); return [['Dub kits',dub],['House & techno kits',hou],['Old kits',Object.keys(DRUM_KITS).filter(n=>!userKits[n]&&!dub.includes(n)&&!hou.includes(n))],['My kits',own]]; };
 const kitList=()=>kitGroups().flatMap(g=>g[1]);
 // the Voice drums, the cymbal samples and the kits: their own groups at the END of the drum list (old drums and "(synth)" drums untouched)
 [...DV_GROUPS(),...kitGroups()].forEach(([lb,names])=>{
@@ -7773,6 +7780,32 @@ const DEMOS={
     params:()=>({bpm:80,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:0.25,strum:0,porta:0}),
     seq:()=>kitSong({hum:15},[
       {K:'x.........x.....',S:'........x.......',H:'x.x.x.x.x.x.x.x.',Y:'..x...x...x...x.',P:'...x..x.....x...',A:'........x.......'}
+    ],[0])},
+  // House + techno kit demos (owner 13 Dec): one bar looped, no fills, little reverb, no echo
+  'Deep house · 909':{preset:null,chords:false,drum:'Deep House Kit',
+    params:()=>({bpm:120,chMode:'Off',dMix:0,rMix:.03,vol:.25,strum:0,porta:0}),
+    seq:()=>kitSong({},[
+      {K:'x...x...x...x...',C:'....x.......x...',H:'..x...x...x...x.',P:'.x.x.x.x.x.x.x.x',A:'x...x...x...x...'}
+    ],[0])},
+  'Classic house · 909':{preset:null,chords:false,drum:'Classic House Kit',
+    params:()=>({bpm:124,chMode:'Off',dMix:0,rMix:.03,vol:.25,strum:0,porta:0}),
+    seq:()=>kitSong({},[
+      {K:'x...x...x...x...',C:'....x.......x...',H:'.x.x.x.x.x.x.x.x',O:'..x...x...x...x.',A:'x...x...x...x...'}
+    ],[0])},
+  '808 house':{preset:null,chords:false,drum:'808 House Kit',
+    params:()=>({bpm:122,chMode:'Off',dMix:0,rMix:.03,vol:.22,strum:0,porta:0}),
+    seq:()=>kitSong({},[
+      {K:'x...x...x...x...',C:'....x.......x...',H:'.x.x.x.x.x.x.x.x',O:'..x...x...x...x.',P:'...x......x.....',A:'x...x...x...x...'}
+    ],[0])},
+  'Warehouse techno · 909':{preset:null,chords:false,drum:'Warehouse Techno Kit',
+    params:()=>({bpm:130,chMode:'Off',dMix:0,rMix:.03,vol:.25,strum:0,porta:0}),
+    seq:()=>kitSong({},[
+      {K:'x...x...x...x...',C:'....x.......x...',H:'xx.xxx.xxx.xxx.x',O:'..x...x...x...x.',A:'x...x...x...x...'}
+    ],[0])},
+  'Deep techno · 808':{preset:null,chords:false,drum:'Deep Techno Kit',
+    params:()=>({bpm:126,chMode:'Off',dMix:0,rMix:.03,vol:.19,strum:0,porta:0}),
+    seq:()=>kitSong({},[
+      {K:'x...x...x...x...',R:'...x..x....x..x.',H:'..x...x...x...x.',C:'............x...',A:'x...x...x...x...'}
     ],[0])},
   'Steppers · dub kit':{preset:null,chords:false,drum:'Steppers Dub Kit',
     params:()=>({bpm:138,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:.45,strum:0,porta:0}),
