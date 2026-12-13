@@ -3103,6 +3103,8 @@ const dvT=(f0,f1,sw,dec,lvl,w,hpf)=>({w:w||'sine',p:[f0,f1,sw,0,0],lvl,atk:.001,
 const dvN=(type,f,q,dec,lvl,atk)=>type==='highpass'?{hpf:f,f2:'off',f2hz:0,f2q:.7,lvl,atk:atk||.001,tau:dec/4}:{hpf:0,f2:type,f2hz:f,f2q:q,lvl,atk:atk||.001,tau:dec/4};
 const dvClap=(f,tail)=>({hpf:0,f2:'bandpass',f2hz:f,f2q:1.4,lvl:1,atk:.001,tau:tail/4,burst:{n:3,sp:.011,tau:.003,floor:.05,tail:.85}});
 const dvHat=(dec,lvl,hp,bright)=>({metal:{set:'808',mult:1,bpf:bright,bq:.9,hpf:hp,lvl:lvl*.35,atk:.001,tau:dec/4},noise:[{hpf:hp+1500,f2:'off',f2hz:0,f2q:.7,lvl:lvl*.12,atk:.001,tau:dec*.8/4}]});
+// 909 hats were samples: noisier, higher metal than the 808
+const dvHat9=(dec,lvl,hp,bright,grit)=>{ const h=dvHat(dec,lvl,hp,bright); h.metal.mult=1.45; h.noise.push(dvN('bandpass',bright,.8,dec*.9,lvl*(grit||.25))); return h; };
 const DRUM_VOICE={
   '808 Kick (voice)':        dvKick(72,52,.012,49,.09,1.1,.12),
   '808 Kick Long (voice)':   dvKick(66,47,.012,45,.1,2.6,.1),
@@ -3137,6 +3139,37 @@ const DRUM_VOICE={
   'Bongo Low (voice)':       dvV({key:true,tone:[dvT(320,300,.015,.13,.85)],noise:[dvN('bandpass',1800,2,.02,.08)]}),
   'Bongo High (voice)':      dvV({key:true,tone:[dvT(480,450,.015,.09,.8)],noise:[dvN('bandpass',2500,2,.015,.08)]}),
   'Tambourine (voice)':      (()=>{ const h=dvHat(.1,.4,6000,9000); h.noise.unshift(dvN('highpass',7000,.7,.12,.5)); return dvV(h); })(),
+  // 808 / 909 Drum Lab, 13 Dec: 30 remakes, all picked YES by the owner (Mockups/drum-lab/808-909.html)
+  '808 Kick Short (voice)':         dvKick(98,56,.006,52,.05,.35,.25),
+  '808 Kick Long Boom (voice)':     dvKick(80,50,.01,46,.2,3,.08,1.2),
+  '808 Kick Deep Sine (voice)':     dvKick(60,46,.01,43,.1,1.8,.15,1.8,.85),
+  '808 Snare Snappy (voice)':       dvV({tone:[dvT(238,238,0,.08,.45),dvT(476,476,0,.05,.25)],noise:[dvN('highpass',3000,.7,.22,.8)]}),
+  '808 Snare Tone Heavy (voice)':   dvV({tone:[dvT(238,236,.02,.16,.7),dvT(476,470,.02,.1,.35)],noise:[dvN('highpass',2500,.7,.1,.3)]}),
+  '808 Snare Low Tuned (voice)':    dvV({tone:[dvT(185,182,.02,.13,.6),dvT(330,326,.02,.08,.3)],noise:[dvN('bandpass',4000,.6,.18,.6)]}),
+  '808 Clap Bright (voice)':        dvV({level:2.6,noise:[dvClap(1400,.15)]}),
+  '808 Clap Room (voice)':          dvV({level:2.4,noise:[dvClap(1000,.4)]}),
+  '808 Clap Dark (voice)':          dvV({level:2.8,noise:[dvClap(800,.22)]}),
+  '808 Closed Hat Tight (voice)':   dvV(Object.assign({level:2},dvHat(.028,1,8000,11000))),
+  '808 Closed Hat Metal (voice)':   dvV({level:2,metal:{set:'808',mult:1,bpf:9000,bq:1.2,hpf:6500,lvl:.45,atk:.001,tau:.05/4}}),
+  '808 Closed Hat Loose (voice)':   dvV(Object.assign({level:2},dvHat(.075,.85,7000,9500))),
+  '808 Open Hat Long (voice)':      dvV(Object.assign({level:2},dvHat(.6,.85,7000,10000))),
+  '808 Open Hat Short (voice)':     dvV(Object.assign({level:2},dvHat(.2,.9,7500,10500))),
+  '808 Open Hat Dark (voice)':      dvV(Object.assign({level:2},dvHat(.4,.9,6000,8500))),
+  '909 Kick Long Techno (voice)':   dvKick(260,95,.01,50,.13,1.1,.45,1.6),
+  '909 Kick Punchy (voice)':        dvKick(320,110,.007,56,.06,.35,.7,2),
+  '909 Kick Low Tuned (voice)':     dvKick(200,80,.012,46,.12,.8,.35,1.2),
+  '909 Snare Tone Heavy (voice)':   dvV({tone:[dvT(220,175,.03,.13,.75,'triangle'),dvT(370,320,.03,.08,.4,'triangle')],noise:[dvN('highpass',1500,.7,.14,.35)]}),
+  '909 Snare Snappy Max (voice)':   dvV({tone:[dvT(225,180,.03,.07,.45,'triangle'),dvT(375,330,.03,.05,.22,'triangle')],noise:[dvN('highpass',1500,.7,.3,.85),dvN('bandpass',6000,.8,.2,.25)]}),
+  '909 Snare Tight Dry (voice)':    dvV({tone:[dvT(230,190,.02,.06,.55,'triangle'),dvT(380,340,.02,.04,.25,'triangle')],noise:[dvN('highpass',2000,.7,.09,.6)]}),
+  '909 Clap Bright (voice)':        dvV({level:2.6,noise:[dvClap(1500,.18)]}),
+  '909 Clap Big (voice)':           dvV({level:2.4,noise:[dvClap(1100,.35)]}),
+  '909 Clap Tight (voice)':         dvV({level:2.8,noise:[dvClap(1300,.12)]}),
+  '909 Closed Hat Grit (voice)':    dvV(Object.assign({level:2},dvHat9(.05,.9,8500,11000,.35))),
+  '909 Closed Hat Tight (voice)':   dvV(Object.assign({level:2},dvHat9(.03,.95,9000,12000))),
+  '909 Closed Hat Loose (voice)':   dvV(Object.assign({level:2},dvHat9(.085,.8,8500,11000))),
+  '909 Open Hat Grit (voice)':      dvV(Object.assign({level:2},dvHat9(.35,.8,8000,10500,.35))),
+  '909 Open Hat Long (voice)':      dvV(Object.assign({level:2},dvHat9(.55,.8,8000,10500))),
+  '909 Open Hat Short (voice)':     dvV(Object.assign({level:2},dvHat9(.22,.85,8500,11000))),
   // Dub Drum Lab, 12 Dec: 20 new sounds, all picked YES by the owner (Mockups/drum-lab)
   'Kick Sub Thud (voice)':        dvKick(110,55,.015,42,.12,1.8,.05),
   'Kick Steppers Punch (voice)':  dvKick(200,80,.008,50,.06,.45,.5,1.2),
@@ -7705,6 +7738,42 @@ const DEMOS={
     params:()=>({bpm:122,chMode:'Off',dMix:0,rMix:.06,vol:.45,strum:0,porta:0}),
     seq:()=>kitGrid({K:'x.x.....x.x.....',C:'....x.......x...',R:'..x.....x.....x.',P:'..x.....x.......',H:'x.x.x.x.x.x.x.x.',O:'..x...x...x...x.',X:'x...............'},{})},
   // the pedal splash and ping-pong echoes. Steppers Dub Kit.
+  // Kit demos for the kits that had none (owner 13 Dec): the 808 / 909 Drum Lab beats + one beat per Dub Drum Lab kit. One bar, looped, no fills (owner 13 Dec).
+  '808 beat · 808 kit':{preset:null,chords:false,drum:'808 Kit',
+    params:()=>({bpm:110,chMode:'Off',dMix:0,rMix:.06,vol:0.23,strum:0,porta:0}),
+    seq:()=>kitSong({hum:0},[
+      {K:'x......xx..x....',S:'....x.......x...',C:'............x...',H:'x.x.x.x.x.x.x...',O:'..............x.',A:'x.......x.......'}
+    ],[0])},
+  '909 beat · 909 kit':{preset:null,chords:false,drum:'909 Kit',
+    params:()=>({bpm:126,chMode:'Off',dMix:0,rMix:.06,vol:0.22,strum:0,porta:0}),
+    seq:()=>kitSong({hum:0},[
+      {K:'x...x...x...x...',S:'............x...',C:'....x.......x...',H:'xx.xxx.xxx.xxx.x',O:'..x...x...x...x.',A:'x...x...x...x...'}
+    ],[0])},
+  'Roots dub · one drop':{preset:null,chords:false,drum:'Roots Dub Kit',
+    params:()=>({bpm:76,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:0.3,strum:0,porta:0}),
+    seq:()=>kitSong({hum:15},[
+      {K:'........x.......',S:'........x.......',H:'x.x.x.x.x.x.x.x.',P:'...x.......x..x.',O:'..............x.',A:'........x.......'}
+    ],[0])},
+  'Steppers punch · four on the floor':{preset:null,chords:false,drum:'Steppers Punch Kit',
+    params:()=>({bpm:136,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:0.24,strum:0,porta:0}),
+    seq:()=>kitSong({hum:15},[
+      {K:'x...x...x...x...',S:'....x.......x...',H:'.x.x.x.x.x.x.x.x',O:'..x...x...x...x.',P:'...x..x....x..x.',A:'x...x...x...x...'}
+    ],[0])},
+  'Dub techno · deep kit':{preset:null,chords:false,drum:'Dub Techno Kit',
+    params:()=>({bpm:120,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:0.3,strum:0,porta:0}),
+    seq:()=>kitSong({hum:15},[
+      {K:'x...x...x...x...',S:'......x..x......',H:'.x.x.x.x.x.x.x.x',O:'..x...x...x...x.',P:'x.xxx.xxx.xxx.xx',A:'x...............'}
+    ],[0])},
+  'Tape dub · rockers':{preset:null,chords:false,drum:'Tape Dub Kit',
+    params:()=>({bpm:88,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:0.21,strum:0,porta:0}),
+    seq:()=>kitSong({hum:15},[
+      {K:'x.......x.......',S:'....x.......x...',H:'x.x.x.x.x.x.x.x.',P:'....x.......x...',O:'......x.......x.',A:'....x.......x...'}
+    ],[0])},
+  'Soft dub · half time':{preset:null,chords:false,drum:'Soft Dub Kit',
+    params:()=>({bpm:80,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:0.25,strum:0,porta:0}),
+    seq:()=>kitSong({hum:15},[
+      {K:'x.........x.....',S:'........x.......',H:'x.x.x.x.x.x.x.x.',Y:'..x...x...x...x.',P:'...x..x.....x...',A:'........x.......'}
+    ],[0])},
   'Steppers · dub kit':{preset:null,chords:false,drum:'Steppers Dub Kit',
     params:()=>({bpm:138,chMode:'Off',dMode:'Ping-pong',div:'1/8',divR:'= L',dFb:.42,dHp:500,dTone:2600,dMix:.14,dWidth:.85,rMix:.08,vol:.45,strum:0,porta:0}),
     seq:()=>kitSong({hum:20},[

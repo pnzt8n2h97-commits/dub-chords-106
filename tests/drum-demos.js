@@ -32,7 +32,7 @@ const {chromium,devices}=require('playwright');
    for(const n of kits){ const s=DEMOS[n].seq(); if(!s.sl||s.sl.list.length<2){ out.kitInfo[n]="plain loop (no slots, skipped)"; continue; } const all=[s].concat(s.sl.list.filter(Boolean));
      const pr=all.reduce((a,x)=>{ x.steps.slice(0,x.len).forEach(st=>{ if(st.p!=null)a.p++; if(st.r>1)a.r++; }); return a; },{p:0,r:0});
      out.kitInfo[n]={slots:all.length,song:s.sl.song,chain:s.sl.chain.map(k=>'ABCD'[k]).join(''),lens:all.map(x=>x.len),p:pr.p,r:pr.r,hum:s.hum||0};
-     if(all.length!==4||!s.sl.song||!pr.r||(!s.hum)!==(n==='4/4 Master House'))out.bad.push(n+': missing slots / song / p / r / hum');
+     if(!s.sl.song)out.bad.push(n+': SONG off');      // owner 13 Dec: no 4-pattern / ratchet / human rule for kit demos
      // a ratchet step never also holds a kick (36) or clap (39), and a chance step never holds the kick
      all.forEach((x,si)=>x.steps.forEach((st,i)=>{ if(st.r>1&&st.n&&st.n.some(m=>m===36||m===39))out.bad.push(n+' '+'ABCD'[si]+' step '+(i+1)+': ratchet on kick/clap');
        if(st.p!=null&&st.n&&st.n.includes(36))out.bad.push(n+' '+'ABCD'[si]+' step '+(i+1)+': chance on the kick'); })); }
