@@ -9,28 +9,31 @@ const {chromium,devices}=require('playwright');
   await pg.evaluate(()=>{const s=document.getElementById('start'); if(s)s.click();}); await pg.waitForTimeout(800);
   const r=await pg.evaluate(async()=>{
    const W=ms=>new Promise(r=>setTimeout(r,ms)), out={bad:[]}, names=Object.keys(DEMOS).filter(n=>DEMOS[n].drum), menu=[...document.getElementById('demoSel').options].map(o=>o.textContent);
-   out.drumDemos=names.length; out.allInMenu=names.every(n=>menu.includes(n));
+   out.drumDemos=names.length;
    const kits=names.filter(n=>DRUM_KITS[DEMOS[n].drum]); out.kitDemos=kits;
    const pinned0=document.getElementById('seq').offsetHeight;
    // every drum demo: loads, its editor opens, plays without errors, makes sound
    for(const n of names){ const d=DEMOS[n], kit=!!DRUM_KITS[d.drum];
      demoLoad(n,true); const scrolled=scrollY;
      if(!(d.drum in DRUM_KITS)&&!DRUM_VOICE[d.drum])out.bad.push(n+': not an editable drum ('+d.drum+')');
-     if(dvw.mode!==(kit?'kit':'drum'))out.bad.push(n+': editor not open ('+dvw.mode+')');
+     const grid=kit&&document.body.classList.contains('dgon');      // computer: a kit shows the drum grid + its sounds under it (12 Dec), phone: Kit view
+     if(dvw.mode!==(grid?null:kit?'kit':'drum'))out.bad.push(n+': editor not open ('+dvw.mode+')');
      if(!kit&&drumRow.querySelector('.dnote')&&/not a Voice drum/.test(drumRow.textContent))out.bad.push(n+': Drum view has no panels');
      if(!kit){ const T=dvTarget(); if(!T||T.name!==d.drum||!drumRow.textContent.includes('TONE'))out.bad.push(n+': Drum view not on its voice ('+(T&&T.name)+')'); if(!d.seq().hum!==/^Clap/.test(n))out.bad.push(n+': Human'); }
-     if(kit&&!drumRow.textContent.includes('PADS'))out.bad.push(n+': Kit view has no pads');
+     if(kit&&!drumRow.textContent.includes(grid?'THIS DRUM':'PADS'))out.bad.push(n+': Kit view has no pads');
+     if(grid&&document.querySelectorAll('#dgrid .row,#dgrid .ppads .c').length<2)out.bad.push(n+': drum grid has no rows');
      if(scrolled!==0)out.bad.push(n+': page scrolled');
      if(!seq.on)document.getElementById('seqPlay').click(); await W(kit?350:150);
    }
    if(seq.on)document.getElementById('seqPlay').click();
+   { const menuD=[...document.getElementById('demoSel').options].map(o=>o.textContent); out.allInMenu=names.every(n=>menuD.includes(n)); }      // 13 Dec: drum demos are listed in the Drums tab only (we are on it now)
    out.pinnedSame=document.getElementById('seq').offsetHeight===pinned0;
    // kit demos: slots + SONG + chance + ratchets + Human
    out.kitInfo={};
    for(const n of kits){ const s=DEMOS[n].seq(); if(!s.sl||s.sl.list.length<2){ out.kitInfo[n]="plain loop (no slots, skipped)"; continue; } const all=[s].concat(s.sl.list.filter(Boolean));
      const pr=all.reduce((a,x)=>{ x.steps.slice(0,x.len).forEach(st=>{ if(st.p!=null)a.p++; if(st.r>1)a.r++; }); return a; },{p:0,r:0});
      out.kitInfo[n]={slots:all.length,song:s.sl.song,chain:s.sl.chain.map(k=>'ABCD'[k]).join(''),lens:all.map(x=>x.len),p:pr.p,r:pr.r,hum:s.hum||0};
-     if(all.length!==4||!s.sl.song||!pr.p||!pr.r||(!s.hum)!==(n==='4/4 Master House'))out.bad.push(n+': missing slots / song / p / r / hum');
+     if(!s.sl.song)out.bad.push(n+': SONG off');      // owner 13 Dec: no 4-pattern / ratchet / human rule for kit demos
      // a ratchet step never also holds a kick (36) or clap (39), and a chance step never holds the kick
      all.forEach((x,si)=>x.steps.forEach((st,i)=>{ if(st.r>1&&st.n&&st.n.some(m=>m===36||m===39))out.bad.push(n+' '+'ABCD'[si]+' step '+(i+1)+': ratchet on kick/clap');
        if(st.p!=null&&st.n&&st.n.includes(36))out.bad.push(n+' '+'ABCD'[si]+' step '+(i+1)+': chance on the kick'); })); }
@@ -52,7 +55,7 @@ const {chromium,devices}=require('playwright');
    // DRUM SOUNDS button: hidden on a synth sound, shown on a drum, opens the editor
    const bt=document.getElementById('seqSnd'); out.btnHiddenOnSynth=!bt.offsetParent;
    demoLoad('Clap · 909 on 2 and 4',true); dvMode(null); out.btnShownOnDrum=!!bt.offsetParent; bt.click(); await W(400); out.btnOpens=dvw.mode;
-   demoLoad('UK garage · 2-step',true); dvMode(null); bt.click(); await W(400); out.btnOpensKit=dvw.mode;
+   demoLoad('UK garage · 2-step',true); dvMode(null); bt.click(); await W(400); out.btnOpensKit=document.body.classList.contains('dgon')?(bt.offsetParent?'shown':'kit'):dvw.mode;      // computer: a kit's sounds are under the drum grid, the button hides
    // the user's own slots are not cleared by a synth demo
    demoLoad('Groove 04',true); slotGo(1); slotGo(0); demoLoad('Demo 01',true); out.userSlotsKept=!!seq.slots[1];
    return out; });

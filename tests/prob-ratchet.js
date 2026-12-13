@@ -1,3 +1,4 @@
+// PROB (chance) is off since 12 Dec (owner): this test fails until it comes back.
 // 15 Nov 2026: per-step probability (p) + ratchets (r). node tests/prob-ratchet.js "$PWD/index.html"
 const {chromium}=require('playwright');
 (async()=>{
