@@ -981,14 +981,20 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.phone #dgrid .psnd{background:var(--pbx);border-radius:12px;padding:10px;margin-bottom:10px} html.phone #dgrid .psh{display:flex;align-items:center;gap:8px}
   html.phone #dgrid .psh button[data-ss]{flex-basis:40px;height:44px} html.phone #dgrid .pst{flex:1;min-width:0;display:flex;flex-direction:column}
   html.phone #dgrid .ped{all:unset;cursor:pointer;font:800 15px "Helvetica Neue",Arial;letter-spacing:.12em;color:#ef7a2e;padding:12px 4px 12px 6px}
-  html.phone #dgrid .pfds{display:flex;justify-content:space-around;margin-top:12px;padding:12px 0 4px;border-top:3px solid #ef7a2e;border-radius:10px 10px 0 0}
-  html.phone #dgrid .pfd{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1}
-  html.phone #dgrid .pfd em{font:500 13px "Helvetica Neue",Arial;color:#c9ced5;font-style:normal;white-space:nowrap} html.phone #dgrid .pfd small{font:800 11px "Helvetica Neue",Arial;letter-spacing:.1em;color:#f2f3f5}
-  html.phone #dgrid .pfd input{writing-mode:vertical-lr;direction:rtl;width:44px;height:190px;margin:0;touch-action:none;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,transparent 19px,#0c0c0d 19px,#0c0c0d 25px,transparent 25px)}
-  html.phone #dgrid .pfd input::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:28px;border-radius:5px;background:linear-gradient(transparent 12px,#333 12px,#333 15px,transparent 15px),linear-gradient(#f4f4f4,#bdbdbd);box-shadow:0 2px 4px #000a,inset 0 -2px 0 #0003;border:0}
+  html.phone .pfds{display:flex;justify-content:space-around;margin-top:12px;padding:12px 0 4px;border-top:3px solid #ef7a2e;border-radius:10px 10px 0 0}
+  html.phone .pfd{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1}
+  html.phone .pfd em{font:500 13px "Helvetica Neue",Arial;color:#c9ced5;font-style:normal;white-space:nowrap} html.phone .pfd small{font:800 11px "Helvetica Neue",Arial;letter-spacing:.1em;color:#f2f3f5}
+  html.phone .pfd input{writing-mode:vertical-lr;direction:rtl;width:44px;height:190px;margin:0;touch-action:none;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,transparent 19px,#0c0c0d 19px,#0c0c0d 25px,transparent 25px)}
+  html.phone .pfd input::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:28px;border-radius:5px;background:linear-gradient(transparent 12px,#333 12px,#333 15px,transparent 15px),linear-gradient(#f4f4f4,#bdbdbd);box-shadow:0 2px 4px #000a,inset 0 -2px 0 #0003;border:0}
   html.phone #dgrid .prem{all:unset;box-sizing:border-box;display:block;width:100%;margin-top:12px;height:44px;border-radius:9px;border:1px solid #e0463c;color:#ff6b5e;font:800 13px "Helvetica Neue",Arial;letter-spacing:.12em;text-align:center;cursor:pointer}
   html.phone #dgrid .pundo{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:80;display:flex;align-items:center;justify-content:space-between;background:#f2f3f5;color:#111;border-radius:10px;padding:0 6px 0 14px;height:48px;font:800 13px "Helvetica Neue",Arial;letter-spacing:.06em;box-shadow:0 6px 20px #000a}
   html.phone #dgrid .pundo button{all:unset;cursor:pointer;padding:10px 14px;color:#d45a12;font-weight:900;letter-spacing:.12em}
+  html.phone #dgrid .pfds{flex-wrap:wrap} html.phone .pfd.dub small{color:#3fb6a8}
+  html.phone #drumRow .dks{display:flex;flex-wrap:wrap;gap:10px 0;justify-content:flex-start} html.phone #drumRow .pfd{flex:0 0 25%;width:auto;min-width:76px} html.phone #drumRow .pfd small{font-size:10.5px} html.phone #drumRow .pfd input{height:130px}
+  html.phone body.dgon #drumRow{display:flex;flex-direction:column;gap:10px} html.phone body.dgon #drumRow>.dstripe,html.phone body.dgon #drumRow .pdup,html.phone body.dgon #drumRow .who{display:none!important}
+  html.phone body.dgon #drumRow>.dtop:not(.dsnd){order:3} html.phone body.dgon:not(.dged) #drumRow>:not(.dtop),html.phone body.dgon:not(.dged) #drumRow>.dsnd{display:none!important}
+  html.phone body.dgon #drumRow .dp{background:#16171a;border:0;border-radius:12px;box-shadow:none;margin:0} html.phone body.dgon #drumRow .dsec{background:none;border:0;box-shadow:none}
+  html.phone body.dgon #drumRow .drow2{display:flex;flex-direction:column;gap:10px}
   #pnav{display:none}
   html.phone #pnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:#1c1e22;border-top:1px solid #3a3f47;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);gap:6px}
   html.phone body{padding-bottom:calc(env(safe-area-inset-bottom) + 70px)}
@@ -3465,12 +3471,15 @@ document.getElementById('seqSnd').onclick=function(){ const m=dvFor(drumSel.valu
 function drumViewsSync(){ dgDraw(); if(!dvw.mode&&!dgOn())return; if(dvw.pad&&dvw.pad.kit!==drumSel.value)dvw.pad=null; dvRender(); }
 // ---- a knob (drag up / down; double-click = back to the preset value). spec: get() -> value, set(value), lo, hi, log, fmt, def
 function dvKnob(parent,label,col,size,sp){
+  const toN=x=>clamp(sp.log?Math.log(Math.max(x,sp.lo)/sp.lo)/Math.log(sp.hi/sp.lo):(x-sp.lo)/(sp.hi-sp.lo),0,1);
+  const fromN=n=>sp.log?sp.lo*Math.pow(sp.hi/sp.lo,n):sp.lo+n*(sp.hi-sp.lo);
+  if(PHONE){ const d=document.createElement('label'); d.className='dk pfd'; d.innerHTML='<em class="v"></em><input type="range" min="0" max="1" step="0.001"><small class="l"></small>'; const [v,r,l]=d.children; l.textContent=label; parent.appendChild(d);
+    const show=()=>{ v.textContent=sp.fmt(sp.get()); }; r.value=toN(sp.get()); show();
+    r.oninput=()=>{ sp.set(fromN(+r.value)); show(); }; r.onchange=()=>{ if(sp.after)sp.after(); }; return d; }      // phone: a fader like the drum EDIT panel
   size=size||40; const d=document.createElement('div'); d.className='dk';
   const c=document.createElement('canvas'), dpr=devicePixelRatio||1; c.width=c.height=size*dpr; c.style.width=c.style.height=size+'px';
   const v=document.createElement('div'); v.className='v'; const l=document.createElement('div'); l.className='l'; l.textContent=label;
   d.append(c,v,l); parent.appendChild(d);
-  const toN=x=>clamp(sp.log?Math.log(Math.max(x,sp.lo)/sp.lo)/Math.log(sp.hi/sp.lo):(x-sp.lo)/(sp.hi-sp.lo),0,1);
-  const fromN=n=>sp.log?sp.lo*Math.pow(sp.hi/sp.lo,n):sp.lo+n*(sp.hi-sp.lo);
   const draw=()=>{ const x=sp.get(), n=toN(x), g=c.getContext('2d'), r=size/2; g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,size,size);
     const a0=Math.PI*.75, a=a0+n*Math.PI*1.5;
     g.lineWidth=3; g.strokeStyle='#17181a'; g.beginPath(); g.arc(r,r,r-3,a0,a0+Math.PI*1.5); g.stroke();
@@ -3625,7 +3634,7 @@ function kitViewRender(compact){      // compact: under the drum grid (no pads: 
   const kits=kitList(), pick=n=>{ drumSel.value=n; drumSel.onchange(); };
   const kSel=dvSelect(top,[],kit,kit?null:'— pick a kit —',pick,kitGroups().filter(g=>g[1].length));
   if(kit&&kitChanged(kit)&&kSel.selectedOptions[0])kSel.selectedOptions[0].textContent+=' \u00B7 edited';      // a changed kit says so (jury 12 Dec); RESET KIT puts it back
-  const prev=dvEl('button','db nl','&#9664;',top), next=dvEl('button','db nl','&#9654;',top);
+  const prev=dvEl('button','db nl','&#9664;',top), next=dvEl('button','db nl','&#9654;',top); if(compact)[kSel,prev,next].forEach(e=>e.classList.add('pdup'));      // phone: the KIT bar above does this
   prev.onclick=()=>dvStep(kits,kit,-1,pick); next.onclick=()=>dvStep(kits,kit,1,pick);
   dvEl('div','dsp',null,top);
   const sv=dvEl('button','db nl','SAVE AS NEW KIT',top), rs=dvEl('button','db nl','RESET KIT',top); sv.disabled=!kit; rs.disabled=!kit||!kitEdits[kit]; rs.title=rs.disabled?'Nothing to reset: this kit has no edits':'Drop this kit\'s edits';
@@ -3655,8 +3664,8 @@ function kitViewRender(compact){      // compact: under the drum grid (no pads: 
   const W=()=>kitEditPads(kit)[sel], save=()=>{ dvSave(); }, hear=()=>{};      // owner 12 Dec: no sound on every change
   if(!compact)dvSelect(who,[],p.drum,null,n=>{ const q=W(); q.drum=n; q.voice=null; save(); dvRender(); hear(); if(DRUM_SAMPLE_PRESETS[n])dvLoadSamples(); },DV_GROUPS());
   dvEl('div','src',p.voice?'Edited sound (this kit\'s copy of '+p.drum+')':v&&v.sample?'Sample · CC0 (freesound.org)':compact?'':'Drum voice preset',who);
-  const k=dvEl('div','dks',null,ed), C=compact?DG_COL[sel]:'#d6372f', L=compact?{LEVEL:'VOLUME',TUNE:'PITCH',DECAY:'LENGTH','VEL SENS':'ACCENT AMT'}:{}, pk=(l,key,lo,hi,lg,fmt,def)=>dvKnob(k,L[l]||l,C,compact?52:48,{lo,hi,log:!!lg,fmt,def,get:()=>kitPads(kit)[sel][key],set:x=>{ W()[key]=key==='tune'?Math.round(x):x; save(); },after:()=>{ hear(); dvRefreshPad(kit,sel); }});
-  pk('LEVEL','lvl',0,2,0,fDb,1); pk('TUNE','tune',-24,24,0,fSt,0); pk('DECAY','decay',.25,4,1,fX,1); pk('TONE','tone',-2,2,0,fOct,0); pk('PAN','pan',-1,1,0,compact?(x=>Math.abs(x)<.02?'CENTRE':fPan(x)):fPan,0); pk('VEL SENS','vs',0,1,0,x=>Math.round(x*100)+'%',1); if(compact){ const ds=dvEl('div','dubs','<div class="wkh">DUB SENDS</div>',ed), dk=dvEl('div','dks',null,ds);
+  const k=dvEl('div','dks',null,ed), C=compact?DG_COL[sel]:'#d6372f', L=compact?{LEVEL:'VOLUME',TUNE:'PITCH',DECAY:'LENGTH','VEL SENS':'ACCENT AMT'}:{}, pk=(l,key,lo,hi,lg,fmt,def)=>compact&&PHONE&&['lvl','tune','decay','tone'].includes(key)?0:dvKnob(k,L[l]||l,C,compact?52:48,{lo,hi,log:!!lg,fmt,def,get:()=>kitPads(kit)[sel][key],set:x=>{ W()[key]=key==='tune'?Math.round(x):x; save(); },after:()=>{ hear(); dvRefreshPad(kit,sel); }});
+  pk('LEVEL','lvl',0,2,0,fDb,1); pk('TUNE','tune',-24,24,0,fSt,0); pk('DECAY','decay',.25,4,1,fX,1); pk('TONE','tone',-2,2,0,fOct,0); pk('PAN','pan',-1,1,0,compact?(x=>Math.abs(x)<.02?'CENTRE':fPan(x)):fPan,0); pk('VEL SENS','vs',0,1,0,x=>Math.round(x*100)+'%',1); if(compact&&!PHONE){ const ds=dvEl('div','dubs','<div class="wkh">DUB SENDS</div>',ed), dk=dvEl('div','dks',null,ds);
     [['ECHO','ds'],['REVERB','rs']].forEach(([l,key])=>dvKnob(dk,l,'#3fb6a8',52,{lo:0,hi:1,fmt:x=>Math.round(x*100)+'%',def:0,get:()=>kitPads(kit)[sel][key],set:x=>{ W()[key]=x; save(); },after:()=>{ hear(); dvRefreshPad(kit,sel); }})); }
   const vb=dvEl('div','vb',null,ed), c1=dvEl('div','chips',null,vb), c2=dvEl('div','chips',null,vb);
   const tb=(par,lab,on,fn)=>{ const b=dvEl('button','db'+(on?' on':''),lab,par); b.onclick=()=>{ fn(); save(); dvRender(); dgDraw(); }; return b; };
@@ -3684,7 +3693,7 @@ function kitViewRender(compact){      // compact: under the drum grid (no pads: 
 const DG_COL=['#ef7a2e','#e0463c','#e0463c','#e8579c','#4f95e0','#4f95e0','#f2b533','#4f95e0','#a97cf0','#4fbf7f','#f2b533','#4fbf7f'];
 var dgLastDel=null;      // the row just deleted (its UNDO sits where it was)
 var dgAdd=false, dgEd=false, dgUndoT=0;      // phone: + DRUM tiles open, the drum's EDIT faders open, UNDO bar timer
-const DG_FD=[['TUNE','tune',-24,24,1,fSt],['DECAY','decay',-2,2,.01,fX,1],['TONE','tone',-2,2,.1,fOct],['SPACE','rs',0,1,.01,x=>Math.round(x*100)+'%'],['LEVEL','lvl',0,2,.01,fDb]];      // phone EDIT faders: [label, pad key, min, max, step, show, log2 slider]
+const DG_FD=[['ECHO','ds',0,1,.01,x=>Math.round(x*100)+'%'],['REVERB','rs',0,1,.01,x=>Math.round(x*100)+'%'],['TUNE','tune',-24,24,1,fSt],['DECAY','decay',-2,2,.01,fX,1],['TONE','tone',-2,2,.1,fOct],['LEVEL','lvl',0,2,.01,fDb]];      // owner 14 Dec: the dub sends (echo, reverb) first      // phone EDIT faders: [label, pad key, min, max, step, show, log2 slider]
 function dgSnd(kit,r,n){ const q=kitEditPads(kit)[r]; q.drum=n; q.voice=null; dvSave(); if(DRUM_SAMPLE_PRESETS[n])dvLoadSamples(); dvw.sel=r; dgHear(r); dgDraw(); dvRender(); }
 var dgEl=document.getElementById('dgrid'), dgHome={p:drumRow.parentNode,next:drumRow.nextSibling}, dgExtra=new Set();      // var: the page may draw before this line runs
 const dgPc=n=>((n%12)+12)%12;
@@ -3722,9 +3731,9 @@ function dgDraw(){ if(!dgEl)return;
     h+='</div><div class="pls"><label class="pbox">LENGTH<select data-len>'+[...seqEl.len.options].map(o=>'<option'+(+o.textContent===seq.len?' selected':'')+'>'+o.textContent+'</option>').join('')+'</select></label>'
      +'<label class="pbox sw">SWING<input type="range" data-sw min="50" max="72" value="'+seq.swing+'"><em class="swv">'+(seq.swing>50?seq.swing+'%':'OFF')+'</em></label></div>'
      +'<div class="psnd"><div class="psh"><button data-ss="-1" aria-label="Previous sound">\u25C0</button><div class="pst"><small>'+nm(R)+' SOUND</small><b></b></div><button data-ss="1" aria-label="Next sound">\u25B6</button><button class="ped" data-ed="1">'+(dgEd?'CLOSE \u25B4':'EDIT \u25BE')+'</button></div>'
-     +(dgEd?'<div class="pfds">'+DG_FD.map(f=>'<label class="pfd"><em></em><input type="range" data-k="'+f[1]+'" min="'+f[2]+'" max="'+f[3]+'" step="'+f[4]+'"><small>'+f[0]+'</small></label>').join('')+'</div><button class="prem" data-del="'+R+'">REMOVE '+nm(R)+'</button>':'')+'</div>'
+     +(dgEd?'<div class="pfds">'+DG_FD.map(f=>'<label class="pfd'+(f[1]==='ds'||f[1]==='rs'?' dub':'')+'"><em></em><input type="range" data-k="'+f[1]+'" min="'+f[2]+'" max="'+f[3]+'" step="'+f[4]+'"><small>'+f[0]+'</small></label>').join('')+'</div><button class="prem" data-del="'+R+'">REMOVE '+nm(R)+'</button>':'')+'</div>'
      +(dgLastDel?'<div class="pundo">'+nm(dgLastDel.r)+' removed <button data-undel="1">UNDO</button></div>':'');
-    dgEl.innerHTML=h; dgEl.dataset.kit=kit; dgEl.querySelector('.pkit b').textContent=kit; dgEl.querySelector('.pst b').textContent=pads[R].drum.replace(/ \((voice|sample)\)/,'')+(pads[R].voice?' *':'');
+    document.body.classList.toggle('dged',dgEd); dgEl.innerHTML=h; dgEl.dataset.kit=kit; dgEl.querySelector('.pkit b').textContent=kit; dgEl.querySelector('.pst b').textContent=pads[R].drum.replace(/ \((voice|sample)\)/,'')+(pads[R].voice?' *':'');
     dgEl.querySelectorAll('.pfd input').forEach(r=>{ const f=DG_FD.find(x=>x[1]===r.dataset.k), k=f[1], show=()=>{ r.previousElementSibling.textContent=f[5](kitPads(kit)[R][k]); };
       r.value=f[6]?Math.log2(pads[R][k]):pads[R][k]; show();
       r.oninput=()=>{ const v=f[6]?Math.pow(2,+r.value):+r.value; kitEditPads(kit)[R][k]=k==='tune'?Math.round(v):v; dvSave(); dvRefreshPad(kit,R); show(); }; r.onchange=()=>{ dgHear(R); dvRender(); }; });

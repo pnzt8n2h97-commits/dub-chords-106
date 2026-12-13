@@ -25,12 +25,15 @@ const {chromium,devices}=require('playwright');
   await tap('#dgrid .pchips [data-p="0"]'); const s0=await ev(()=>kitPads(drumSel.value)[0].drum); await tap('#dgrid [data-ss="1"]'); const s1=await ev(()=>kitPads(drumSel.value)[0].drum);
   ok.swap=s1!==s0&&await ev(()=>document.querySelector('#dgrid .psnd b').textContent.length>0); await tap('#dgrid [data-ss="-1"]'); ok.swapBack=await ev(()=>kitPads(drumSel.value)[0].drum)===s0;
   // 7 EDIT -> 5 faders, move TUNE, CLOSE
-  await tap('#dgrid [data-ed]'); ok.faders=await ev(()=>[...document.querySelectorAll('#dgrid .pfd small')].map(x=>x.textContent).join()==='TUNE,DECAY,TONE,SPACE,LEVEL');
+  await tap('#dgrid [data-ed]'); ok.faders=await ev(()=>[...document.querySelectorAll('#dgrid .pfd small')].map(x=>x.textContent).join()==='ECHO,REVERB,TUNE,DECAY,TONE,LEVEL');
   await ev(()=>{ const r=document.querySelector('#dgrid .pfd input[data-k="tune"]'); r.value=5; r.dispatchEvent(new Event('input',{bubbles:true})); }); ok.tune=await ev(()=>kitPads(drumSel.value)[0].tune===5);
   // 8 REMOVE + UNDO
   const nC=await p.locator('#dgrid .pchips [data-p]').count(); await tap('#dgrid .prem'); const nC1=await p.locator('#dgrid .pchips [data-p]').count();
   const undoVis=await p.locator('#dgrid .pundo [data-undel]').isVisible(); await tap('#dgrid .pundo [data-undel]'); ok.removeUndo=nC1===nC-1&&undoVis&&await p.locator('#dgrid .pchips [data-p]').count()===nC;
   await tap('#dgrid [data-ed]'); const o1=await ev(()=>!!document.querySelector('#dgrid .pfd')); await tap('#dgrid [data-ed]'); ok.close=o1&&await ev(()=>!document.querySelector('#dgrid .pfd'));
+  // 8b the whole drum page is faders (owner 14 Dec): no knob canvases on the phone; EDIT open shows the deep panels, closed hides them; no 2nd kit menu
+  await tap('#dgrid [data-ed]'); ok.allFaders=await ev(()=>!document.querySelector('#drumRow canvas')&&document.querySelectorAll('#drumRow .pfd').length>10&&!!document.querySelector('#drumRow .dsnd').offsetParent);
+  await tap('#dgrid [data-ed]'); ok.editHides=await ev(()=>!document.querySelector('#drumRow .dsnd').offsetParent&&!!document.querySelector('#drumRow .dtop').offsetParent&&!document.querySelector('#drumRow .pdup').offsetParent);
   // 9 nothing wider than the phone, bottom bar does not hide the page's end
   ok.noSideScroll=await ev(()=>document.documentElement.scrollWidth<=innerWidth+1);
   ok.navFixed=await ev(()=>{ const n=document.getElementById('pnav').getBoundingClientRect(); return n.bottom>=innerHeight-1&&parseFloat(getComputedStyle(document.body).paddingBottom)>=n.height-1; });
