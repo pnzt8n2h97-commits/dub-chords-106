@@ -2943,9 +2943,10 @@ const DRUMS=['808 Kick','808 Kick (Long)','808 Snare','808 Clap','808 Rimshot','
   '909 Kick','909 Kick (Hard)','909 Snare','909 Snare (Snappy)','909 Clap','909 Rimshot','909 Closed Hat','909 Open Hat','909 Crash','909 Ride',
   '909 Low Tom','909 Mid Tom','909 High Tom','Bongo Low','Bongo High','Tambourine'];
 
+// owner 13 Dec: opening a kit = general reverb 0 (per-drum reverb stays); a single drum keeps a little
 drumSel.onchange=()=>{ fxFlush(); const dp=DRUM_PATCH[drumSel.value];
   if(dp){ applyParams(Object.assign({},JUNO_BASE,DRUM_BASE,dp.p)); drumSet(drumSel.value); }
-  else{ applyParams(Object.assign({},JUNO_BASE,{chMode:'Off',dMix:0,rMix:.06,strum:0,porta:0})); drumSet(drumSel.value); } drumSel.blur(); if(typeof ctx!=='undefined'&&ctx&&dvUsesSamples(drumSel.value))dvLoadSamples(); drumViewsSync(); };
+  else{ applyParams(Object.assign({},JUNO_BASE,{chMode:'Off',dMix:0,rMix:DRUM_KITS[drumSel.value]?0:.06,strum:0,porta:0})); drumSet(drumSel.value); } drumSel.blur(); if(typeof ctx!=='undefined'&&ctx&&dvUsesSamples(drumSel.value))dvLoadSamples(); drumViewsSync(); };
 tabDrums.onclick=()=>{ tabPick('drum'); tabDrums.blur(); };
 document.getElementById('seqDrums').onclick=function(){ this.blur(); if(curTab()!=='drum')return tabPick('drum');
   drumKeep={snap:JSON.stringify(snapshot()),kit:drumSel.value,extra:[...dgExtra]}; const b=drumBack; drumBack=null; showTab(b?b.tab:'pre'); if(b)try{ loadSnapshot(JSON.parse(b.snap)); }catch(e){} patchCountUpd(); };
