@@ -30,6 +30,9 @@ const {chromium,devices}=require('playwright');
   // 6 swap the picked drum's sound with ◀ ▶ (no menu)
   await tap('#dgrid .pchips [data-p="0"]'); const s0=await ev(()=>kitPads(drumSel.value)[0].drum); await tap('#dgrid [data-ss="1"]'); const s1=await ev(()=>kitPads(drumSel.value)[0].drum);
   ok.swap=s1!==s0&&await ev(()=>document.querySelector('#dgrid .psnd b').textContent.length>0); await tap('#dgrid [data-ss="-1"]'); ok.swapBack=await ev(()=>kitPads(drumSel.value)[0].drum)===s0;
+  // 6b TYPE: turn the snare into a clap, the chip says CLAP (owner 14 Dec)
+  await tap('#dgrid .pchips [data-p="2"]'); await tap('#dgrid [data-ty="1"]'); ok.type=await ev(()=>dgGrp(kitPads(drumSel.value)[2].drum)[0]==='Claps'&&/CLAP/.test(document.querySelector('#dgrid .pchips [data-p="2"]').textContent)&&/CLAP SOUND/.test(document.querySelector('#dgrid .psnd').textContent)&&document.querySelector('#dgrid .pty b').textContent==='CLAP'&&/Clap/.test(document.querySelector('#dgrid .psh:not(.pty) b').textContent));
+  await tap('#dgrid [data-ty="-1"]'); ok.typeBack=await ev(()=>dgGrp(kitPads(drumSel.value)[2].drum)[0]==='Snares'); await tap('#dgrid .pchips [data-p="0"]');
   // 7 EDIT -> 5 faders, move TUNE, CLOSE
   await tap('#dgrid [data-ed]'); ok.faders=await ev(()=>!!document.querySelector('#drumRow .dsnd').offsetParent&&!!document.querySelector('#dgrid .prem'));
   await ev(()=>{ const r=[...document.querySelectorAll('#drumRow .slotEd .pfd')].find(e=>e.querySelector('.l').textContent==='PITCH').querySelector('input'); r.value=.6; r.dispatchEvent(new Event('input',{bubbles:true})); }); ok.tune=await ev(()=>kitPads(drumSel.value)[0].tune>0);
