@@ -3350,8 +3350,7 @@ function dvGet(name){ return dvEdits[name]||DRUM_VOICE[name]; }
 const padNew=drum=>({drum,lvl:1,tune:0,decay:1,tone:0,pan:0,vs:1,ds:0,rs:0,mute:false,solo:false,voice:null});      // ds / rs: the pad's own echo / reverb send
 const KIT_SENDS={'Steppers Dub Kit':{1:{ds:.35,rs:.15},3:{ds:.25,rs:.2}},
   'Roots Dub Kit':{2:{ds:.3,rs:.15},10:{ds:.2,rs:.1}}, 'Steppers Punch Kit':{2:{ds:.2,rs:.1},10:{ds:.15,rs:.05}}, 'Dub Techno Kit':{2:{ds:.35,rs:.25},6:{ds:0,rs:.1},10:{ds:.25,rs:.2}},
-  'Tape Dub Kit':{2:{ds:.3,rs:.15},10:{ds:.2,rs:.1}}, 'Soft Dub Kit':{2:{ds:.25,rs:.2},10:{ds:.15,rs:.15}},
-  'Gated 80s Kit':{0:{rs:.35},2:{rs:.6},3:{rs:.45},4:{rs:.55},5:{rs:.55},7:{rs:.55}}};      // owner 13 Dec: no general reverb on kits, so the gated room is sent per drum      // the Drum Lab kits open with some dub on snare + open hat (jury 12 Dec)      // a built-in kit's own echo / reverb sends per pad (pad index: {ds, rs})
+  'Tape Dub Kit':{2:{ds:.3,rs:.15},10:{ds:.2,rs:.1}}, 'Soft Dub Kit':{2:{ds:.25,rs:.2},10:{ds:.15,rs:.15}}};      // the Drum Lab kits open with some dub on snare + open hat (jury 12 Dec)      // a built-in kit's own echo / reverb sends per pad (pad index: {ds, rs})
 function kitPads(kit){ const ed=kitEdits[kit]; if(ed)return ed;
   return (userKits[kit]||DRUM_KITS[kit].map((d,i)=>Object.assign(padNew(d),KIT_SENDS[kit]&&KIT_SENDS[kit][i]))).map(p=>Object.assign(padNew(p.drum),p)); }
 // what the AU / VST plays for the drum in use (its page sends this as 'drumProg'; unused on the web): one Voice drum, or a kit's 12 pads, as plain data
@@ -7831,7 +7830,7 @@ const DEMOS={
   // so every snare / tom / kick gets a huge room that is cut off dead about 350-400 ms after the hit. No hats (they would hold the gate open). B ends in a tom fall, C is a sparse
   // half-time break with the toms rolling in, D is a snare roll into the crash.
   'Gated 80s · big snare':{preset:null,chords:false,drum:'Gated 80s Kit',
-    params:()=>({bpm:100,chMode:'Off',dMode:'Mono',div:'1/4',divR:'= L',dFb:.25,dHp:500,dTone:3500,dMix:.05,dWidth:.6,rSize:3,rDamp:11000,rPre:0,rMix:0,rShim:0,rLush:0,rGate:.25,vol:.45,strum:0,porta:0}),
+    params:()=>({bpm:100,chMode:'Off',dMode:'Mono',div:'1/4',divR:'= L',dFb:.25,dHp:500,dTone:3500,dMix:.05,dWidth:.6,rSize:3,rDamp:11000,rPre:0,rMix:.6,rShim:0,rLush:0,rGate:.25,vol:.45,strum:0,porta:0}),
     seq:()=>kitSong({hum:10},[
       {K:'x.......x.x..... x.......x.....x.',S:'....x.......x... ....x.......x...',A:'x...x.......x... x...x.......x...',X:'x...............'},
       {K:'x.......x.x..... x.......x.......',S:'....x.......x... ....x.......x...',A:'x...x.......x... x...x.......x...',T:'................ ..............x.',M:'................ ...............x',L:'................ ............x...',X:'x...............'},
