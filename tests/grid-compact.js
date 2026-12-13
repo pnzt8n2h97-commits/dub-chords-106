@@ -20,6 +20,6 @@ const {chromium}=require('playwright');
   await p.locator(g+' .row').last().hover(); await p.locator(g+' .row').last().locator('[data-del]').click(); const n1=await p.evaluate(()=>document.querySelectorAll('#dgrid .row').length);
   await p.click('[data-undel]'); const n2=await p.evaluate(()=>document.querySelectorAll('#dgrid .row').length); ok.delUndo=n1===n0-1&&n2===n0;
   // job: swap a row's sound from its menu (no arrows any more)
-  ok.noArrows=await p.evaluate(()=>!document.querySelector('#dgrid .rstep'));
+  ok.arrows=await p.evaluate(()=>{ const s=document.querySelector("#dgrid .snm select"), was=s.value; s.parentElement.querySelectorAll(".rstep")[1].click(); return kitEditPads(drumSel.value)[0].drum!==was; });
   ok.swap=await p.evaluate(()=>{ const s=document.querySelector('#dgrid .snm select'); if(!s)return false; const was=s.value, o=[...s.options].find(o=>o.value&&o.value!==was); s.value=o.value; s.dispatchEvent(new Event('change',{bubbles:true})); const k=drumSel.value; return kitEditPads(k)[+s.closest('.snm').dataset.snd].drum===o.value; });
   console.log(JSON.stringify({m,ok})); const pass=Object.values(ok).every(Boolean)&&!errs.length; console.log(errs, pass?'OK':'FAIL'); await b.close(); process.exit(pass?0:1); })();
