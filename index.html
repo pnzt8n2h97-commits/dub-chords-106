@@ -917,6 +917,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   #seqRec.arm{animation:recArm 1s steps(2,jump-none) infinite;box-shadow:0 0 0 2px var(--orange) inset}
   @keyframes recArm{50%{opacity:.45}}
   .phone #bigBtn,.phone #sizeCtl,.phone #wideBtn,.phone #junoTop,.phone #dmTop{display:none!important}
+  @media (pointer:coarse){ #bigBtn{display:none!important} }      /* touch screens (phone / iPad Full view): Big view off shrank the panel so far that its own button was ~14x5 px, no way back (owner 14 Dec); auto picks the size there */
   #sizeCtl{display:inline-flex;align-items:center;gap:4px;flex:none}
   #sizeCtl i{font-style:normal;font-size:12px;color:var(--dim);min-width:30px;text-align:center}
   html.big:not(.sf1) #bigBtn{background:#4a4f58;box-shadow:0 -2px 0 var(--orange) inset}
