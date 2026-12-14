@@ -460,6 +460,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .lmix .lms{display:flex;gap:4px;margin:2px 0}
   .lmix .lxy{margin:4px 0 0;padding:0 8px;height:24px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:.12em;color:#e9edf0;background:#2f373d;border:1px solid #46525a}.lmix .lxy:active,.lmix .lxy.on{background:#f2b632;color:#1a1d20;border-color:#f2b632}
   .xypad.lay .xythrow{display:none}
+  #xyPanel.lay{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%);width:min(440px,94vw)!important;max-width:94vw;max-height:94vh;max-height:94svh;text-align:center}#xyPanel.lay .xypad{width:100%;margin:2px auto 8px}#xyPanel.lay .xyrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}#xyPanel.lay .xyrow>*{margin:0}#xyPanel.lay .xymap{justify-content:center!important}#xyPanel.lay .xymap>span{flex:0 0 100%;text-align:center}#xyPanel.lay .xyread{flex:0 0 100%;text-align:center}      /* the loop pad sits in the middle of the screen on every platform (owner 14 Dec) */
   .lmix .lms button{width:30px;height:26px;padding:0;font-weight:700}
   .lmix .lms button.on{background:var(--orange);color:#1a0d05}
   .lmix .lms button.so.on{background:#f2b632}
@@ -8588,7 +8589,7 @@ function xyRender(){
       '<div class="grow mslide"><span>A</span><input type="range" id="morphAmt" min="0" max="1000" value="'+Math.round(xy.amt*1000)+'"'+(xy.mA&&xy.mB?'':' disabled')+'><span>B</span></div>'+
       '<div class="xyrow"><span class="xyread" id="morphRead">'+(xy.mA&&xy.mB?Math.round(xy.amt*100)+'% B':'Pick B to start')+'</span><button type="button" class="sm" data-a="mA">A</button><button type="button" class="sm" data-a="mMid">50/50</button><button type="button" class="sm" data-a="mB">B</button></div>';
   }
-  xyEl.innerHTML=h; xyDraw();
+  xyEl.classList.toggle('lay',!!LY); xyEl.innerHTML=h; xyDraw();
 }
 function xyDraw(){
   if(!xy.open||xy.tab!=='xy')return; const pad=xyEl.querySelector('#xyPad'); if(!pad)return;
