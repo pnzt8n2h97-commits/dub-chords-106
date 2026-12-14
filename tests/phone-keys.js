@@ -15,4 +15,6 @@ const {webkit}=require('playwright');
   if(process.argv[3])await p.screenshot({path:process.argv[3]+'-'+n.replace(/ /g,'-')+'.png'});
   await p.tap('#mixKeys'); await p.waitForTimeout(400); r=await keys(); chk(n+': KEYS folds it again',r.w===0);
  }
+ await p.setViewportSize({width:393,height:759}); await p.waitForTimeout(900); await p.tap('#mixKeys'); await p.waitForTimeout(500);
+ { const r=await p.evaluate(()=>{ const k=document.getElementById('kbd'); k.scrollLeft=99999; return {n:keyEls.length,sw:k.scrollWidth,cw:k.clientWidth,sl:k.scrollLeft}; }); chk('upright: all 37 keys, the strip swipes sideways (owner 14 Dec) '+JSON.stringify(r),r.n===37&&r.sw>r.cw*2&&r.sl>0); }
  chk('no page errors '+errs.join('|'),!errs.length); await b.close(); process.exit(ok?0:1); })();
