@@ -22,6 +22,7 @@ const {chromium,devices}=require('playwright');
   await p.mouse.move(...at(.05,.9),{steps:4}); await p.waitForTimeout(150);
   const lo=await ev(()=>({f1:lp.layers[1].flt,s1:lp.layers[1].fx[0],lamp:!!lp.layers[1].fN}));
   ok[k('sweeps')]=lo.f1<-60&&lo.s1<10;
+  ok[k('knobsFollowLive')]=await ev(()=>{ const w=document.querySelectorAll('#loopMix .lmix')[1]; const f=w.querySelector('.lflt em'), d=w.querySelector('.lfx .lk em'); return !!f&&f.textContent===String(lp.layers[1].flt)&&!!d&&d.textContent===lp.layers[1].fx[0]+'%'; });      // the strip's knobs move while the finger is still down
   await p.mouse.up(); await p.waitForTimeout(150);
   ok[k('staysWithoutReturn')]=await ev(()=>lp.layers[1].flt<-60);
   await ev(()=>document.querySelector('#xyPanel [data-a="ret"]').click());
