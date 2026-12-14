@@ -27,9 +27,15 @@ const {chromium,devices}=require('playwright');
   await ev(()=>document.querySelector('#xyPanel [data-a="ret"]').click());
   await p.mouse.move(...at(.5,.5)); await p.mouse.down(); await p.mouse.move(...at(.9,.1),{steps:3}); await p.mouse.up(); await p.waitForTimeout(150);
   ok[k('returnRestores')]=await ev(()=>lp.layers[1].flt<-60&&lp.layers[1].fx[0]<10);
+  ok[k('throwStripShown')]=await ev(()=>getComputedStyle(document.querySelector('#xyPad .xythrow')).display!=='none');
+  await ev(()=>{ document.querySelector('#xyPanel [data-a="ret"]').click(); lp.layers[1].fx[0]=0; });      // RETURN off for this check
+  await p.mouse.move(...at(.5,.5)); await p.mouse.down(); await p.mouse.move(...at(.7,.5),{steps:3}); await p.mouse.move(...at(.98,.5),{steps:3}); await p.waitForTimeout(100);
+  const th=await ev(()=>lp.layers[1].fx[0]); await p.mouse.up(); await p.waitForTimeout(120);
+  const th2=await ev(()=>lp.layers[1].fx[0]);
+  ok[k('throwFloodsThenReturns')]=th===100&&th2<100&&th2>20;
   await ev(()=>document.querySelector('#xyPanel [data-a="close"]').click()); await p.waitForTimeout(200);
   ok[k('closes')]=await ev(()=>getComputedStyle(document.getElementById('xyPanel')).display==='none'&&xy.layer==null);
-  ok[k('knobShowsIt')]=await ev(()=>{ const kn=document.querySelectorAll('#loopMix .lmix')[1].querySelector('.lflt'); return !!kn&&lp.layers[1].flt<-60; });
+  ok[k('knobShowsIt')]=await ev(()=>{ const kn=document.querySelectorAll('#loopMix .lmix')[1].querySelector('.lflt'); const t=kn&&kn.querySelector('em'); const f=lp.layers[1].flt; return !!t&&(t.textContent===(f>0?'+'+f:String(f))); });
   await ev(()=>document.getElementById('xyBtn').click()); await p.waitForTimeout(300);
   ok[k('globalUnchanged')]=await ev(()=>xy.layer==null&&!!document.querySelector('#xyPanel .gtabs')&&/Perform/.test(document.querySelector('#xyPanel h4').textContent));
   await ev(()=>{ lp.layers.forEach(l=>{ try{ lpStopLayer(l); }catch(e){} }); });
