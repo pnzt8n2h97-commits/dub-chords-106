@@ -415,6 +415,17 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.phone.mixfocus:not(.mixkeys) #mixKeys{flex:1 1 100%;height:44px}
   html.phone.mixfocus.mixkeys #mixKeys{position:absolute;right:8px;top:-32px;height:30px;padding:0 14px;border-radius:8px 8px 0 0;z-index:7}
   html.phone.mixfocus #seqGrid,html.phone.mixfocus #seq .fun,html.phone.mixfocus body>header,html.phone.mixfocus #grid{display:none!important}
+  #drumRow .dpanel.dim,#drumRow .dosc.off{display:none!important}#drumRow .drow2{display:contents!important}#drumRow .dpanel{flex:1 1 420px;min-width:0}#drumRow .dpanel .dsec{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}#drumRow .dpanel .dsec>h2{flex:0 0 100%}#drumRow .dpanel .dsec>div{flex:0 1 auto;min-width:0}#drumRow .dbtns{flex-direction:row!important;flex-wrap:wrap}#drumRow .vb .chips{display:flex;gap:8px;flex-wrap:wrap}      /* owner 13 Dec: no empty space - used parts side by side (TONE | CLICK), wave buttons in one row, DRIVE beside the oscillator */
+  html:not(.phone) body #drumRow{display:flex;flex-wrap:wrap;gap:10px}html:not(.phone) body #drumRow>*:not(.drow2){flex:0 0 100%}html:not(.phone) #drumRow .dp{margin:0!important}html:not(.phone) #drumRow .dosc{flex-wrap:nowrap!important;align-items:center;gap:12px;padding:4px 0!important}html:not(.phone) #drumRow .dosc .tag{flex:0 0 38px;margin:0!important}html:not(.phone) #drumRow .dosc .dbtns{display:grid!important;grid-template-columns:auto auto;gap:4px;flex:0 0 auto;margin:0!important}html:not(.phone) #drumRow .dosc .dks{flex-wrap:nowrap!important;gap:0!important}html:not(.phone) #drumRow .dosc .dk{width:68px;min-width:0}html:not(.phone) #drumRow .dosc{gap:8px!important}html:not(.phone) #drumRow .dpanel .dsec>div:not(.dks){flex:1 1 auto}html:not(.phone) #drumRow .dpanel{align-self:stretch;display:flex}html:not(.phone) #drumRow .dpanel>.dsec{flex:1;align-content:center}html:not(.phone) #drumRow .dpanel .dsec{padding:10px 14px!important;row-gap:2px}html:not(.phone) #drumRow .dpanel .dsec>h2{flex:0 0 auto;order:0;margin:0 22px 0 0!important;align-self:center}html:not(.phone) #drumRow .dpanel .dsec>.dks{order:1;flex:0 0 auto}html:not(.phone) #drumRow .dpanel .dsec>div:not(.dks){order:2;flex:0 0 100%}      /* owner 13 Dec: the panel's own knobs (TONE's DRIVE, CLICK's knobs) sit up on the title line; cards only as tall as they need */html:not(.phone) #drumRow .dpanel .dsec:has(>div:not(.dks)){display:grid!important;grid-template-columns:minmax(0,max-content) auto;justify-content:start;column-gap:14px;row-gap:4px;align-items:center}html:not(.phone) #drumRow .dpanel .dsec:has(>div:not(.dks))>h2{grid-column:1/-1;margin:0 0 2px!important}html:not(.phone) #drumRow .dpanel .dsec:has(>div:not(.dks))>div:not(.dks){grid-column:1;grid-row:2}html:not(.phone) #drumRow .dpanel .dsec:has(>div:not(.dks))>.dks{grid-column:2;grid-row:2;align-self:stretch;align-items:center;border-left:1px solid #ffffff1a;padding-left:16px!important}      /* TONE / NOISE: title on top, oscillators left, DRIVE in its own column on the right (owner 13 Dec: make it much better) */html:not(.phone) #drumRow .dpanel .dsec>div:not(.dks):has(>.dosc){display:flex;flex-wrap:wrap;align-items:center;column-gap:28px;row-gap:6px}html:not(.phone) #drumRow .dosc+.dosc{border-left:1px solid #ffffff1a;padding-left:26px!important}      /* NOISE: A and CLAP sit side by side with a divider, knobs line up (owner 14 Dec) */html.phone #drumRow .dpanel .dsec>h2{order:0}html.phone #drumRow .dpanel .dsec>.dks{order:1;flex:0 0 100%;justify-content:center!important}html.phone #drumRow .dpanel .dsec>div:not(.dks){order:2;flex:0 0 100%}      /* phone: DRIVE right under the TONE title */html.phone #drumRow canvas{touch-action:none}html.phone #drumRow .dks .dk{flex:0 0 25%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}html.phone #drumRow .wk .dks .dk{flex:1}html.phone #drumRow .dks{justify-content:center!important}html.phone #drumRow .dtitle,html.phone #drumRow .dtitle small,html.phone #drumRow .dsec h2,html.phone #drumRow .tag{text-align:center!important;display:block;width:100%;margin-left:0;margin-right:0}html.phone #drumRow .dsec h2{justify-content:center}html.phone #drumRow .dbtns,html.phone #drumRow .chips{justify-content:center!important;display:flex;flex-wrap:wrap}html.phone #drumRow .dp.dtop{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}html.phone #drumRow .dp.dtop>.dtitle,html.phone #drumRow .dp.dtop>.wk{flex:0 0 100%}      /* cards balanced: knobs, titles and buttons centred (owner 13 Dec) */
+  html.phone body.dgon #drumRow{gap:6px!important}html.phone body.dgon #drumRow .dp,html.phone body.dgon #drumRow .dsec{padding:8px 8px!important;margin:0!important}html.phone body.dgon #drumRow .drow2,html.phone body.dgon #drumRow .slotEd{gap:6px!important}html.phone #drumRow .dks{gap:6px 0!important;margin:0!important;padding:0!important}html.phone #drumRow .dk{gap:0!important;padding:0!important;margin:0!important}html.phone #drumRow .dk .v,html.phone #drumRow .dk .l{line-height:1.15;margin:0}html.phone #drumRow .dsec h2,html.phone #drumRow .tag,html.phone #drumRow .dtitle{margin:2px 0 4px!important;padding:0!important}html.phone #drumRow .dosc{margin:0!important;padding:4px 0 0!important}html.phone #drumRow .dbtns{margin:0 0 4px!important;gap:6px}html.phone #drumRow .chips,html.phone #drumRow .dp.dtop{justify-content:center!important;margin-top:4px!important}html.phone #drumRow .who{margin:0 0 4px!important;padding:0!important}html.phone #drumRow .wk{margin:0!important}      /* vertical phone: no empty space (owner 13 Dec) */
+  html.phone #drumRow .vb,html.phone #drumRow .chips{justify-content:center!important}html.phone #drumRow .dsp{display:none!important}html.phone #drumRow .vb{width:100%;display:flex;justify-content:center!important}html.phone #drumRow .vb .chips{flex:1 1 100%;margin-left:0!important}html.phone #drumRow .vb .db{margin-left:0!important;margin-right:0!important}
+  html.ptOn body.dgon:not(.ptOpen) .seqtop>.ptm .r1,html.ptOn body.dgon:not(.ptOpen) .seqtop>.ptm .r2>label:not(:has(input[type=range])){display:none!important}html.ptOn body.dgon:not(.ptOpen) .seqtop>.ptm .r2{display:block!important}html.ptOn body.dgon:not(.ptOpen) .seqtop>.ptm .r2>label:has(input[type=range]){flex-direction:row!important;align-items:center!important;gap:12px!important}html.ptOn body.dgon:not(.ptOpen) .seqtop>.ptm .r2>label:has(input[type=range]) input{flex:1}html.ptOn body.dgon #dgrid .pls{display:none!important}      /* drum page: the pattern panel folds to one SWING line; ••• > PATTERN opens A B C D SONG RATE STEPS (owner 13 Dec, Mockups/iphone-whole/mock-pattern-*) */
+  .tbMenu .ptItem{background:linear-gradient(#ef7a2e,#c85a1a)!important;color:#111!important;line-height:1.25}.tbMenu .ptItem small{display:block;font-size:11px;letter-spacing:.08em}
+  html.phone body[data-nav="mix"] .pscopebox,html.phone body[data-nav="mix"] #pscope{display:none!important}
+  html.phone:not(.ipad) body[data-nav="rec"] #seq,html.phone:not(.ipad) body[data-nav="rec"] .fbar,html.phone:not(.ipad) body[data-nav="rec"] #lpStack,html.phone:not(.ipad) body[data-nav="rec"] .pscopebox,html.phone:not(.ipad) body[data-nav="rec"] #pscope,html.phone:not(.ipad) body[data-nav="rec"]>header,html.phone:not(.ipad) body[data-nav="rec"] #grid,html.phone:not(.ipad) body[data-nav="rec"] .kbrow,html.phone:not(.ipad) body[data-nav="rec"] #kbd{display:none!important}
+  html.phone:not(.ipad) body[data-nav="rec"]{padding-top:env(safe-area-inset-top)!important;padding-bottom:100svh!important}html.phone:not(.ipad) body[data-nav="rec"] .body{padding-top:0!important}html.phone:not(.ipad) body[data-nav="rec"] #recBarBox{margin-top:-8px!important;padding-top:0!important;border-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important}html.phone:not(.ipad) body[data-nav="rec"] #loopBtn{border-top-left-radius:0!important;border-top-right-radius:0!important}      /* REC page: the red LOOP button touches the top edge (owner 14 Dec) */      /* the app already starts below the notch */      /* REC tab = the mock-up: RECORD controls right under the notch, the mixer below, nothing else (owner 14 Dec) */
+  html.phone body[data-nav="mix"] .lmix .vs{height:210px}html.phone body[data-nav="mix"] .lmix .vs input{top:210px;width:210px}html.phone body[data-nav="mix"] .lmix .lvu{height:222px}      /* the mixer is longer, down to the bottom bar (owner 14 Dec) */
+  html.phone body[data-nav="mix"] #seqGrid,html.phone body[data-nav="mix"] #seq .fun,html.phone body[data-nav="mix"]>header,html.phone body[data-nav="mix"] #grid,html.phone:not(.mixkeys) body[data-nav="mix"] .kbrow>:not(#mixKeys),html.phone:not(.mixkeys) body[data-nav="mix"] #kbd{display:none!important}      /* MIX tab = the mixer, keys hidden (owner 13 Dec); ▸ KEYS still opens them */
   .lmix .lvu{width:10px;height:132px;margin-top:-8px;flex:none}
   .lmix .lk{display:flex;flex-direction:column;align-items:center;line-height:1}
   .lmix .lk .rk{width:42px;height:42px;margin:0}
@@ -449,7 +460,16 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
     html.phone .lmix .lk .rk{width:32px;height:32px}html.phone .lmix .lk em,html.phone .lmix .lname{display:none}html.phone .lmix .lk span{font-size:8px;letter-spacing:.06em}
     html.phone .lmix .lk.lamp::before{margin-left:12px}html.phone .lmix .lflt.lamp::before{top:1px}
   }
+  /* empty channel on the phone (owner 14 Dec): the real strip, dimmed, untouchable, EMPTY / ● RECORDING on top */
+  #loopMix .lmix.lghost{display:none}
+  html.phone body[data-nav="rec"] #loopMix .lmix.lghost,html.phone body[data-nav="mix"] #loopMix .lmix.lghost{display:flex}
+  #loopMix .lmix.lghost{pointer-events:none;border:1px dashed #3A3F47}#loopMix .lmix.lghost>*:not(.lgt){opacity:.4}
+  #loopMix .lghost .lgt::before{content:"EMPTY";font-size:10px;font-weight:800;letter-spacing:.12em;color:#8B929C}
+  #loopMix .lghost.rec{border-color:#C9483A}#loopMix .lghost.rec .lgt::before{content:"\25CF RECORDING";color:#E0573F}
+  @keyframes lgpulse{50%{opacity:.45}}#loopMix .lghost.rec .lgt{animation:lgpulse 1s infinite}
   .lmix .lms{display:flex;gap:4px;margin:2px 0}
+  .lmix .lxy{margin:4px 0 0;padding:0 8px;height:24px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:.12em;color:#e9edf0;background:#2f373d;border:1px solid #46525a}.lmix .lxy:active,.lmix .lxy.on{background:#f2b632;color:#1a1d20;border-color:#f2b632}
+  #xyPanel.lay{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%);width:min(440px,94vw)!important;max-width:94vw;max-height:94vh;max-height:94svh;text-align:center}#xyPanel.lay .xypad{width:100%;margin:2px auto 8px}#xyPanel.lay .xyrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}#xyPanel.lay .xyrow>*{margin:0}#xyPanel.lay .xymap{justify-content:center!important}#xyPanel.lay .xymap>span{flex:0 0 100%;text-align:center}#xyPanel.lay .xyread{flex:0 0 100%;text-align:center}      /* the loop pad sits in the middle of the screen on every platform (owner 14 Dec) */
   .lmix .lms button{width:30px;height:26px;padding:0;font-weight:700}
   .lmix .lms button.on{background:var(--orange);color:#1a0d05}
   .lmix .lms button.so.on{background:#f2b632}
@@ -528,6 +548,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.phone:not(.ipad) .ptm .songx button{flex:1;min-height:46px;margin:0}
   html.phone:not(.ipad) .ptm input[type=range],.ptSheet input[type=range]{width:100%;accent-color:#ff6a1f;height:28px}
   html.ptOn .seqtop>#seqRnd,html.ptOn .seqtop>#seqEdit,html.ptOn .seqtop>#seqUndo,html.ptOn .seqtop>.ptMore{flex:1 1 20%;min-height:44px;margin:0;display:inline-flex;align-items:center;justify-content:center}
+  html.phone #fpatBtn{display:none!important}      /* the PATTERN button is gone from the busy top row: ••• > PATTERN opens it (owner 14 Dec) */
   html.ptOn .seqtop>#seqUndo:disabled{opacity:.35}
   html.ptOn .seqtop>#seqRnd{order:32!important}html.ptOn .seqtop>#seqEdit{order:33!important}html.ptOn .seqtop>#seqUndo{order:34!important}html.ptOn .seqtop>.ptMore{order:35!important}
   html.phone:not(.ipad) .seqtop>.ptMore{display:inline-flex}
@@ -628,6 +649,36 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.phone #loopWav,html.phone #loopMid,html.phone #loopStems,html.phone #loopFx{order:7!important;flex:1 1 18%!important}
   html.phone #packBtn,html.phone #loopKeep{order:8!important;flex:1 1 40%!important}
   html.phone #recBarBox[data-mode=loop] .recmid{order:9}
+  /* RECORD on the iPhone (owner 14 Dec, mock-up rec-mock2): row 1 LOOP | REC + big red LOOP + bars; row 2 PLAY UNDO + LAYER EXPORT ⋯; one-line status; EXPORT opens WAV MIDI STEMS WET SAMPLE PACK KEEP DRY, ⋯ opens CLICK CLEAR */
+  .rexp,.rmore{display:none}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] .rexp,html.phone:not(.ipad) #recBarBox[data-mode=loop] .rmore{display:flex!important;order:7!important;flex:1 1 22%!important;min-height:48px;padding:0 4px;font-size:12px;align-items:center;justify-content:center;flex-direction:row!important;font-weight:800;letter-spacing:.04em}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] .rexp{background:linear-gradient(#2f5a45,#244a37);border-color:#3fd36a;color:#c8f5d6}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] .rexp.on,html.phone:not(.ipad) #recBarBox[data-mode=loop] .rmore.on{outline:2px solid #f2b632}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] .rmore{flex:0 0 40px!important;order:8!important}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] .rmode{flex:0 0 108px!important}html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopBtn{order:2!important;flex:1 1 90px!important;min-height:64px;font-size:17px;padding:0 6px}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop]:has(.rmode[style*="none"]) #loopBtn{flex:1 1 100%!important}      /* the app has no LOOP | REC switch: the big LOOP fills row 1 beside the bars, so PLAY UNDO + LAYER EXPORT ⋯ stay together on row 2 */
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopLen{order:3!important;flex:0 0 80px!important;padding:0 4px}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopPlay,html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopUndo,html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopAdd{flex:1 1 15%!important;padding:0 2px}html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopPlay{order:4!important}html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopUndo{order:5!important}html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopAdd{order:6!important}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopClear,html.phone:not(.ipad) #recBarBox[data-mode=loop] #clickBtn{display:none!important;order:9!important;flex:1 1 40%!important}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop].mvOpen #loopClear,html.phone:not(.ipad) #recBarBox[data-mode=loop].mvOpen #clickBtn{display:flex!important}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopWav,html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopMid,html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopStems,html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopFx,html.phone:not(.ipad) #recBarBox[data-mode=loop] #packBtn,html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopKeep{display:none!important;order:9!important}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop].xpOpen #loopWav,html.phone:not(.ipad) #recBarBox[data-mode=loop].xpOpen #loopMid,html.phone:not(.ipad) #recBarBox[data-mode=loop].xpOpen #loopStems,html.phone:not(.ipad) #recBarBox[data-mode=loop].xpOpen #loopFx{display:flex!important;flex:1 1 20%!important}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop].xpOpen #packBtn,html.phone:not(.ipad) #recBarBox[data-mode=loop].xpOpen #loopKeep{display:flex!important;flex:1 1 40%!important}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] .recmid.m-loop{order:10!important;flex:1 1 100%}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopStatus:not(.full){font-size:0;text-align:center;background:#262a2f;border-radius:10px;padding:7px 10px;color:#aab3ba}html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopStatus:not(.full)::before{content:attr(data-short);font:700 11px system-ui,sans-serif;letter-spacing:.03em}
+  /* senior designer pass (owner 14 Dec "looks terrible"): one button style, LOOP + bars / PLAY UNDO + LAYER thirds / EXPORT + ⋯, plain status line */
+  html.phone:not(.ipad) #recBarBox[data-mode=loop]{background:#1B1E23;border:1px solid #2C3038;border-radius:10px;padding:12px!important;gap:8px!important}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] .recdl,html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopLen{background:#2A2E35!important;border:1px solid #3A3F47!important;border-radius:10px!important;color:#E6E8EB!important;font:700 15px system-ui,sans-serif!important;letter-spacing:.5px!important;min-height:48px!important;height:48px;box-shadow:none!important;margin:0!important}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopBtn{order:2!important;flex:1 1 calc(100% - 124px)!important;height:64px!important;min-height:64px!important;border-radius:10px!important;background:linear-gradient(#C9483A,#9E3326)!important;border:1px solid #7a2a20!important;color:#fff!important;font:800 22px system-ui,sans-serif!important;letter-spacing:2px!important;box-shadow:none!important}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopLen{order:3!important;flex:0 0 104px!important;height:48px!important;min-height:48px!important;font:600 17px system-ui,sans-serif!important;padding:0 10px!important}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopPlay,html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopUndo,html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopAdd{flex:1 1 0!important;padding:0 4px!important}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopPlay.on,html.phone:not(.ipad) #recBarBox[data-mode=loop].lpplaying #loopPlay{color:#3FB6A8!important;border-color:#3FB6A8!important}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopAdd:disabled{opacity:.35;border-style:dashed!important}html.phone:not(.ipad) #recBarBox[data-mode=loop].hasLoop #loopAdd{display:none!important}html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopPlay,html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopUndo,html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopAdd{white-space:nowrap!important;flex-direction:row!important}html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopAdd:disabled::after{display:none!important}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] .rexp{order:7!important;flex:1 1 calc(100% - 72px)!important;background:#2F5E3E!important;border-color:#5FBF7A!important;color:#CFF5D8!important;font-size:15px!important}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] .rmore{order:8!important;flex:0 0 48px!important}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopWav,html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopMid,html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopStems,html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopFx,html.phone:not(.ipad) #recBarBox[data-mode=loop] #packBtn,html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopKeep,html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopClear,html.phone:not(.ipad) #recBarBox[data-mode=loop] #clickBtn{font-size:14px!important}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] .recmid.m-loop{min-height:28px}html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopStatus:not(.full){background:none!important;padding:2px 0!important;text-align:left!important}html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopStatus:not(.full)::before{font:600 12px system-ui,sans-serif!important;color:#8B929C}
+  html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopProg{height:3px!important;background:#2A2E35!important;border:0!important;margin-top:6px}html.phone:not(.ipad) #recBarBox[data-mode=loop] #loopProg i{background:#E0703A!important}
   /* iPad upright (owner 11 Dec photo: empty space under the sounds column): sounds full width on top (9 banks in one row), then CHORDS left | PLAY TRICKS + SYNTH VIEW right */
   html.ipad .sndc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:10px}
   html.ipad .sndc>.blk:first-child{grid-column:1/-1}
@@ -925,7 +976,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   /* DRUM GRID (12 Dec, option 3): a kit is the sound -> one row per drum replaces the note strip; the kit's sounds sit right under it */
   #dgrid{display:none} body.dgon #dgrid{display:block} body.dgon #seqGrid,body.dgon #seqSnd,body.dgon #kitViewBtn,body.dgon #drumViewBtn{display:none!important}      /* the grid page is the one drum place: its sound panel replaces DRUM VIEW / KIT VIEW / DRUM SOUNDS */
   body.dgon #drumRow{display:block;margin-top:12px} body.dgon .seqtop>#seqUndo{display:inline-block!important} #seqDrums{background:linear-gradient(#5aa2ea,#2f6fb8)!important;color:#0d1117!important;border-color:#000!important;font-weight:800;font-size:15px;padding:11px 20px}      /* DRUMS: its own colour (jury: it looked like REC) */ body.dgon .seqdemo select{width:150px} .phone #seqDrums{display:none} .phone body.drumtab #seqDrums{display:inline-block}      /* owner 13 Dec: on the phone there was no way out of drum mode */ html:not(.phone) #dgrid .dgrate{display:none!important}      /* phone: speed next to LENGTH under the pads (the computer has RATE on top) */      /* drum page: UNDO in sight (deleting rows); phones keep the Drums tab (shortcut: no top-bar room on phones) */
-  #dgrid .snm{display:flex;gap:4px;min-width:0} #dgrid .snm .nm{flex:0 0 118px} #dgrid .snm .rstep{all:unset;cursor:pointer;flex:0 0 20px;height:30px;border-radius:4px;background:#2f3238;border:1px solid #4a4f57;box-sizing:border-box;color:#c9ced5;font-size:10px;text-align:center;line-height:28px} #dgrid .snm .rstep:hover{background:#3a3f47;color:#fff} #dgrid .snm .rsnd-ph{flex:0 0 26px} #dgrid .snm select.chg{border-color:#ffb35a;border-width:2px} #dgrid .snm .rsnd{all:unset;cursor:pointer;flex:0 0 26px;height:30px;border-radius:4px;background:#ffb35a;color:#111;font:900 15px Arial;text-align:center;line-height:30px} #dgrid .snm select{flex:1;min-width:0;height:30px;background:#1b1c1f;color:#eef0f3;border:1px solid #000;border-radius:4px;font:700 11.5px "Helvetica Neue",Arial;padding:0 4px}
+  #dgrid .snm{display:flex;gap:4px;min-width:0} #dgrid .snm .nm{flex:0 0 76px} #dgrid .snm .rstep{all:unset;cursor:pointer;flex:0 0 18px;height:30px;border-radius:4px;background:#2f3238;border:1px solid #4a4f57;box-sizing:border-box;color:#c9ced5;font-size:10px;text-align:center;line-height:28px} #dgrid .snm .rstep:hover{background:#3a3f47;color:#fff} #dgrid .snm .rsnd-ph{flex:0 0 0} #dgrid .snm select.chg{border-color:#ffb35a;border-width:2px} #dgrid .snm .rsnd{all:unset;cursor:pointer;flex:0 0 26px;height:30px;border-radius:4px;background:#ffb35a;color:#111;font:900 15px Arial;text-align:center;line-height:30px} #dgrid .snm select{flex:1;min-width:0;height:30px;background:#1b1c1f;color:#eef0f3;border:1px solid #000;border-radius:4px;font:700 11.5px "Helvetica Neue",Arial;padding:0 4px}
   body.dgon #rowA,body.dgon #rowB,body.dgon #junoRow{display:none!important}      /* drum mode: the synth's panels hide */
   body.dgon #rowCtabs>:is([data-t="Voice"],[data-t="Tune"],[data-t="Bender"],[data-t="Mod wheel"]){display:none}      /* and the synth-only menus */
   #seq .seqtop>.bpm{margin-left:auto;padding:3px 8px;gap:6px} #seq .seqtop>.bpm .step{width:30px;height:34px;font-size:18px} #seq .seqtop>.bpm .lab0{display:none}
@@ -934,12 +985,12 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   body.dgon #drumRow .dtitle small{font-size:10.5px;letter-spacing:.14em;color:#d4d8de} body.dgon #drumRow .who .src{font-size:11.5px;color:#c9ced5}
   body.dgon #drumRow .db:disabled{opacity:.8;border-style:dashed;color:#c9ced5}
   #drumRow .dsnd .dtitle{font-size:13px} body.dgon #drumRow .dsnd{margin-top:-14px;border-top:1px dashed #4a4f57;border-radius:0 0 6px 6px;padding-top:8px;padding-bottom:8px}
-  #dgrid .hd,#dgrid .row{display:grid;grid-template-columns:30px 52px 30px 384px repeat(16,minmax(0,1fr));gap:4px;align-items:center;margin-bottom:4px}
+  #dgrid .hd,#dgrid .row{display:grid;grid-template-columns:18px 22px 22px 248px repeat(16,minmax(0,1fr));gap:3px;align-items:center;margin-bottom:4px}
   #dgrid .hd{min-height:22px;margin:2px 0 6px;font:800 11px "Helvetica Neue",Arial,sans-serif;color:#c9ced5;text-align:center}
   #dgrid .hd button{all:unset;cursor:pointer;padding:3px 0;border-radius:3px;text-align:center}
   #dgrid .hd button[data-a]{color:#eef0f3;border:1px solid #4a4f57} #dgrid .hd button[data-a]:hover{background:#3a3f47;border-color:#fff} #dgrid .hd button.ac::after{content:"";display:block;width:6px;height:6px;border-radius:50%;background:#fff;margin:2px auto 0}      /* accent column: a dot under its number (the playhead is the bar under the squares) */ #dgrid .hd button.off{opacity:.35}
   #dgrid .hd span{font-size:9.5px;letter-spacing:.1em}
-  #dgrid .nm{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;background:linear-gradient(#34373c,#2a2c30);border:1px solid #000;border-radius:4px;font:800 11.5px "Helvetica Neue",Arial,sans-serif;letter-spacing:.12em;color:#eef0f3;cursor:pointer;white-space:nowrap;overflow:hidden}
+  #dgrid .nm{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:5px;height:30px;padding:0 6px;background:linear-gradient(#34373c,#2a2c30);border:1px solid #000;border-radius:4px;font:800 11.5px "Helvetica Neue",Arial,sans-serif;letter-spacing:.06em;color:#eef0f3;cursor:pointer;white-space:nowrap;overflow:hidden}
   #dgrid .nm i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--k)}
   #dgrid .nm.pick{background:var(--k);color:#111;box-shadow:0 0 10px var(--k)} #dgrid .nm.pick i{background:#111}
   #dgrid .c{all:unset;touch-action:none;box-sizing:border-box;height:30px;border-radius:3px;background:#2b2f36;border:1px solid #121417;box-shadow:inset 0 1px 2px #0006;position:relative;cursor:pointer}
@@ -948,8 +999,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   #dgrid .c.ch{opacity:.42} #dgrid .c b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 10.5px "Helvetica Neue",Arial;color:#fff;text-shadow:0 1px 2px #000}
   #dgrid .c.now:not(.on){background:#59606c;border-color:#8a919c} #dgrid .c.now.on{filter:brightness(1.4) saturate(1.1)} #dgrid .hd button.now{background:#fff;color:#111}      /* playhead: the whole column lights, and its step number */
   #dgrid .row.mute .c.on{opacity:.25} #dgrid .row.mute .nm{opacity:.5}
-  #dgrid .hd .dgexp{color:#9aa1ab} #dgrid .hd .dgexp b{color:#ff8a3d;font-weight:800}      /* owner 12 Dec: drums are for fun, say so */
-  #dgrid .hd .dghint{grid-column:1 / span 4;text-align:left;overflow:hidden;color:#e6e9ed;font-size:11.5px;letter-spacing:.08em;white-space:nowrap}
+  #dgrid .hd .dghint{grid-column:1 / span 4;text-align:left;overflow:hidden;color:#e6e9ed;font-size:10.5px;letter-spacing:.02em;white-space:nowrap}
   #dgrid .nm.pick::after{content:"\25B8";margin-left:auto;font-size:13px}
   /* phone drum grid = option D (owner mock-up 10 Dec): drum chips, then the picked drum's 16 steps as 8 + 8 pads; dots = the other drums on that step */
   html.phone #dgrid .pchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px;font:800 10.5px "Helvetica Neue",Arial;letter-spacing:.14em;color:#c9ced5}
@@ -960,15 +1010,66 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.phone #dgrid .ppads .c:not(.on):nth-child(-n+4),html.phone #dgrid .ppads .c:not(.on):nth-child(n+9):nth-child(-n+12){background:#2b2f36} html.phone #dgrid .ppads .c:not(.on):nth-child(n+5):nth-child(-n+8),html.phone #dgrid .ppads .c:not(.on):nth-child(n+13){background:#3a3f48}
   html.phone #dgrid .ppads .c.on{background:var(--k)} html.phone #dgrid .ppads .c.ac{box-shadow:0 0 0 3px #fff inset,0 0 10px var(--k)}
   html.phone #dgrid .ppads .sn{font:800 12px "Helvetica Neue",Arial;color:#e6e9ed;text-shadow:0 1px 2px #000;text-align:left}
-  html.phone #dgrid .ppads .dots{display:flex;gap:2px;justify-content:center;min-height:6px} html.phone #dgrid .ppads .dots i{width:6px;height:6px;border-radius:50%}
-  #dgrid .nm .ts,html.phone #dgrid .nm .t{display:none} html.phone #dgrid .nm .ts{display:inline}
+  html.phone #dgrid .ppads .dots{display:flex;gap:2px;justify-content:center;min-height:6px} html.phone #dgrid .ppads .dots i{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 2px #0009}
+  /* IPHONE DRUM PAGE (owner 13 Dec: build Mockups/iphone-whole 1-drums.png + 2-drums-sound-open.png as they are): KIT bar, drum chips + "+ DRUM", steps, LENGTH / SWING, "<DRUM> SOUND ◀ ▶ EDIT" with 5 faders */
+  html.phone body.dgon .seqtop>#seqRec,html.phone body.dgon .seqtop>.fpat,html.phone body.dgon .seqtop>#shareBtn,html.phone body.dgon .seqtop>#seqDrums,html.phone body.dgon .seqtop>#seqUndo,html.phone body.dgon .xyw{display:none!important}
+  html.phone body.dgon #xyHero{order:23!important;flex:0 0 auto} html.phone body.dgon .seqtop>#seqPlay{flex:1 1 0;min-width:0;white-space:nowrap;flex-direction:row;padding-left:6px;padding-right:6px} html.phone body.dgon .tbT button{flex-basis:32px;width:32px} html.phone body.dgon .tbT b{min-width:44px} html.phone body.dgon #xyHero{padding-left:8px;padding-right:8px} html.phone body.dgon .seqtop>.tbT{flex:0 0 auto} html.phone body.dgon .seqtop>.tbMore{flex:0 0 52px}
+  html.phone #dgrid{--pbx:#16171a}
+  html.phone #dgrid .pkit{display:flex;gap:8px;margin:4px 0 14px} html.phone #dgrid .pkit>div{flex:1;min-width:0;background:var(--pbx);border-radius:10px;padding:8px 14px;display:flex;flex-direction:column;justify-content:center}
+  html.phone #dgrid .pkit small,html.phone #dgrid .pst small{font:800 10px "Helvetica Neue",Arial;letter-spacing:.16em;color:#9aa0a8}
+  html.phone #dgrid .pkit b,html.phone #dgrid .pst b{font:800 19px "Helvetica Neue",Arial;color:#f2f3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.phone #dgrid .pkit button,html.phone #dgrid .psh button[data-ss]{all:unset;box-sizing:border-box;flex:0 0 52px;height:52px;border-radius:10px;background:linear-gradient(#3a3d43,#2e3136);box-shadow:0 2px 0 #0008;display:flex;align-items:center;justify-content:center;color:#eee;font-size:17px;cursor:pointer}
+  html.phone #dgrid .plab{font:800 12px "Helvetica Neue",Arial;letter-spacing:.2em;color:#9aa0a8;margin:4px 0 8px}
+  html.phone #dgrid .pchips .nm{height:42px;padding:0 14px;border-radius:9px;font-size:13px;letter-spacing:.1em}
+  html.phone #dgrid .padd,html.phone #dgrid .ptiles button{all:unset;box-sizing:border-box;height:42px;padding:0 14px;border-radius:9px;border:2px dashed #555b63;font:800 13px "Helvetica Neue",Arial;letter-spacing:.1em;color:#c9ced5;display:flex;align-items:center;gap:6px;cursor:pointer}
+  html.phone #dgrid .psend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 10px} html.phone #dgrid .psend .plab{grid-column:1/-1;margin:0;color:#3fb6a8}
+  html.phone #dgrid .psend .pbox{color:#3fb6a8} html.phone #dgrid .psend em{font:800 19px "Helvetica Neue",Arial;letter-spacing:0;color:#f2f3f5;font-style:normal}
+  html.phone #dgrid .psend input{position:absolute;left:12px;right:12px;bottom:4px;width:auto;height:14px;margin:0;accent-color:#3fb6a8}
+  html.phone #dgrid .plab.st{display:flex;align-items:center} html.phone #dgrid .pms{margin-left:auto;display:flex;gap:6px}
+  html.phone #dgrid .pms button{all:unset;cursor:pointer;height:34px;padding:0 12px;border-radius:8px;background:#2e3136;color:#c9ced5;font:800 11px "Helvetica Neue",Arial;letter-spacing:.12em}
+  html.phone #dgrid .pms [data-m].on{background:#e0463c;color:#fff} html.phone #dgrid .pms [data-s].on{background:#f2b533;color:#111}
+  html.phone #dgrid .pchips .nm.mute{opacity:.45;text-decoration:line-through} html.phone #dgrid .pchips .nm.solo{box-shadow:0 0 0 2px #f2b533}
+  html.phone #dgrid .padd.on{border-color:#ef7a2e;color:#ef7a2e}
+  html.phone #dgrid .ptiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:-4px 0 12px} html.phone #dgrid .ptiles button{border-style:solid;border-color:#3a3f47;background:#1d1f23;font-size:12px;padding:0 10px}
+  html.phone #dgrid .ptiles i{width:9px;height:9px;border-radius:50%;background:var(--k);flex:none}
+  html.phone #dgrid .pls{display:flex;gap:8px;margin:2px 0 10px} html.phone #dgrid .pbox{flex:1;position:relative;display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 14px;background:var(--pbx);border-radius:10px;font:800 11px "Helvetica Neue",Arial;letter-spacing:.18em;color:#9aa0a8}
+  html.phone #dgrid .pbox select{all:unset;font:800 19px "Helvetica Neue",Arial;color:#f2f3f5;text-align:right;padding-right:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23ddd'/%3E%3C/svg%3E") right center no-repeat}
+  html.phone #dgrid .pbox.sw em{font:800 19px "Helvetica Neue",Arial;letter-spacing:0;color:#f2f3f5;font-style:normal}
+  html.phone #dgrid .pbox.sw input{position:absolute;left:12px;right:12px;bottom:4px;width:auto;height:14px;margin:0;accent-color:#ef7a2e}
+  html.phone #dgrid .psnd{background:var(--pbx);border-radius:12px;padding:10px;margin-bottom:10px} html.phone #dgrid .psh{display:flex;align-items:center;gap:8px}
+  html.phone #dgrid .psh button[data-ss]{flex-basis:40px;height:44px} html.phone #dgrid .pst{flex:1;min-width:0;display:flex;flex-direction:column;position:relative} html.phone #dgrid .psel{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+  html.phone #dgrid .ped{all:unset;cursor:pointer;font:800 15px "Helvetica Neue",Arial;letter-spacing:.12em;color:#ef7a2e;padding:12px 4px 12px 6px}
+  html.phone .pfds{display:flex;justify-content:space-around;margin-top:12px;padding:12px 0 4px;border-top:3px solid #ef7a2e;border-radius:10px 10px 0 0}
+  html.phone .pfd{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1}
+  html.phone .pfd em{font:500 13px "Helvetica Neue",Arial;color:#c9ced5;font-style:normal;white-space:nowrap} html.phone .pfd small{font:800 11px "Helvetica Neue",Arial;letter-spacing:.1em;color:#f2f3f5}
+  html.phone .pfd input{writing-mode:vertical-lr;direction:rtl;width:44px;height:190px;margin:0;touch-action:none;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,transparent 19px,#0c0c0d 19px,#0c0c0d 25px,transparent 25px)}
+  html.phone .pfd input::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:28px;border-radius:5px;background:linear-gradient(transparent 12px,#333 12px,#333 15px,transparent 15px),linear-gradient(#f4f4f4,#bdbdbd);box-shadow:0 2px 4px #000a,inset 0 -2px 0 #0003;border:0}
+  html.phone #dgrid .prem{all:unset;box-sizing:border-box;display:block;width:100%;margin-top:12px;height:44px;border-radius:9px;border:1px solid #e0463c;color:#ff6b5e;font:800 13px "Helvetica Neue",Arial;letter-spacing:.12em;text-align:center;cursor:pointer}
+  html.phone #dgrid .pundo{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:80;display:flex;align-items:center;justify-content:space-between;background:#f2f3f5;color:#111;border-radius:10px;padding:0 6px 0 14px;height:48px;font:800 13px "Helvetica Neue",Arial;letter-spacing:.06em;box-shadow:0 6px 20px #000a}
+  html.phone #dgrid .pundo button{all:unset;cursor:pointer;padding:10px 14px;color:#d45a12;font-weight:900;letter-spacing:.12em}
+  html.phone #dgrid .pfds{flex-wrap:wrap}
+  html.phone #drumRow .dks{display:flex;flex-wrap:wrap;gap:10px 0;justify-content:flex-start} html.phone #drumRow .pfd{flex:0 0 25%;width:auto;min-width:76px} html.phone #drumRow .pfd small{font-size:10.5px} html.phone #drumRow .pfd input{height:130px}
+  html.phone body.dgon #drumRow{display:flex;flex-direction:column;gap:10px} html.phone body.dgon #drumRow>.dstripe,html.phone body.dgon #drumRow .pdup{display:none!important}
+  html.phone body.dgon:not(.dged) #drumRow>.drow2,html.phone body.dgon:not(.dged) #drumRow>.dsnd{display:none!important}      /* ALL CONTROLS opens the deep panels; KIT + the drum's card (as on the computer) always show */
+  html.phone body.dgon #drumRow .slotEd{display:flex;flex-direction:column;gap:12px} html.phone body.dgon #drumRow .dubs{border-left:0;border-top:3px solid #3fb6a8;padding:10px 0 0;margin:0} html.phone body.dgon #drumRow .dubs .pfd small{color:#3fb6a8}
+  html.phone body.dgon #drumRow .dp{background:#16171a;border:0;border-radius:12px;box-shadow:none;margin:0} html.phone body.dgon #drumRow .dsec{background:none;border:0;box-shadow:none}
+  html.phone body.dgon #drumRow .drow2{display:flex;flex-direction:column;gap:10px}
+  #pnav{display:none}
+  html.phone #pnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:#1c1e22;border-top:1px solid #3a3f47;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);gap:6px}
+  html.phone body{padding-bottom:calc(env(safe-area-inset-bottom) + 70px)}
+  #pnav button{all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 5px;border-radius:12px;font:800 11px "Helvetica Neue",Arial;letter-spacing:.14em;color:#9aa0a8;position:relative}
+  #pnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2} #pnav i{width:22px;height:22px;border-radius:50%;background:#e0463c;box-shadow:0 0 0 2px #5a1d19;margin:1px}
+  html.phone body[data-nav] #dgrid,html.phone body[data-nav].dgon #drumRow{display:none!important}
+  body.drumtab:not([data-nav]) #pnav [data-nav="drums"],body:not(.drumtab):not([data-nav]) #pnav [data-nav="synth"],body[data-nav="mix"] #pnav [data-nav="mix"],body[data-nav="rec"] #pnav [data-nav="rec"]{background:#30343a;color:#f2f3f5}
+  body.drumtab:not([data-nav]) #pnav [data-nav="drums"]::after,body:not(.drumtab):not([data-nav]) #pnav [data-nav="synth"]::after,body[data-nav="mix"] #pnav [data-nav="mix"]::after,body[data-nav="rec"] #pnav [data-nav="rec"]::after{content:"";position:absolute;bottom:1px;width:26px;height:3px;border-radius:2px;background:#ef7a2e}
+  #dgrid .nm .t{display:none}
   html.phone #dgrid .more{flex-wrap:wrap} html.phone #dgrid .more .adds{flex:1 1 100%}
   html.phone body.dgon #drumRow .slotEd,html.phone body.dgon #drumRow .slotEd .dks{flex-wrap:wrap} html.phone body.dgon #drumRow .dubs{margin-left:0}      /* the sound strip under the phone grid wraps instead of running off the screen */
   html.phone #dgrid .c{height:34px;border-radius:3px} html.phone #dgrid .hd{font-size:9px} html.phone #dgrid .hd button{padding:4px 0}
 
   #dgrid .more .tag{margin-right:2px}
   #dgrid .m{all:unset;box-sizing:border-box;height:30px;border-radius:4px;background:#2a2c30;border:1px solid #000;font:800 11px "Helvetica Neue",Arial;color:#c9ced5;display:flex;align-items:center;justify-content:center;cursor:pointer}
-  #dgrid .row>.m.x+.m{justify-self:end;width:30px;box-sizing:border-box}      /* a gap between delete and M (blind A/B 3-1) */ #dgrid .m.x{font-size:18px;color:#ff7a6c;width:30px;background:#2a1715;border-color:#6a2c26} #dgrid .m.x:hover{background:#ff4a3c;color:#111;border-color:#ff4a3c} #dgrid .undel button{all:unset;cursor:pointer;padding:2px 10px;border-radius:4px;background:#3a2a1a;border:1px solid #ffd27a;color:#ffd27a;font:800 12px "Helvetica Neue",Arial;letter-spacing:.06em} #dgrid .leg{flex-basis:100%;order:9} #dgrid .m.x:hover{color:#ff4a3c;border-color:#ff4a3c} #dgrid .m.on{background:#ff4a3c;color:#111} #dgrid .m.s.on{background:#f2b533}
+  #dgrid .m.x{font-size:14px;color:#ff7a6c66;background:none;border-color:transparent} #dgrid .row:hover .m.x{color:#ff7a6c}      /* owner 13 Dec: x only shows itself on the row you are on */ #dgrid .m.x:hover{background:#ff4a3c;color:#111;border-color:#ff4a3c} #dgrid .undel button{all:unset;cursor:pointer;padding:2px 10px;border-radius:4px;background:#3a2a1a;border:1px solid #ffd27a;color:#ffd27a;font:800 12px "Helvetica Neue",Arial;letter-spacing:.06em} #dgrid .leg{flex-basis:100%;order:9} #dgrid .m.x:hover{color:#ff4a3c;border-color:#ff4a3c} #dgrid .m.on{background:#ff4a3c;color:#111} #dgrid .m.s.on{background:#f2b533}
   #dgrid .c.ac{outline:3px solid #fff;outline-offset:-3px;filter:brightness(1.15) saturate(1.8);box-shadow:inset 0 0 0 5px #111,0 0 12px var(--k)}
   #dgrid .hd button.ac{background:#e8672a;border-color:#ffb08a;color:#fff} #dgrid .hd button.ac::after{display:none} #dgrid .hd button.ac.now{background:#fff;color:#111}      /* a whole-column accent lights its step number */      /* hits full colour, accent brighter + white frame + glow (owner 12 Dec: dimmed hits looked off and muddy) */
   body.dgon #seqPlay{background:linear-gradient(#f0803f,#c9561f);color:#111;border-color:#000;padding:11px 18px;font-size:15px}      /* drum mode: PLAY is the first thing you see */
@@ -1366,7 +1467,7 @@ html.ipad.phone #viewBtn{display:none!important}
         <div id="userPane" style="display:none"><select id="userSel"></select></div></div>
         <button id="patchNext" class="pbtn" title="Next patch ( → or ] )"><svg width="9" height="10" viewBox="0 0 9 10" aria-hidden="true" style="display:inline-block;vertical-align:-1px"><path d="M1 0v10l8-5z" fill="currentColor"/></svg></button><span id="patchCount"></span><button id="autoPrev" type="button" title="Auto preview: play a note each time you step to another patch (◀ ▶, [ ], arrows, or a new tab). Off by default.">AUTO</button></div>
         <div id="userPane2" style="display:none">
-          <div class="urow"><input id="userName" type="text" placeholder="patch name" maxlength="24"><button id="userSave">Save</button><button id="userLoad">Load</button><button id="userDel">Del</button><button id="userExp" title="Download a backup of everything: your patches, sequencer pattern and MIDI map">&#8681;</button><button id="userImp" title="Load patches from a file">&#8679;</button><input id="userFile" type="file" accept=".json,application/json" style="display:none"></div>
+          <div class="urow"><input id="userName" type="text" placeholder="patch name" maxlength="24"><button id="userSave">Save</button><button id="userLoad">Load</button><button id="userDel">Del</button><button id="userExp" title="SAVE EVERYTHING: one file with your patches, sequencer pattern, drums, MIDI map, the sound as it is now and the loop layers. Open it with the arrow next to it">&#8681;</button><button id="userImp" title="Load patches from a file">&#8679;</button><input id="userFile" type="file" accept=".json,application/json" style="display:none"></div>
           <div id="userNote"></div></div></div>
       <div><div class="lab0">Octave (Z/X)</div>
         <button id="octDn">−</button> <span id="octLbl" style="font-weight:700;font-size:13px;display:inline-block;min-width:18px;text-align:center">0</span> <button id="octUp">+</button></div>
@@ -1396,6 +1497,7 @@ html.ipad.phone #viewBtn{display:none!important}
     <button id="loopClear" class="m-loop recdl" disabled title="Remove the whole loop">CLEAR</button>
     <button id="loopWav" class="m-loop recdl" disabled title="Download all layers mixed together (at the mixer levels and EQ) as one WAV">WAV</button><button id="loopMid" class="m-loop recdl" disabled title="Download the notes of every layer as one MIDI loop (muted layers left out)">MIDI</button>
     <button id="loopStems" class="m-loop recdl" disabled title="Download every layer as its own WAV, in one zip, at the level it was recorded">STEMS</button><button id="loopFx" class="m-loop recdl fxwd" title="WET: WAV / STEMS as you hear them. Tap for DRY: no chorus, flanger, delay or reverb. Only layers recorded with KEEP DRY on have a dry copy; the others stay wet">WET</button><button id="loopKeep" class="m-loop recdl keepdry" aria-pressed="false" title="KEEP DRY: while on, every new layer also keeps a dry copy (no chorus, flanger, delay or reverb) for a DRY download. Off by default: it doubles the memory a layer takes">KEEP DRY</button>
+    <button id="recExpBtn" type="button" class="m-loop recdl rexp" title="EXPORT: WAV, MIDI, STEMS, WET / DRY, SAMPLE PACK, KEEP DRY">&#10515; EXPORT</button><button id="recMoreBtn" type="button" class="m-loop recdl rmore" title="More: CLICK and CLEAR" aria-label="More">&#8226;&#8226;&#8226;</button>
     <button id="clickBtn" class="recdl on" title="Click: a metronome you hear while you record (REC, LOOP and the sequencer's REC). The count-in before a recording always plays. The click is never in the recording.">CLICK</button>
   </div>
   <div id="lpStack" style="display:none" aria-label="Loop layers"></div>
@@ -2547,7 +2649,7 @@ function tabPick(which){
   if(which==='drum'){      // DRUMS = the drum machine (owner 12 Dec): the first kit on an empty pattern (UNDO brings the old one back), kick / snare / hat rows ready
     if(!demoSel.querySelector('option[value=""]'))demoSel.insertAdjacentHTML('afterbegin','<option value="" disabled hidden>Your beat</option>'); demoSel.value='';
     if(drumKeep){ const d=drumKeep; drumSel.value=d.kit; drumSel.onchange(); try{ loadSnapshot(JSON.parse(d.snap)); }catch(e){} dgExtra=new Set(d.extra); seqDraw(); seqSave(); patchCountUpd(); return; }      // back from ◀ SYNTH: your beat, not a new empty one (owner 12 Dec)
-    const k=DRUM_KITS['909 Kit']?'909 Kit':Object.keys(DRUM_KITS)[0];      /* owner 13 Dec: drums open on the 909 kit, never the Dub Kit */ seq.steps.forEach(x=>{ x.s=0; x.d=0; delete x.n; }); dgExtra=new Set([0,2,6]); drumSel.value=k; drumSel.onchange(); seqDraw(); seqSave(); patchCountUpd(); return; }
+    const k=DRUM_KITS['909 Kit']?'909 Kit':Object.keys(DRUM_KITS)[0];      /* owner 13 Dec: drums open on the 909 kit, never the Dub Kit */ seq.steps.forEach(x=>{ x.s=0; x.d=0; delete x.n; }); dgExtra=new Set([0,2,6]); drumSel.value=k; drumSel.onchange(); seq.rate='1/16'; seq.len=16; seqSync();      /* owner 14 Dec: drums always open on 1/16 steps, 16 long */ seqDraw(); seqSave(); patchCountUpd(); return; }
   if(sel.options.length&&sel.options[0].value!==''){ sel.selectedIndex=0; sel.onchange(); }
   patchCountUpd(); if(autoPreview)auditionChord(which==='pad'?2.2:.9);
 }
@@ -3291,7 +3393,16 @@ const DRUM_RIDE_PRESETS={
   'Ride Bell (voice)':dvRide({ping:[4000, 10000, 0.35, 0.03],hi:[6500, 11000, 0.04, 0.35],wash:[4500, 9000, 0.01, 0.7, 0.01],met:[2, 5500, 3500, 0.04, 0.08, 1.4],parts:[[431,0.072,3.43],[573,0.256,1.53],[724,0.128,1.81],[3696,0.051,1.11],[5106,0.051,0.79],[6180,0.045,0.74],[7076,0.040,0.74],[7865,0.101,0.6],[8635,0.090,0.6],[10244,0.127,0.46],[10764,0.064,0.56],[12769,0.045,0.46]]}),
   'Ride Dub Dark (voice)':dvRide({ping:[2500, 7000, 0.28, 0.045],hi:[4500, 8000, 0.03, 0.4],wash:[3000, 6500, 0.015, 1.6, 0.02],met:[1.3, 3500, 2200, 0.04, 0.1, 3],parts:[[237,0.027,4.64],[299,0.120,4.0],[377,0.076,1.86],[600,0.013,3.94],[751,0.021,4.64],[864,0.015,3.88],[3636,0.017,1.1],[5033,0.017,1.1],[6037,0.030,0.81],[6379,0.012,0.93],[7784,0.017,0.75],[10333,0.015,0.81]]}),
   'Ride Bright House (voice)':dvRide({ping:[6000, 13000, 0.5, 0.03],hi:[7500, 13000, 0.08, 0.6],wash:[6000, 11000, 0.02, 1.2, 0.01],met:[2.4, 8000, 5000, 0.05, 0.1, 1.8],parts:[[1545,0.048,1.13],[1661,0.048,1.13],[4258,0.120,0.9],[4893,0.043,0.9],[6409,0.060,0.9],[7060,0.067,0.83],[7747,0.043,0.83],[8594,0.067,0.83],[9383,0.043,0.83],[9908,0.048,0.83],[10559,0.076,0.75],[11044,0.067,0.75]]}),
-  'Ride Ping Stick (voice)':dvRide({ping:[5000, 12000, 0.55, 0.03],hi:[6500, 11000, 0.05, 0.2],wash:[5000, 9000, 0.008, 0.3, 0.005],met:[2, 6000, 4000, 0.04, 0.05, 0.5],parts:[[431,0.034,1.29],[573,0.120,0.57],[724,0.060,0.68],[3696,0.038,0.42],[5106,0.038,0.3],[6180,0.034,0.28],[7076,0.030,0.28],[7865,0.076,0.23],[8635,0.067,0.23],[10244,0.095,0.17],[10764,0.048,0.21],[12769,0.034,0.17]]})
+  'Ride Ping Stick (voice)':dvRide({ping:[5000, 12000, 0.55, 0.03],hi:[6500, 11000, 0.05, 0.2],wash:[5000, 9000, 0.008, 0.3, 0.005],met:[2, 6000, 4000, 0.04, 0.05, 0.5],parts:[[431,0.034,1.29],[573,0.120,0.57],[724,0.060,0.68],[3696,0.038,0.42],[5106,0.038,0.3],[6180,0.034,0.28],[7076,0.030,0.28],[7865,0.076,0.23],[8635,0.067,0.23],[10244,0.095,0.17],[10764,0.048,0.21],[12769,0.034,0.17]]}),
+  // RIDE LAB 14 Dec (owner's GOOD ones, Mockups/ride-lab): 909-style metal + the bright rides, longer / shorter, levels matched
+  'Ride 909 Style (voice)':dvRide({ping:[6000,14000,0.35,0.02],hi:[8000,14000,0.08,0.5],wash:[6000,12000,0.03,1.6,0.005],met:[2.6,9000,6000,0.09,0.18,2.6],parts:[[4680,0.0267,1.89],[4712,0.0238,2.12],[4916,0.0437,2.14],[5266,0.0367,1.82],[5504,0.0387,1.87],[5746,0.0263,1.77],[5994,0.0385,2.04],[6185,0.0236,1.86],[6399,0.0329,1.63],[6698,0.0252,1.25],[7032,0.0265,1.65],[7217,0.0323,1.4],[7606,0.0257,1.15],[8037,0.0192,1.35],[8218,0.0333,1.48],[8862,0.0197,1.06],[9145,0.0224,0.98],[9587,0.0309,0.91],[9883,0.0295,1.19],[10345,0.0303,0.97],[10893,0.018,1],[11335,0.0112,0.88],[11729,0.025,1.09],[12016,0.0189,0.98]],level:1.43}),
+  'Ride 909 Short (voice)':dvRide({ping:[6000,14000,0.35,0.02],hi:[8000,14000,0.08,0.3],wash:[6000,12000,0.03,0.96,0.005],met:[2.6,9000,6000,0.09,0.18,1.56],parts:[[4680,0.0267,1.134],[4712,0.0238,1.272],[4916,0.0437,1.284],[5266,0.0367,1.092],[5504,0.0387,1.122],[5746,0.0263,1.062],[5994,0.0385,1.224],[6185,0.0236,1.116],[6399,0.0329,0.978],[6698,0.0252,0.75],[7032,0.0265,0.99],[7217,0.0323,0.84],[7606,0.0257,0.69],[8037,0.0192,0.81],[8218,0.0333,0.888],[8862,0.0197,0.636],[9145,0.0224,0.588],[9587,0.0309,0.546],[9883,0.0295,0.714],[10345,0.0303,0.582],[10893,0.018,0.6],[11335,0.0112,0.528],[11729,0.025,0.654],[12016,0.0189,0.588]],level:1.72}),
+  'Ride 909 Bright (voice)':dvRide({ping:[6000,14000,0.35,0.02],hi:[8000,14000,0.08,0.5],wash:[6000,12000,0.03,1.6,0.005],met:[2.9,10500,7500,0.09,0.18,2.6],parts:[[5382,0.0267,1.89],[5419,0.0238,2.12],[5653,0.0437,2.14],[6056,0.0367,1.82],[6330,0.0387,1.87],[6608,0.0263,1.77],[6893,0.0385,2.04],[7113,0.0236,1.86],[7359,0.0329,1.63],[7703,0.0252,1.25],[8087,0.0265,1.65],[8300,0.0323,1.4],[8747,0.0257,1.15],[9243,0.0192,1.35],[9451,0.0333,1.48],[10191,0.0197,1.06],[10517,0.0224,0.98],[11025,0.0309,0.91],[11365,0.0295,1.19],[11897,0.0303,0.97],[12527,0.018,1],[13035,0.0112,0.88],[13488,0.025,1.09],[13818,0.0189,0.98]],level:1.46}),
+  'Ride 909 House (voice)':dvRide({ping:[6000,13000,0.5,0.03],hi:[7500,13000,0.08,0.6],wash:[6000,12000,0.03,1.6,0.005],met:[2.6,9000,6000,0.09,0.18,2.6],parts:[[1545,0.048,1.13],[1661,0.048,1.13],[4258,0.12,0.9],[4893,0.043,0.9],[6409,0.06,0.9],[7060,0.067,0.83],[7747,0.043,0.83],[8594,0.067,0.83],[9383,0.043,0.83],[9908,0.048,0.83],[10559,0.076,0.75],[11044,0.067,0.75]],level:1.2}),
+  'Ride Studio Tight (voice)':dvRide({ping:[5000,12000,0.45,0.035],hi:[7000,12000,0.06,0.3],wash:[5000,10000,0.02,0.9,0.01],met:[2,7000,4000,0.05,0.12,1.8],parts:[[614,0.1,0.66],[3720,0.079,2.088],[5214,0.071,1.776],[6686,0.1,0.522],[7095,0.035,1.218],[7784,0.045,1.116],[8175,0.063,1.116],[8603,0.04,1.044],[9623,0.071,0.486],[10234,0.035,0.624],[10963,0.056,0.42]],level:1.26}),
+  'Ride Studio 909 (voice)':dvRide({ping:[5000,12000,0.45,0.035],hi:[7000,12000,0.06,0.5],wash:[5000,10000,0.02,1.5,0.01],met:[2.6,9000,6000,0.09,0.18,2.6],parts:[[614,0.1,1.1],[3720,0.079,3.48],[5214,0.071,2.96],[6686,0.1,0.87],[7095,0.035,2.03],[7784,0.045,1.86],[8175,0.063,1.86],[8603,0.04,1.74],[9623,0.071,0.81],[10234,0.035,1.04],[10963,0.056,0.7]],level:1}),
+  'Ride Dry Long (voice)':dvRide({ping:[5500,12000,0.55,0.025],hi:[7000,12000,0.05,0.4],wash:[5000,9000,0.012,0.96,0.008],met:[2.2,6000,4000,0.05,0.08,1.92],parts:[[2425,0.032,1.84],[3475,0.071,1.584],[3846,0.05,1.12],[4110,0.089,1.28],[4667,0.032,1.28],[4980,0.1,1.168],[5243,0.028,1.024],[5669,0.063,1.12],[6142,0.035,0.976],[7181,0.035,0.656],[8070,0.032,0.656],[10589,0.028,0.56]],level:1.29}),
+  'Ride Bright House Long (voice)':dvRide({ping:[6000,13000,0.5,0.03],hi:[7500,13000,0.08,0.9],wash:[6000,11000,0.02,1.8,0.01],met:[2.4,8000,5000,0.05,0.1,2.7],parts:[[1545,0.048,1.695],[1661,0.048,1.695],[4258,0.12,1.35],[4893,0.043,1.35],[6409,0.06,1.35],[7060,0.067,1.245],[7747,0.043,1.245],[8594,0.067,1.245],[9383,0.043,1.245],[9908,0.048,1.245],[10559,0.076,1.125],[11044,0.067,1.125]],level:1.11})
 };
 Object.assign(DRUM_VOICE,DRUM_RIDE_PRESETS);
 // "(106 copy)": each "(106 engine)" synth drum copied as a Voice drum, so a kit row / pad can use it (owner 12 Dec). Built from the same numbers as the synth patch;
@@ -3321,18 +3432,18 @@ function dvSampleBuf(id){ if(!dvBufs[id])dvLoadSamples(); return dvBufs[id]||nul
 const KIT_SLOTS=['Kick','Rimshot','Snare','Clap','Low Tom','Mid Tom','Closed Hat','High Tom','Perc','Crash','Open Hat','Ride'];
 const DG_SHORT={1:'Rim',4:'Lo tom',6:'C. hat',7:'Hi tom',10:'O. hat'};      // phone drum grid row names
 const DRUM_KITS={
-  'Rides Kit':['Ride Studio Wash (voice)','Ride Ping Stick (voice)','Ride Dry Tight (voice)','Ride Bright House (voice)','Ride Bell (voice)','Ride Jazz Dark (voice)','Ride Dub Dark (voice)','Ride Big Wash (voice)','Ride Studio (sample)','Ride Meinl Dry (sample)','Ride Crisp (sample)','Ride K Istanbul (sample)'],   // every key a different ride (8 new voice rides + 4 real-sample rides)
+  'Rides Kit':['Ride Studio Wash (voice)','Ride 909 Style (voice)','Ride Dry Tight (voice)','Ride Bright House (voice)','Ride 909 Short (voice)','Ride 909 Bright (voice)','Ride 909 House (voice)','Ride Studio Tight (voice)','Ride Studio 909 (voice)','Ride Dry Long (voice)','Ride Bright House Long (voice)','909 Ride (voice)'],   // every key a different ride (8 new voice rides + 4 real-sample rides)
   '808 Kit':['808 Kick (voice)','808 Rimshot (voice)','808 Snare (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat (voice)','808 High Tom (voice)','808 Cowbell (voice)','808 Cymbal (voice)','808 Open Hat (voice)','808 Maracas (voice)'],
   '909 Kit':['909 Kick (voice)','909 Rimshot (voice)','909 Snare (voice)','909 Clap (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','909 Closed Hat (voice)','909 High Tom (voice)','909 Rimshot (voice)','909 Crash (voice)','909 Open Hat (voice)','909 Ride (voice)'],
   '808 Long Kit':['808 Kick Long (voice)','808 Rimshot (voice)','808 Snare (voice)','808 Clap (voice)','808 Low Conga (voice)','808 Mid Conga (voice)','808 Closed Hat (voice)','808 High Conga (voice)','808 Clave (voice)','808 Cymbal (voice)','808 Open Hat (voice)','808 Maracas (voice)'],
   '909 Hard Kit':['909 Kick Hard (voice)','909 Rimshot (voice)','909 Snare Snappy (voice)','909 Clap (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','909 Closed Hat (voice)','909 High Tom (voice)','Tambourine (voice)','909 Crash (voice)','909 Open Hat (voice)','909 Ride (voice)'],
   '909 + Real Cymbals Kit':['909 Kick (voice)','909 Rimshot (voice)','909 Snare (voice)','909 Clap (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','909 Closed Hat (voice)','909 High Tom (voice)','909 Closed Hat (voice)','909 Crash (voice)','909 Open Hat (voice)','909 Ride (voice)'],
   // Dub Drum Lab kits (12 Dec): each built on one new kick, snare, closed and open hat
-  'Roots Dub Kit':['Kick Sub Thud (voice)','808 Rimshot (voice)','Snare Cross-stick (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','Closed Hat Dusty Shaker (voice)','808 High Tom (voice)','Bongo High (voice)','808 Cymbal (voice)','Open Hat Steppers (voice)','Ride Dub Dark (voice)'],
+  'Roots Dub Kit':['Kick Sub Thud (voice)','808 Rimshot (voice)','Snare Cross-stick (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','Closed Hat Dusty Shaker (voice)','808 High Tom (voice)','Bongo High (voice)','808 Cymbal (voice)','Open Hat Steppers (voice)','Ride Studio Wash (voice)'],
   'Steppers Punch Kit':['Kick Steppers Punch (voice)','808 Rimshot (voice)','Snare Steppers Snap (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','Closed Hat Tight Tick (voice)','808 High Tom (voice)','808 Clave (voice)','808 Cymbal (voice)','Open Hat Classic (voice)','909 Ride (voice)'],
   'Dub Techno Kit':['Kick Muffled Techno (voice)','808 Rimshot (voice)','Snare Dark Dub (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','Closed Hat Soft Techno (voice)','808 High Tom (voice)','808 Maracas (voice)','808 Cymbal (voice)','Open Hat Breath (voice)','Ride Studio Wash (voice)'],
-  'Tape Dub Kit':['Kick Tape Boom (voice)','808 Rimshot (voice)','Snare Roots Crack (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','Closed Hat Metal Chick (voice)','808 High Tom (voice)','Tambourine (voice)','808 Cymbal (voice)','Open Hat Dark Wash (voice)','Ride Jazz Dark (voice)'],
-  'Soft Dub Kit':['Kick Felt Mallet (voice)','808 Rimshot (voice)','Snare Clappy (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','Closed Hat Crisp Hiss (voice)','808 High Tom (voice)','808 Clave (voice)','808 Cymbal (voice)','Open Hat Long Sizzle (voice)','Ride Big Wash (voice)'],
+  'Tape Dub Kit':['Kick Tape Boom (voice)','808 Rimshot (voice)','Snare Roots Crack (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','Closed Hat Metal Chick (voice)','808 High Tom (voice)','Tambourine (voice)','808 Cymbal (voice)','Open Hat Dark Wash (voice)','Ride Studio Wash (voice)'],
+  'Soft Dub Kit':['Kick Felt Mallet (voice)','808 Rimshot (voice)','Snare Clappy (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','Closed Hat Crisp Hiss (voice)','808 High Tom (voice)','808 Clave (voice)','808 Cymbal (voice)','Open Hat Long Sizzle (voice)','Ride Studio Wash (voice)'],
   // House + techno kits (owner 13 Dec): simple, built on the 808 / 909 Drum Lab sounds, no echo/reverb sends
   'Deep House Kit':['909 Kick Low Tuned (voice)','909 Rimshot (voice)','909 Snare Tight Dry (voice)','909 Clap Big (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','909 Closed Hat Loose (voice)','909 High Tom (voice)','Tambourine (voice)','909 Crash (voice)','909 Open Hat Short (voice)','909 Ride (voice)'],
   'Classic House Kit':['909 Kick Punchy (voice)','909 Rimshot (voice)','909 Snare Snappy Max (voice)','909 Clap Bright (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','909 Closed Hat Grit (voice)','909 High Tom (voice)','Tambourine (voice)','909 Crash (voice)','909 Open Hat Grit (voice)','909 Ride (voice)'],
@@ -3340,16 +3451,16 @@ const DRUM_KITS={
   'Warehouse Techno Kit':['909 Kick Long Techno (voice)','909 Rimshot (voice)','909 Snare Tone Heavy (voice)','909 Clap Tight (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','909 Closed Hat Tight (voice)','909 High Tom (voice)','808 Clave (voice)','909 Crash (voice)','909 Open Hat Long (voice)','909 Ride (voice)'],
   'Deep Techno Kit':['808 Kick Deep Sine (voice)','808 Rimshot (voice)','808 Snare Low Tuned (voice)','808 Clap Dark (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat Metal (voice)','808 High Tom (voice)','808 Maracas (voice)','808 Cymbal (voice)','808 Open Hat Dark (voice)','909 Ride (voice)'],
   'Dub Kit':['808 Kick Long (voice)','808 Rimshot (voice)','909 Snare (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat (voice)','808 High Tom (voice)','909 Closed Hat (voice)','808 Cymbal (voice)','808 Open Hat (voice)','909 Ride (voice)'],
-  'Electro Kit':['808 Kick (voice)','808 Clave (voice)','808 Snare (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat (voice)','808 High Tom (voice)','808 Cowbell (voice)','808 Cymbal (voice)','808 Open Hat (voice)','Ride Meinl Dry (sample)'],
-  'Minimal Techno Kit':['909 Kick Hard (voice)','909 Rimshot (voice)','909 Rimshot (voice)','909 Clap (voice)','808 Low Conga (voice)','808 Mid Conga (voice)','909 Closed Hat (voice)','808 High Conga (voice)','808 Clave (voice)','Crash Meinl 16 (sample)','909 Open Hat (voice)','Ride Crisp (sample)'],
+  'Electro Kit':['808 Kick (voice)','808 Clave (voice)','808 Snare (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat (voice)','808 High Tom (voice)','808 Cowbell (voice)','808 Cymbal (voice)','808 Open Hat (voice)','Ride 909 Style (voice)'],
+  'Minimal Techno Kit':['909 Kick Hard (voice)','909 Rimshot (voice)','909 Rimshot (voice)','909 Clap (voice)','808 Low Conga (voice)','808 Mid Conga (voice)','909 Closed Hat (voice)','808 High Conga (voice)','808 Clave (voice)','Crash Meinl 16 (sample)','909 Open Hat (voice)','Ride 909 Style (voice)'],
   'Garage Kit':['909 Kick (voice)','808 Rimshot (voice)','909 Snare Snappy (voice)','909 Clap (voice)','Bongo Low (voice)','Bongo High (voice)','909 Closed Hat (voice)','808 High Conga (voice)','Tambourine (voice)','909 Crash (voice)','909 Open Hat (voice)','909 Ride (voice)'],
-  'Trap Kit':['808 Kick Long (voice)','909 Rimshot (voice)','909 Snare Snappy (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','909 Closed Hat (voice)','808 High Tom (voice)','808 Maracas (voice)','909 Crash (voice)','808 Open Hat (voice)','Ride Crisp (sample)'],
+  'Trap Kit':['808 Kick Long (voice)','909 Rimshot (voice)','909 Snare Snappy (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','909 Closed Hat (voice)','808 High Tom (voice)','808 Maracas (voice)','909 Crash (voice)','808 Open Hat (voice)','Ride 909 Style (voice)'],
   'Lo-fi Kit':['808 Kick Long (voice)','808 Rimshot (voice)','909 Snare (voice)','808 Clap (voice)','808 Low Conga (voice)','808 Mid Conga (voice)','808 Closed Hat (voice)','808 High Conga (voice)','808 Closed Hat (voice)','808 Cymbal (voice)','808 Open Hat (voice)','909 Ride (voice)'],
   'Real Hats 808 Kit':['808 Kick (voice)','808 Rimshot (voice)','808 Snare (voice)','808 Clap (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat (voice)','808 High Tom (voice)','808 Closed Hat (voice)','808 Cymbal (voice)','808 Open Hat (voice)','808 Cymbal (voice)'],
-  'Latin Kit':['808 Low Conga (voice)','808 Clave (voice)','808 Mid Conga (voice)','808 Maracas (voice)','Bongo Low (voice)','Bongo High (voice)','Tambourine (voice)','808 High Conga (voice)','808 Cowbell (voice)','Crash Meinl 16 (sample)','Open Hat Meinl Foot (sample)','Ride Pingy (sample)'],
+  'Latin Kit':['808 Low Conga (voice)','808 Clave (voice)','808 Mid Conga (voice)','808 Maracas (voice)','Bongo Low (voice)','Bongo High (voice)','Tambourine (voice)','808 High Conga (voice)','808 Cowbell (voice)','Crash Meinl 16 (sample)','Open Hat Meinl Foot (sample)','Ride 909 Style (voice)'],
   'Gated 80s Kit':['909 Kick Hard (voice)','909 Rimshot (voice)','909 Snare Snappy (voice)','909 Clap (voice)','909 Low Tom (voice)','909 Mid Tom (voice)','909 Closed Hat (voice)','909 High Tom (voice)','Tambourine (voice)','909 Crash (voice)','909 Open Hat (voice)','909 Ride (voice)'],   // for the gated reverb styles: tight kick, big snappy snare, a full set of toms for fills (16 Nov)
   'Steppers Dub Kit':['808 Kick Long (voice)','808 Rimshot (voice)','808 Snare (voice)','808 Snare (voice)','808 Low Tom (voice)','808 Mid Tom (voice)','808 Closed Hat (voice)','808 High Tom (voice)','808 Open Hat (voice)','808 Cymbal (voice)','808 Open Hat (voice)','808 Cymbal (voice)'],
-  'Percussion Kit':['808 Low Conga (voice)','808 Clave (voice)','808 Mid Conga (voice)','808 Maracas (voice)','Bongo Low (voice)','Bongo High (voice)','Tambourine (voice)','808 High Conga (voice)','808 Cowbell (voice)','Ride Pingy (sample)','808 Open Hat (voice)','Ride Crisp (sample)']
+  'Percussion Kit':['808 Low Conga (voice)','808 Clave (voice)','808 Mid Conga (voice)','808 Maracas (voice)','Bongo Low (voice)','Bongo High (voice)','Tambourine (voice)','808 High Conga (voice)','808 Cowbell (voice)','Ride 909 Style (voice)','808 Open Hat (voice)','Ride 909 Style (voice)']
 };
 function kitDrum(kit,midi){ return DRUM_KITS[kit][((midi%12)+12)%12]; }
 // ---- edits made in DRUM VIEW / KIT VIEW (saved in this browser; the presets and kits in the tables above are never changed) ----
@@ -3360,6 +3471,9 @@ const dvJput=(k,o)=>{ try{ Object.keys(o).length?localStorage.setItem(k,JSON.str
 const sdSweep=dvJget(SD_KEY);      // "(synth)" drum name -> its own pitch start (semitones above the settled note), set in Drum view
 const dvEdits=dvJget(DV_EDIT_KEY);      // drum name -> its edited voice (Drum view on a drum)
 const kitEdits=dvJget(KIT_EDIT_KEY);    // kit name -> its 12 edited pads (Kit view); RESET KIT drops them
+function dvSynthy(v){ return !!v&&((v.tone&&v.tone.length)||v.metal||(v.noise&&(v.noise.length||v.noise.lvl))||v.click); }
+/* owner 13 Dec: no sample mixed under a synth drum (a stray knob in the old SAMPLE panel put Ride K Istanbul under the kick); clean what is saved */
+{ let n=0; const fix=v=>{ if(v&&v.sample&&dvSynthy(v)){ delete v.sample; n++; } }; Object.values(dvEdits).forEach(fix); Object.values(kitEdits).forEach(pads=>(pads||[]).forEach(p=>p&&fix(p.voice))); if(n){ dvJput(DV_EDIT_KEY,dvEdits); dvJput(KIT_EDIT_KEY,kitEdits); } }
 const userKits=dvJget(KIT_USER_KEY);    // SAVE AS NEW KIT: name -> 12 pads
 Object.keys(userKits).forEach(n=>{ if(!Array.isArray(userKits[n])||userKits[n].length!==12||DRUM_KITS[n])delete userKits[n]; else DRUM_KITS[n]=userKits[n].map(p=>p.drum); });
 function dvGet(name){ return dvEdits[name]||DRUM_VOICE[name]; }
@@ -3390,8 +3504,9 @@ const DV_TYPEWORDS=['Closed Hat','Open Hat','Kick','Snare','Clap','Rimshot','Rid
 function dvName(n){ if(typeof userKits!=='undefined'&&userKits[n])return n; n=n.replace(/ \(voice\)$/,'').replace(/ \(106 copy\)$/,' (106)'); const m=/ Kit$/.test(n)?null:n.match(/^(808|909) (.*)$/); if(!m)return n;
   const T=DV_TYPEWORDS.find(t=>m[2].includes(t)); if(!T)return n; const r=m[2].replace(T,'').replace(/\s+/g,' ').trim(); return T+' '+m[1]+(r?' '+r:''); }
 const DV_TYPES=[['Kicks',/Kick/],['Snares',/Snare/],['Claps',/Clap/],['Rimshots',/Rimshot/],['Closed hats',/Closed Hat/],['Open & pedal hats',/Open Hat|Pedal Hat/],['Rides',/Ride/],['Crashes & cymbals',/Crash|Cymbal|Splash/],['Toms',/Tom/],['Congas & bongos',/Conga|Bongo/],['Other percussion',/./]];
+const DRUM_HIDE=new Set(['Ride Jazz Dark (voice)', 'Ride Big Wash (voice)', 'Ride Bell (voice)', 'Ride Dub Dark (voice)', 'Ride Ping Stick (voice)', 'Ride Zildjian 20 (sample)', 'Ride Meinl Dry (sample)', 'Ride K Istanbul (sample)', 'Ride Pingy (sample)', 'Ride Studio (sample)', 'Ride Dark Soft (sample)', 'Ride Crisp (sample)']);      // owner Ride Lab 14 Dec: these rides are BAD, out of the lists; kits switched to GOOD ones
 const DV_GROUPS=()=>{ const all=[...Object.keys(DRUM_VOICE).filter(n=>!DRUM_SAMPLE_PRESETS[n]&&!DRUM_RIDE_PRESETS[n]&&!DRUM_COPY[n]),...Object.keys(DRUM_RIDE_PRESETS),...Object.keys(DRUM_COPY),...Object.keys(DRUM_SAMPLE_PRESETS)], seen=new Set();      // by drum type, so every snare sits together (owner 12 Dec): voice, then 106 copy, then sample
-  return DV_TYPES.map(([g,re])=>[g,all.filter(n=>!seen.has(n)&&re.test(n)&&seen.add(n))]).filter(g=>g[1].length); };
+  return DV_TYPES.map(([g,re])=>[g,all.filter(n=>!DRUM_HIDE.has(n)&&!seen.has(n)&&re.test(n)&&seen.add(n))]).filter(g=>g[1].length); };
 // kit order: the dub kits first (Drum Lab ones + Dub Kit + Steppers), the older 808/909 shuffles after, your own kits last (owner 12 Dec)
 const DUB_KITS=['Dub Kit','Roots Dub Kit','Steppers Punch Kit','Dub Techno Kit','Tape Dub Kit','Soft Dub Kit','Steppers Dub Kit'];
 const HOUSE_KITS=['Deep House Kit','Classic House Kit','808 House Kit','Warehouse Techno Kit','Deep Techno Kit'];
@@ -3430,12 +3545,13 @@ document.getElementById('seqSnd').onclick=function(){ const m=dvFor(drumSel.valu
 function drumViewsSync(){ dgDraw(); if(!dvw.mode&&!dgOn())return; if(dvw.pad&&dvw.pad.kit!==drumSel.value)dvw.pad=null; dvRender(); }
 // ---- a knob (drag up / down; double-click = back to the preset value). spec: get() -> value, set(value), lo, hi, log, fmt, def
 function dvKnob(parent,label,col,size,sp){
+  const toN=x=>clamp(sp.log?Math.log(Math.max(x,sp.lo)/sp.lo)/Math.log(sp.hi/sp.lo):(x-sp.lo)/(sp.hi-sp.lo),0,1);
+  const fromN=n=>sp.log?sp.lo*Math.pow(sp.hi/sp.lo,n):sp.lo+n*(sp.hi-sp.lo);
+  if(PHONE)size=Math.max(size||40,50);      // phone: big knobs everywhere in the drums (owner 13 Dec: knobs beat vertical faders)
   size=size||40; const d=document.createElement('div'); d.className='dk';
   const c=document.createElement('canvas'), dpr=devicePixelRatio||1; c.width=c.height=size*dpr; c.style.width=c.style.height=size+'px';
   const v=document.createElement('div'); v.className='v'; const l=document.createElement('div'); l.className='l'; l.textContent=label;
   d.append(c,v,l); parent.appendChild(d);
-  const toN=x=>clamp(sp.log?Math.log(Math.max(x,sp.lo)/sp.lo)/Math.log(sp.hi/sp.lo):(x-sp.lo)/(sp.hi-sp.lo),0,1);
-  const fromN=n=>sp.log?sp.lo*Math.pow(sp.hi/sp.lo,n):sp.lo+n*(sp.hi-sp.lo);
   const draw=()=>{ const x=sp.get(), n=toN(x), g=c.getContext('2d'), r=size/2; g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,size,size);
     const a0=Math.PI*.75, a=a0+n*Math.PI*1.5;
     g.lineWidth=3; g.strokeStyle='#17181a'; g.beginPath(); g.arc(r,r,r-3,a0,a0+Math.PI*1.5); g.stroke();
@@ -3473,12 +3589,13 @@ function vk(parent,label,col,part,key,o){ const T=dvTarget();
   return dvKnob(parent,label,col,o.size,{lo:o.lo,hi:o.hi,log:o.log,fmt:o.fmt,
     def:(()=>{ const P=part(dvw.pad?(DRUM_VOICE[T.name]):DRUM_VOICE[T.name],false); return P?(o.get?o.get(P):P[key]):null; })(),
     get:()=>{ const P=part(dvTarget().v,false); return P?(o.get?o.get(P):P[key]):(o.dflt!=null?o.dflt:o.lo); },
-    set:x=>{ const v=dvW(), had=!!part(v,false), P=part(v,true); if(!had)dvw.created=true; if(o.set)o.set(P,x); else P[key]=x; dvSave(); },
+    set:x=>{ const v=dvW(), P=part(v,false); if(!P)return; if(o.set)o.set(P,x); else P[key]=x; dvSave(); },      // owner 13 Dec: a knob never switches on a part the drum doesn't use
     after:()=>{ if(dvw.created){ dvw.created=false; dvRerender(); } else dvAudition(); }}); }
 function dvBtns(parent,list,cur,pick){ const b=document.createElement('div'); b.className='dbtns';
   list.forEach(([lab,val])=>{ const x=document.createElement('button'); x.className='db'+(val===cur?' on':''); x.textContent=lab; x.onclick=()=>{ pick(val); x.blur(); }; b.appendChild(x); });
   parent.appendChild(b); return b; }
 function dvEl(tag,cls,html,parent){ const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; if(parent)parent.appendChild(e); return e; }
+/* owner 13 Dec: unused parts (dim panels, OFF oscillators / noise) are hidden, not offered */
 function dvPanel(parent,title,col,dim){ const p=dvEl('div','dp dpanel'+(dim?' dim':''),null,parent), s=dvEl('div','dsec','<h2><i style="background:'+col+'"></i>'+title+'</h2>',p); return s; }
 function dvMacros(parent,title,only){ const p=dvEl('div',only?'dp':'dp dbig',null,parent), s=dvEl('div','dsec','<h2><i style="background:var(--or)"></i>'+title+'</h2>',p), k=dvEl('div','dks',null,s), M=drumMacro;
   [['TUNE','tune',-24,24,0,fSt,0],['DECAY','decay',.25,4,1,fX,1],['TONE','tone',-2,2,0,fOct,0],['SNAP','snap',.25,4,1,fX,1],['DRIVE','drive',0,4,0,x=>x.toFixed(1),0],['LEVEL','level',0,2,0,fDb,1]]
@@ -3564,14 +3681,8 @@ function dvDetail(T){
   vk(ck,'PULSE',B,cp,'pulse',{lo:0,hi:1,fmt:fPct,dflt:0});
   vk(ck,'PITCH',B,cp,'phz',{lo:100,hi:4000,log:1,fmt:fHz,dflt:400});
   vk(ck,'TICK',B,cp,'tick',{lo:0,hi:1,fmt:fPct,dflt:0});
-  // SAMPLE
-  const sNew=id=>({id,lvl:.7,atk:.001,tau:1.5,hpf:0,lpf:0,rate:1});
-  const ss=dvPanel(r2,'SAMPLE',G,!v.sample), sr=dvEl('div','dosc',null,ss);
-  const sid=Object.keys(SAMPLE_NAME), ssel=dvSelect(sr,sid.map(i=>SAMPLE_NAME[i]),v.sample?SAMPLE_NAME[v.sample.id]:'','—',nm=>{ const id=sid.find(i=>SAMPLE_NAME[i]===nm), V=dvW();
-    if(V.sample)V.sample.id=id; else V.sample=sNew(id); dvSave(); dvLoadSamples(); dvRerender(); });
-  ssel.style.minWidth='150px'; ssel.style.alignSelf='center';
-  if(v.sample){ const x=dvEl('button','db nl','✕',sr); x.title='Remove the sample'; x.onclick=()=>{ dvW().sample=null; dvSave(); dvRerender(); }; }
-  { const k=dvEl('div','dks',null,sr), part=(V,mk)=>V.sample||(mk?(V.sample=sNew(sid[0])):null);
+  // SAMPLE: only for a sample drum (tune / shape its own sample); a synth drum can't get a sample mixed in (owner 13 Dec)
+  if(v.sample&&!dvSynthy(v)){ const ss=dvPanel(r2,'SAMPLE',G,false), sr=dvEl('div','dosc',null,ss), k=dvEl('div','dks',null,sr), part=V=>V.sample;
     vk(k,'TUNE',G,part,null,{lo:-24,hi:24,fmt:fSt,dflt:0,get:P=>12*Math.log2(P.rate||1),set:(P,x)=>{ P.rate=Math.pow(2,Math.round(x)/12); }});
     vk(k,'DECAY',G,part,null,{lo:.05,hi:12,log:1,fmt:fT,dflt:10,get:P=>P.tau*6.9,set:(P,x)=>{ P.tau=x/6.9; }});
     vk(k,'HPF',G,part,null,{lo:20,hi:12000,log:1,fmt:fHz,dflt:20,get:P=>P.hpf||20,set:(P,x)=>{ P.hpf=x<=21?0:x; }});
@@ -3590,7 +3701,7 @@ function kitViewRender(compact){      // compact: under the drum grid (no pads: 
   const kits=kitList(), pick=n=>{ drumSel.value=n; drumSel.onchange(); };
   const kSel=dvSelect(top,[],kit,kit?null:'— pick a kit —',pick,kitGroups().filter(g=>g[1].length));
   if(kit&&kitChanged(kit)&&kSel.selectedOptions[0])kSel.selectedOptions[0].textContent+=' \u00B7 edited';      // a changed kit says so (jury 12 Dec); RESET KIT puts it back
-  const prev=dvEl('button','db nl','&#9664;',top), next=dvEl('button','db nl','&#9654;',top);
+  const prev=dvEl('button','db nl','&#9664;',top), next=dvEl('button','db nl','&#9654;',top); if(compact)[kSel,prev,next].forEach(e=>e.classList.add('pdup'));      // phone: the KIT bar above does this
   prev.onclick=()=>dvStep(kits,kit,-1,pick); next.onclick=()=>dvStep(kits,kit,1,pick);
   dvEl('div','dsp',null,top);
   const sv=dvEl('button','db nl','SAVE AS NEW KIT',top), rs=dvEl('button','db nl','RESET KIT',top); sv.disabled=!kit; rs.disabled=!kit||!kitEdits[kit]; rs.title=rs.disabled?'Nothing to reset: this kit has no edits':'Drop this kit\'s edits';
@@ -3621,7 +3732,7 @@ function kitViewRender(compact){      // compact: under the drum grid (no pads: 
   if(!compact)dvSelect(who,[],p.drum,null,n=>{ const q=W(); q.drum=n; q.voice=null; save(); dvRender(); hear(); if(DRUM_SAMPLE_PRESETS[n])dvLoadSamples(); },DV_GROUPS());
   dvEl('div','src',p.voice?'Edited sound (this kit\'s copy of '+p.drum+')':v&&v.sample?'Sample · CC0 (freesound.org)':compact?'':'Drum voice preset',who);
   const k=dvEl('div','dks',null,ed), C=compact?DG_COL[sel]:'#d6372f', L=compact?{LEVEL:'VOLUME',TUNE:'PITCH',DECAY:'LENGTH','VEL SENS':'ACCENT AMT'}:{}, pk=(l,key,lo,hi,lg,fmt,def)=>dvKnob(k,L[l]||l,C,compact?52:48,{lo,hi,log:!!lg,fmt,def,get:()=>kitPads(kit)[sel][key],set:x=>{ W()[key]=key==='tune'?Math.round(x):x; save(); },after:()=>{ hear(); dvRefreshPad(kit,sel); }});
-  pk('LEVEL','lvl',0,2,0,fDb,1); pk('TUNE','tune',-24,24,0,fSt,0); pk('DECAY','decay',.25,4,1,fX,1); pk('TONE','tone',-2,2,0,fOct,0); pk('PAN','pan',-1,1,0,compact?(x=>Math.abs(x)<.02?'CENTRE':fPan(x)):fPan,0); pk('VEL SENS','vs',0,1,0,x=>Math.round(x*100)+'%',1); if(compact){ const ds=dvEl('div','dubs','<div class="wkh">DUB SENDS</div>',ed), dk=dvEl('div','dks',null,ds);
+  pk('LEVEL','lvl',0,2,0,fDb,1); pk('TUNE','tune',-24,24,0,fSt,0); pk('DECAY','decay',.25,4,1,fX,1); pk('TONE','tone',-2,2,0,fOct,0); pk('PAN','pan',-1,1,0,compact?(x=>Math.abs(x)<.02?'CENTRE':fPan(x)):fPan,0); pk('VEL SENS','vs',0,1,0,x=>Math.round(x*100)+'%',1); if(compact&&!PHONE){ const ds=dvEl('div','dubs','<div class="wkh">DUB SENDS</div>',ed), dk=dvEl('div','dks',null,ds);
     [['ECHO','ds'],['REVERB','rs']].forEach(([l,key])=>dvKnob(dk,l,'#3fb6a8',52,{lo:0,hi:1,fmt:x=>Math.round(x*100)+'%',def:0,get:()=>kitPads(kit)[sel][key],set:x=>{ W()[key]=x; save(); },after:()=>{ hear(); dvRefreshPad(kit,sel); }})); }
   const vb=dvEl('div','vb',null,ed), c1=dvEl('div','chips',null,vb), c2=dvEl('div','chips',null,vb);
   const tb=(par,lab,on,fn)=>{ const b=dvEl('button','db'+(on?' on':''),lab,par); b.onclick=()=>{ fn(); save(); dvRender(); dgDraw(); }; return b; };
@@ -3630,7 +3741,7 @@ function kitViewRender(compact){      // compact: under the drum grid (no pads: 
   if(!compact){ const es2=dvEl('button','db nl','EDIT SOUND ▸',c2); es2.onclick=()=>{ dvw.pad={kit,slot:sel}; dvMode('drum'); }; }
   if(padEdited(p)){ const rp=dvEl('button','db nl','RESET PAD',c2); rp.onclick=()=>{ const base=(userKits[kit]||DRUM_KITS[kit].map((d,i)=>Object.assign(padNew(d),KIT_SENDS[kit]&&KIT_SENDS[kit][i])))[sel]; kitEditPads(kit)[sel]=Object.assign(padNew(base.drum),dvClone(base)); save(); dvRender(); }; }
   if(compact){ const wk=dvEl('div','wk','<div class="wkh">WHOLE KIT</div>',top), kk=dvEl('div','dks',null,wk), M=drumMacro; top.insertBefore(wk,top.querySelector('.dsp'));      // kit-wide, automatable in the DAW
-    [['PUNCH','snap',.25,4,1,fX,1],['DRIVE','drive',0,4,0,x=>x.toFixed(1),0],['KIT VOL','level',0,2,0,fDb,1]].forEach(([l,key,lo,hi,lg,fmt,def])=>dvKnob(kk,l,"#e8672a",40,{lo,hi,log:!!lg,fmt,def,get:()=>M[key],set:x=>{ M[key]=x; },after:dvAudition}));
+    [['PUNCH','snap',.25,4,1,fX,1],['DRIVE','drive',0,4,0,x=>x.toFixed(1),0],['KIT VOL','level',0,2,0,fDb,1]].forEach(([l,key,lo,hi,lg,fmt,def])=>dvKnob(kk,l,"#e8672a",PHONE?58:40,{knob:PHONE,lo,hi,log:!!lg,fmt,def,get:()=>M[key],set:x=>{ M[key]=x; },after:dvAudition}));
     const HINT={VOLUME:'How loud this drum is',PITCH:'Tune this drum up or down (semitones)',LENGTH:'How long the hit rings out',TONE:'Darker (left) or brighter (right)',PAN:'Left or right in the stereo field','ACCENT AMT':'How much an accent makes this drum louder (0 = accents do nothing)',ECHO:'Send this drum into the dub delay (on top of the synth\'s own delay send)',REVERB:'Send this drum into the reverb',PUNCH:'How sharp the start of every hit is (whole kit)',DRIVE:'Grit / distortion on the whole kit'};
     drumRow.querySelectorAll('.dk').forEach(d=>{ const t=d.querySelector('.l').textContent==='KIT VOL'?'Loudness of the whole kit':HINT[d.querySelector('.l').textContent]; if(t)d.title=t; });
     const ck=[...drumRow.querySelectorAll('.db')].find(b=>/CHOKE/.test(b.textContent)); if(ck)ck.title='Choke: an open hat stops when a closed hat plays, like on a real drum machine';
@@ -3638,6 +3749,7 @@ function kitViewRender(compact){      // compact: under the drum grid (no pads: 
       const hd=dvEl('div','dp dtop dsnd',null,drumRow); dvEl('div','dtitle','ALL CONTROLS OF THIS '+KIT_SLOTS[sel].toUpperCase(),hd).style.color=DG_COL[sel];
       dvEl('div','dsp',null,hd); const orig=!userKits[kit]&&DRUM_KITS[kit]?DRUM_KITS[kit][sel]:null, q0=kitEditPads(kit)[sel], swapped=!!orig&&q0.drum!==orig;      // a swapped drum (e.g. a ride on the perc row) goes back too (owner 12 Dec)
       const rs=dvEl('button','db nl','RESET SOUND',hd); rs.disabled=!T.edited&&!swapped; rs.onclick=()=>{ const q=kitEditPads(kit)[sel]; q.voice=null; if(swapped){ q.drum=orig; if(DRUM_SAMPLE_PRESETS[orig])dvLoadSamples(); } dvSave(); dgDraw(); dvRerender(); };
+      { const ch=[...drumRow.querySelectorAll('.slotEd .vb .chips')].pop(); if(ch){ rs.title='Back to this drum\'s own sound'; ch.appendChild(rs); hd.remove(); } }      /* owner 13 Dec: RESET SOUND sits next to CHOKE, the ALL CONTROLS bar is gone (empty space) */
       dvDetail(T); }
     return; }
   dvEl('div','dnote','Pad edits are this kit\'s copy: the drum presets stay as they are. SAVE AS NEW KIT keeps them under a new name; RESET KIT drops them.',drumRow);
@@ -3648,6 +3760,11 @@ function kitViewRender(compact){      // compact: under the drum grid (no pads: 
 // shortcut: phones keep the old strip (16 columns too small to tap at 390 px) until option D (pick a drum, tap its steps) is built.
 const DG_COL=['#ef7a2e','#e0463c','#e0463c','#e8579c','#4f95e0','#4f95e0','#f2b533','#4f95e0','#a97cf0','#4fbf7f','#f2b533','#4fbf7f'];
 var dgLastDel=null;      // the row just deleted (its UNDO sits where it was)
+var dgAdd=false, dgEd=false, dgUndoT=0;      // phone: + DRUM tiles open, the drum's EDIT faders open, UNDO bar timer
+const DG_SEND=[['ECHO','ds'],['REVERB','rs']];      // owner 14 Dec: each drum's dub sends always on the drum page, under its steps (not inside EDIT)
+function dgTN(g){ return ({'Kicks':'KICK','Snares':'SNARE','Claps':'CLAP','Rimshots':'RIM','Closed hats':'C. HAT','Open & pedal hats':'O. HAT','Rides':'RIDE','Crashes & cymbals':'CRASH','Toms':'TOM','Congas & bongos':'CONGA','Other percussion':'PERC'})[g]; }      // owner 14 Dec: any drum can become any type (snare -> clap, a 2nd clap)
+function dgGrp(n){ return DV_GROUPS().find(g=>g[1].includes(n)); }      // functions: the page may draw before these lines run
+function dgSnd(kit,r,n){ const q=kitEditPads(kit)[r]; q.drum=n; q.voice=null; dvSave(); if(DRUM_SAMPLE_PRESETS[n])dvLoadSamples(); dvw.sel=r; dgHear(r); dgDraw(); dvRender(); }
 var dgEl=document.getElementById('dgrid'), dgHome={p:drumRow.parentNode,next:drumRow.nextSibling}, dgExtra=new Set();      // var: the page may draw before this line runs
 const dgPc=n=>((n%12)+12)%12;
 function dgOn(){ return !!dgEl&&document.body.classList.contains('drumtab')&&!!DRUM_KITS[drumSel.value]; }      // phone too (jury 13 Dec: the phone had no drum grid)
@@ -3673,13 +3790,25 @@ function dgDraw(){ if(!dgEl)return;
   const rows=[...used].sort((a,b)=>a-b), sel=clamp(dvw.sel|0,0,11);
   let h;
   if(PHONE){ const R=rows.includes(sel)?sel:(rows[0]??sel), hits=r=>seq.steps.slice(0,seq.len).filter(st=>dgNotes(st).some(n=>dgPc(n)===r)).length;
-    h='<div class="pchips"><span class="tag">DRUM</span>'+rows.map(r=>'<button class="nm'+(r===R?' pick':'')+'" data-p="'+r+'" style="--k:'+DG_COL[r]+'"><i></i>'+(DG_SHORT[r]||KIT_SLOTS[r]).toUpperCase()+' <em>'+hits(r)+'</em></button>').join('')+'</div><div class="ppads" style="--k:'+DG_COL[R]+'">';
+    const nm=r=>{ const g=dgGrp(pads[r].drum), g0=DRUM_KITS[kit]&&dgGrp(DRUM_KITS[kit][r]); return g&&g0&&g[0]!==g0[0]?dgTN(g[0])||g[0].toUpperCase():(DG_SHORT[r]||KIT_SLOTS[r]).toUpperCase(); },      /* a drum turned into another type says so */ rest=[...Array(12).keys()].filter(i=>!used.has(i));
+    h='<div class="pkit"><button data-kit="-1" aria-label="Previous kit"><svg width="11" height="12" viewBox="0 0 9 10" aria-hidden="true"><path d="M8 0v10L0 5z" fill="currentColor"/></svg></button><div><small>KIT</small><b></b></div><button data-kit="1" aria-label="Next kit"><svg width="11" height="12" viewBox="0 0 9 10" aria-hidden="true"><path d="M1 0v10l8-5z" fill="currentColor"/></svg></button></div>'
+     +'<div class="plab">DRUMS \u00B7 TAP ONE TO EDIT</div><div class="pchips">'+rows.map(r=>'<button class="nm'+(r===R?' pick':'')+(pads[r].mute||(solo&&!pads[r].solo)?' mute':'')+(pads[r].solo?' solo':'')+'" data-p="'+r+'" style="--k:'+DG_COL[r]+'"><i></i>'+nm(r)+' <em>'+hits(r)+'</em></button>').join('')+(rest.length?'<button class="padd'+(dgAdd?' on':'')+'" data-add="1">+ DRUM</button>':'')+'</div>'
+     +(dgAdd&&rest.length?'<div class="ptiles">'+rest.map(i=>'<button data-x="'+i+'" style="--k:'+DG_COL[i]+'"><i></i>'+nm(i)+'</button>').join('')+'</div>':'')
+     +'<div class="plab st">'+nm(R)+' \u00B7 STEPS<span class="pms"><button class="m'+(pads[R].mute?' on':'')+'" data-m="'+R+'">MUTE</button><button class="m s'+(pads[R].solo?' on':'')+'" data-s="'+R+'">SOLO</button></span></div><div class="ppads" style="--k:'+DG_COL[R]+'">';
     for(let c=0;c<16;c++){ const i=pg+c, st=seq.steps[i]||{s:0}, ns=i<seq.len?dgNotes(st).map(dgPc):[], hit=ns.includes(R);
       let cl='c'+(i>=seq.len?' off':''); if(hit){ cl+=' on'; if(st.s===2||(st.a&&st.a.includes(R)))cl+=' ac'; }
       h+='<button class="'+cl+'" data-i="'+i+'" data-r="'+R+'"><span class="sn">'+(i+1)+'</span><span class="dots">'+[...new Set(ns)].filter(x=>x!==R).map(x=>'<i style="background:'+DG_COL[x]+'"></i>').join('')+'</span></button>'; }
-    h+='</div>'; }
+    h+='</div><div class="psend"><div class="plab">'+nm(R)+' \u00B7 DUB SENDS</div>'+[['ECHO','ds'],['REVERB','rs']].map(([l,k])=>'<label class="pbox">'+l+'<em>'+Math.round((pads[R][k]||0)*100)+'%</em><input type="range" data-send="'+k+'" min="0" max="1" step="0.01" value="'+(pads[R][k]||0)+'"></label>').join('')+'</div><div class="pls"><label class="pbox">LENGTH<select data-len>'+[...seqEl.len.options].map(o=>'<option'+(+o.textContent===seq.len?' selected':'')+'>'+o.textContent+'</option>').join('')+'</select></label>'
+     +'<label class="pbox sw">SWING<input type="range" data-sw min="50" max="72" value="'+seq.swing+'"><em class="swv">'+(seq.swing>50?seq.swing+'%':'OFF')+'</em></label></div>'
+     +'<div class="psnd"><div class="psh"><button data-ss="-1" aria-label="Previous sound"><svg width="11" height="12" viewBox="0 0 9 10" aria-hidden="true"><path d="M8 0v10L0 5z" fill="currentColor"/></svg></button><div class="pst"><small>'+nm(R)+' SOUND \u25BE</small><b></b></div><button data-ss="1" aria-label="Next sound"><svg width="11" height="12" viewBox="0 0 9 10" aria-hidden="true"><path d="M1 0v10l8-5z" fill="currentColor"/></svg></button><button class="ped" data-ed="1">'+(dgEd?'LESS \u25B4':'MORE \u25BE')+'</button></div>'
+     +(dgEd?'<button class="prem" data-del="'+R+'">REMOVE '+nm(R)+'</button>':'')+'</div>'
+     +(dgLastDel?'<div class="pundo">'+nm(dgLastDel.r)+' removed <button data-undel="1">UNDO</button></div>':'');
+    document.body.classList.toggle('dged',dgEd); dgEl.innerHTML=h;
+    { const sl=dvSelect(dgEl.querySelector('.pst'),[],pads[R].drum,null,n=>dgSnd(kit,R,n),DV_GROUPS()); sl.className='psel'; sl.setAttribute('aria-label','Pick the '+nm(R).toLowerCase()+' sound'); }      /* owner 14 Dec: tap the sound name = pick ANY sound (snare -> clap), grouped by type */
+    dgEl.querySelectorAll('[data-send]').forEach(r=>{ r.oninput=()=>{ kitEditPads(kit)[R][r.dataset.send]=+r.value; dvSave(); r.previousElementSibling.textContent=Math.round(r.value*100)+'%'; }; r.onchange=()=>{ dgHear(R); dvRender(); }; });      /* owner 14 Dec: each drum's dub sends right under its steps */ dgEl.dataset.kit=kit; dgEl.querySelector('.pkit b').textContent=kit; dgEl.querySelector('.pst b').textContent=pads[R].drum.replace(/ \((voice|sample)\)/,'')+(pads[R].voice?' *':'');
+    return; }
   else{
-  h='<div class="hd"><span class="dghint"><span class="dgexp"><b>EXPERIMENTAL</b> \u00B7 JUST FOR FUN, NOT A DRUM MACHINE</span><br>'+(dgLastDel?'<span class="undel"><button data-undel="1" title="Bring back the '+KIT_SLOTS[dgLastDel.r]+' row and its hits">\u21B6 UNDO: BRING BACK '+KIT_SLOTS[dgLastDel.r].toUpperCase()+'</button></span>':'CLICK: HIT \u203A ACCENT \u203A OFF \u00B7 SLIDE: FILL \u00B7 NUMBER: COLUMN')+'</span>';      // a deleted row's UNDO takes the hint line: nothing moves
+  h='<div class="hd"><span class="dghint">'+(dgLastDel?'<span class="undel"><button data-undel="1" title="Bring back the '+KIT_SLOTS[dgLastDel.r]+' row and its hits">\u21B6 UNDO: BRING BACK '+KIT_SLOTS[dgLastDel.r].toUpperCase()+'</button></span>':'CLICK: HIT \u203A ACCENT \u203A OFF<br>SLIDE: FILL \u00B7 NUMBER: COLUMN')+'</span>';      // a deleted row's UNDO takes the hint line: nothing moves
   for(let c=0;c<16;c++){ const i=pg+c, st=seq.steps[i]||{}; h+='<button data-a="'+i+'" class="'+(c%4===0?'b':'')+(st.s===2?' ac':'')+(i>=seq.len?' off':'')+'" title="Step '+(i+1)+': click = accent on / off">'+(i+1)+'</button>'; }
   h+='</div>';
   rows.forEach(r=>{ const p=pads[r], mute=p.mute||(solo&&!p.solo);
@@ -3695,20 +3824,25 @@ function dgDraw(){ if(!dgEl)return;
     '<label>SWING <input type="range" data-sw min="50" max="72" value="'+seq.swing+'"><em class="swv">'+(seq.swing>50?seq.swing+'%':'OFF')+'</em></label>'+
     '</div>';
   dgEl.innerHTML=h; dgEl.dataset.kit=kit;
-  dgEl.querySelectorAll('.snm').forEach(c=>{ const r=+c.dataset.snd, pk=n=>{ const q=kitEditPads(kit)[r]; q.drum=n; q.voice=null; dvSave(); if(DRUM_SAMPLE_PRESETS[n])dvLoadSamples(); dvw.sel=r; dgHear(r); dgDraw(); dvRender(); }, sl=dvSelect(c,[],pads[r].drum,null,pk,DV_GROUPS());
+  dgEl.querySelectorAll('.snm').forEach(c=>{ const r=+c.dataset.snd, pk=n=>dgSnd(kit,r,n), sl=dvSelect(c,[],pads[r].drum,null,pk,DV_GROUPS());
     const ref=sl.nextSibling; [['\u25C0',-1],['\u25B6',1]].forEach(([t,d])=>{ const b=document.createElement('button'); b.className='rstep'; b.textContent=t; b.title=(d<0?'Previous':'Next')+' sound of this type, and hear it'; b.onclick=()=>{ const g=DV_GROUPS().find(x=>x[1].includes(pads[r].drum)); dvStep(g?g[1]:DV_GROUPS().flatMap(x=>x[1]),pads[r].drum,d,pk); }; c.insertBefore(b,ref); });      /* jury 12 Dec: try sounds without opening the menu (same type only: kicks on a kick row) */ const was=!userKits[kit]&&DRUM_KITS[kit]&&DRUM_KITS[kit][r]; if(was&&was!==pads[r].drum){ sl.classList.add('chg'); sl.title='Changed from the kit (it was '+was.replace(/ \(voice\)$/,'')+')'; const b=document.createElement('button'); b.className='rsnd'; b.dataset.rsnd=r; b.textContent='\u21BA'; b.title='Changed: back to the kit\'s sound ('+was.replace(/ \(voice\)$/,'')+')'; c.appendChild(b); } else { sl.title='This row\'s sound'; c.appendChild(document.createElement('i')).className='rsnd-ph'; } });      // FL-style: swap a row's sound on the row
 }
 dgEl.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!dgOn())return; const d=b.dataset;
   if(d.i!=null)return;      // squares: pointer painting below
   if(d.p!=null)dgPick(+d.p);
+  else if(d.kit!=null){ dvStep(kitList(),drumSel.value,+d.kit,k=>{ drumSel.value=k; drumSel.onchange(); }); patchCountUpd(); dgDraw(); }
+  else if(d.add!=null){ dgAdd=!dgAdd; dgDraw(); }
+  else if(d.ed!=null){ dgEd=!dgEd; dgDraw(); }
+  else if(d.ss!=null){ const kit=drumSel.value, pk=dgEl.querySelector('.pchips .pick'), r=pk?+pk.dataset.p:clamp(dvw.sel|0,0,11), cur=kitPads(kit)[r].drum, g=DV_GROUPS().find(x=>x[1].includes(cur)); dvStep(g?g[1]:DV_GROUPS().flatMap(x=>x[1]),cur,+d.ss,n=>dgSnd(kit,r,n)); }
   else if(d.a!=null){ const st=seq.steps[+d.a]; if(st.s){ st.s=st.s===2?1:2; seqDraw(); seqSave(); } }
   else if(d.m!=null||d.s!=null){ const q=kitEditPads(drumSel.value)[+(d.m!=null?d.m:d.s)]; if(d.m!=null)q.mute=!q.mute; else q.solo=!q.solo; dvSave(); dgDraw(); if(!dvw.mode)dvRender(); }
-  else if(d.x!=null){ dgExtra.add(+d.x); dgPick(+d.x); }
+  else if(d.x!=null){ dgExtra.add(+d.x); dgAdd=false; dgPick(+d.x); }
   else if(d.rsnd!=null){ const r=+d.rsnd, q=kitEditPads(drumSel.value)[r]; q.drum=DRUM_KITS[drumSel.value][r]; q.voice=null; dvSave(); dgHear(r); dgDraw(); dvRender(); }
   else if(d.undel!=null){ const u=dgLastDel; dgLastDel=null; if(u){ JSON.parse(u.steps).forEach((x,k)=>seq.steps[k]=x); dgExtra.add(u.r); seqDraw(); seqSave(); } }
   else if(d.del!=null){ const r=+d.del, q=kitEditPads(drumSel.value)[r]; dgLastDel={r,steps:JSON.stringify(seq.steps)}; dgExtra.delete(r); q.solo=false; q.mute=false; dvSave();      // delete a row: its hits leave every step; a step with no drum left goes off
     seq.steps.forEach(st=>{ if(st.a){ st.a=st.a.filter(x=>x!==r); if(!st.a.length)delete st.a; } if(!st.n)return; st.n=st.n.filter(x=>dgPc(x)!==r); if(!st.n.length){ st.s=0; delete st.n; } }); seqDraw(); seqSave();
-    if((dvw.sel|0)===r){ const f=dgEl.querySelector('.nm'); dvw.sel=f?+f.dataset.p:0; dgDraw(); dvRender(); } }      // the picked drum was deleted: show the first row left
+    if((dvw.sel|0)===r){ const f=dgEl.querySelector('.nm:not([data-p="'+r+'"])'); dvw.sel=f?+f.dataset.p:0; dgDraw(); dvRender(); }
+    if(PHONE){ dgEd=false; dgDraw(); clearTimeout(dgUndoT); dgUndoT=setTimeout(()=>{ if(dgLastDel&&dgLastDel.r===r){ dgLastDel=null; dgDraw(); } },6000); } }      // phone: the UNDO bar stays 6 s      // the picked drum was deleted: show the first row left
   b.blur(); });
 // paint: press a square and slide; every square passed takes the first one's new state (on or off), any row
 let dgPaint=null;
@@ -3897,6 +4031,23 @@ function bgKeepAlive(){
   }catch(e){}
 }
 const LITE=/DubChordsTV/.test(navigator.userAgent);      // Fire TV / Android TV app: a weak CPU, so bigger audio buffers and no extra worklets (set by the Android wrapper's user agent)
+function dlySides(c,inNode,outNode){      // the dub delay's two lines (Mono / Stereo / Ping-pong / Tape), in context c: the synth's and the loop mixer's copy are built here
+  const sides=[0,1].map(()=>{
+    const inG=c.createGain(), del=c.createDelay(5), lp=c.createBiquadFilter(), hp=c.createBiquadFilter();
+    lp.type='lowpass'; hp.type='highpass'; hp.frequency.value=180;
+    const self=c.createGain(), cross=c.createGain(), out=c.createGain(), pan=c.createStereoPanner();
+    const clean=c.createGain(), sat=c.createWaveShaper(), wear=c.createBiquadFilter(), thin=c.createBiquadFilter(), tape=c.createGain(), sum=c.createGain(), wob=c.createGain();
+    if(!dlySides.curve){ const t=new Float32Array(2049); for(let i=0;i<2049;i++){ const x=i/1024-1; t[i]=Math.tanh(TAPE_DRIVE*x)/TAPE_DRIVE; } dlySides.curve=t; }      // the tape saturation curve, made once
+    sat.curve=dlySides.curve; sat.oversample='2x'; wear.type='lowpass'; wear.frequency.value=3000; wear.Q.value=-3; thin.type='highpass'; thin.frequency.value=120; thin.Q.value=-3; tape.gain.value=0; wob.gain.value=0;   // Q -3 dB = no peak, so these two never add loop gain
+    inNode.connect(inG); inG.connect(del); del.connect(lp); lp.connect(hp);
+    hp.connect(clean); clean.connect(sum); hp.connect(sat); sat.connect(wear); wear.connect(thin); thin.connect(tape); tape.connect(sum);
+    sum.connect(self); sum.connect(cross); sum.connect(out); out.connect(pan); pan.connect(outNode);
+    wob.connect(del.delayTime);                                   // wow + flutter, in seconds; 0 unless Tape
+    return {inG,del,lp,hp,self,cross,out,pan,clean,tape,wob};
+  });
+  sides.wow=TAPE_WOW.map(([hz,sec])=>{ const o=c.createOscillator(), g=c.createGain(); o.frequency.value=hz; g.gain.value=sec; o.connect(g); sides.forEach(sd=>g.connect(sd.wob)); o.start(); return o; });
+  { const [L,R]=sides; L.self.connect(L.del); R.self.connect(R.del); L.cross.connect(R.del); R.cross.connect(L.del); }
+  return sides; }
 function ensureAudio(){
   if(ctx){ if(ctx.state==='suspended')ctx.resume(); return; }
   try{ if(navigator.audioSession)navigator.audioSession.type='playback'; }catch(e){}   // iOS 17+: sound even with the silent switch on
@@ -3934,23 +4085,10 @@ function ensureAudio(){
   // Tape = Mono routing through a tape path: every pass is soft-clipped (tanh) and loses top (low-pass 3 kHz) and bottom (high-pass 120 Hz), the delay time wobbles (wow + flutter),
   // and when high Feedbk makes the echoes run away the soft clip holds them at a steady level instead of letting them grow.
   // In the other modes the tape path and the wobble are at gain 0 and the clean path at 1, so they sound exactly as before.
-  const tapeCurve=new Float32Array(2049); for(let i=0;i<2049;i++){ const x=i/1024-1; tapeCurve[i]=Math.tanh(TAPE_DRIVE*x)/TAPE_DRIVE; }
+
   n.dSend=ctx.createGain(); n.dOut=ctx.createGain();
   n.post.connect(n.dSend);
-  n.dSide=[0,1].map(()=>{
-    const inG=ctx.createGain(), del=ctx.createDelay(5), lp=ctx.createBiquadFilter(), hp=ctx.createBiquadFilter();
-    lp.type='lowpass'; hp.type='highpass'; hp.frequency.value=180;
-    const self=ctx.createGain(), cross=ctx.createGain(), out=ctx.createGain(), pan=ctx.createStereoPanner();
-    const clean=ctx.createGain(), sat=ctx.createWaveShaper(), wear=ctx.createBiquadFilter(), thin=ctx.createBiquadFilter(), tape=ctx.createGain(), sum=ctx.createGain(), wob=ctx.createGain();
-    sat.curve=tapeCurve; sat.oversample='2x'; wear.type='lowpass'; wear.frequency.value=3000; wear.Q.value=-3; thin.type='highpass'; thin.frequency.value=120; thin.Q.value=-3; tape.gain.value=0; wob.gain.value=0;   // Q -3 dB = no peak, so these two never add loop gain
-    n.dSend.connect(inG); inG.connect(del); del.connect(lp); lp.connect(hp);
-    hp.connect(clean); clean.connect(sum); hp.connect(sat); sat.connect(wear); wear.connect(thin); thin.connect(tape); tape.connect(sum);
-    sum.connect(self); sum.connect(cross); sum.connect(out); out.connect(pan); pan.connect(n.dOut);
-    wob.connect(del.delayTime);                                   // wow + flutter, in seconds; 0 unless Tape
-    return {inG,del,lp,hp,self,cross,out,pan,clean,tape,wob};
-  });
-  n.dWow=TAPE_WOW.map(([hz,sec])=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=hz; g.gain.value=sec; o.connect(g); n.dSide.forEach(sd=>g.connect(sd.wob)); o.start(); return o; });
-  { const [L,R]=n.dSide; L.self.connect(L.del); R.self.connect(R.del); L.cross.connect(R.del); R.cross.connect(L.del); }
+  n.dSide=dlySides(ctx,n.dSend,n.dOut); n.dWow=n.dSide.wow;
   n.dOut.connect(n.mDryB); n.mDryB.connect(n.master); n.dOut.connect(n.flSrcPost);
 
   n.rSend=ctx.createGain(); n.rSend.gain.value=P.rMix; n.rIn=ctx.createGain(); n.conv=ctx.createConvolver(); n.rOut=ctx.createGain(); n.rOut.gain.value=REV_OUT;
@@ -4085,15 +4223,10 @@ function fxFlush(){
 }
 // Tape delay mode: soft-clip drive (ceiling = 1/drive), output make-up after the loop (the clip makes the echoes quieter), feedback scale (1: the loop filters already peak about +2 dB at the Tone frequency, so Feedbk above ~0.8 runs away, as in the other modes, but here the soft clip holds it) and the wobble oscillators [Hz, seconds of delay-time swing]
 const TAPE_DRIVE=9, TAPE_OUT=2.2, TAPE_FB=1, TAPE_WOW=[[.43,.0022],[1.1,.0006],[6.3,.00006]];
-function updDelay(instant){
-  if(!ctx)return;
-  updFlanger();
-  const now=ctx.currentTime, tc=instant?0.001:.12, g=.02;
-  const tl=clamp(60/P.bpm*DIVS[P.div],.01,4.9);
-  const tr=clamp(60/P.bpm*DIVS[P.divR==='= L'?P.div:P.divR],.01,4.9);
-  const fb=ctx.currentTime<fxCutUntil?0:throwing?Math.max(P.dFb,.88):P.dFb, mode=P.dMode, w=P.dWidth;      // fb is 0 while fxFlush() is letting the old echoes drain
-  const [L,R]=nodes.dSide, isTape=mode==='Tape';
-  nodes.dSide.forEach(sd=>{ sd.clean.gain.setTargetAtTime(isTape?0:1,now,.02); sd.tape.gain.setTargetAtTime(isTape?1:0,now,.02); sd.wob.gain.setTargetAtTime(isTape?1:0,now,.3); });
+function dlyApply(sides,now,tc,fb){      // the dub delay's settings onto a pair of delay lines (the synth's, or the loop mixer's copy)
+  const g=.02, mode=P.dMode, w=P.dWidth, tl=clamp(60/P.bpm*DIVS[P.div],.01,4.9), tr=clamp(60/P.bpm*DIVS[P.divR==='= L'?P.div:P.divR],.01,4.9);
+  const [L,R]=sides, isTape=mode==='Tape';
+  sides.forEach(sd=>{ sd.clean.gain.setTargetAtTime(isTape?0:1,now,.02); sd.tape.gain.setTargetAtTime(isTape?1:0,now,.02); sd.wob.gain.setTargetAtTime(isTape?1:0,now,.3); });
   // slow glide on time changes = tape-style pitch wobble
   L.del.delayTime.setTargetAtTime(tl,now,tc);
   R.del.delayTime.setTargetAtTime(mode==='Ping-pong'?tl:clamp(tr+(mode==='Stereo'?(P.dSpread||0)/1000:0),.01,4.95),now,tc);   // R offset: a few ms later on the right, so equal times still sound wide
@@ -4108,8 +4241,18 @@ function updDelay(instant){
     set(L.inG,1); set(R.inG,0); set(L.self,0); set(R.self,0); set(L.cross,fb); set(R.cross,fb);
     set(L.out,.9); set(R.out,.9); L.pan.pan.setTargetAtTime(-w,now,g); R.pan.pan.setTargetAtTime(w,now,g);
   }
+  sides.forEach(sd=>{ sd.lp.frequency.setTargetAtTime(P.dTone,now,g); sd.hp.frequency.setTargetAtTime(P.dHp,now,g); });
+}
+function updDelay(instant){
+  if(!ctx)return;
+  updFlanger();
+  const now=ctx.currentTime, tc=instant?0.001:.12, g=.02;
+  const tl=clamp(60/P.bpm*DIVS[P.div],.01,4.9);
+  const tr=clamp(60/P.bpm*DIVS[P.divR==='= L'?P.div:P.divR],.01,4.9);
+  const fb=ctx.currentTime<fxCutUntil?0:throwing?Math.max(P.dFb,.88):P.dFb, mode=P.dMode, w=P.dWidth;      // fb is 0 while fxFlush() is letting the old echoes drain
+  dlyApply(nodes.dSide,now,tc,fb);
   nodes.dSend.gain.setTargetAtTime(throwing?1:P.dMix,now,g);
-  nodes.dSide.forEach(sd=>{ sd.lp.frequency.setTargetAtTime(P.dTone,now,g); sd.hp.frequency.setTargetAtTime(P.dHp,now,g); });
+  if(lp.fx&&lp.fx.side)dlyApply(lp.fx.side,now,tc,ctx.currentTime<fxCutUntil?0:(lp.thr||throwing)?Math.max(P.dFb,.88):P.dFb);      // owner 14 Dec: the loop mixer's delay is an exact copy of the synth's (same settings, live); THROW on a loop raises its feedback the same way
 }
 let irTimer;
 function queueIR(){ if(!ctx)return; clearTimeout(irTimer); irTimer=setTimeout(()=>makeIR(),200); }      // unchanged Size / Damp: nothing to rebuild (a demo load used to freeze the page ~0.3 s here)
@@ -5412,11 +5555,31 @@ userSel.onchange=()=>{ loadSelected(); userSel.blur(); };
 document.getElementById('userDel').onclick=function(){
   const n=userSel.value; if(n&&userPatches[n]){ delete userPatches[n]; persistUser(); fillUser(); userName.value=''; } this.blur();
 };
+// ---- SAVE EVERYTHING (owner 14 Dec): one dated file with patches, the pattern + drums + MIDI map, the sound as it is now AND the loop layers (16-bit, base64).
+// Opening it (⇧ or paste) puts all of it back. The app / plugin keeps its loop audio in the engine, so there the file has no loops (use WAV / STEMS).
+const PRJ_I16=a=>{ const o=new Int16Array(a.length); for(let i=0;i<a.length;i++){ const v=a[i]; o[i]=v>=1?32767:v<=-1?-32768:Math.round(v*32767); } return new Uint8Array(o.buffer); };
+const PRJ_B64=u=>{ let t=''; for(let i=0;i<u.length;i+=0x8000)t+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(t); };
+const PRJ_F32=t=>{ const b=atob(t), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i); const s16=new Int16Array(u.buffer), f=new Float32Array(s16.length); for(let i=0;i<s16.length;i++)f[i]=s16[i]/32768; return f; };
+function projectBundle(){
+  const b=syncBundle(); b.version=3; b.kind='project'; try{ b.session=localStorage.getItem('dubChords106.session.v1'); }catch(e){}
+  if(lp.layers.length&&lp.layers.every(l=>l.obuf)) b.loops={bars:lp.bars,bpm0:lp.bpm0,period:lp.period,layers:lp.layers.map(l=>Object.assign({sr:l.obuf.sampleRate,bpm:l.obpm,vol:l.vol,mute:!!l.mute,solo:!!l.solo,eq:(l.eq||[0,0,0]).slice(),fx:(l.fx||[0,0]).slice(),tag:l.tag||'',flt:l.flt||0,notes:l.notes||[],L:PRJ_B64(PRJ_I16(l.obuf.getChannelData(0))),R:PRJ_B64(PRJ_I16(l.obuf.getChannelData(1)))},l.dobuf?{DL:PRJ_B64(PRJ_I16(l.dobuf.getChannelData(0))),DR:PRJ_B64(PRJ_I16(l.dobuf.getChannelData(1)))}:{}))};
+  return b; }
+async function projectOpen(o){      // returns true when it took over (the page reloads)
+  const nL=o.loops&&o.loops.layers?o.loops.layers.length:0, J=window.__J;      // the app / plugin: its engine takes the loop layers ('loopLoad')
+  if(!J&&!confirm('Open this project? It replaces your pattern, drums, settings and sound'+(nL?' and puts back its '+nL+' loop layer'+(nL>1?'s':''):'')+'. (The page reloads.)'))return true;      // the app: the person just picked the file (its web view shows no confirm boxes)
+  syncMergePatches(o.patches); persistUser(); syncWriteExtra(o.extra); sessionForget();
+  try{ if(typeof o.session==='string')localStorage.setItem('dubChords106.session.v1',o.session); }catch(e){}
+  if(nL&&J){ try{ localStorage.setItem('dc106tags',JSON.stringify(o.loops.layers.map(d=>d.tag||''))); }catch(e){} J.emitEvent('loopLoad',o.loops); updNote('Opening the project…'); setTimeout(()=>location.reload(),1500); return true; }
+  if(nL){ try{ const db=await lpDb(), L=o.loops, rec={v:2,bars:L.bars,bpm0:L.bpm0,period:L.period,layers:L.layers.map(d=>Object.assign({},d,{L:PRJ_F32(d.L),R:PRJ_F32(d.R)},d.DL&&d.DR?{DL:PRJ_F32(d.DL),DR:PRJ_F32(d.DR)}:{}))};
+      await new Promise((ok,no)=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').put(rec,'loop'); tx.oncomplete=ok; tx.onerror=()=>no(tx.error); }); db.close(); }catch(e){ updNote('The loops could not be put back.'); } }
+  location.reload(); return true; }
 document.getElementById('userExp').onclick=function(){
+  if(window.__J){ const b=projectBundle(); b.loopMeta=lp.layers.map(l=>({tag:l.tag||'',solo:!!l.solo,notes:l.notes||[]})); window.__J.emitEvent('saveProject',{json:JSON.stringify(b)}); updNote('Choose where to save the project.'); this.blur(); return; }      // the app / plugin: it adds its engine's loops and saves with its own file picker
   try{
-    const blob=new Blob([JSON.stringify(syncBundle(),null,1)],{type:'application/json'});
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='dub-chords-backup.json';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    const blob=new Blob([JSON.stringify(projectBundle())],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='dub-chords-project-'+dstamp()+'.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    updNote('Saved everything'+(lp.layers.length&&lp.layers.every(l=>l.obuf)?' with '+lp.layers.length+' loop layer'+(lp.layers.length>1?'s':''):'')+'.');
   }catch(err){ updNote('Download blocked here.'); }
   this.blur();
 };
@@ -5435,6 +5598,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden)setTimeou
 // Import from text (a backup file's contents). Used by the file picker and by the paste box.
 function importText(text){
   const o=JSON.parse(text), src=(o&&o.patches)||o; let n=0, first='';
+  if(o&&o.kind==='project'){ projectOpen(o); return 0; }
   Object.keys(src||{}).forEach(k=>{ const nm=safeName(k), c=cleanPatch(src[k]); if(nm&&c){ userPatches[nm]=c; n++; first=first||nm; } });
   persistUser(); fillUser(first);      // owner: an import looked like it did nothing until you also pressed Load, so the first imported patch loads right away
   if(first){ loadSelected(); updNote(n+' patch'+(n===1?'':'es')+' imported. Playing "'+first+'"'+(n>1?'; the others are in the USER list.':'.')); } else updNote('No patches found in that file.');
@@ -5689,7 +5853,7 @@ function midiBlob(ev,end){      // a one-track MIDI file from note / tempo event
 }
 function recDownload(blob,ext,tag){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-  a.download='dub-chords-'+Math.round(rec.bpm0)+'bpm-'+rec.bars+'bars'+(tag||'')+'.'+ext; document.body.appendChild(a); a.click();
+  a.download='dub-chords-'+Math.round(rec.bpm0)+'bpm-'+rec.bars+'bars-'+dstamp()+(tag||'')+'.'+ext; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000);
 }
 recBtn.onclick=()=>{ if(lp.state!=='idle'){ recSay('The looper is recording. Wait for it, or press CANCEL there.'); recBtn.blur(); return; } if(pack.busy){ recSay('A sample pack is being made. Wait for it, or press CANCEL on the pack.'); recBtn.blur(); return; } if(rec.state==='idle')recStart(); else if(rec.state!=='tail')recCancel(); recBtn.blur(); };
@@ -5721,8 +5885,8 @@ const loopStatus=document.getElementById('loopStatus'), loopProg=document.queryS
 try{ const v=+localStorage.getItem(LOOP_KEY); if(LOOP_LENS.includes(v))lp.want=v; }catch(e){}
 loopLen.value=lp.want;
 loopLen.onchange=()=>{ lp.want=+loopLen.value; try{ localStorage.setItem(LOOP_KEY,lp.want); }catch(e){} loopLen.blur(); };
-function lpSay(t){ loopStatus.textContent=t; }
-function lpUI(){
+function lpSay(t){ loopStatus.textContent=t; const m=/to (\d+) BPM/.exec(t); loopStatus.dataset.short=/^Press LOOP/.test(t)?'Record a loop to add layers':m?m[1]+' BPM \u00b7 stretched \u00b7 tap for info':(t.length>44?t.slice(0,42)+'\u2026 tap for info':t); }      // phone: the status is one short chip, tap = the whole text
+function lpUI(){ { const g=document.querySelector('#loopMix .lghost'); if(g)g.classList.toggle('rec',lp.state!=='idle'); }
   const st=lp.state, has=lp.layers.length>0, busy=st!=='idle', first=lp.kind==='first', lay=!first;
   loopBtn.classList.toggle('armed',st==='armed'&&first); loopBtn.classList.toggle('live',st==='recording'&&first);
   loopAdd.classList.toggle('armed',st==='armed'&&lay); loopAdd.classList.toggle('live',st==='recording'&&lay);
@@ -5730,9 +5894,11 @@ function lpUI(){
   loopBtn.disabled=busy?(!first||st==='tail'):has;
   loopAdd.innerHTML=busy&&lay?(st==='tail'?'FINISHING…':'&#9632; CANCEL'):'+ LAYER';
   loopAdd.disabled=busy?(first||st==='tail'):!(has&&lp.playing&&lp.layers.length<LOOP_MAX);
+  if(has){ loopBtn.innerHTML=busy&&lay?loopAdd.innerHTML:'&#9679; + LAYER'; loopBtn.disabled=loopAdd.disabled; loopBtn.classList.toggle('armed',st==='armed'&&lay); loopBtn.classList.toggle('live',st==='recording'&&lay); }      // owner 14 Dec: once a loop exists the big red button adds a layer
+  document.getElementById('recBarBox').classList.toggle('hasLoop',has);
   loopAdd.title=lp.layers.length>=LOOP_MAX?'The loop is full: '+LOOP_MAX+' layers. Use UNDO to remove one.':'Record another layer on top of the loop, starting at the top of the loop';
   loopLen.disabled=busy||has;
-  loopPlay.disabled=busy||!has; loopPlay.innerHTML=lp.playing?'&#9632; STOP':'&#9654; PLAY';
+  loopPlay.disabled=busy||!has; loopPlay.innerHTML=lp.playing&&has?'&#9632; STOP':'&#9654; PLAY';
   if(lp.busy&&!busy)loopAdd.disabled=true;      // being stretched to a new tempo
   loopUndo.disabled=loopClear.disabled=loopWav.disabled=loopStems.disabled=busy||!has; { const lm=document.getElementById('loopMid'); if(lm)lm.disabled=busy||!lp.layers.some(l=>l.notes&&l.notes.length); }
   lpMixUI();
@@ -5750,7 +5916,8 @@ function lpEqSet(nodes,eq){ nodes.forEach((f,i)=>f.gain.value=(eq&&eq[i])||0); }
 // Sits after the EQ and before the fader, so the DELAY / REVERB sends hear the filtered layer too. Live and in the WAV mix; stems stay as recorded.
 function lpFltNodes(c){ const lo=c.createBiquadFilter(), hi=c.createBiquadFilter(); lo.type='lowpass'; hi.type='highpass'; lo.Q.value=hi.Q.value=1; lo.connect(hi); return [lo,hi]; }
 function lpFltSet(n,v,c,glide){ v=v||0; const ny=Math.min(20000,(c||ctx).sampleRate/2), t=Math.abs(v)/100, f=[v<0?20000*Math.pow(150/20000,t):ny, v>0?20*Math.pow(6000/20,t):10];
-  n.forEach((x,i)=>{ if(glide){ x.frequency.cancelScheduledValues(ctx.currentTime); x.frequency.setTargetAtTime(f[i],ctx.currentTime,.02); } else x.frequency.value=f[i]; }); }      // glide: knob moves sweep smoothly (no clicks / spikes when it jumps, e.g. a double-tap back to 0)
+  const q=1+17*Math.pow(t,.8);      // owner 14 Dec: the DJ filter SCREAMS - resonance grows from 1 dB to 18 dB as you push it (the final limiter catches the peaks)
+  n.forEach((x,i)=>{ x.Q.value=q; if(glide){ x.frequency.cancelScheduledValues(ctx.currentTime); x.frequency.setTargetAtTime(f[i],ctx.currentTime,.02); } else x.frequency.value=f[i]; }); }      // glide: knob moves sweep smoothly (no clicks / spikes when it jumps, e.g. a double-tap back to 0)
 function lpKnob(lab,ac,get,set,o){      // small ring knob: bipolar -12..+12 dB (EQ), or o={lo:0,hi:100,unit:'%'} for a send (arc from the left stop); drag up / right, arrows, double-tap or double-click = 0
   const lo=o?o.lo:-12,hi=o?o.hi:12, uni=lo>=0, unit=o?o.unit:' dB', stp=o?1:.5, w=document.createElement('div'); w.className='lk'; w.style.setProperty('--ac',ac);
   const el=document.createElement('div'); el.className='rk'; el.tabIndex=0; el.setAttribute('role','slider'); el.setAttribute('aria-label',lab);
@@ -5782,9 +5949,13 @@ function lpStackUI(){      // the stacked waveforms: number, name, the layer's w
   lp.layers.forEach((l,i)=>{ const r=document.createElement('div'); r.className='lprow'; r.classList.toggle('dim',!lpAudible(l)); r.style.setProperty('--lc',LP_COL[i%LP_COL.length]);
     const c=document.createElement('canvas'); c.title='Layer '+(i+1)+' as recorded. The white line is where the loop is now'; l.wc2=c;
     r.innerHTML='<b>'+(i+1)+'</b><span>'+(l.tag||'LAYER')+'</span>'; r.appendChild(c); lpStack.appendChild(r); }); }
+function xyLayerNow(){ try{ return xy.open&&xy.layer!=null?xy.layer:null; }catch(e){ return null; } }      // the layer the XY pad is on (xy does not exist yet while the page starts)
 function lpMixUI(){      // a console: one vertical channel strip per layer, EQ knobs (HIGH / MID / LOW) on top, M S, level fader, name
+  { const xl=xyLayerNow(); if(xl!=null&&!lp.layers[xl])xyClose(); }
   loopMix.innerHTML=''; loopMix.style.display=lp.layers.length?'flex':'none';
-  lp.layers.forEach((l,i)=>{
+  const LGH=PHONE&&!lp.layers.length, list=LGH?[{eq:[0,0,0],fx:[0,0],flt:0,vol:1,mute:false,solo:false,tag:'LAYER',ghost:1}]:lp.layers;      // owner 14 Dec: before the first loop the phone shows a REAL strip, dimmed (EMPTY / ● RECORDING)
+  if(LGH)loopMix.style.display='flex';
+  list.forEach((l,i)=>{
     if(!l.eq)l.eq=[0,0,0];
     const w=document.createElement('div'); w.className='lmix'; w.classList.toggle('dim',!lpAudible(l));
     const eqSet=(k,v)=>{ l.eq[k]=v; if(l.eqN)lpEqSet(l.eqN,l.eq); lpPersist(); };
@@ -5793,6 +5964,7 @@ function lpMixUI(){      // a console: one vertical channel strip per layer, EQ 
       kn.title=b.n+' '+(b.t==='peaking'?'bell':'shelf')+' at '+(b.f>=1000?b.f/1000+' kHz':b.f+' Hz')+', layer '+(i+1)+': -12 to +12 dB. Drag up / down; double-tap = 0'; eqg.appendChild(kn); return kn; });
     const fk=lpKnob('FILTER','#e9edf0',()=>l.flt||0,v=>{ l.flt=v; if(l.fN)lpFltSet(l.fN,v,null,true); lpPersist(); },{lo:-100,hi:100,unit:''});
     fk.classList.add('lflt'); fk.title='DJ FILTER, layer '+(i+1)+': middle = off, turn left = darker (low-pass), turn right = thinner (high-pass). Drag up / down; double-tap = off';
+    { const xb=document.createElement('button'); xb.type='button'; xb.className='lxy'; xb.textContent='\u2726 XY'; xb.classList.toggle('on',xyLayerNow()===i); xb.title='XY pad for layer '+(i+1)+': slide a finger to sweep this loop\'s filter and delay'; xb.onclick=e=>{ e.stopPropagation(); xyOpen('xy',i); xb.blur(); }; fk.appendChild(xb); }
     if(!l.fx)l.fx=[0,0];
     const fxr=document.createElement('div'); fxr.className='lfx';
     [['DELAY','#4fe3d6','tape echo in time with the loop'],['REVERB','#b58cf0','reverb']].forEach(([n,c,what],k)=>{
@@ -5818,6 +5990,7 @@ function lpMixUI(){      // a console: one vertical channel strip per layer, EQ 
     LP_TAGS.forEach(t=>{ const o=document.createElement('option'); o.value=o.textContent=t; tg.appendChild(o); }); tg.value=l.tag||'SYNTH';
     tg.onchange=()=>{ l.tag=tg.value; lpPersist(); lpStackUI(); tg.blur(); }; nm.appendChild(tg);
     w.append(wc,eqg,fk,fxr,ms,val,fd,nm);
+    if(l.ghost){ w.classList.add('lghost'); w.classList.toggle('rec',lp.state!=='idle'); const t=document.createElement('span'); t.className='lgt'; w.prepend(t); }
     loopMix.appendChild(w);
   });
   lpStackUI();
@@ -5861,12 +6034,13 @@ function lpIR(c){ const sr=c.sampleRate, len=Math.floor(sr*2.4), b=c.createBuffe
   for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); let lpS=0; for(let i=0;i<len;i++){ const t=i/sr, env=Math.exp(-t*2.6)*(t<.012?t/.012:1); lpS+=(rnd()-lpS)*(.55-.4*Math.min(1,t/2.4)); d[i]=lpS*env; } }
   let e=0; for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); for(let i=0;i<len;i++)e+=d[i]*d[i]; } const k=Math.sqrt(2*.25/e); for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); for(let i=0;i<len;i++)d[i]*=k; }      // energy .25 per ear: REVERB 100 % comes back ~6 dB under the dry layer
   return b; }
-function lpFxGraph(c,out){      // the shared send effects in context c (live or offline); returns {dIn,rIn}
-  const dIn=c.createGain(), hp=c.createBiquadFilter(), dl=c.createDelay(2), fb=c.createGain(), tone=c.createBiquadFilter(), d2r=c.createGain(), rIn=c.createGain(), cv=c.createConvolver(), ret=c.createGain();
-  hp.type='highpass'; hp.frequency.value=LP_FX.hp; tone.type='lowpass'; tone.frequency.value=LP_FX.lp; dl.delayTime.value=lpDelayT(); fb.gain.value=LP_FX.fb; d2r.gain.value=LP_FX.d2r; ret.gain.value=LP_FX.ret;
-  cv.buffer=lpIR(c); dIn.connect(hp); hp.connect(dl); dl.connect(tone); tone.connect(fb); fb.connect(dl); tone.connect(ret); tone.connect(d2r); d2r.connect(rIn); rIn.connect(cv); cv.connect(ret); ret.connect(out);
-  return {dIn,rIn,dl}; }
-function lpFx(){ if(!lp.fx)lp.fx=lpFxGraph(ctx,lpOut()); lp.fx.dl.delayTime.value=lpDelayT(); return lp.fx; }
+function lpFxGraph(c,out){      // the shared send effects in context c (live or offline); returns {dIn,rIn,side}. The delay is a copy of the synth's dub delay (owner 14 Dec)
+  const dIn=c.createGain(), dOut=c.createGain(), d2r=c.createGain(), rIn=c.createGain(), cv=c.createConvolver(), ret=c.createGain();
+  d2r.gain.value=LP_FX.d2r; ret.gain.value=LP_FX.ret;
+  const side=dlySides(c,dIn,dOut); dlyApply(side,0,.001,(lp.thr||throwing)?Math.max(P.dFb,.88):P.dFb);
+  cv.buffer=lpIR(c); dOut.connect(ret); dOut.connect(d2r); d2r.connect(rIn); rIn.connect(cv); cv.connect(ret); ret.connect(out);
+  return {dIn,rIn,side}; }
+function lpFx(){ if(!lp.fx)lp.fx=lpFxGraph(ctx,lpOut()); return lp.fx; }
 function lpSendSet(l){ if(!l.sD)return; const f=l.fx||[0,0]; l.sD.gain.value=f[0]/100; l.sR.gain.value=f[1]/100; }
 // A layer's buffer always spans exactly one loop: it plays at rate = its own length / the loop period. That rate is 1 for a buffer made for the
 // current tempo, and within LOOP_NUDGE of 1 while the looper follows a small tempo change without re-stretching (see lpTempo).
@@ -6123,7 +6297,8 @@ function lpClear(msg){
   lp.layers.forEach(l=>lpDropLayer(l)); lp.layers=[]; lp.playing=false; lp.tw=null; lpPersist(); lpUI(); loopProg.style.width='0';
   lpSay(msg||'Cleared. Press LOOP, then play.');
 }
-function lpName(x){ return 'dub-chords-loop-'+Math.round(lp.bpm0)+'bpm-'+lp.bars+'bars'+x; }
+function dstamp(){ const d=new Date(), z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }      // owner 14 Dec: every file the app saves has the date in its name
+function lpName(x){ return 'dub-chords-loop-'+Math.round(lp.bpm0)+'bpm-'+lp.bars+'bars-'+dstamp()+x; }
 function lpSave(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); }
 async function lpLayerOut(l,N,dry){ return (dry&&await lpDryAt(l,N))||lpExact(l,N); }      // DRY when asked and the layer has it, else the wet layer (quietly)
 async function lpEqRender(a,b,sr,eq,flt){      // the layer through its EQ, offline. Two loops go in and the second comes out, so the filters are already running at the loop start (no click at the seam)
@@ -6146,6 +6321,8 @@ async function lpMix(dry){
   const g=pk>0?Math.pow(10,-1/20)/pk:1; for(let i=0;i<N;i++){ L[i]*=g; R[i]*=g; }      // peak at -1 dBFS
   return encodeWav24(L,R,sr);
 }
+[loopBtn,loopAdd].forEach(b=>b.addEventListener('click',()=>{ if(PHONE&&!IPAD&&document.body.dataset.nav!=='rec'){ const r=document.querySelector('#pnav [data-nav="rec"]'); if(r)r.click(); } },true));      // owner 14 Dec: recording on the phone always shows the clean REC page
+loopBtn.addEventListener('click',e=>{ if(lp.layers.length){ e.stopImmediatePropagation(); loopAdd.click(); loopBtn.blur(); } },true);      // a loop exists: the big button is + LAYER (also in the app, whose own onclick it skips)
 loopBtn.onclick=()=>{ if(lp.state==='idle')lpStart('first'); else if(lp.kind==='first'&&lp.state!=='tail')lpCancel(); loopBtn.blur(); };
 loopAdd.onclick=()=>{ if(lp.state==='idle')lpStart('layer'); else if(lp.kind==='layer'&&lp.state!=='tail')lpCancel('Cancelled. The loop keeps playing.'); loopAdd.blur(); };
 loopPlay.onclick=()=>{
@@ -6167,7 +6344,7 @@ document.getElementById('loopMid').onclick=function(){ this.blur(); if(!lp.layer
   const end=lp.bars*4*REC_PPQ, us=Math.round(60e6/lp.bpm0), ev=[{t:0,o:0,b:[0xFF,0x51,3,(us>>16)&255,(us>>8)&255,us&255]}], solo=lp.layers.some(l=>l.solo);
   lp.layers.forEach(l=>{ if(l.mute||(solo&&!l.solo))return; (l.notes||[]).forEach(n=>{ const t1=Math.min(end-1,Math.round(n.b0*end)); let t2=Math.min(end,Math.round(n.b1*end)); if(t2<=t1)t2=t1+1;
     ev.push({t:t1,o:2,b:[0x90,n.m,n.v]}); ev.push({t:t2,o:1,b:[0x80,n.m,0]}); }); });
-  const a=document.createElement('a'); a.href=URL.createObjectURL(midiBlob(ev,end)); a.download='dub-chords-loop-'+Math.round(lp.bpm0)+'bpm-'+lp.bars+'bars.mid'; document.body.appendChild(a); a.click();
+  const a=document.createElement('a'); a.href=URL.createObjectURL(midiBlob(ev,end)); a.download='dub-chords-loop-'+Math.round(lp.bpm0)+'bpm-'+lp.bars+'bars-'+dstamp()+'.mid'; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); };
 loopWav.onclick=async()=>{
   loopWav.blur();
@@ -6286,7 +6463,7 @@ ${name}.sfz: an open mapping for SFZ players (Sforzando, Decent Sampler's conver
 
 These are recordings of the sounds you made in Dub Chords 106.
 `)});
-    const blob=zipStore(files), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name+' sample pack.zip'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000);
+    const blob=zipStore(files), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name+' sample pack '+dstamp()+'.zip'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000);
     recProg.style.width='100%'; recSay('Done: '+take.length+' samples, '+(blob.size/1048576).toFixed(1)+' MB. The zip is downloading.');
   }catch(e){
     rec.collect=false; try{ rec.tap&&rec.tap.port.postMessage(false); }catch(_){} rec.chunks=[]; recProg.style.width='0';
@@ -8425,7 +8602,9 @@ const xy={open:false,tab:'xy',ret:false,drag:null,tilt:false,tRef:null,tPos:null
 const XY_DEF={}; [...TOPDEFS,...SECTIONS.flatMap(s=>s[2]),...ARPDEFS].filter(d=>d&&d.k).forEach(d=>{ if(!XY_DEF[d.k])XY_DEF[d.k]=d; });
 const MORPH_SKIP=new Set([...PERF,'scale','rootKey','cSize','chType','vol']);
 function xyFcRange(){ const d=XY_DEF.fc||{}; return [d.min||40,d.max||16000]; }
-function xyGet(){ const [lo,hi]=xyFcRange(); return {x:clamp(Math.log(P.fc/lo)/Math.log(hi/lo),0,1), y:clamp(+P.dMix||0,0,1)}; }
+function lpThrow(on){ if(!!lp.thr===on)return; lp.thr=on; if(window.__J)window.__J.emitEvent('loopThrow',{on}); else updDelay(); }      // the loop delay's THROW: feedback up while held, like the synth's
+function xyL(){ return xy.layer!=null&&lp.layers[xy.layer]||null; }      // the loop layer the pad is on (null = the synth)
+function xyGet(){ const L=xyL(); if(L)return {x:((L.flt||0)+100)/200, y:clamp(((L.fx&&L.fx[0])||0)/100,0,1)}; const [lo,hi]=xyFcRange(); return {x:clamp(Math.log(P.fc/lo)/Math.log(hi/lo),0,1), y:clamp(+P.dMix||0,0,1)}; }
 const XY_THROW=.88;      // y above this = the THROW strip
 // Pad layout (owner, 16 Nov): SWAP = filter <-> delay send between the axes, FLIP per axis. Default (no swap, no flips) = up / down filter (up = open), left / right send (right = more).
 // Values: x = cutoff 0..1, y = send 0..1 (past XY_THROW = throw). Screen: sx 0 left .. 1 right, sy 0 bottom .. 1 top. Remembered per browser.
@@ -8436,7 +8615,9 @@ function xyToScreen(f,sd){ const m=xy.map, hx=m.swap?f:sd, vy=m.swap?sd:f; retur
 function xyFromScreen(sx,sy){ const m=xy.map, hx=m.fx?1-sx:sx, vy=m.fy?1-sy:sy; return m.swap?{x:hx,y:vy}:{x:vy,y:hx}; }
 function xyEdge(){ const m=xy.map; return m.swap?(m.fy?'b':'t'):(m.fx?'l':'r'); }      // the THROW strip: the pad edge where the send is highest
 function xySet(x,y,fromTilt){
-  x=clamp(x,0,1); y=clamp(y,0,1); const [lo,hi]=xyFcRange();
+  x=clamp(x,0,1); y=clamp(y,0,1); const L=xyL();
+  if(L){ L.flt=Math.round((x*2-1)*100); if(L.fN)lpFltSet(L.fN,L.flt,null,true); if(!L.fx)L.fx=[0,0]; /* DELAY THROW on a loop: held in the top strip = its send floods to 100 %, let go = back to the dial */ const thr=y>XY_THROW&&(xy.drag||fromTilt); if(thr){ if(L._tb==null)L._tb=L.fx[0]; L.fx[0]=100; } else { L._tb=null; L.fx[0]=Math.round(Math.min(y/XY_THROW,1)*100); } lpThrow(!!thr); lpSendSet(L); lpPersist(); { const w=loopMix.children[xy.layer]; if(w){ const f=w.querySelector('.lflt .rk'), d=w.querySelector('.lfx .lk .rk'); if(f&&f._set)f._set(L.flt); if(d&&d._set)d._set(L.fx[0]); } } xyDraw(); return; }      // owner 14 Dec: on a mixer strip the same pad moves that layer's DJ filter + delay send (left / right of the filter = dark / thin, centre = off)
+  const [lo,hi]=xyFcRange();
   setters.fc(Math.round(lo*Math.pow(hi/lo,x))); updCut();
   setters.dMix(Math.round(Math.min(y/XY_THROW,1)*100)/100);
   const th=y>XY_THROW&&(xy.drag||fromTilt); if(th!==throwing)setThrow(!!th); else updDelay();
@@ -8477,7 +8658,8 @@ function xyOpts(sel){
   return h;
 }
 function xyRender(){
-  let h='<h4>Perform <button type="button" class="gclose sm" data-a="close" title="Close (Esc)">×</button></h4><div class="gtabs"><button type="button" data-t="xy" class="'+(xy.tab==='xy'?'on':'')+'">FX</button><button type="button" data-t="play" class="'+(xy.tab==='play'?'on':'')+'">PLAY</button><button type="button" data-t="morph" class="'+(xy.tab==='morph'?'on':'')+'">MORPH</button></div>';
+  const LY=xyL(); if(LY)xy.tab='xy';
+  let h=LY?'<h4>LAYER '+(xy.layer+1)+' \u00b7 XY <button type="button" class="gclose sm" data-a="close" title="Close (Esc)">×</button></h4><div class="gtabs" style="display:none"></div>':'<h4>Perform <button type="button" class="gclose sm" data-a="close" title="Close (Esc)">×</button></h4><div class="gtabs"><button type="button" data-t="xy" class="'+(xy.tab==='xy'?'on':'')+'">FX</button><button type="button" data-t="play" class="'+(xy.tab==='play'?'on':'')+'">PLAY</button><button type="button" data-t="morph" class="'+(xy.tab==='morph'?'on':'')+'">MORPH</button></div>';
   if(xy.tab!=='play')xpLeave();
   if(xy.tab==='play'){ h+=xpHtml(); }
   else if(xy.tab==='xy'){
@@ -8485,43 +8667,46 @@ function xyRender(){
     const xl=m.fx?'<span class="xlx" style="right:auto;left:'+off('l',8)+';bottom:'+off('b',6)+'">← '+hN+'</span>':'<span class="xlx" style="right:'+off('r',8)+';bottom:'+off('b',6)+'">'+hN+' →</span>';
     const yl='<span class="xly" style="left:'+off('l',5)+';'+(m.fy?'bottom:auto;top:'+off('t',8)+';transform:none':'bottom:'+off('b',8))+'">'+vN+' →</span>';
     const word={r:'right',l:'left',t:'top',b:'bottom'}[E], lo=n=>n==='FILTER'?'filter cutoff':'delay send';
-    h+='<p class="xylead">Touch the pad and slide your finger: the sound opens, closes and echoes under it. Try it while the keys play.</p>';
-    h+='<div class="xypad" id="xyPad" data-edge="'+E+'"><div class="xyinvite">SLIDE YOUR FINGER HERE<small>'+(m.swap?'left / right = filter':'up = brighter')+' \u00b7 '+(m.swap?'up / down = echo':'right = more echo')+'</small></div><div class="xythrow">DELAY THROW</div><i class="xh"></i><i class="xv"></i><b class="xdot"></b>'+xl+yl+'</div>'+
+    h+='<p class="xylead">'+(LY?'Slide your finger: only loop '+(xy.layer+1)+' gets darker, thinner and echoes. The middle of the filter is off.':'Touch the pad and slide your finger: the sound opens, closes and echoes under it. Try it while the keys play.')+'</p>';
+    h+='<div class="xypad'+(LY?' lay':'')+'" id="xyPad" data-edge="'+E+'"><div class="xyinvite">SLIDE YOUR FINGER HERE<small>'+(LY?(m.swap?'left / right = thinner / darker':'up = thinner, down = darker')+' \u00b7 '+(m.swap?'up / down = echo':'right = more echo'):(m.swap?'left / right = filter':'up = brighter')+' \u00b7 '+(m.swap?'up / down = echo':'right = more echo'))+'</small></div><div class="xythrow">DELAY THROW</div><i class="xh"></i><i class="xv"></i><b class="xdot"></b>'+xl+yl+'</div>'+
       '<div class="xyrow"><span class="xyread" id="xyRead"></span><button type="button" class="sm'+(xy.ret?' on':'')+'" data-a="ret" title="On: the filter and delay go back to where they were when you let go">RETURN</button>'+
       '<button type="button" class="sm'+(xy.tilt?' on':'')+'" data-a="tilt" title="Tilt the phone: the dot moves the way you tilt (right = right, top away = up)">TILT</button></div>'+
       '<div class="xyrow xymap"><span>Layout</span><button type="button" class="sm'+(m.swap?' on':'')+'" data-a="swap" title="Swap filter and delay send between the two axes">SWAP</button>'+
       '<button type="button" class="sm'+(m.fx?' on':'')+'" data-a="fx" title="Reverse left / right">⇄</button><button type="button" class="sm'+(m.fy?' on':'')+'" data-a="fy" title="Reverse up / down">⇅</button>'+
       (m.swap||m.fx||m.fy?'<button type="button" class="sm" data-a="mapreset" title="Back to the standard layout">RESET</button>':'')+'</div>'+
-      '<p id="xyMsg" title="Drag the dot, or tilt the phone with TILT. Layout: SWAP exchanges the two axes, \u21c4 / \u21c5 reverse them; remembered on this device.">Up / down: '+lo(vN)+' \u00b7 left / right: '+lo(hN)+' \u00b7 '+word+' strip: throw.</p>';
+      '<p id="xyMsg" title="Drag the dot, or tilt the phone with TILT. Layout: SWAP exchanges the two axes, \u21c4 / \u21c5 reverse them; remembered on this device.">Up / down: '+lo(vN)+' \u00b7 left / right: '+lo(hN)+' \u00b7 '+word+' strip: '+(LY?'hold = flood this loop with echo':'throw')+'.</p>';
   } else {
     h+='<p>Pick two sounds; the slider blends every knob between them (waveforms and modes switch at the middle). Tempo, arp, voice mode, key and chords are left alone. UNDO goes back.</p>'+
       '<div class="mrow"><b>A</b><select data-m="A">'+xyOpts(xy.mAn)+'</select></div><div class="mrow"><b>B</b><select data-m="B">'+xyOpts(xy.mBn)+'</select></div>'+
       '<div class="grow mslide"><span>A</span><input type="range" id="morphAmt" min="0" max="1000" value="'+Math.round(xy.amt*1000)+'"'+(xy.mA&&xy.mB?'':' disabled')+'><span>B</span></div>'+
       '<div class="xyrow"><span class="xyread" id="morphRead">'+(xy.mA&&xy.mB?Math.round(xy.amt*100)+'% B':'Pick B to start')+'</span><button type="button" class="sm" data-a="mA">A</button><button type="button" class="sm" data-a="mMid">50/50</button><button type="button" class="sm" data-a="mB">B</button></div>';
   }
-  xyEl.innerHTML=h; xyDraw();
+  xyEl.classList.toggle('lay',!!LY); xyEl.innerHTML=h; xyDraw();
 }
 function xyDraw(){
   if(!xy.open||xy.tab!=='xy')return; const pad=xyEl.querySelector('#xyPad'); if(!pad)return;
-  const {x,y}=xyGet(), yy=throwing?Math.max(y*XY_THROW,(xy.drag&&xy.drag.y)||.94):y*XY_THROW;
+  const {x,y}=xyGet(), LT=xyL(), yy=(throwing||(LT&&LT._tb!=null))?Math.max(y*XY_THROW,(xy.drag&&xy.drag.y)||.94):y*XY_THROW;
   const d=pad.querySelector('.xdot'), H=pad.querySelector('.xh'), V=pad.querySelector('.xv');
   const sp=xyToScreen(x,yy); d.style.left=V.style.left=(sp.sx*100)+'%'; d.style.top=H.style.top=((1-sp.sy)*100)+'%';      // through the chosen layout (SWAP / flips)
-  pad.classList.toggle('thr',!!throwing);
+  pad.classList.toggle('thr',!!throwing||!!(LT&&LT._tb!=null));
   if(xy.drag||xy.tilt){ const now=performance.now(); if(!xy.trT||now-xy.trT>45){ xy.trT=now; const t=document.createElement('i'); t.className='xtrail'; t.style.left=d.style.left; t.style.top=d.style.top; pad.appendChild(t); setTimeout(()=>t.remove(),750); } }
-  const r=xyEl.querySelector('#xyRead'); if(r)r.textContent=Math.round(P.fc)+' Hz · send '+(+P.dMix).toFixed(2)+(throwing?' · THROW':'');
+  const r=xyEl.querySelector('#xyRead'); const LL=xyL(); if(LL&&r)r.textContent='filter '+(LL.flt||0)+' \u00b7 delay '+((LL.fx&&LL.fx[0])||0)+'%'; else if(r)r.textContent=Math.round(P.fc)+' Hz · send '+(+P.dMix).toFixed(2)+(throwing?' · THROW':'');
 }
 function xyPt(e,pad){ const b=pad.getBoundingClientRect(); return xyFromScreen(clamp((e.clientX-b.left)/b.width,0,1),clamp(1-(e.clientY-b.top)/b.height,0,1)); }      // pad -> value space: x = cutoff from the vertical, y = send from the horizontal (past .88 = throw)
 xyEl.addEventListener('pointerdown',e=>{
   const pad=e.target.closest('#xyPad'); if(!pad)return; e.preventDefault(); ensureAudio();
   pad.setPointerCapture&&pad.setPointerCapture(e.pointerId);
-  pad.classList.add('touched'); const q=xyPt(e,pad); xy.drag={id:e.pointerId,fc:P.fc,dMix:P.dMix,y:q.y}; xySet(q.x,q.y);
+  pad.classList.add('touched'); const q=xyPt(e,pad); const L0=xyL(); xy.drag={id:e.pointerId,fc:P.fc,dMix:P.dMix,y:q.y,L0:L0?{f:L0.flt||0,d:(L0.fx&&L0.fx[0])||0}:null}; xySet(q.x,q.y);
 });
 xyEl.addEventListener('pointermove',e=>{ if(!xy.drag||e.pointerId!==xy.drag.id)return; const pad=xyEl.querySelector('#xyPad'); if(!pad)return; const q=xyPt(e,pad); xy.drag.y=q.y; xySet(q.x,q.y); });
 function xyUp(e){
   if(!xy.drag||(e&&e.pointerId!==xy.drag.id))return; const d=xy.drag; xy.drag=null;
   if(throwing&&!xy.tilt)setThrow(false);
-  if(xy.ret){ setters.fc(d.fc); updCut(); setters.dMix(d.dMix); updDelay(); }
-  xyDraw();
+  const LU=xyL();
+  if(LU&&LU._tb!=null){ LU.fx[0]=LU._tb; LU._tb=null; lpSendSet(LU); lpPersist(); } lpThrow(false);      // let go of the THROW strip: back to the dial
+  if(xy.ret&&LU&&d.L0){ LU.flt=d.L0.f; LU.fx[0]=d.L0.d; if(LU.fN)lpFltSet(LU.fN,LU.flt,null,true); lpSendSet(LU); lpPersist(); }
+  else if(xy.ret){ setters.fc(d.fc); updCut(); setters.dMix(d.dMix); updDelay(); }
+  xyDraw(); if(LU)lpMixUI();      // the strip's own knobs show where it ended
 }
 ['pointerup','pointercancel'].forEach(t=>xyEl.addEventListener(t,xyUp));
 // ---- PLAY tab (owner, 4 Dec): the pad as an instrument. Left / right = pitch (chromatic, the scale, or a chord per column), up / down = filter or echo.
@@ -8602,14 +8787,16 @@ async function xyTilt(on){
   const b=xyEl.querySelector('[data-a="tilt"]'); if(b)b.classList.toggle('on',xy.tilt);
 }
 // ---- panel open / close, buttons
-function xyOpen(tab){
-  if(xy.open&&xy.tab===tab){ xyClose(); return; }
+function xyOpen(tab,layer){
+  const ly=layer==null?null:layer;
+  if(xy.open&&xy.tab===tab&&(xy.layer==null?null:xy.layer)===ly){ xyClose(); return; }
+  const was=xy.layer; xy.layer=ly; if(was!=null||ly!=null)setTimeout(lpMixUI,0);
   xy.tab=tab; xy.open=true; if(tab==='morph'&&!xy.mA){ xy.mA=xyNow(); xy.mAn=''; }
   xyRender(); xyEl.style.display='block';
-  document.getElementById('xyBtn').classList.toggle('on',tab==='xy'); document.getElementById('morphBtn').classList.toggle('on',tab==='morph');
+  document.getElementById('xyBtn').classList.toggle('on',tab==='xy'&&ly==null); document.getElementById('morphBtn').classList.toggle('on',tab==='morph');
   const hb=document.getElementById('xyHero'); if(hb){ hb.classList.toggle('on',tab==='xy'); hb.classList.remove('new'); try{ localStorage.setItem('dubChords106.xySeen','1'); }catch(e){} }
 }
-function xyClose(){ if(!xy.open)return; xpLeave(); xy.open=false; xyEl.style.display='none'; if(xy.tilt)xyTilt(false); if(xy.drag)xyUp(); document.getElementById('xyBtn').classList.remove('on'); document.getElementById('morphBtn').classList.remove('on'); const hb=document.getElementById('xyHero'); if(hb)hb.classList.remove('on'); }
+function xyClose(){ if(!xy.open)return; const wasL=xy.layer!=null; xy.layer=null; if(wasL)setTimeout(lpMixUI,0); xpLeave(); xy.open=false; xyEl.style.display='none'; if(xy.tilt)xyTilt(false); if(xy.drag)xyUp(); document.getElementById('xyBtn').classList.remove('on'); document.getElementById('morphBtn').classList.remove('on'); const hb=document.getElementById('xyHero'); if(hb)hb.classList.remove('on'); }
 xyEl.addEventListener('click',e=>{
   const t=e.target.closest('button'); if(!t)return; e.stopPropagation(); t.blur();
   if(t.dataset.t){ if(xy.tilt&&t.dataset.t!=='xy')xyTilt(false); xyOpen(t.dataset.t); return; }
@@ -8648,13 +8835,17 @@ const FOLD_BIG={synth:0,effects:1,sound:2,pattern:3,record:4,keys:5};      // or
 const FOLD_PRIO={steps:[9,0],pattern:[1,2],scope:[0,9],sound:[2,1],record:[3,3],synth:[9,4],effects:[9,5],keys:[9,6]};      // [phone, computer]: the order blocks are tried in on opening
 function foldSet(d,on){ d.open=on; d.els().forEach(e=>e.classList.toggle('fz',!on)); const b=d.bar||d.btn; if(b){ b.classList.toggle('on',on); b.setAttribute('aria-expanded',on); const t=b.querySelector('.ftri'); if(t)t.textContent=on?'▾':'▸'; } }
 function foldRefit(){ try{ if(PHONE)fit(); else mainFit(); }catch(e){} try{ simpleFit(); }catch(e){} try{ if(!PHONE&&document.documentElement.classList.contains('jline'))junoFit(); }catch(e){} }      // Juno / DeepMind view: refit the one-row panel after a fold change (EFFECTS open used to leave it wrapped in two rows)
+(function(){ const bx=document.getElementById('recBarBox'), ex=document.getElementById('recExpBtn'), mo=document.getElementById('recMoreBtn'), st=document.getElementById('loopStatus'); if(!bx||!ex||!mo)return;
+  const sync=()=>{ ex.classList.toggle('on',bx.classList.contains('xpOpen')); mo.classList.toggle('on',bx.classList.contains('mvOpen')); };
+  ex.onclick=()=>{ bx.classList.toggle('xpOpen'); bx.classList.remove('mvOpen'); sync(); ex.blur(); }; mo.onclick=()=>{ bx.classList.toggle('mvOpen'); bx.classList.remove('xpOpen'); sync(); mo.blur(); };
+  if(st)st.onclick=()=>st.classList.toggle('full'); })();      // iPhone RECORD: EXPORT and ⋯ open their buttons, the status line is one line (tap = all of it) (owner 14 Dec)
 function foldMake(){
   if(fold.made)return; fold.made=true;
   const seqtop=document.querySelector('#seq .seqtop'), KEEP_P=['.tbT','.tbMore','.tbBr','.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#shareBtn','#pasteBtn','.fpat','#seqSnd','#seqDrums'], KEEP_C=['.tbT','.tbMore','.tbBr','.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#seqSlots','#pasteBtn','.fpat','#seqSnd','#seqDrums','#stepsBtn'];
   const btn=document.createElement('button'); btn.type='button'; btn.className='fpat'; btn.title='Pattern tools: rate, steps, slots A-D, gate, swing, octave, transpose, shift, random, clear, MIDI in, undo, build, edit, CLIP';
-  btn.innerHTML='PATTERN <span class="ftri">▸</span>';
+  btn.id='fpatBtn'; btn.innerHTML='PATTERN <span class="ftri">▸</span>';
   const share=document.getElementById('shareBtn'), rec=document.getElementById('seqRec'); (share&&share.parentNode===seqtop?share:rec).after(btn);
-  if(PHONE){ const xb=document.createElement('button'); xb.type='button'; xb.id='xyHero'; xb.className='xyhero'; xb.textContent='✦ XY PAD'; xb.title='Play the sound with your finger: slide on the pad to open the filter and add echo';
+  if(PHONE){ const xb=document.createElement('button'); xb.type='button'; xb.id='xyHero'; xb.className='xyhero'; xb.innerHTML='✦ XY<span class="xyw"> PAD</span>'; xb.title='Play the sound with your finger: slide on the pad to open the filter and add echo';
     let seen=false; try{ seen=!!localStorage.getItem('dubChords106.xySeen'); }catch(e){} if(!seen)xb.classList.add('new');
     xb.onclick=()=>{ xyOpen('xy'); xb.blur(); }; btn.after(xb); }
   const pat={id:'pattern',btn,open:true,els:()=>{ const K=PHONE?KEEP_P:KEEP_C; return [...seqtop.children].filter(c=>!K.some(s=>c.matches(s))); }};
@@ -8760,7 +8951,8 @@ function foldView(){      // after load and after every Phone / Full view switch
     for(const S of cand){ bigSOver=S; lockWidth(); list.forEach(d=>foldSet(d,false)); foldRefit(); ['synth','effects'].forEach(id=>{ const d=fold.D.find(x=>x.id===id); d&&foldSet(d,true); }); foldRefit(); if(foldFits(fold.D.find(x=>x.id==='effects')))break; }
     list.forEach(d=>foldSet(d,false)); foldRefit();
   }
-  list.forEach(d=>{ if(d.id in fold.mem){ foldSet(d,!!fold.mem[d.id]); foldRefit(); return; } foldSet(d,true); foldRefit(); if(!d.always&&!bigFloor&&!foldFits(d)){ foldSet(d,false); foldRefit(); } });      // always: open unless the person folded it (the scope)
+  list.forEach(d=>{ if(PHONE&&d.id==='pattern'&&foldBucket()==='phone'){ foldSet(d,false); foldRefit(); return; }      // owner 14 Dec: the phone's PATTERN panel always starts folded (it lives under •••); a saved 'open' made the synth page very busy
+    if(d.id in fold.mem){ foldSet(d,!!fold.mem[d.id]); foldRefit(); return; } foldSet(d,true); foldRefit(); if(!d.always&&!bigFloor&&!foldFits(d)){ foldSet(d,false); foldRefit(); } });      // always: open unless the person folded it (the scope)
   scrollTo(0,y); window.__fold=fold.D.filter(use).map(d=>d.id+':'+(d.open?'open':'shut')).join(' ');      // only the bars of this layout, in page order
   if(PHONE)setTimeout(()=>{ try{ mixFocusUpd(); }catch(e){} },0);      // a saved loop may already be showing its mixer
 }
@@ -8871,17 +9063,34 @@ if(PHONE){ const $=id=>document.getElementById(id), tabs=document.querySelector(
     const mw=document.createElement('span'); mw.className='tbMore';
     const mb=document.createElement('button'); mb.type='button';  mb.textContent='•••'; mb.setAttribute('aria-label','More'); mb.setAttribute('aria-expanded','false');
     const menu=document.createElement('div'); menu.className='tbMenu'; menu.hidden=true; mw.append(mb,menu); row.appendChild(mw);
-    const items=[['tapBtn','Tap tempo',1],['pasteBtn','Paste link'],['clipBtn','Clip'],['fsBtn','Full screen'],['viewBtn','Full view'],['resetBtn','Reset']];      // [id, label, stay open]
+    const items=[['tapBtn','Tap tempo',1],['pasteBtn','Paste link'],['clipBtn','Clip'],['fsBtn','Full screen'],['viewBtn','Full view'],['resetBtn','Reset'],['shareBtn','Share',0,1],['seqUndo','Undo',0,1],['seqRec','Rec notes',0,1],['fpatBtn','Pattern',0,1]]; if(document.documentElement.classList.contains('ptOn'))items.unshift(items.pop());      // [id, label, stay open, phone drum page only]
     const close=()=>{ menu.hidden=true; mb.setAttribute('aria-expanded','false'); };
     mb.onclick=e=>{ e.stopPropagation(); if(!menu.hidden){close();return;}
-      menu.innerHTML=''; items.forEach(([id,txt,stay])=>{ const o=$(id); if(!o||(id==='clipBtn'&&(o.style.display==='none'||o.hidden)))return;
+      menu.innerHTML=''; items.forEach(([id,txt,stay,dg])=>{ const o=$(id); if(!o||(dg&&!PHONE)||(id==='clipBtn'&&(o.style.display==='none'||o.hidden)))return;
         if(window.__PLUGIN&&(id==='clipBtn'||id==='fsBtn'||(id==='pasteBtn'&&!document.documentElement.classList.contains('nshare'))))return;      // the app has no CLIP / full screen; PASTE LINK only with its share sheet   // CLIP only when the app has it switched on
         const b=document.createElement('button'); b.type='button'; b.className=mb.className;
+        if(id==='fpatBtn'&&document.documentElement.classList.contains('ptOn')){ const pf=fold.D.find(d=>d.id==='pattern'), dgp=document.body.classList.contains('dgon'), on=dgp?document.body.classList.contains('ptOpen'):!!(pf&&pf.open); b.className+=' ptItem'; b.innerHTML='PATTERN '+(on?'\u25B4':'\u25B8')+'<small>A B C D \u00B7 SONG \u00B7 RATE \u00B7 STEPS</small>'; b.onclick=()=>{ close(); if(dgp)document.body.classList.toggle('ptOpen'); else if(pf)foldTap(pf); }; menu.appendChild(b); return; }      // iPhone: opens / folds the pattern panel (owner 13 Dec)
         b.textContent=(o.textContent.trim()||txt).toUpperCase(); if(stay){ b.textContent='TAP TEMPO'; b.style.touchAction='manipulation'; b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); tapTempo(); sync(); }); b.onclick=e=>e.stopPropagation(); } else b.onclick=()=>{ close(); o.click(); }; menu.appendChild(b); });      // TAP listens on pointerdown like the real one, and the menu stays open
       menu.hidden=false; mb.setAttribute('aria-expanded','true'); };
     document.addEventListener('click',e=>{ if(!menu.hidden&&!mw.contains(e.target)&&e.target!==$('tapBtn'))close(); });      // TAP TEMPO clicks the real TAP: keep the menu open
   }
 }
+if(window.__PLUGIN)document.documentElement.classList.add('inapp');
+function recTop(){      // owner 14 Dec: the REC page scrolls so the red LOOP button touches the top edge (below the notch in Safari; the app already starts below it)
+  const go=()=>{ const lb=document.getElementById('loopBtn'); if(!lb||!lb.offsetParent||document.body.dataset.nav!=='rec')return; let safe=0; { const pr=document.createElement('div'); pr.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top);width:1px;visibility:hidden'; document.body.appendChild(pr); safe=pr.offsetHeight; pr.remove(); }      // under the notch in Safari AND in the app (its web view runs under the notch too)
+    scrollTo(0,Math.max(0,lb.getBoundingClientRect().top+scrollY-safe)); };
+  go(); requestAnimationFrame(go); setTimeout(go,250); setTimeout(go,650); }      // the app / plugin (its web view already sits below the notch)
+// IPHONE BOTTOM BAR (owner 13 Dec, Mockups/iphone-whole): SYNTH / DRUMS / MIX / REC. Built for every view; the CSS shows it only on phones. It clicks the real buttons.
+{ const nav=document.createElement('nav'); nav.id='pnav'; nav.setAttribute('aria-label','Pages');
+  nav.innerHTML=[['synth','SYNTH','<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 6v7M12 6v7M16 6v7"/>'],['drums','DRUMS','<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'],
+    ['mix','MIX','<path d="M6 3v18M12 3v18M18 3v18"/><circle cx="6" cy="14" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="18" cy="15" r="2.2"/>'],['rec','REC','']]
+    .map(([k,t,svg])=>'<button type="button" data-nav="'+k+'">'+(svg?'<svg viewBox="0 0 24 24" aria-hidden="true">'+svg+'</svg>':'<i></i>')+t+'</button>').join('');
+  document.body.appendChild(nav);
+  nav.onclick=e=>{ const b=e.target.closest('button'); if(!b)return; const k=b.dataset.nav, dr=document.body.classList.contains('drumtab'), sd=document.getElementById('seqDrums');
+    if(k==='synth'||k==='drums')delete document.body.dataset.nav; else document.body.dataset.nav=k;      // MIX / REC from the drum page fold the drum grid away: it sits in the pinned bar and covered the mixer (owner 13 Dec)
+    if(k==='synth'||k==='drums'){ if((k==='drums')!==dr&&sd)sd.click(); scrollTo(0,0); }
+    else{ const r=fold.D.find(d=>d.id==='record'); if(r&&!r.open)foldSet(r,true); const m=document.getElementById('loopMix'), t=k==='mix'&&m&&m.offsetParent&&m.querySelector('.lmix:not(.lghost)')?m:document.getElementById('recBarBox');      /* no loop yet: show the controls, not the empty channel */ if(!lp.layers.length)lpMixUI(); if(k==='rec')recTop(); else t.scrollIntoView({block:'center'}); }
+    b.blur(); }; }
 // TOUCH FADERS (owner 11 Dec): see the CSS note. One handler for every fader (synth panel + loop mixer), touch and pen only.
 { const tag=document.createElement('div'); tag.id='tfTag'; tag.innerHTML='<small></small><span></span>'; document.body.appendChild(tag);
   let cur=null, hideT=0, lastTap={r:null,t:0};

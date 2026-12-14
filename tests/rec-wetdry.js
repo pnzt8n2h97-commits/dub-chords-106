@@ -40,7 +40,8 @@ const {chromium}=require('playwright');
  const bad=[], ok=(n,c)=>{ if(!c)bad.push(n); };
  ok('done',r.done); ok('hasDry',r.hasDry); ok('sameLength',r.lenWet===r.lenDry); ok('lengthIs4Bars',Math.abs(r.lenSec-r.wantSec)<.01);
  ok('dryHasTheChord',r.dryHeadDb>-30); ok('dryTailSilent',r.dryTailDb<-70); ok('wetTailRings',r.wetTailDb>-45);
- ok('button',r.btnDry==='DRY'&&r.btnWet==='WET'); ok('files',JSON.stringify(r.files)===JSON.stringify(['dub-chords-150bpm-4bars-dry.wav','dub-chords-150bpm-4bars.mid','dub-chords-150bpm-4bars.wav','dub-chords-150bpm-4bars.mid']));
+ const D=(n=>n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'))(new Date());      // 14 Dec: file names carry the date
+ ok('button',r.btnDry==='DRY'&&r.btnWet==='WET'); ok('files',JSON.stringify(r.files)===JSON.stringify(['dub-chords-150bpm-4bars-'+D+'-dry.wav','dub-chords-150bpm-4bars-'+D+'.mid','dub-chords-150bpm-4bars-'+D+'.wav','dub-chords-150bpm-4bars-'+D+'.mid']));
  ok('noErrors',!errs.length);
  console.log(JSON.stringify(r,null,1)); console.log('errors',errs); console.log(bad.length?'FAIL '+bad.join(', '):'OK'); await b.close();
 })();

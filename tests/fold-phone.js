@@ -11,7 +11,7 @@ const {chromium,devices}=require('playwright');
    const c=await b.newContext(dev); let p=await open(c);
    const st=await p.evaluate(()=>({fold:window.__fold, seqBottom:Math.round(document.getElementById('seq').getBoundingClientRect().bottom), kbH:Math.round(document.querySelector('.kbrow').getBoundingClientRect().height), keyTop:Math.round(keyEls[0].getBoundingClientRect().top), vh:innerHeight}));
    out[n]=st; ok(n+' foldedOnOpen',st.fold==='pattern:shut scope:open sound:shut record:shut');
-   ok(n+' playRecShareVisible',await vis(p,'#seqPlay')&&await vis(p,'#seqRec')&&await vis(p,'#shareBtn')&&await vis(p,'.fpat'));
+   ok(n+' playRecShareVisible',await vis(p,'#seqPlay')&&await vis(p,'#seqRec')&&await vis(p,'#shareBtn')&&(await vis(p,'.fpat')||await vis(p,'.tbMore>button')));      // 14 Dec: on the phone PATTERN lives under the ••• menu
    const ig=await p.evaluate(()=>{ const a=document.getElementById('igLink'), r=a.getBoundingClientRect(), af=getComputedStyle(a,'::after'), s=document.getElementById('seq').getBoundingClientRect();
      return {vis:!!a.offsetParent&&r.width>0, inSeq:r.top>=s.top&&r.bottom<=s.bottom, href:a.href, tapW:r.width-2*parseFloat(af.left), tapH:r.height-2*parseFloat(af.top), right:r.right<=innerWidth}; });
    out[n+' instagram']=ig; ok(n+' instagramVisible',ig.vis&&ig.inSeq&&ig.right&&ig.href==='https://www.instagram.com/dubchords106/'&&ig.tapW>=44&&ig.tapH>=44);      // 16 Nov fix: always visible, no bar opened
@@ -36,10 +36,10 @@ const {chromium,devices}=require('playwright');
      ok(n+' scopeDrawsWhenOpen',sc.running>=8); ok(n+' scopeIdleWhenFolded',sc.folded===0); ok(n+' scopeIdleWhenHidden',sc.hidden===0); ok(n+' scopeFoldRemembered',sc.memScope===true);
      await p.click('#seqPlay'); await p.evaluate(()=>scrollTo(0,0)); await p.waitForTimeout(300);
    }
-   await p.click('.fpat'); await p.waitForTimeout(200); ok(n+' patternOpens',await vis(p,'#seqRate')&&(await vis(p,'#clipBtn')||(await vis(p,'.tbMore>button')&&await p.evaluate(()=>!!document.getElementById('clipBtn')))));   // iPhone top bar (11 Dec): CLIP lives in the ••• menu
+   if(await vis(p,'.fpat'))await p.click('.fpat'); else { await p.click('.tbMore>button'); await p.waitForTimeout(150); await p.click('.ptItem'); } await p.waitForTimeout(200); ok(n+' patternOpens',await vis(p,'#seqRate')&&(await vis(p,'#clipBtn')||(await vis(p,'.tbMore>button')&&await p.evaluate(()=>!!document.getElementById('clipBtn')))));   // iPhone top bar (11 Dec): CLIP lives in the ••• menu
    await p.click('.fbar[data-d="sound"]'); await p.waitForTimeout(200); ok(n+' soundOpens',await vis(p,'#tabPre'));
    await p.reload(); await p.waitForTimeout(1500); await p.evaluate(()=>{ const s=document.getElementById('start'); if(s)s.click(); }); await p.waitForTimeout(700);
-   ok(n+' remembered',await p.evaluate(()=>window.__fold)==='pattern:open scope:open sound:open record:shut');
+   ok(n+' remembered',await p.evaluate(()=>window.__fold)==='pattern:shut scope:open sound:open record:shut');      // 14 Dec: the portrait phone's PATTERN always starts folded (it lives under •••)
    // view switch to Full: no bars, nothing folded
    await p.evaluate(()=>document.getElementById('viewBtn').click()); await p.waitForTimeout(500);
    ok(n+' fullViewHasComputerBars',await p.evaluate(()=>!document.documentElement.classList.contains('phone')&&!!document.querySelector('.fbar[data-d=effects]').offsetParent&&!document.querySelector('.fbar[data-d=synth]').offsetParent&&!document.querySelector('.fbar[data-d=scope]').offsetParent));      // since step 2 the full view folds too
