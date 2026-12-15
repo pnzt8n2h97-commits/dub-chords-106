@@ -6080,15 +6080,15 @@ function lpFxParams(g,c,tc){      // every live / offline return setting in one 
   const e=lpEcho(), v=lpRev(), p=lpComp(), q=lpCompP(), t=c.currentTime, S=(a,x)=>{ if(tc)a.setTargetAtTime(x,t,tc); else a.value=x; };
   S(g.cOn.gain,p.on===false?0:1);      // COMP OFF = nothing goes in (owner 15 Dec: ON / OFF on COMP only; ECHO / REVERB have none)
   S(g.eG.gain,lpEchoGain()); S(g.rG.gain,lpRevGain()); S(g.cG.gain,lpCompGain()); S(g.eO.gain,lpSoloOut('E')); S(g.rO.gain,lpSoloOut('R')); S(g.cO.gain,lpSoloOut('C'));
-  S(g.d2r.gain,e.toRev/100); S(g.e2c.gain,(e.toComp||0)/100); S(g.r2d.gain,v.toDly/100*.5); S(g.r2c.gain,(v.toComp||0)/100); S(g.c2d.gain,(p.toDly||0)/100); S(g.c2r.gain,(p.toRev||0)/100); S(g.pd.delayTime,v.pre/1000);
+  S(g.d2r.gain,e.toRev/100); S(g.e2c.gain,0); S(g.r2d.gain,v.toDly/100*.5); S(g.r2c.gain,0); S(g.c2d.gain,(p.toDly||0)/100); S(g.c2r.gain,(p.toRev||0)/100); S(g.pd.delayTime,v.pre/1000);
   S(g.cmp.threshold,q.thr); S(g.cmp.ratio,Math.min(20,q.r)); S(g.cmp.knee,q.knee); S(g.cmp.attack,q.att); S(g.cmp.release,q.rel); S(g.cMk.gain,q.mk);
   const gl=!!tc&&c===ctx; lpFltSet(g.eF,e.flt||0,c,gl); lpFltSet(g.rF,v.flt||0,c,gl); lpFltSet(g.cF,p.flt||0,c,gl); }
 function lpEchoApply(tc){ const e=lpEcho();
-  if(window.__J){ window.__J.emitEvent('loopEcho',{div:LP_ECHO_DIVS.indexOf(e.div),mode:LP_ECHO_MODES.indexOf(e.mode),fb:e.fb/100,tone:e.tone,dw:0,ret:e.mute?0:e.ret/100,toRev:e.toRev/100,width:(e.width==null?85:e.width)/100,solo:lp.soloE?1:0,anySolo:lpSoloAny()?1:0,flt:e.flt||0,on:1,toComp:(e.toComp||0)/100}); return; }      // the app / plugin: its engine plays the loops
+  if(window.__J){ window.__J.emitEvent('loopEcho',{div:LP_ECHO_DIVS.indexOf(e.div),mode:LP_ECHO_MODES.indexOf(e.mode),fb:e.fb/100,tone:e.tone,dw:0,ret:e.mute?0:e.ret/100,toRev:e.toRev/100,width:(e.width==null?85:e.width)/100,solo:lp.soloE?1:0,anySolo:lpSoloAny()?1:0,flt:e.flt||0,on:1,toComp:0}); return; }      // the app / plugin: its engine plays the loops
   if(ctx&&lp.fx&&lp.fx.side){ dlyApply(lp.fx.side,ctx.currentTime,tc==null?.12:tc,lpEchoFb(),lpEchoS()); lpFxParams(lp.fx,ctx,.02); lpDry().gain.setTargetAtTime(lpDryGain(),ctx.currentTime,.02); } }
 let lpRevTimer=0;
 function lpRevApply(rebuild){ const v=lpRev();
-  if(window.__J){ window.__J.emitEvent('loopRev',{type:v.type,size:v.size/100,tone:v.tone/100,pre:v.pre,ret:v.mute?0:v.ret/100,toDly:v.toDly/100,damp:(v.damp||0)/100,dw:0,solo:lp.soloR?1:0,anySolo:lpSoloAny()?1:0,flt:v.flt||0,on:1,toComp:(v.toComp||0)/100}); return; }
+  if(window.__J){ window.__J.emitEvent('loopRev',{type:v.type,size:v.size/100,tone:v.tone/100,pre:v.pre,ret:v.mute?0:v.ret/100,toDly:v.toDly/100,damp:(v.damp||0)/100,dw:0,solo:lp.soloR?1:0,anySolo:lpSoloAny()?1:0,flt:v.flt||0,on:1,toComp:0}); return; }
   if(ctx&&lp.fx&&lp.fx.cv){ lpFxParams(lp.fx,ctx,.02); lpDry().gain.setTargetAtTime(lpDryGain(),ctx.currentTime,.02);
     if(rebuild){ clearTimeout(lpRevTimer); lpRevTimer=setTimeout(()=>{ if(lp.fx&&lp.fx.cv)lp.fx.cv.buffer=lpIR(ctx); },160); } } }      // a new type / size / tone = a new impulse (a short wait while a knob is dragged)
 function lpCompApply(){ const p=lpComp(), q=lpCompP();
@@ -6150,6 +6150,7 @@ function lpEchoStrip(){      // owner 15 Dec: ECHO and REVERB returns = the loop
   const kCd=lpKnob('DELAY',T,()=>lpComp().toDly||0,x=>lpCompSet('toDly',x),{lo:0,hi:100,unit:'%'}), kCr=lpKnob('REVERB',V,()=>lpComp().toRev||0,x=>lpCompSet('toRev',x),{lo:0,hi:100,unit:'%'}); kCd.title='How much of the compressed sound goes into the ECHO'; kCr.title='How much of the compressed sound goes into the REVERB';
   const kRa=lpKnob('RATIO',C,()=>lpComp().ratio,x=>lpCompSet('ratio',x),{lo:1,hi:20,unit:'',fmt:x=>x+':1'}); kRa.title='RATIO: 1:1 = no squash, 20:1 = flattened';
   const comp=mkStrip('lfx-comp',C,'COMP','RETURN','COMP return: New York (parallel) compression. Each loop\'s COMP knob sends into it; the RETURN fader blends the squashed copy in under the loops','NEW YORK',[kDr,kAt,kRl],kCf,styBtn,[kCd,kCr,kRa],x=>lpCompSet('mute',x),()=>!!lpComp().mute,()=>lpComp().ret,x=>lpCompSet('ret',x),'COMP','aC','soloC',()=>lpComp().on!==false,x=>lpCompSet('on',x));
+  [kEc,kRc].forEach(k=>k.classList.add('lhide'));      // owner 15 Dec: no 3rd dial on ECHO / REVERB; the slot stays so DELAY / REVERB sit where they do on a loop strip
   [...comp.children].forEach(x=>{ if(x.matches('.leq,.lflt,.lfx'))x.classList.add('lhide'); }); comp.title='COMP return: New York (parallel) compression, ready set. Each loop\'s COMP knob sends into it; ON / OFF switches it, the RETURN fader blends the squashed copy in under the loops';
   const fr=document.createDocumentFragment(); fr.append(echo,rev,comp); return fr; }
 function lpFxGraph(c,out){      // the shared send effects in context c (live or offline); returns {dIn,rIn,side,...}. The delay is a copy of the synth's dub delay (owner 14 Dec)
