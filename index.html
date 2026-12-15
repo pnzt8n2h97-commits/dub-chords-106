@@ -6089,15 +6089,15 @@ function lpFxParams(g,c,tc){      // every live / offline return setting in one 
   S(g.cmp.threshold,q.thr); S(g.cmp.ratio,Math.min(20,q.r)); S(g.cmp.knee,q.knee); S(g.cmp.attack,q.att); S(g.cmp.release,q.rel); S(g.cMk.gain,q.mk);
   const gl=!!tc&&c===ctx; lpFltSet(g.eF,e.flt||0,c,gl); lpFltSet(g.rF,v.flt||0,c,gl); lpFltSet(g.cF,p.flt||0,c,gl); }
 function lpEchoApply(tc){ const e=lpEcho();
-  if(window.__J){ window.__J.emitEvent('loopEcho',{div:LP_ECHO_DIVS.indexOf(e.div),mode:LP_ECHO_MODES.indexOf(e.mode),fb:e.fb/100,tone:e.tone,dw:0,ret:e.mute?0:e.ret/100,toRev:e.toRev/100,width:(e.width==null?85:e.width)/100,solo:lp.soloE?1:0,anySolo:lpSoloAny()?1:0,flt:e.flt||0,on:1,toComp:0,sPre:e.sPre?1:0}); return; }      // the app / plugin: its engine plays the loops
+  if(window.__J){ window.__J.emitEvent('loopEcho',{div:LP_ECHO_DIVS.indexOf(e.div),mode:LP_ECHO_MODES.indexOf(e.mode),fb:e.fb/100,tone:e.tone,dw:0,ret:e.mute?0:e.ret/100,toRev:e.toRev/100,width:(e.width==null?85:e.width)/100,solo:lp.soloE?1:0,anySolo:lpSoloAny()?1:0,flt:e.flt||0,on:1,toComp:0,sPre:e.sPre?1:0,mute:e.mute?1:0}); return; }      // the app / plugin: its engine plays the loops
   if(ctx&&lp.fx&&lp.fx.side){ dlyApply(lp.fx.side,ctx.currentTime,tc==null?.12:tc,lpEchoFb(),lpEchoS()); lpFxParams(lp.fx,ctx,.02); lpDry().gain.setTargetAtTime(lpDryGain(),ctx.currentTime,.02); } }
 let lpRevTimer=0;
 function lpRevApply(rebuild){ const v=lpRev();
-  if(window.__J){ window.__J.emitEvent('loopRev',{type:v.type,size:v.size/100,tone:v.tone/100,pre:v.pre,ret:v.mute?0:v.ret/100,toDly:v.toDly/100,damp:(v.damp||0)/100,dw:0,solo:lp.soloR?1:0,anySolo:lpSoloAny()?1:0,flt:v.flt||0,on:1,toComp:0,sPre:v.sPre?1:0}); return; }
+  if(window.__J){ window.__J.emitEvent('loopRev',{type:v.type,size:v.size/100,tone:v.tone/100,pre:v.pre,ret:v.mute?0:v.ret/100,toDly:v.toDly/100,damp:(v.damp||0)/100,dw:0,solo:lp.soloR?1:0,anySolo:lpSoloAny()?1:0,flt:v.flt||0,on:1,toComp:0,sPre:v.sPre?1:0,mute:v.mute?1:0}); return; }
   if(ctx&&lp.fx&&lp.fx.cv){ lpFxParams(lp.fx,ctx,.02); lpDry().gain.setTargetAtTime(lpDryGain(),ctx.currentTime,.02);
     if(rebuild){ clearTimeout(lpRevTimer); lpRevTimer=setTimeout(()=>{ if(lp.fx&&lp.fx.cv)lp.fx.cv.buffer=lpIR(ctx); },160); } } }      // a new type / size / tone = a new impulse (a short wait while a knob is dragged)
 function lpCompApply(){ const p=lpComp(), q=lpCompP();
-  if(window.__J){ window.__J.emitEvent('loopComp',{thr:q.thr,ratio:q.r,knee:q.knee,att:q.att,rel:q.rel,mk:q.mk,flt:p.flt||0,toDly:(p.toDly||0)/100,toRev:(p.toRev||0)/100,sPre:p.sPre?1:0,ret:p.mute?0:p.ret/100,on:p.on===false?0:1,solo:lp.soloC?1:0,anySolo:lpSoloAny()?1:0}); return; }
+  if(window.__J){ window.__J.emitEvent('loopComp',{thr:q.thr,ratio:q.r,knee:q.knee,att:q.att,rel:q.rel,mk:q.mk,flt:p.flt||0,toDly:(p.toDly||0)/100,toRev:(p.toRev||0)/100,sPre:p.sPre?1:0,mute:p.mute?1:0,ret:p.mute?0:p.ret/100,on:p.on===false?0:1,solo:lp.soloC?1:0,anySolo:lpSoloAny()?1:0}); return; }
   if(ctx&&lp.fx&&lp.fx.cmp){ lpFxParams(lp.fx,ctx,.02); lpDry().gain.setTargetAtTime(lpDryGain(),ctx.currentTime,.02); } }
 const lpFxAll=()=>{ lpEchoApply(); lpRevApply(); lpCompApply(); };      // solo on one return changes the other two as well
 if(window.__J)setTimeout(()=>lpEchoApply(),800);      // the app / plugin: hand the saved ECHO to the engine once the bridge is up
