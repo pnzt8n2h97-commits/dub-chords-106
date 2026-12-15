@@ -1085,7 +1085,17 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.phone #pnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:#1c1e22;border-top:1px solid #3a3f47;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);gap:6px}
   html.phone body{padding-bottom:calc(env(safe-area-inset-bottom) + 70px)}
   html.phone,html.phone body{overscroll-behavior-y:none;background:#15161a}
-  html.phone body[data-nav="mix"]{padding-bottom:calc(env(safe-area-inset-bottom) + 64px)}html.phone body[data-nav="mix"] #loopMix{margin-bottom:0}      /* owner 15 Dec: MIX stops at the mixer, the bottom bar right under it */      /* owner 15 Dec: no bounce past the end of the page (the app showed black under the mixer) */
+  html.phone body[data-nav="mix"]{padding-bottom:calc(env(safe-area-inset-bottom) + 64px)}html.phone body[data-nav="mix"] #loopMix{margin-bottom:0}      /* owner 15 Dec: MIX stops at the mixer, the bottom bar right under it */
+  /* owner 15 Dec "fix all" (iPhone all-views test) */
+  html.phone body:not([data-nav]) #loopMix{display:none!important}      /* the mixer lives on MIX / REC, not under the SYNTH or DRUMS page */
+  html.phone .lmix .lpp button{min-height:30px}html.phone .lmix .lxy{min-height:30px;min-width:30px}html.phone .kdrum{padding:7px 8px!important}      /* bigger to tap */
+  html.phone #recBarBox #loopStatus:empty{display:none}      /* no empty line under EXPORT */
+  @media (orientation:landscape) and (max-height:500px){
+    html.phone #pnav{padding:3px 8px calc(env(safe-area-inset-bottom) + 3px)}html.phone #pnav button{flex-direction:row;justify-content:center;gap:8px;padding:5px 0}html.phone #pnav svg{width:20px;height:20px}html.phone #pnav i{width:18px;height:18px}      /* slim bar sideways: more room for the page */
+    html.phone body{padding-bottom:calc(env(safe-area-inset-bottom) + 46px)}html.phone body[data-nav="mix"],html.phone body[data-nav="rec"]{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)!important}
+    html.phone .lmix{grid-template-areas:"wf wf wf" "eq eq val" "fl fx fd" "pp pp fd" "ms ms fd" "nm nm nm"!important}html.phone .lmix .lname{display:block!important;grid-area:nm;margin-top:4px;min-height:24px}      /* the loop's name shows sideways too */
+    html.phone .lmix{gap:0 8px!important}html.phone .lmix .lfx{justify-self:start}html.phone .lmix .lfx .lk span{letter-spacing:0}      /* REVERB label clear of the fader */
+  }      /* owner 15 Dec: no bounce past the end of the page (the app showed black under the mixer) */
   html.phone .kbrow{bottom:calc(var(--kbLift,0px) + var(--navH,0px));padding-bottom:6px}
   @media (orientation:portrait) and (max-height:700px){ html.phone:not(.ipad) .keys{height:104px} }      /* short phone screens: the keys sit above the bottom bar now, so they get shorter to keep the knobs on the first screen */
   #pnav button{all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 5px;border-radius:12px;font:800 11px "Helvetica Neue",Arial;letter-spacing:.14em;color:#9aa0a8;position:relative}
