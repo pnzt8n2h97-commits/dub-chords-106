@@ -419,6 +419,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .lfxr .lpp button.on{background:var(--lc);color:#1b1e23}
   .lmix .lro{display:block;flex:none;margin:3px auto 5px;font:800 9px/14px system-ui;letter-spacing:.1em;color:#1b1e23;background:#f2b632;border-radius:4px;padding:0 5px;width:max-content;visibility:hidden}
   .lmix.pre.ronly .lro{visibility:visible}
+  .lmix .lhide,.lmix .lhide *{visibility:hidden!important;pointer-events:none!important}      /* a row this strip does not have: kept as empty space so every row lines up */
   html:not(.phone) .lmix{width:132px}
   .lmix .lfx .lk.lamp::before{margin-left:11px;top:-2px}      /* three sends: the lamp stays inside its own knob's space */
   html.phone .lmix .lfx{gap:0}html.phone .lmix .lfx .lk{flex:1 1 0;min-width:0}html.phone .lmix .lfx .lk .rk{width:28px;height:28px}html.phone .lmix .lfx .lk span{font-size:7.5px;letter-spacing:0}html.phone .lmix .lfx .lk.lamp::before{margin-left:9px}
@@ -6072,22 +6073,22 @@ function lpDryGain(){ return lpSoloAny()?0:1; }      // owner 15 Dec, like Logic
 const lpEchoGain=()=>{ const e=lpEcho(); return e.mute?0:e.ret/100; }, lpRevGain=()=>{ const v=lpRev(); return v.mute?0:v.ret/100; }, lpCompGain=()=>{ const p=lpComp(); return p.mute?0:p.ret/100; };
 // COMP return (owner 15 Dec, "we are showing off"): New York / parallel compression. Each loop's COMP knob sends into ONE heavy compressor; its RETURN fader blends the squashed copy in under the loops
 const LP_COMP_KEY='dubChords106.loopComp.v1', LP_CC='#ff7fae', LP_COMP_STY=[{n:'PUNCHY',k:0},{n:'SMOOTH',k:24}];
-function lpComp(){ if(!lp.comp){ let o=null; try{ o=JSON.parse(localStorage.getItem(LP_COMP_KEY)); }catch(e){} lp.comp=Object.assign({drive:60,att:10,rel:150,ratio:8,sty:0,flt:0,toDly:0,toRev:0,ret:50,mute:false,on:true},o||{}); } return lp.comp; }
+function lpComp(){ if(!lp.comp){ let o=null; try{ o=JSON.parse(localStorage.getItem(LP_COMP_KEY)); }catch(e){} lp.comp={drive:60,att:10,rel:150,ratio:8,sty:0,flt:0,toDly:0,toRev:0,ret:50,mute:false,on:true}; if(o)['ret','mute','on'].forEach(k=>{ if(o[k]!=null)lp.comp[k]=o[k]; }); } return lp.comp; }      // owner 15 Dec: no COMP knobs, a fixed New York setting; only RETURN, M and ON / OFF are yours
 function lpCompP(){ const p=lpComp(), thr=-6-.42*p.drive, r=Math.max(1,p.ratio); return {thr,r,knee:(LP_COMP_STY[p.sty]||LP_COMP_STY[0]).k,att:Math.max(.0005,p.att/1000),rel:Math.max(.02,p.rel/1000),mk:Math.min(6,Math.pow(10,-thr*(1-1/r)*.45/20))}; }      // DRIVE = threshold -6..-48 dB; auto make-up gain ~45 % of what the compressor takes off (the app engine uses the same numbers)
 function lpSeg(names,on,pick,tips){ const g=document.createElement('div'); g.className='lpp'; names.forEach((t,k)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t; b.classList.toggle('on',k===on); if(tips)b.title=tips[k]; b.onclick=e=>{ e.stopPropagation(); pick(k); b.blur(); }; g.appendChild(b); }); return g; }      // a 2-way switch: PRE | POST on loops, ON | OFF on returns (same row, same size)
 function lpFxParams(g,c,tc){      // every live / offline return setting in one place (tc: glide time, live only)
   const e=lpEcho(), v=lpRev(), p=lpComp(), q=lpCompP(), t=c.currentTime, S=(a,x)=>{ if(tc)a.setTargetAtTime(x,t,tc); else a.value=x; };
-  S(g.eOn.gain,e.on===false?0:1); S(g.rOn.gain,v.on===false?0:1); S(g.cOn.gain,p.on===false?0:1);      // OFF = nothing goes in (the tail rings out); M = the return is cut at once
+  S(g.cOn.gain,p.on===false?0:1);      // COMP OFF = nothing goes in (owner 15 Dec: ON / OFF on COMP only; ECHO / REVERB have none)
   S(g.eG.gain,lpEchoGain()); S(g.rG.gain,lpRevGain()); S(g.cG.gain,lpCompGain()); S(g.eO.gain,lpSoloOut('E')); S(g.rO.gain,lpSoloOut('R')); S(g.cO.gain,lpSoloOut('C'));
   S(g.d2r.gain,e.toRev/100); S(g.e2c.gain,(e.toComp||0)/100); S(g.r2d.gain,v.toDly/100*.5); S(g.r2c.gain,(v.toComp||0)/100); S(g.c2d.gain,(p.toDly||0)/100); S(g.c2r.gain,(p.toRev||0)/100); S(g.pd.delayTime,v.pre/1000);
   S(g.cmp.threshold,q.thr); S(g.cmp.ratio,Math.min(20,q.r)); S(g.cmp.knee,q.knee); S(g.cmp.attack,q.att); S(g.cmp.release,q.rel); S(g.cMk.gain,q.mk);
   const gl=!!tc&&c===ctx; lpFltSet(g.eF,e.flt||0,c,gl); lpFltSet(g.rF,v.flt||0,c,gl); lpFltSet(g.cF,p.flt||0,c,gl); }
 function lpEchoApply(tc){ const e=lpEcho();
-  if(window.__J){ window.__J.emitEvent('loopEcho',{div:LP_ECHO_DIVS.indexOf(e.div),mode:LP_ECHO_MODES.indexOf(e.mode),fb:e.fb/100,tone:e.tone,dw:0,ret:e.mute?0:e.ret/100,toRev:e.toRev/100,width:(e.width==null?85:e.width)/100,solo:lp.soloE?1:0,anySolo:lpSoloAny()?1:0,flt:e.flt||0,on:e.on===false?0:1,toComp:(e.toComp||0)/100}); return; }      // the app / plugin: its engine plays the loops
+  if(window.__J){ window.__J.emitEvent('loopEcho',{div:LP_ECHO_DIVS.indexOf(e.div),mode:LP_ECHO_MODES.indexOf(e.mode),fb:e.fb/100,tone:e.tone,dw:0,ret:e.mute?0:e.ret/100,toRev:e.toRev/100,width:(e.width==null?85:e.width)/100,solo:lp.soloE?1:0,anySolo:lpSoloAny()?1:0,flt:e.flt||0,on:1,toComp:(e.toComp||0)/100}); return; }      // the app / plugin: its engine plays the loops
   if(ctx&&lp.fx&&lp.fx.side){ dlyApply(lp.fx.side,ctx.currentTime,tc==null?.12:tc,lpEchoFb(),lpEchoS()); lpFxParams(lp.fx,ctx,.02); lpDry().gain.setTargetAtTime(lpDryGain(),ctx.currentTime,.02); } }
 let lpRevTimer=0;
 function lpRevApply(rebuild){ const v=lpRev();
-  if(window.__J){ window.__J.emitEvent('loopRev',{type:v.type,size:v.size/100,tone:v.tone/100,pre:v.pre,ret:v.mute?0:v.ret/100,toDly:v.toDly/100,damp:(v.damp||0)/100,dw:0,solo:lp.soloR?1:0,anySolo:lpSoloAny()?1:0,flt:v.flt||0,on:v.on===false?0:1,toComp:(v.toComp||0)/100}); return; }
+  if(window.__J){ window.__J.emitEvent('loopRev',{type:v.type,size:v.size/100,tone:v.tone/100,pre:v.pre,ret:v.mute?0:v.ret/100,toDly:v.toDly/100,damp:(v.damp||0)/100,dw:0,solo:lp.soloR?1:0,anySolo:lpSoloAny()?1:0,flt:v.flt||0,on:1,toComp:(v.toComp||0)/100}); return; }
   if(ctx&&lp.fx&&lp.fx.cv){ lpFxParams(lp.fx,ctx,.02); lpDry().gain.setTargetAtTime(lpDryGain(),ctx.currentTime,.02);
     if(rebuild){ clearTimeout(lpRevTimer); lpRevTimer=setTimeout(()=>{ if(lp.fx&&lp.fx.cv)lp.fx.cv.buffer=lpIR(ctx); },160); } } }      // a new type / size / tone = a new impulse (a short wait while a knob is dragged)
 function lpCompApply(){ const p=lpComp(), q=lpCompP();
@@ -6112,7 +6113,8 @@ function lpEchoStrip(){      // owner 15 Dec: ECHO and REVERB returns = the loop
     m.onclick=()=>{ mute(!getMute()); m.classList.toggle('on',getMute()); };
     const so=document.createElement('button'); so.className='so'; so.textContent='S'; so.title='Solo this return: the loops\' own sound and the other return go quiet'; so.classList.toggle('on',!!lp[sk]);
     so.onclick=()=>{ lp[sk]=!lp[sk]; so.classList.toggle('on',!!lp[sk]); lpFxAll(); }; ms.append(m,so);
-    const oo=lpSeg(['ON','OFF'],getOn()?0:1,k=>{ setOn(k===0); [...oo.children].forEach((b,j)=>b.classList.toggle('on',j===k)); },[title+' on','OFF: nothing goes into the '+title.toLowerCase()+' (what is still ringing fades out). M cuts it at once']);
+    const oo=lpSeg(['ON','OFF'],!getOn||getOn()?0:1,k=>{ setOn(k===0); [...oo.children].forEach((b,j)=>b.classList.toggle('on',j===k)); },[title+' on','OFF: nothing goes into the '+title.toLowerCase()+' (what is still ringing fades out). M cuts it at once']);
+    if(!getOn)oo.classList.add('lhide');      // owner 15 Dec: ON / OFF on COMP only
     const ro=document.createElement('span'); ro.className='lro'; ro.textContent='RETURN ONLY';
     const val=document.createElement('div'); val.className='lval'; val.textContent=getRet()+'%';
     const vs=document.createElement('div'); vs.className='vs'; const sl=document.createElement('input'); sl.type='range'; sl.min=0; sl.max=125; sl.value=getRet(); sl.title='RETURN: how loud this effect comes back (double-click = 100%)';
@@ -6129,7 +6131,7 @@ function lpEchoStrip(){      // owner 15 Dec: ECHO and REVERB returns = the loop
   const fltK=(get,set,what)=>{ const k=lpKnob('FILTER','#e9edf0',get,set,{lo:-100,hi:100,unit:''}); k.title='FILTER on the '+what+' only: middle = off, left = darker, right = thinner (takes the bass out). Double-tap = off'; return k; };
   const kDw=fltK(()=>lpEcho().flt||0,x=>lpEchoSet('flt',x),'echo'), kEc=lpKnob('COMP',LP_CC,()=>lpEcho().toComp||0,x=>lpEchoSet('toComp',x),{lo:0,hi:100,unit:'%'}); kEc.title='How much of the echo goes into the COMP return';
   const kEd=lpKnob('WIDTH',T,()=>lpEcho().width==null?85:lpEcho().width,x=>lpEchoSet('width',x),{lo:0,hi:100,unit:'%'}), kEr=lpKnob('REVERB',V,()=>lpEcho().toRev,x=>lpEchoSet('toRev',x),{lo:0,hi:100,unit:'%'}); kEr.title='How much of the echo goes into the reverb (dub wash)'; kEd.title='Stereo width of the echo repeats (0 = centre, 100 = wide)';
-  const echo=mkStrip('lfx-echo',T,'ECHO','RETURN','ECHO return: the loops\' own dub echo. Each loop\'s DELAY knob sends into it','TAPE',[kTime,kFb,kTn],kDw,modeBtn,[kEd,kEr,kEc],x=>lpEchoSet('mute',x),()=>!!lpEcho().mute,()=>lpEcho().ret,x=>lpEchoSet('ret',x),'ECHO','aE','soloE',()=>lpEcho().on!==false,x=>lpEchoSet('on',x));
+  const echo=mkStrip('lfx-echo',T,'ECHO','RETURN','ECHO return: the loops\' own dub echo. Each loop\'s DELAY knob sends into it','TAPE',[kTime,kFb,kTn],kDw,modeBtn,[kEd,kEr,kEc],x=>lpEchoSet('mute',x),()=>!!lpEcho().mute,()=>lpEcho().ret,x=>lpEchoSet('ret',x),'ECHO','aE','soloE');
   const typeBtn=document.createElement('button'); typeBtn.type='button'; typeBtn.className='lxy'; typeBtn.textContent=LP_RV_TYPES[lpRev().type].n; typeBtn.title='Reverb type: Plate, Spring, Hall, Room, Cathedral. Tap to change';
   typeBtn.onclick=()=>{ const n=(lpRev().type+1)%LP_RV_TYPES.length; lpRevSet('type',n); typeBtn.textContent=LP_RV_TYPES[n].n; };
   const kSz=lpKnob('SIZE',V,()=>lpRev().size,x=>lpRevSet('size',x),{lo:0,hi:100,unit:'%'}); kSz.title='Room size: how long the reverb rings';
@@ -6138,7 +6140,7 @@ function lpEchoStrip(){      // owner 15 Dec: ECHO and REVERB returns = the loop
   const kDwR=fltK(()=>lpRev().flt||0,x=>lpRevSet('flt',x),'reverb'), kRc=lpKnob('COMP',LP_CC,()=>lpRev().toComp||0,x=>lpRevSet('toComp',x),{lo:0,hi:100,unit:'%'}); kRc.title='How much of the reverb goes into the COMP return';
   const kRd=lpKnob('DELAY',T,()=>lpRev().toDly,x=>lpRevSet('toDly',x),{lo:0,hi:100,unit:'%'}); kRd.title='How much of the reverb goes back into the echo';
   const kRr=lpKnob('DAMP',V,()=>lpRev().damp||0,x=>lpRevSet('damp',x),{lo:0,hi:100,unit:'%'}); kRr.title='Damping: the reverb tail gets darker as it fades (dub)';
-  const rev=mkStrip('lfx-rev',V,'REVERB','RETURN','REVERB return: the loops\' own reverb. Each loop\'s REVERB knob sends into it','SPACE',[kSz,kRt,kPd],kDwR,typeBtn,[kRd,kRr,kRc],x=>lpRevSet('mute',x),()=>!!lpRev().mute,()=>lpRev().ret,x=>lpRevSet('ret',x),'REVERB','aR','soloR',()=>lpRev().on!==false,x=>lpRevSet('on',x));
+  const rev=mkStrip('lfx-rev',V,'REVERB','RETURN','REVERB return: the loops\' own reverb. Each loop\'s REVERB knob sends into it','SPACE',[kSz,kRt,kPd],kDwR,typeBtn,[kRd,kRr,kRc],x=>lpRevSet('mute',x),()=>!!lpRev().mute,()=>lpRev().ret,x=>lpRevSet('ret',x),'REVERB','aR','soloR');
   const C=LP_CC, styBtn=document.createElement('button'); styBtn.type='button'; styBtn.className='lxy'; styBtn.textContent=(LP_COMP_STY[lpComp().sty]||LP_COMP_STY[0]).n; styBtn.title='Compressor character: PUNCHY (hard knee, hits hard) or SMOOTH (soft knee). Tap to change';
   styBtn.onclick=()=>{ const n=((lpComp().sty||0)+1)%LP_COMP_STY.length; lpCompSet('sty',n); styBtn.textContent=LP_COMP_STY[n].n; };
   const kDr=lpKnob('DRIVE',C,()=>lpComp().drive,x=>lpCompSet('drive',x),{lo:0,hi:100,unit:'%'}); kDr.title='DRIVE: how hard the loops hit the compressor (more = more squash, the level is made up for you)';
@@ -6148,6 +6150,7 @@ function lpEchoStrip(){      // owner 15 Dec: ECHO and REVERB returns = the loop
   const kCd=lpKnob('DELAY',T,()=>lpComp().toDly||0,x=>lpCompSet('toDly',x),{lo:0,hi:100,unit:'%'}), kCr=lpKnob('REVERB',V,()=>lpComp().toRev||0,x=>lpCompSet('toRev',x),{lo:0,hi:100,unit:'%'}); kCd.title='How much of the compressed sound goes into the ECHO'; kCr.title='How much of the compressed sound goes into the REVERB';
   const kRa=lpKnob('RATIO',C,()=>lpComp().ratio,x=>lpCompSet('ratio',x),{lo:1,hi:20,unit:'',fmt:x=>x+':1'}); kRa.title='RATIO: 1:1 = no squash, 20:1 = flattened';
   const comp=mkStrip('lfx-comp',C,'COMP','RETURN','COMP return: New York (parallel) compression. Each loop\'s COMP knob sends into it; the RETURN fader blends the squashed copy in under the loops','NEW YORK',[kDr,kAt,kRl],kCf,styBtn,[kCd,kCr,kRa],x=>lpCompSet('mute',x),()=>!!lpComp().mute,()=>lpComp().ret,x=>lpCompSet('ret',x),'COMP','aC','soloC',()=>lpComp().on!==false,x=>lpCompSet('on',x));
+  [...comp.children].forEach(x=>{ if(x.matches('.leq,.lflt,.lfx'))x.classList.add('lhide'); }); comp.title='COMP return: New York (parallel) compression, ready set. Each loop\'s COMP knob sends into it; ON / OFF switches it, the RETURN fader blends the squashed copy in under the loops';
   const fr=document.createDocumentFragment(); fr.append(echo,rev,comp); return fr; }
 function lpFxGraph(c,out){      // the shared send effects in context c (live or offline); returns {dIn,rIn,side,...}. The delay is a copy of the synth's dub delay (owner 14 Dec)
   const dIn=c.createGain(), dOut=c.createGain(), d2r=c.createGain(), rIn=c.createGain(), pd=c.createDelay(.5), cv=c.createConvolver(), rG=c.createGain(), r2d=c.createGain(), eG=c.createGain(), eO=c.createGain(), rO=c.createGain(), aE=c.createAnalyser(), aR=c.createAnalyser();
