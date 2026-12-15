@@ -426,6 +426,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   html.phone:not(.ipad) body[data-nav="rec"]{padding-top:env(safe-area-inset-top)!important;padding-bottom:100svh!important}html.phone:not(.ipad) body[data-nav="rec"] .body{padding-top:0!important}html.phone:not(.ipad) body[data-nav="rec"] #recBarBox{margin-top:-8px!important;padding-top:0!important;border-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important}html.phone:not(.ipad) body[data-nav="rec"] #loopBtn{border-top-left-radius:0!important;border-top-right-radius:0!important}      /* REC page: the red LOOP button touches the top edge (owner 14 Dec) */      /* the app already starts below the notch */      /* REC tab = the mock-up: RECORD controls right under the notch, the mixer below, nothing else (owner 14 Dec) */
   html.phone body[data-nav="mix"] .lmix .vs{height:210px}html.phone body[data-nav="mix"] .lmix .vs input{top:210px;width:210px}html.phone body[data-nav="mix"] .lmix .lvu{height:222px}      /* the mixer is longer, down to the bottom bar (owner 14 Dec) */
   html.phone body[data-nav="mix"] #seqGrid,html.phone body[data-nav="mix"] #seq .fun,html.phone body[data-nav="mix"]>header,html.phone body[data-nav="mix"] #grid,html.phone:not(.mixkeys) body[data-nav="mix"] .kbrow>:not(#mixKeys),html.phone:not(.mixkeys) body[data-nav="mix"] #kbd{display:none!important}      /* MIX tab = the mixer, keys hidden (owner 13 Dec); ▸ KEYS still opens them */
+  html.phone body[data-nav="mix"] .kbrow,html.phone body[data-nav="mix"] #kbd{display:none!important}      /* owner 14 Dec: no ▸ KEYS bar on the MIX tab at all */
   .lmix .lvu{width:10px;height:132px;margin-top:-8px;flex:none}
   .lmix .lk{display:flex;flex-direction:column;align-items:center;line-height:1}
   .lmix .lk .rk{width:42px;height:42px;margin:0}
@@ -9072,6 +9073,8 @@ if(PHONE){ const $=id=>document.getElementById(id), tabs=document.querySelector(
   }
 }
 if(window.__PLUGIN)document.documentElement.classList.add('inapp');
+if(window.DubAndroid)document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[download]'); if(!a||!/^blob:/.test(a.href))return;      // Android app: its WebView ignores <a download>, so the app saves the file with a Save-as window
+  e.preventDefault(); fetch(a.href).then(r=>r.blob()).then(b=>{ const fr=new FileReader(); fr.onload=()=>DubAndroid.save(a.download||'dub-chords-file',b.type||'application/octet-stream',String(fr.result).split(',')[1]||''); fr.readAsDataURL(b); }).catch(()=>updNote('Could not save that file.')); },true);
 function recTop(){      // owner 14 Dec: the REC page scrolls so the red LOOP button touches the top edge (below the notch in Safari; the app already starts below it)
   const go=()=>{ const lb=document.getElementById('loopBtn'); if(!lb||!lb.offsetParent||document.body.dataset.nav!=='rec')return; let safe=0; { const pr=document.createElement('div'); pr.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top);width:1px;visibility:hidden'; document.body.appendChild(pr); safe=pr.offsetHeight; pr.remove(); }      // under the notch in Safari AND in the app (its web view runs under the notch too)
     scrollTo(0,Math.max(0,lb.getBoundingClientRect().top+scrollY-safe)); };
@@ -9133,6 +9136,7 @@ function recTop(){      // owner 14 Dec: the REC page scrolls so the red LOOP bu
 <script>
 (function(){
   var K='dcBetaPop', pop=document.getElementById('betaPop'); if(!pop||window.__PLUGIN) return;      // not inside the plugin / app (owner 11 Dec)
+  if(window.DubAndroid) pop.querySelector('a').href='https://dubchords106.com/beta';      // Android app: /beta is not in its files; the app opens the site in the browser
   try{ if(localStorage.getItem(K)) return; }catch(e){}
   function done(){ pop.classList.remove('on'); try{ localStorage.setItem(K,'1'); }catch(e){} }
   pop.querySelector('button').onclick=done; pop.querySelector('a').addEventListener('click',done);
