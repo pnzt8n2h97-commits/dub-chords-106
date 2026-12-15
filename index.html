@@ -415,6 +415,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .lmix .lpp{display:flex;flex:none;margin:4px auto 2px;border:1px solid #3A3F47;border-radius:6px;overflow:hidden;width:max-content}
   .lmix .lpp button{font:800 11px/22px system-ui;letter-spacing:.08em;padding:0 7px;height:auto;min-width:0;margin:0;border:0;border-radius:0;color:#6b727c;background:#22262c;box-shadow:none}
   .lmix .lpp button.on{background:#4a505a;color:#e6e8eb}
+  .lmix.lfxr .lpp button:first-child.on{background:var(--lc);color:#1b1e23}
   .lmix.pre .lpp{box-shadow:0 0 10px rgba(242,182,50,.5)}.lmix.pre .lpp button.on{background:#f2b632;color:#1b1e23}
   .lmix .lro{display:block;flex:none;margin:3px auto 5px;font:800 9px/14px system-ui;letter-spacing:.1em;color:#1b1e23;background:#f2b632;border-radius:4px;padding:0 5px;width:max-content;visibility:hidden}
   .lmix.pre.ronly .lro{visibility:visible}
@@ -446,7 +447,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .tbMenu .ptItem{background:linear-gradient(#ef7a2e,#c85a1a)!important;color:#111!important;line-height:1.25}.tbMenu .ptItem small{display:block;font-size:11px;letter-spacing:.08em}
   html.phone body[data-nav="mix"] .pscopebox,html.phone body[data-nav="mix"] #pscope{display:none!important}
   html.phone:not(.ipad) body[data-nav="rec"] #seq,html.phone:not(.ipad) body[data-nav="rec"] .fbar,html.phone:not(.ipad) body[data-nav="rec"] #lpStack,html.phone:not(.ipad) body[data-nav="rec"] .pscopebox,html.phone:not(.ipad) body[data-nav="rec"] #pscope,html.phone:not(.ipad) body[data-nav="rec"]>header,html.phone:not(.ipad) body[data-nav="rec"] #grid,html.phone:not(.ipad) body[data-nav="rec"] .kbrow,html.phone:not(.ipad) body[data-nav="rec"] #kbd{display:none!important}
-  html.phone:not(.ipad) body[data-nav="rec"]{padding-top:env(safe-area-inset-top)!important;padding-bottom:100svh!important}html.phone:not(.ipad) body[data-nav="rec"] .body{padding-top:0!important}html.phone:not(.ipad) body[data-nav="rec"] #recBarBox{margin-top:-8px!important;padding-top:0!important;border-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important}html.phone:not(.ipad) body[data-nav="rec"] #loopBtn{border-top-left-radius:0!important;border-top-right-radius:0!important}      /* REC page: the red LOOP button touches the top edge (owner 14 Dec) */      /* the app already starts below the notch */      /* REC tab = the mock-up: RECORD controls right under the notch, the mixer below, nothing else (owner 14 Dec) */
+  html.phone:not(.ipad) body[data-nav="rec"]{padding-top:env(safe-area-inset-top)!important;padding-bottom:calc(env(safe-area-inset-bottom) + 64px)!important}      /* owner 15 Dec: no empty black screen under REC (was 100svh); the mixer below is tall enough to bring the recorder to the top */html.phone:not(.ipad) body[data-nav="rec"] .body{padding-top:0!important}html.phone:not(.ipad) body[data-nav="rec"] #recBarBox{margin-top:-8px!important;padding-top:0!important;border-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important}html.phone:not(.ipad) body[data-nav="rec"] #loopBtn{border-top-left-radius:0!important;border-top-right-radius:0!important}      /* REC page: the red LOOP button touches the top edge (owner 14 Dec) */      /* the app already starts below the notch */      /* REC tab = the mock-up: RECORD controls right under the notch, the mixer below, nothing else (owner 14 Dec) */
   html.phone body[data-nav="mix"] .lmix .vs{height:210px}html.phone body[data-nav="mix"] .lmix .vs input{top:210px;width:210px}html.phone body[data-nav="mix"] .lmix .lvu{height:222px}      /* the mixer is longer, down to the bottom bar (owner 14 Dec) */
   html.phone body[data-nav="mix"] #seqGrid,html.phone body[data-nav="mix"] #seq .fun,html.phone body[data-nav="mix"]>header,html.phone body[data-nav="mix"] #grid,html.phone:not(.mixkeys) body[data-nav="mix"] .kbrow>:not(#mixKeys),html.phone:not(.mixkeys) body[data-nav="mix"] #kbd{display:none!important}      /* MIX tab = the mixer, keys hidden (owner 13 Dec); ▸ KEYS still opens them */
   html.phone body[data-nav="mix"] .kbrow,html.phone body[data-nav="mix"] #kbd{display:none!important}      /* owner 14 Dec: no ▸ KEYS bar on the MIX tab at all */
@@ -1084,6 +1085,18 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   #pnav{display:none}
   html.phone #pnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:#1c1e22;border-top:1px solid #3a3f47;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);gap:6px}
   html.phone body{padding-bottom:calc(env(safe-area-inset-bottom) + 70px)}
+  html.phone,html.phone body{overscroll-behavior-y:none;background:#15161a}
+  html.phone body[data-nav="mix"]{padding-bottom:calc(env(safe-area-inset-bottom) + 64px)}html.phone body[data-nav="mix"] #loopMix{margin-bottom:0}      /* owner 15 Dec: MIX stops at the mixer, the bottom bar right under it */
+  /* owner 15 Dec "fix all" (iPhone all-views test) */
+  html.phone body:not([data-nav]) #loopMix{display:none!important}      /* the mixer lives on MIX / REC, not under the SYNTH or DRUMS page */
+  html.phone .lmix .lpp button{min-height:30px}html.phone .lmix .lxy{min-height:30px;min-width:30px}html.phone .kdrum{padding:7px 8px!important}      /* bigger to tap */
+  html.phone #recBarBox #loopStatus:empty{display:none}      /* no empty line under EXPORT */
+  @media (orientation:landscape) and (max-height:500px){
+    html.phone #pnav{padding:3px 8px calc(env(safe-area-inset-bottom) + 3px)}html.phone #pnav button{flex-direction:row;justify-content:center;gap:8px;padding:5px 0}html.phone #pnav svg{width:20px;height:20px}html.phone #pnav i{width:18px;height:18px}      /* slim bar sideways: more room for the page */
+    html.phone body{padding-bottom:calc(env(safe-area-inset-bottom) + 46px)}html.phone body[data-nav="mix"],html.phone body[data-nav="rec"]{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)!important}
+    html.phone .lmix{grid-template-areas:"wf wf wf" "eq eq val" "fl fx fd" "pp pp fd" "ms ms fd" "nm nm nm"!important}html.phone .lmix .lname{display:block!important;grid-area:nm;margin-top:4px;min-height:24px}      /* the loop's name shows sideways too */
+    html.phone .lmix{gap:0 8px!important}html.phone .lmix .lfx{justify-self:start}html.phone .lmix .lfx .lk span{letter-spacing:0}      /* REVERB label clear of the fader */
+  }      /* owner 15 Dec: no bounce past the end of the page (the app showed black under the mixer) */
   html.phone .kbrow{bottom:calc(var(--kbLift,0px) + var(--navH,0px));padding-bottom:6px}
   @media (orientation:portrait) and (max-height:700px){ html.phone:not(.ipad) .keys{height:104px} }      /* short phone screens: the keys sit above the bottom bar now, so they get shorter to keep the knobs on the first screen */
   #pnav button{all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 5px;border-radius:12px;font:800 11px "Helvetica Neue",Arial;letter-spacing:.14em;color:#9aa0a8;position:relative}
@@ -6128,8 +6141,9 @@ function lpEchoStrip(){      // owner 15 Dec: ECHO and REVERB returns = the loop
     m.onclick=()=>{ mute(!getMute()); m.classList.toggle('on',getMute()); };
     const so=document.createElement('button'); so.className='so'; so.textContent='S'; so.title='Solo this return: the loops\' own sound and the other return go quiet'; so.classList.toggle('on',!!lp[sk]);
     so.onclick=()=>{ lp[sk]=!lp[sk]; so.classList.toggle('on',!!lp[sk]); lpFxAll(); }; ms.append(m,so);
-    const oo=lpSeg(['PRE','POST'],getOn&&getOn()?0:1,k=>{ setOn(k===0); [...oo.children].forEach((b,j)=>b.classList.toggle('on',j===k)); w.classList.toggle('pre',k===0); },['PRE: this return\'s sends are taken before its RETURN fader','POST (normal): its sends follow its RETURN fader and M']);
-    if(getOn)w.classList.toggle('pre',!!getOn()); else oo.classList.add('lhide');      // owner 15 Dec: symmetry, ECHO / REVERB have every row a loop strip has; COMP (no sends) keeps the row empty
+    const oo=lpSeg(['ON','OFF'],getMute()?1:0,k=>{ mute(k===1); m.classList.toggle('on',getMute()); syncOO(); },['ON: this return is playing','OFF: this return is switched off (same as M)']);      // owner 15 Dec: ON | OFF like the screenshot (was PRE | POST)
+    const syncOO=()=>[...oo.children].forEach((b,j)=>b.classList.toggle('on',j===(getMute()?1:0)));
+    m.onclick=()=>{ mute(!getMute()); m.classList.toggle('on',getMute()); syncOO(); };
     const ro=document.createElement('span'); ro.className='lro'; ro.textContent='RETURN ONLY';
     const val=document.createElement('div'); val.className='lval'; val.textContent=getRet()+'%';
     const vs=document.createElement('div'); vs.className='vs'; const sl=document.createElement('input'); sl.type='range'; sl.min=0; sl.max=125; sl.value=getRet(); sl.title='RETURN: how loud this effect comes back (double-click = 100%)';
@@ -6156,8 +6170,9 @@ function lpEchoStrip(){      // owner 15 Dec: ECHO and REVERB returns = the loop
   const kRd=lpKnob('DELAY',T,()=>lpRev().toDly,x=>lpRevSet('toDly',x),{lo:0,hi:100,unit:'%'}); kRd.title='How much of the reverb goes back into the echo';
   const kRr=lpKnob('DAMP',V,()=>lpRev().damp||0,x=>lpRevSet('damp',x),{lo:0,hi:100,unit:'%'}); kRr.title='Damping: the reverb tail gets darker as it fades (dub)';
   const rev=mkStrip('lfx-rev',V,'REVERB','RETURN','REVERB return: the loops\' own reverb. Each loop\'s REVERB knob sends into it','SPACE',[kSz,kRt,kPd],kDwR,typeBtn,[kRd,kRr],x=>lpRevSet('mute',x),()=>!!lpRev().mute,()=>lpRev().ret,x=>lpRevSet('ret',x),'REVERB','aR','soloR',()=>!!lpRev().sPre,x=>lpRevSet('sPre',x));
-  const C=LP_CC, styBtn=document.createElement('button'); styBtn.type='button'; styBtn.className='lxy'; const cLab=()=>{ const on=lpComp().on!==false; styBtn.textContent=on?'ON':'OFF'; styBtn.classList.toggle('on',on); }; styBtn.classList.add('lcon'); cLab(); styBtn.title='COMP on / off (lit = on). Off: nothing goes into it';
-  styBtn.onclick=()=>{ lpCompSet('on',lpComp().on===false); cLab(); styBtn.blur(); };      // just ON / OFF, no pad
+  const C=LP_CC, styBtn=document.createElement('button'); styBtn.type='button'; styBtn.className='lxy'; const cLab=()=>{ styBtn.textContent=(LP_COMP_STY[lpComp().sty]||LP_COMP_STY[0]).n; }; cLab(); styBtn.title='COMP style: Punchy / Smooth. Tap to change';
+  if(lpComp().on===false)lpCompSet('on',true);      // owner 15 Dec: ON | OFF moved to the strip's switch row (it mutes), so this button is a preset like PLATE / PING-PONG
+  styBtn.onclick=()=>{ lpCompSet('sty',((lpComp().sty||0)+1)%LP_COMP_STY.length); cLab(); styBtn.blur(); };
   const kDr=lpKnob('DRIVE',C,()=>lpComp().drive,x=>lpCompSet('drive',x),{lo:0,hi:100,unit:'%'}); kDr.title='DRIVE: how hard the loops hit the compressor (more = more squash, the level is made up for you)';
   const kAt=lpKnob('ATTACK',C,()=>lpComp().att,x=>lpCompSet('att',x),{lo:0,hi:100,unit:'',fmt:x=>x+' ms'}); kAt.title='ATTACK: slow (right) lets the drum hits punch through before it squashes';
   const kRl=lpKnob('RELEASE',C,()=>lpComp().rel,x=>lpCompSet('rel',x),{lo:20,hi:1000,unit:'',fmt:x=>x+' ms'}); kRl.title='RELEASE: fast (left) pumps, slow (right) glues';
