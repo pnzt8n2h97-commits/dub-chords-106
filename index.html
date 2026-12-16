@@ -1426,6 +1426,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   #focusBar{position:fixed;top:10px;right:14px;z-index:400;display:flex;align-items:center;gap:12px;background:#17181bf0;border:1px solid #e8692b;border-radius:8px;padding:7px 8px 7px 14px;box-shadow:0 8px 24px #000a;font:800 12px Helvetica,Arial,sans-serif;letter-spacing:.12em;color:#fff}
   #focusBar b{color:#e8692b} #focusBar span{text-transform:uppercase} #focusBar #focusZ{font-style:normal;color:#9aa3a8} #focusBar button{font:800 11px Helvetica,Arial,sans-serif;letter-spacing:.08em;background:#e8692b;color:#fff;border:0;border-radius:5px;padding:8px 11px;cursor:pointer} #focusBar button i{font-style:normal;opacity:.75;margin-left:6px}
 html.ipad.phone #viewBtn{display:none!important}
+  #seqFreeze{color:#8fdcff} #seqFreeze.busy{animation:frzPulse .5s ease-in-out infinite alternate}@keyframes frzPulse{to{opacity:.45}}      /* ❄ FREEZE (16 Dec) */
 </style>
 </head>
 <body>
@@ -1439,6 +1440,7 @@ html.ipad.phone #viewBtn{display:none!important}
       <canvas id="pmeter" class="pmeter" width="300" height="22" title="Output level, left and right: red = clipping" aria-label="Output level meter"></canvas>
       <label class="seqdemo" title="Demos: each one loads its own pattern, sound and effects. Your tempo stays as you set it. Edits are live only; the demos themselves never change.">Demo<select id="demoSel"></select></label>
       <button id="seqPlay" class="led seqplay" title="Start / stop the sequence (starts on the next bar line)">PLAY</button>
+      <button id="seqFreeze" class="seqfreeze" title="FREEZE: the pattern becomes a loop layer right away (rendered in a second or two, no waiting for it to play through). The first freeze sets the loop length.">❄ FREEZE</button>
       <button id="seqDrums" title="The drum machine: a grid of drums on an empty pattern. Press again to go back to your synth sound and pattern.">DRUMS</button>
       <button id="seqRec" class="led seqrec" title="Record into the sequencer: while it plays, notes and chords you play on the keyboard are written into the nearest step. Press again to stop recording.">REC</button>
       <label>Rate<select id="seqRate"></select></label>
@@ -4609,12 +4611,12 @@ registerProcessor('juno-vcf',JunoVCF);`;
 let vcfReady=false;
 function loadVCF(){
   if(!ctx.audioWorklet||typeof AudioWorkletNode==='undefined')return;
-  const tryUrl=url=>ctx.audioWorklet.addModule(url).then(()=>{ vcfReady=true; });
+  const c=ctx, tryUrl=url=>c.audioWorklet.addModule(url).then(()=>{ vcfReady=true; });
   let blobUrl=null;
   try{ blobUrl=URL.createObjectURL(new Blob([VCF_SRC],{type:'application/javascript'})); }catch(e){}
-  (blobUrl?tryUrl(blobUrl):Promise.reject())
+  (nodes.wl||(nodes.wl=[])).push((blobUrl?tryUrl(blobUrl):Promise.reject())
     .catch(()=>tryUrl('data:application/javascript;charset=utf-8,'+encodeURIComponent(VCF_SRC)))
-    .catch(e=>console.warn('Juno VCF worklet unavailable, using built-in 24 dB filters',e));
+    .catch(e=>console.warn('Juno VCF worklet unavailable, using built-in 24 dB filters',e)));      // nodes.wl: FREEZE waits for these
 }
 const VREF=1000;                                       // voices run relative to 1 kHz; the Freq slider rides on top (live)
 const resK=fq=>{ const x=clamp(fq,0,20)/20; return 4.1*Math.sqrt(x)+.4*Math.pow(x,8); };      // Res slider -> ladder feedback (4 = self-oscillation)
@@ -4763,17 +4765,18 @@ registerProcessor('dub-shimmer',DubShimmer); registerProcessor('dub-lush',DubLus
 function loadShine(){
   if(!ctx.audioWorklet||typeof AudioWorkletNode==='undefined')return;
   const opt={numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'};
-  const make=()=>{ const sh=new AudioWorkletNode(ctx,'dub-shimmer',opt), lu=new AudioWorkletNode(ctx,'dub-lush',opt);
-    nodes.conv.connect(sh); sh.connect(nodes.rShimFb); sh.connect(nodes.rShimOut); nodes.conv.connect(lu); lu.connect(nodes.rLushG);
-    nodes.shimNode=sh; nodes.lushNode=lu; updShine();
-    try{ const gt=new AudioWorkletNode(ctx,'dub-gate',{numberOfInputs:2,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
-      nodes.rAir.connect(gt,0,0); nodes.post.connect(gt,0,1); gt.connect(nodes.rGOut); nodes.gateNode=gt; updGate(); }catch(e){ console.warn('Gate unavailable',e); } };
-  const tryUrl=url=>ctx.audioWorklet.addModule(url).then(make);
+  const c=ctx, N=nodes;      // the context this chain belongs to (live, or FREEZE's offline one)
+  const make=()=>{ const sh=new AudioWorkletNode(c,'dub-shimmer',opt), lu=new AudioWorkletNode(c,'dub-lush',opt);
+    N.conv.connect(sh); sh.connect(N.rShimFb); sh.connect(N.rShimOut); N.conv.connect(lu); lu.connect(N.rLushG);
+    N.shimNode=sh; N.lushNode=lu; if(N===nodes)updShine();
+    try{ const gt=new AudioWorkletNode(c,'dub-gate',{numberOfInputs:2,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
+      N.rAir.connect(gt,0,0); N.post.connect(gt,0,1); gt.connect(N.rGOut); N.gateNode=gt; if(N===nodes)updGate(); }catch(e){ console.warn('Gate unavailable',e); } };
+  const tryUrl=url=>c.audioWorklet.addModule(url).then(make);
   let blobUrl=null;
   try{ blobUrl=URL.createObjectURL(new Blob([SH_SRC],{type:'application/javascript'})); }catch(e){}
-  (blobUrl?tryUrl(blobUrl):Promise.reject())
+  (N.wl||(N.wl=[])).push((blobUrl?tryUrl(blobUrl):Promise.reject())
     .catch(()=>tryUrl('data:application/javascript;charset=utf-8,'+encodeURIComponent(SH_SRC)))
-    .catch(e=>console.warn('Shine worklet unavailable',e));
+    .catch(e=>console.warn('Shine worklet unavailable',e)));
 }
 function updShine(){
   if(!ctx||!nodes.rDry)return;
@@ -4795,14 +4798,15 @@ const FL_BEATS={'1/4':1,'1/2':2,'1 bar':4,'2 bars':8,'4 bars':16,'8 bars':32};
 let flOffT=null;
 function loadFlanger(){
   if(!ctx.audioWorklet||typeof AudioWorkletNode==='undefined')return;
-  const make=()=>{ const f=new AudioWorkletNode(ctx,'dub-flanger',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
-    nodes.flSrcPre.connect(f); nodes.flSrcPost.connect(f); f.connect(nodes.flWet); nodes.flNode=f; updFlanger(); };
-  const tryUrl=url=>ctx.audioWorklet.addModule(url).then(make);
+  const c=ctx, N=nodes;      // see loadShine
+  const make=()=>{ const f=new AudioWorkletNode(c,'dub-flanger',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
+    N.flSrcPre.connect(f); N.flSrcPost.connect(f); f.connect(N.flWet); N.flNode=f; if(N===nodes)updFlanger(); };
+  const tryUrl=url=>c.audioWorklet.addModule(url).then(make);
   let blobUrl=null;
   try{ blobUrl=URL.createObjectURL(new Blob([FL_SRC],{type:'application/javascript'})); }catch(e){}
-  (blobUrl?tryUrl(blobUrl):Promise.reject())
+  (N.wl||(N.wl=[])).push((blobUrl?tryUrl(blobUrl):Promise.reject())
     .catch(()=>tryUrl('data:application/javascript;charset=utf-8,'+encodeURIComponent(FL_SRC)))
-    .catch(e=>console.warn('Flanger worklet unavailable',e));
+    .catch(e=>console.warn('Flanger worklet unavailable',e)));
 }
 function flRateHz(){ return P.flSync==='Free'?P.flRate:P.bpm/60/(FL_BEATS[P.flSync]||8); }
 function updFlanger(){
@@ -6000,7 +6004,7 @@ function lpMixUI(){      // a console: one vertical channel strip per layer, EQ 
     const fk=lpKnob('FILTER','#e9edf0',()=>l.flt||0,v=>{ l.flt=v; if(l.fN)lpFltSet(l.fN,v,null,true); lpPersist(); },{lo:-100,hi:100,unit:''});
     fk.classList.add('lflt'); fk.title='DJ FILTER, layer '+(i+1)+': middle = off, turn left = darker (low-pass), turn right = thinner (high-pass). Drag up / down; double-tap = off';
     { const xb=document.createElement('button'); xb.type='button'; xb.className='lxy'; xb.textContent='\u2726 XY'; xb.classList.toggle('on',xyLayerNow()===i); xb.title='XY pad for layer '+(i+1)+': slide a finger to sweep this loop\'s filter and delay'; xb.onclick=e=>{ e.stopPropagation(); xyOpen('xy',i); xb.blur(); };
-      const cb=document.createElement('button'); cb.type='button'; cb.className='lxy lcmp'; cb.textContent='COMP'; cb.classList.toggle('on',(l.fx[2]||0)>0); cb.title='COMP on / off for layer '+(i+1)+': lit = this loop also goes into the COMP (New York) return';
+      const cb=document.createElement('button'); cb.type='button'; cb.className='lxy lcmp'; cb.textContent='COMP'; cb.classList.toggle('on',((l.fx&&l.fx[2])||0)>0);      /* l.fx is only filled in a few lines below: a new layer has none yet */ cb.title='COMP on / off for layer '+(i+1)+': lit = this loop also goes into the COMP (New York) return';
       cb.onclick=e=>{ e.stopPropagation(); l.fx[2]=(l.fx[2]||0)>0?0:100; cb.classList.toggle('on',l.fx[2]>0); lpSendSet(l); lpPersist(); cb.blur(); };      // owner 15 Dec: a small button like XY (no pad); always 2 knobs (DELAY, REVERB)
       const bw=document.createElement('div'); bw.className='lbw'; bw.append(xb,cb); fk.appendChild(bw); }
     if(!l.fx)l.fx=[0,0,0]; if(l.fx.length<3)l.fx[2]=0;
@@ -6265,6 +6269,52 @@ function lpFinish(){
   lpPersist(); lpUI(); loopProg.style.width='0';
   lpSay('Layer '+lp.layers.length+' is looping  ·  '+lp.bars+' bar'+(lp.bars>1?'s':'')+' at '+bpmFmt(lp.bpm0)+' BPM. Press + LAYER to add another.');
 }
+// ---------- ❄ FREEZE (owner 16 Dec): the pattern becomes a loop layer at once, rendered faster than real time ----------
+// A second copy of the whole sound chain is built on an OfflineAudioContext (ensureAudio, with the AudioContext constructor pointed at it) and the pattern is
+// played into it step by step, two passes; the 2nd pass is kept, so echo and reverb tails from the end ring into the start like a running loop.
+// Every swap of ctx / nodes is synchronous, so the live page never sees the offline graph. Tested against live recordings 16 Dec (Experiments/freeze-test).
+let frzBusy=false;
+async function freezePattern(){
+  if(frzBusy)return;
+  if(lp.state!=='idle'||rec.state!=='idle'||lp.busy||lp.tw){ lpSay('Wait for the recording to finish first.'); return; }
+  if(!seq.steps.slice(0,seq.len).some(x=>x.s)){ lpSay('The pattern is empty: nothing to freeze.'); return; }
+  ensureAudio(); if(ctx.state==='suspended')await ctx.resume();
+  if(lp.layers.length&&lpStale(P.bpm)){ lpSay('The loop is catching up with the new tempo. Try FREEZE again in a moment.'); return; }
+  frzBusy=true; const btn=document.getElementById('seqFreeze'); btn.classList.add('busy'); lpSay('Freezing the pattern…');
+  const T0=performance.now(), sr=ctx.sampleRate, rb=ARP_RATES[seq.rate], stepDur=60/P.bpm*rb, first=!lp.layers.length;
+  const period=first?seq.len*stepDur:lp.period, N=Math.round(period*sr), nAll=2*Math.round(period/stepDur);
+  const straight=rb===.5||rb===.25||rb===.125, barSteps=Math.max(1,Math.round(4/rb));
+  let oc, on; const st={vl:null,notes:[]};
+  try{
+    oc=new OfflineAudioContext(2,2*N,sr);
+    { const c=ctx,n=nodes,AC=window.AudioContext; window.AudioContext=function(){ return oc; };
+      ctx=undefined; nodes={}; try{ ensureAudio(); on=nodes; on.outPost.disconnect(); on.analyser.connect(oc.destination); }      // tap where LOOP records (before the loop sum and the last limiter)
+      finally{ window.AudioContext=AC; ctx=c; nodes=n; } }
+    await Promise.allSettled(on.wl||[]);      // filter / flanger / shine worklets ready in the offline context
+    const swap=fn=>{ const c=ctx,n=nodes,f=fxCutUntil,so=seq.on,vp=seq.vlPrev,av=[...allVoices],kf=window.kvFlash,rh=recHook.onNote;
+      ctx=oc; nodes=on; fxCutUntil=0; seq.on=true; seq.vlPrev=st.vl; allVoices.clear(); window.kvFlash=null; recHook.onNote=nr=>st.notes.push(nr);
+      // fxCutUntil is a LIVE-clock time (offline would build the echo with no feedback); allVoices: frozen notes never steal live ones (their cleanup timers run on the wall clock)
+      try{ fn(); } finally{ st.vl=seq.vlPrev; ctx=c; nodes=n; fxCutUntil=f; seq.on=so; seq.vlPrev=vp; allVoices.clear(); av.forEach(v=>allVoices.add(v)); window.kvFlash=kf; recHook.onNote=rh; } };
+    const fire=(n0,n1)=>swap(()=>{ for(let k=n0;k<n1;k++){ const sw=straight&&k%2?(seq.swing/100-.5)*2*stepDur:0; seqFire(k*stepDur+sw+1e-4,(k%(nAll/2))%seq.len,stepDur); } });      // both passes start on step 1 (a pattern longer than the loop is cut at the loop end)
+    swap(()=>{ updFlanger(); updShine(); updGate(); });      // the worklets arrived after ensureAudio set its params
+    fire(0,barSteps);
+    for(let k=barSteps;k<nAll;k+=barSteps){ const k0=k; oc.suspend(Math.max(0,Math.floor((k0*stepDur-.12)*sr/128)*128/sr)).then(()=>{ fire(k0,Math.min(nAll,k0+barSteps)); oc.resume(); }); }      // one bar at a time, handed over .12 s ahead as live: hits not yet due cost nothing (all at once was O(n^2))
+    const out=await oc.startRendering();
+    const L=out.getChannelData(0).slice(N,2*N), R=out.getChannelData(1).slice(N,2*N);
+    let pk=0; for(let i=0;i<N;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));
+    if(pk<1e-3){ lpSay('The frozen pattern came out silent. Is the sound on?'); return; }
+    if(first){ const t=ctx.currentTime; Object.assign(lp,{bpm0:P.bpm,bars:period*P.bpm/240,period,t0:seq.on&&seq.startN!=null?beatAnchor+seq.startN*stepDur:t+.05}); }      // a playing pattern: the loop starts where the pattern does, so it carries on in step
+    const buf=ctx.createBuffer(2,N,sr); buf.copyToChannel(L,0); buf.copyToChannel(R,1);
+    const S=period, notes=st.notes.flatMap(nr=>{ const a=Math.max(nr.t0,S), z=nr.off==null?2*S:Math.min(nr.off,2*S); return z<=S||a>=2*S-.002?[]:[{m:nr.midi&127,v:Math.max(1,Math.min(127,nr.vel)),b0:(a-S)/period,b1:(z-S)/period}]; });      // as lpNotes, for the loop's MIDI
+    const layer={buf,obuf:buf,obpm:P.bpm,pbpm:P.bpm,src:null,gain:null,vol:1,mute:false,eq:[0,0,0],dobuf:null,tag:drumVoice||drumPatch?'DRUMS':'SYNTH',notes};
+    if(seq.on)document.getElementById('seqPlay').click();      // the frozen layer takes over: the pattern would play twice otherwise
+    lp.layers.push(layer); lp.playing=true; lpPlayLayer(layer); if(lp.layers.length===1)setTimeout(()=>{ try{ mixFocusUpd(true); }catch(e){} },0);
+    lpPersist(); lpUI();
+    lpSay('❄ Layer '+lp.layers.length+' frozen in '+((performance.now()-T0)/1000).toFixed(1)+' s  ·  '+(+lp.bars.toFixed(2))+' bar'+(lp.bars===1?'':'s')+' at '+bpmFmt(P.bpm)+' BPM');
+  }catch(e){ console.warn('FREEZE failed',e); lpSay('FREEZE failed: '+e.message); }
+  finally{ frzBusy=false; btn.classList.remove('busy'); }
+}
+document.getElementById('seqFreeze').onclick=freezePattern;
 // The loop is kept in IndexedDB (raw samples, levels, mutes) so a page reload, a discarded tab or a restart does not lose it.
 const LOOP_DB='dubChords106.loopDB';
 // ---------- the loop follows the tempo (time stretch, same pitch) ----------
