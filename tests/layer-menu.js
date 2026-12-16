@@ -12,12 +12,14 @@ const {chromium}=require('playwright');
   demoLoad('Demo 01',true); await W(600); await freezePattern();
   out.start=tags(); if(out.start!=='DRUMS* SYNTH*')out.bad.push('setup '+out.start);
   // the menu is on the strip's name
-  const opts=[...document.querySelectorAll('#loopMix .lmix:not(.lghost) select.ltag')].map(s=>[...s.options].map(o=>o.value).filter(v=>v[0]==='!').join(','));
-  out.menus=opts; if(opts[0]!=='!del,!unf')out.bad.push('menu '+opts[0]);
+  const dots=document.querySelectorAll('#loopMix .lmix:not(.lghost) .lmore'), rowDots=document.querySelectorAll('#lpStack .lprow .lmore');
+  out.dots=[dots.length,rowDots.length]; if(dots.length!==2||rowDots.length!==2)out.bad.push('⋯ buttons '+out.dots);
+  rowDots[1].click(); const mn=document.getElementById('lpMenu'); out.menu=mn&&!mn.hidden?[...mn.querySelectorAll('button')].map(b=>b.textContent+(b.disabled?'(off)':'')).join(','):'closed';
+  if(out.menu!=='✕ DELETE,❄ UNFREEZE')out.bad.push('menu '+out.menu); document.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); if(!mn.hidden)out.bad.push('menu does not close');
   // a 3rd layer (the drums again), through the menu path for DELETE below
   demoLoad('909 beat · 909 kit',true); await W(600); lp.refreezeAt=1; await freezePattern(); out.three=tags(); if(out.three!=='DRUMS* DRUMS* SYNTH*')out.bad.push('3 layers '+out.three);
   // DELETE layer 2, UNDO brings it back in place
-  { const s=document.querySelectorAll('#loopMix .lmix:not(.lghost) select.ltag')[1]; s.value='!del'; s.onchange(); } out.afterDel=tags(); if(lp.layers.length!==2)out.bad.push('del');
+  document.querySelectorAll('#loopMix .lmix:not(.lghost) .lmore')[1].click(); document.querySelector('#lpMenu .lm-del').click(); out.afterDel=tags(); if(lp.layers.length!==2)out.bad.push('del');
   document.getElementById('loopUndo').click(); out.afterUndo=tags(); if(out.afterUndo!=='DRUMS* DRUMS* SYNTH*'||!lp.layers[1].src)out.bad.push('undo '+out.afterUndo);
   // UNFREEZE layer 1 (drums) while the synth is on screen: the drum pattern + kit come back, the layer goes, FREEZE puts it back as layer 1
   lpAction(0,'unf'); await W(300);

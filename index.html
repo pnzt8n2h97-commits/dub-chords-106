@@ -1427,6 +1427,10 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   #focusBar b{color:#e8692b} #focusBar span{text-transform:uppercase} #focusBar #focusZ{font-style:normal;color:#9aa3a8} #focusBar button{font:800 11px Helvetica,Arial,sans-serif;letter-spacing:.08em;background:#e8692b;color:#fff;border:0;border-radius:5px;padding:8px 11px;cursor:pointer} #focusBar button i{font-style:normal;opacity:.75;margin-left:6px}
 html.ipad.phone #viewBtn{display:none!important}
   #seqFreeze{color:#8fdcff} #seqFreeze.busy{animation:frzPulse .5s ease-in-out infinite alternate}@keyframes frzPulse{to{opacity:.45}}      /* ❄ FREEZE (16 Dec) */
+  #lpMenu{position:fixed;z-index:9999;min-width:180px;display:flex;flex-direction:column;gap:4px;padding:6px;background:#1b2026;border:1px solid #3a434c;border-radius:10px;box-shadow:0 12px 32px #000b}
+  #lpMenu[hidden]{display:none} #lpMenu .lmh{font-size:10px;font-weight:800;letter-spacing:.12em;color:#8b96a0;padding:4px 8px}
+  #lpMenu button{text-align:left;padding:10px 12px;font-weight:800;letter-spacing:.08em;border-radius:7px} #lpMenu .lm-del{color:#ff6b6b} #lpMenu .lm-unf{color:#8fdcff} #lpMenu button:disabled{opacity:.35}
+  .lmix .lms .lmore{font-size:15px;line-height:1} .lprow .lmore{flex:none;width:30px;height:24px;padding:0;font-size:15px;line-height:1} html.phone .lprow .lmore{width:40px;height:30px}      /* ⋯ layer menu (owner 16 Dec) */
 </style>
 </head>
 <body>
@@ -5987,7 +5991,9 @@ function lpStackUI(){      // the stacked waveforms: number, name, the layer's w
   lpStack.innerHTML=''; lpStack.style.display=lp.layers.length?'flex':'none';
   lp.layers.forEach((l,i)=>{ const r=document.createElement('div'); r.className='lprow'; r.classList.toggle('dim',!lpAudible(l)); r.style.setProperty('--lc',LP_COL[i%LP_COL.length]);
     const c=document.createElement('canvas'); c.title='Layer '+(i+1)+' as recorded. The white line is where the loop is now'; l.wc2=c;
-    r.innerHTML='<b>'+(i+1)+'</b><span>'+(l.tag||'LAYER')+'</span>'; r.appendChild(c); lpStack.appendChild(r); }); }
+    r.innerHTML='<b>'+(i+1)+'</b><span>'+(l.tag||'LAYER')+'</span>'; r.appendChild(c);
+    const mo=document.createElement('button'); mo.type='button'; mo.className='lmore'; mo.textContent='⋯'; mo.title='Layer '+(i+1)+': DELETE, UNFREEZE'; mo.setAttribute('aria-label',mo.title); mo.onclick=()=>lpMenu(i,mo); r.appendChild(mo);      // owner 16 Dec: on the waveform too
+    lpStack.appendChild(r); }); }
 function xyLayerNow(){ try{ return xy.open&&xy.layer!=null?xy.layer:null; }catch(e){ return null; } }      // the layer the XY pad is on (xy does not exist yet while the page starts)
 function lpMixUI(){      // a console: one vertical channel strip per layer, EQ knobs (HIGH / MID / LOW) on top, M S, level fader, name
   { const xl=xyLayerNow(); if(xl!=null&&!lp.layers[xl])xyClose(); }
@@ -6019,7 +6025,7 @@ function lpMixUI(){      // a console: one vertical channel strip per layer, EQ 
     m.onclick=()=>{ l.mute=!l.mute; lpMixUI(); lpRefreshGains(); lpPersist(); };
     const so=document.createElement('button'); so.className='so'; so.textContent='S'; so.title='Solo layer '+(i+1)+' (hear only the soloed layers)'; so.classList.toggle('on',!!l.solo);
     so.onclick=()=>{ l.solo=!l.solo; lpMixUI(); lpRefreshGains(); lpPersist(); };
-    ms.append(m,so);
+    ms.append(m,so); if(!l.ghost){ const mo=document.createElement('button'); mo.className='lmore'; mo.textContent='⋯'; mo.title='Layer '+(i+1)+': DELETE, UNFREEZE'; mo.setAttribute('aria-label',mo.title); mo.onclick=()=>lpMenu(lp.layers.indexOf(l),mo); ms.append(mo); }      // owner 16 Dec
     const pp=lpSeg(['PRE','POST'],l.pre?0:1,k=>{ l.pre=k===0; lpSendSet(l); lpPersist(); lpMixUI(); },['PRE fader: the sends ignore this fader. Pull the fader down to hear only the echo, reverb and comp of layer '+(i+1),'POST fader (normal): the sends follow this fader, mute and solo']);
     w.classList.toggle('pre',!!l.pre); w.classList.toggle('ronly',!!l.pre&&!l.vol);
     const ro=document.createElement('span'); ro.className='lro'; ro.textContent='RETURN ONLY'; ro.title='PRE with the fader down: you hear only this layer\'s echo, reverb and comp';
@@ -6031,11 +6037,9 @@ function lpMixUI(){      // a console: one vertical channel strip per layer, EQ 
     vs.appendChild(sl);
     const fd=document.createElement('div'); fd.className='lfad'; const mc=document.createElement('canvas'); mc.className='lvu'; mc.title='Level of layer '+(i+1)+' (after its fader). Red lamp on top = it clipped: pull the fader down'; l.mc=mc; fd.append(vs,mc);
     const nm=document.createElement('div'); nm.className='lname';
-    const tg=document.createElement('select'); tg.className='ltag'; tg.title='What is on this strip (tap to change), and the layer actions: DELETE, UNFREEZE (frozen layers)'; tg.setAttribute('aria-label','Instrument on strip '+(i+1));
+    const tg=document.createElement('select'); tg.className='ltag'; tg.title='What is on this strip (guessed while it recorded). Tap to change'; tg.setAttribute('aria-label','Instrument on strip '+(i+1));
     LP_TAGS.forEach(t=>{ const o=document.createElement('option'); o.value=o.textContent=t; tg.appendChild(o); }); tg.value=l.tag||'SYNTH';
-    if(!l.ghost){ const sep=document.createElement('option'); sep.disabled=true; sep.textContent='──────'; tg.appendChild(sep);
-      [['!del','✕ DELETE'],...(l.frz?[['!unf','❄ UNFREEZE']]:[])].forEach(([v,t])=>{ const o=document.createElement('option'); o.value=v; o.textContent=t; tg.appendChild(o); }); }      // owner 16 Dec: layer actions under its name
-    tg.onchange=()=>{ if(tg.value[0]==='!'){ const a=tg.value.slice(1); tg.value=l.tag||'SYNTH'; tg.blur(); lpAction(lp.layers.indexOf(l),a); return; } l.tag=tg.value; lpPersist(); lpStackUI(); tg.blur(); }; nm.appendChild(tg);
+    tg.onchange=()=>{ l.tag=tg.value; lpPersist(); lpStackUI(); tg.blur(); }; nm.appendChild(tg);
     w.append(wc,eqg,fk,fxr,pp,ms,val,ro,fd,nm);
     if(l.ghost){ w.classList.add('lghost'); w.classList.toggle('rec',lp.state!=='idle'); const t=document.createElement('span'); t.className='lgt'; w.prepend(t); }
     loopMix.appendChild(w);
@@ -6283,6 +6287,20 @@ function lpAction(i,what){      // owner 16 Dec: the strip's name menu. DELETE (
   if(what==='unf'&&l.frz){ lp.refreezeAt=i; lpUnfreezeApply(l.frz); }
   if(!lp.layers.length){ lp.playing=false; lpPersist(); lpUI(); } else { lpPersist(); lpUI(); }
   lpSay(what==='unf'?'❄ Unfrozen: the pattern and its sound are back. Change it, then FREEZE puts it back as layer '+(i+1)+'.':'Layer '+(i+1)+' deleted. UNDO brings it back.');
+}
+function lpMenu(i,at){      // the small layer menu under a ⋯ button (strip or waveform row)
+  let m=document.getElementById('lpMenu');
+  if(!m){ m=document.createElement('div'); m.id='lpMenu'; m.hidden=true; m.setAttribute('role','menu'); document.body.appendChild(m);
+    document.addEventListener('pointerdown',e=>{ if(!m.hidden&&!m.contains(e.target)&&!(e.target.closest&&e.target.closest('.lmore')))m.hidden=true; },true);
+    addEventListener('keydown',e=>{ if(e.key==='Escape')m.hidden=true; }); }
+  const l=lp.layers[i]; if(!l)return;
+  if(!m.hidden&&m.dataset.i===String(i)&&m.at===at){ m.hidden=true; return; }      // tap again = close
+  m.dataset.i=i; m.at=at; m.innerHTML='<div class="lmh">LAYER '+(i+1)+' · '+(l.tag||'LAYER')+'</div>';
+  [['del','✕ DELETE'],['unf','❄ UNFREEZE']].forEach(([a,t])=>{ const b=document.createElement('button'); b.type='button'; b.className='lm-'+a; b.setAttribute('role','menuitem'); b.textContent=t;
+    if(a==='unf'&&!l.frz){ b.disabled=true; b.title='Only a frozen layer can be unfrozen (this one was recorded)'; }
+    b.onclick=()=>{ m.hidden=true; lpAction(i,a); }; m.appendChild(b); });
+  m.hidden=false; const r=at.getBoundingClientRect(), W=m.offsetWidth, H=m.offsetHeight;
+  m.style.left=Math.max(8,Math.min(innerWidth-W-8,r.left+r.width/2-W/2))+'px'; m.style.top=(r.bottom+6+H<innerHeight?r.bottom+6:Math.max(8,r.top-H-6))+'px';
 }
 function lpUnfreezeApply(f){      // as demoLoad: the tab, the drum / kit, then the sound + pattern (the tempo stays: the loop is on it)
   seqStop(); releaseAll(); seqPopClose();
