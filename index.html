@@ -6031,9 +6031,11 @@ function lpMixUI(){      // a console: one vertical channel strip per layer, EQ 
     vs.appendChild(sl);
     const fd=document.createElement('div'); fd.className='lfad'; const mc=document.createElement('canvas'); mc.className='lvu'; mc.title='Level of layer '+(i+1)+' (after its fader). Red lamp on top = it clipped: pull the fader down'; l.mc=mc; fd.append(vs,mc);
     const nm=document.createElement('div'); nm.className='lname';
-    const tg=document.createElement('select'); tg.className='ltag'; tg.title='What is on this strip (guessed while it recorded). Tap to change'; tg.setAttribute('aria-label','Instrument on strip '+(i+1));
+    const tg=document.createElement('select'); tg.className='ltag'; tg.title='What is on this strip (tap to change), and the layer actions: DELETE, UNFREEZE (frozen layers)'; tg.setAttribute('aria-label','Instrument on strip '+(i+1));
     LP_TAGS.forEach(t=>{ const o=document.createElement('option'); o.value=o.textContent=t; tg.appendChild(o); }); tg.value=l.tag||'SYNTH';
-    tg.onchange=()=>{ l.tag=tg.value; lpPersist(); lpStackUI(); tg.blur(); }; nm.appendChild(tg);
+    if(!l.ghost){ const sep=document.createElement('option'); sep.disabled=true; sep.textContent='──────'; tg.appendChild(sep);
+      [['!del','✕ DELETE'],...(l.frz?[['!unf','❄ UNFREEZE']]:[])].forEach(([v,t])=>{ const o=document.createElement('option'); o.value=v; o.textContent=t; tg.appendChild(o); }); }      // owner 16 Dec: layer actions under its name
+    tg.onchange=()=>{ if(tg.value[0]==='!'){ const a=tg.value.slice(1); tg.value=l.tag||'SYNTH'; tg.blur(); lpAction(lp.layers.indexOf(l),a); return; } l.tag=tg.value; lpPersist(); lpStackUI(); tg.blur(); }; nm.appendChild(tg);
     w.append(wc,eqg,fk,fxr,pp,ms,val,ro,fd,nm);
     if(l.ghost){ w.classList.add('lghost'); w.classList.toggle('rec',lp.state!=='idle'); const t=document.createElement('span'); t.className='lgt'; w.prepend(t); }
     loopMix.appendChild(w);
@@ -6265,7 +6267,7 @@ function lpFinish(){
   if(pk<1e-3){ lpUI(); loopProg.style.width='0'; lpSay('Nothing was recorded. Play something while it records, and make sure the sound is on.'); return; }
   const buf=ctx.createBuffer(2,N,sr); buf.copyToChannel(L.subarray(0,N),0); buf.copyToChannel(R.subarray(0,N),1);
   let dobuf=null; if(hasDry){ dobuf=ctx.createBuffer(2,N,sr); dobuf.copyToChannel(dL.subarray(0,N),0); dobuf.copyToChannel(dR.subarray(0,N),1); }      // never played: only for the DRY export
-  const layer={buf,obuf:buf,obpm:lp.bpm0,pbpm:lp.bpm0,src:null,gain:null,vol:1,mute:false,eq:[0,0,0],dobuf,tag:lpGuessTag(),notes:lpNotes()}; lp.layers.push(layer); lp.playing=true; lpPlayLayer(layer); if(lp.layers.length===1)setTimeout(()=>{ try{ mixFocusUpd(true); }catch(e){} },0);      // obuf / obpm: the recording and its tempo; buf / pbpm: what plays now and the tempo it was made for
+  lp.del=[]; const layer={buf,obuf:buf,obpm:lp.bpm0,pbpm:lp.bpm0,src:null,gain:null,vol:1,mute:false,eq:[0,0,0],dobuf,tag:lpGuessTag(),notes:lpNotes()}; lp.layers.push(layer); lp.playing=true; lpPlayLayer(layer); if(lp.layers.length===1)setTimeout(()=>{ try{ mixFocusUpd(true); }catch(e){} },0);      // obuf / obpm: the recording and its tempo; buf / pbpm: what plays now and the tempo it was made for
   lpPersist(); lpUI(); loopProg.style.width='0';
   lpSay('Layer '+lp.layers.length+' is looping  ·  '+lp.bars+' bar'+(lp.bars>1?'s':'')+' at '+bpmFmt(lp.bpm0)+' BPM. Press + LAYER to add another.');
 }
@@ -6274,6 +6276,22 @@ function lpFinish(){
 // played into it step by step, two passes; the 2nd pass is kept, so echo and reverb tails from the end ring into the start like a running loop.
 // Every swap of ctx / nodes is synchronous, so the live page never sees the offline graph. Tested against live recordings 16 Dec (Experiments/freeze-test).
 let frzBusy=false;
+function lpCopy(l){ return {notes:l.notes,buf:l.buf,obuf:l.obuf,obpm:l.obpm,pbpm:l.pbpm,src:null,gain:null,vol:l.vol,mute:!!l.mute,solo:!!l.solo,eq:(l.eq||[0,0,0]).slice(),fx:(l.fx||[0,0,0]).slice(),pre:!!l.pre,flt:l.flt||0,tag:l.tag,dobuf:l.dobuf,frz:l.frz||null}; }      // a fresh layer on the same audio (buffers are never changed in place)
+function lpAction(i,what){      // owner 16 Dec: the strip's name menu. DELETE (UNDO brings it back), ❄ UNFREEZE (pattern + sound back in the grid, FREEZE puts it back here)
+  const l=lp.layers[i]; if(!l||lp.state!=='idle'||frzBusy)return;
+  lp.layers.splice(i,1); lpDropLayer(l); (lp.del=lp.del||[]).push({l:lpCopy(l),i});
+  if(what==='unf'&&l.frz){ lp.refreezeAt=i; lpUnfreezeApply(l.frz); }
+  if(!lp.layers.length){ lp.playing=false; lpPersist(); lpUI(); } else { lpPersist(); lpUI(); }
+  lpSay(what==='unf'?'❄ Unfrozen: the pattern and its sound are back. Change it, then FREEZE puts it back as layer '+(i+1)+'.':'Layer '+(i+1)+' deleted. UNDO brings it back.');
+}
+function lpUnfreezeApply(f){      // as demoLoad: the tab, the drum / kit, then the sound + pattern (the tempo stays: the loop is on it)
+  seqStop(); releaseAll(); seqPopClose();
+  const o=Object.assign({},f.snap); delete o.bpm;
+  if(f.drum){ showTab('drum'); drumSel.value=f.drum; drumSet(f.drum); if(f.kit)kitEdits[f.drum]=JSON.parse(JSON.stringify(f.kit)); patchCountUpd(); dvw.pad=null; dvMode(dvFor(f.drum),true); }
+  else{ showTab(f.tab&&f.tab!=='drum'?f.tab:'pre'); patchCountUpd(); if(dvw.mode)dvMode(null); }
+  loadSnapshot(o); if(f.preset!=null)presetSel.value=f.preset; demoFill(); seqDraw();
+  try{ if(PHONE){ const b=document.querySelector('#pnav [data-nav="'+(f.drum?'drums':'synth')+'"]'); if(b)b.click(); } else if(focusSt)focusOff(); }catch(e){}      // leave the mixer: the grid is where you edit
+}
 function lpGrow(m,t0){      // owner 16 Dec: a longer pattern frozen on top makes the loop m times longer; the layers already there repeat m times (a loop is periodic, so this is exact)
   const tile=b=>{ if(!b)return b; const o=ctx.createBuffer(b.numberOfChannels,b.length*m,b.sampleRate); for(let c=0;c<b.numberOfChannels;c++){ const x=b.getChannelData(c), y=o.getChannelData(c); for(let k=0;k<m;k++)y.set(x,k*b.length); } return o; };
   const when=ctx.currentTime+.06;
@@ -6290,6 +6308,8 @@ async function freezePattern(){
   ensureAudio(); if(ctx.state==='suspended')await ctx.resume();
   if(lp.layers.length&&lpStale(P.bpm)){ lpSay('The loop is catching up with the new tempo. Try FREEZE again in a moment.'); return; }
   frzBusy=true; const btn=document.getElementById('seqFreeze'); btn.classList.add('busy'); lpSay('Freezing the pattern…');
+  const frz={snap:snapshot(),drum:drumVoice||drumPatchName||null,tab:curTab(),preset:presetSel.value};      // UNFREEZE puts this back (sound + pattern + kit)
+  if(frz.drum&&kitEdits[frz.drum])frz.kit=JSON.parse(JSON.stringify(kitEdits[frz.drum]));
   const T0=performance.now(), sr=ctx.sampleRate, rb=ARP_RATES[seq.rate], stepDur=60/P.bpm*rb, first=!lp.layers.length;
   const patLen=seq.len*stepDur, grow=first?1:Math.round(patLen/lp.period), period=first||grow>=2&&Math.abs(patLen/lp.period-grow)<.001?patLen:lp.period, N=Math.round(period*sr), nAll=2*Math.round(period/stepDur);
   const straight=rb===.5||rb===.25||rb===.125, barSteps=Math.max(1,Math.round(4/rb));
@@ -6318,12 +6338,13 @@ async function freezePattern(){
     if(first){ const t=ctx.currentTime; Object.assign(lp,{bpm0:P.bpm,bars:period*P.bpm/240,period,t0:seq.on&&seq.startN!=null?beatAnchor+seq.startN*stepDur:t+.05}); }      // a playing pattern: the loop starts where the pattern does, so it carries on in step
     const buf=ctx.createBuffer(2,N,sr); buf.copyToChannel(L,0); buf.copyToChannel(R,1);
     const S=period, notes=st.notes.flatMap(nr=>{ const a=Math.max(nr.t0,S), z=nr.off==null?2*S:Math.min(nr.off,2*S); return z<=S||a>=2*S-.002?[]:[{m:nr.midi&127,v:Math.max(1,Math.min(127,nr.vel)),b0:(a-S)/period,b1:(z-S)/period}]; });      // as lpNotes, for the loop's MIDI
-    const layer={buf,obuf:buf,obpm:P.bpm,pbpm:P.bpm,src:null,gain:null,vol:1,mute:false,eq:[0,0,0],dobuf:null,tag:drumVoice||drumPatch?'DRUMS':'SYNTH',notes};
+    const layer={buf,obuf:buf,obpm:P.bpm,pbpm:P.bpm,src:null,gain:null,vol:1,mute:false,eq:[0,0,0],dobuf:null,tag:drumVoice||drumPatch?'DRUMS':'SYNTH',notes,frz};
     if(seq.on)document.getElementById('seqPlay').click();      // the frozen layer takes over: the pattern would play twice otherwise
-    lp.layers.push(layer); lp.playing=true; lpPlayLayer(layer);
+    const at=lp.refreezeAt!=null&&lp.refreezeAt<=lp.layers.length?lp.refreezeAt:lp.layers.length; lp.refreezeAt=null; lp.del=[];      // after UNFREEZE: back in its old place
+    lp.layers.splice(at,0,layer); lp.playing=true; lpPlayLayer(layer);
     lpPersist(); lpUI();
     { recModeSet('loop',true); const r=fold.D&&fold.D.find(d=>d.id==='record'); if(r&&!r.open)foldSet(r,true); setTimeout(()=>{ try{ const mb=PHONE&&document.querySelector('#pnav [data-nav="mix"]'); if(mb&&mb.offsetParent)mb.click(); else mixFocusUpd(true); }catch(e){} },0); }      // owner 16 Dec: every freeze (phone: the MIX tab) shows the mixer at once, so people see where their pattern went
-    lpSay((grew?'❄ The loop grew to '+(+lp.bars.toFixed(2))+' bars, the other layers repeat  ·  ':'')+'❄ Layer '+lp.layers.length+' frozen in '+((performance.now()-T0)/1000).toFixed(1)+' s  ·  '+(+lp.bars.toFixed(2))+' bar'+(lp.bars===1?'':'s')+' at '+bpmFmt(P.bpm)+' BPM');
+    lpSay((grew?'❄ The loop grew to '+(+lp.bars.toFixed(2))+' bars, the other layers repeat  ·  ':'')+'❄ Layer '+(at+1)+' frozen in '+((performance.now()-T0)/1000).toFixed(1)+' s  ·  '+(+lp.bars.toFixed(2))+' bar'+(lp.bars===1?'':'s')+' at '+bpmFmt(P.bpm)+' BPM');
   }catch(e){ console.warn('FREEZE failed',e); lpSay('FREEZE failed: '+e.message); }
   finally{ frzBusy=false; btn.classList.remove('busy'); }
 }
@@ -6476,7 +6497,7 @@ function lpPersist(){ clearTimeout(lpSaveT); lpSaveT=setTimeout(async()=>{
   try{
     const db=await lpDb(), tx=db.transaction('kv','readwrite'), st=tx.objectStore('kv');
     if(!lp.layers.length)st.delete('loop');
-    else st.put({v:2,bars:lp.bars,bpm0:lp.bpm0,period:lp.period,layers:lp.layers.map(l=>Object.assign({L:l.obuf.getChannelData(0).slice(),R:l.obuf.getChannelData(1).slice(),sr:l.obuf.sampleRate,bpm:l.obpm,vol:l.vol,mute:!!l.mute,solo:!!l.solo,eq:(l.eq||[0,0,0]).slice(),fx:(l.fx||[0,0,0]).slice(),pre:!!l.pre,tag:l.tag||'',flt:l.flt||0,notes:l.notes||[]},l.dobuf?{DL:l.dobuf.getChannelData(0).slice(),DR:l.dobuf.getChannelData(1).slice()}:{}))},'loop');      // the original recordings and their tempos; stretched copies are remade
+    else st.put({v:2,bars:lp.bars,bpm0:lp.bpm0,period:lp.period,layers:lp.layers.map(l=>Object.assign({L:l.obuf.getChannelData(0).slice(),R:l.obuf.getChannelData(1).slice(),sr:l.obuf.sampleRate,bpm:l.obpm,vol:l.vol,mute:!!l.mute,solo:!!l.solo,eq:(l.eq||[0,0,0]).slice(),fx:(l.fx||[0,0,0]).slice(),pre:!!l.pre,tag:l.tag||'',flt:l.flt||0,notes:l.notes||[],frz:l.frz||null},l.dobuf?{DL:l.dobuf.getChannelData(0).slice(),DR:l.dobuf.getChannelData(1).slice()}:{}))},'loop');      // the original recordings and their tempos; stretched copies are remade
     tx.oncomplete=()=>db.close();
   }catch(e){}
 },400); }
@@ -6493,14 +6514,14 @@ async function lpRestore(){
     if(!o||!o.layers||!o.layers.length||lp.layers.length||lp.state!=='idle')return;
     const oc=new OfflineAudioContext(2,1,o.layers[0].sr);      // only used to make AudioBuffers; they play in any context, so no audio has to start at page load
     o.layers.forEach(d=>{ const buf=oc.createBuffer(2,d.L.length,d.sr), b=d.bpm||o.bpm0; buf.copyToChannel(d.L,0); buf.copyToChannel(d.R,1); let dobuf=null; if(d.DL&&d.DR&&d.DL.length===d.L.length){ dobuf=oc.createBuffer(2,d.DL.length,d.sr); dobuf.copyToChannel(d.DL,0); dobuf.copyToChannel(d.DR,1); }      // DL / DR: the dry copy, only in layers recorded since 16 Nov
-      lp.layers.push({notes:Array.isArray(d.notes)?d.notes:[],buf,obuf:buf,obpm:b,pbpm:b,src:null,gain:null,vol:d.vol,mute:d.mute,solo:d.solo,eq:Array.isArray(d.eq)&&d.eq.length===3?d.eq.slice():[0,0,0],fx:Array.isArray(d.fx)&&d.fx.length>=2?[+d.fx[0]||0,+d.fx[1]||0,+d.fx[2]||0]:[0,0,0],pre:!!d.pre,flt:+d.flt||0,tag:LP_TAGS.includes(d.tag)?d.tag:'',dobuf}); });
+      lp.layers.push({frz:d.frz&&d.frz.snap?d.frz:null,notes:Array.isArray(d.notes)?d.notes:[],buf,obuf:buf,obpm:b,pbpm:b,src:null,gain:null,vol:d.vol,mute:d.mute,solo:d.solo,eq:Array.isArray(d.eq)&&d.eq.length===3?d.eq.slice():[0,0,0],fx:Array.isArray(d.fx)&&d.fx.length>=2?[+d.fx[0]||0,+d.fx[1]||0,+d.fx[2]||0]:[0,0,0],pre:!!d.pre,flt:+d.flt||0,tag:LP_TAGS.includes(d.tag)?d.tag:'',dobuf}); });
     Object.assign(lp,{bars:o.bars,bpm0:o.bpm0,period:o.bars*4*60/o.bpm0,want:o.bars,playing:false,restored:true}); loopLen.value=lp.want;
     lpUI(); lpSay('Your loop is back  ·  '+lp.layers.length+' layer'+(lp.layers.length>1?'s':'')+', '+lp.bars+' bar'+(lp.bars>1?'s':'')+' at '+bpmFmt(lp.bpm0)+' BPM. Press PLAY.');
     lpFollow(true); lpWantPlay();
   }catch(e){}
 }
 function lpClear(msg){
-  lp.layers.forEach(l=>lpDropLayer(l)); lp.layers=[]; lp.playing=false; lp.tw=null; lpPersist(); lpUI(); loopProg.style.width='0';
+  lp.layers.forEach(l=>lpDropLayer(l)); lp.layers=[]; lp.playing=false; lp.tw=null; lp.del=[]; lp.refreezeAt=null; lpPersist(); lpUI(); loopProg.style.width='0';
   lpSay(msg||'Cleared. Press LOOP, then play.');
 }
 function dstamp(){ const d=new Date(), z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }      // owner 14 Dec: every file the app saves has the date in its name
@@ -6537,7 +6558,8 @@ loopPlay.onclick=()=>{
   else if(lp.layers.length){ ensureAudio(); if(lp.restored){ lp.restored=false; lp.t0=ctx.currentTime; } lp.layers.forEach(l=>lpPlayLayer(l)); lp.playing=true; lpSay('Looping  ·  '+lp.layers.length+' layer'+(lp.layers.length>1?'s':'')+'.'); }
   lpUI(); loopPlay.blur();
 };
-loopUndo.onclick=()=>{ const l=lp.layers.pop(); if(l)lpDropLayer(l); lpPersist(); if(!lp.layers.length)lpClear('Removed the last layer. Press LOOP to start again.'); else{ lpUI(); lpSay('Removed the last layer  ·  '+lp.layers.length+' left.'); } loopUndo.blur(); };
+loopUndo.onclick=()=>{ if(lp.del&&lp.del.length&&lp.period>0){ const d=lp.del.pop(), at=Math.min(d.i,lp.layers.length); lp.layers.splice(at,0,d.l); if(lp.refreezeAt===d.i)lp.refreezeAt=null; lp.playing=true; lpPlayLayer(d.l); lpPersist(); lpUI(); lpSay('Layer '+(at+1)+' is back.'); return; }      // the last action was a DELETE / UNFREEZE
+  const l=lp.layers.pop(); if(l)lpDropLayer(l); lpPersist(); if(!lp.layers.length)lpClear('Removed the last layer. Press LOOP to start again.'); else{ lpUI(); lpSay('Removed the last layer  ·  '+lp.layers.length+' left.'); } loopUndo.blur(); };
 loopClear.onclick=()=>{ lpClear(); loopClear.blur(); };
 const lpDryTag=()=>fxDry&&lp.layers.some(l=>l.dobuf)?'-dry':'';
 // LOOP MIDI (owner 11 Dec "yes to midi"): each layer keeps the notes played while it recorded, as fractions of the loop; this writes them all as one MIDI loop
