@@ -9034,7 +9034,7 @@ function foldRefit(){ try{ if(PHONE)fit(); else mainFit(); }catch(e){} try{ simp
   if(st)st.onclick=()=>st.classList.toggle('full'); })();      // iPhone RECORD: EXPORT and ⋯ open their buttons, the status line is one line (tap = all of it) (owner 14 Dec)
 function foldMake(){
   if(fold.made)return; fold.made=true;
-  const seqtop=document.querySelector('#seq .seqtop'), KEEP_P=['.tbT','.tbMore','.tbBr','.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#shareBtn','#pasteBtn','.fpat','#seqSnd','#seqDrums'], KEEP_C=['.tbT','.tbMore','.tbBr','.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqRec','#seqSlots','#pasteBtn','.fpat','#seqSnd','#seqDrums','#stepsBtn'];
+  const seqtop=document.querySelector('#seq .seqtop'), KEEP_P=['.tbT','.tbMore','.tbBr','.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqFreeze','#seqRec','#shareBtn','#pasteBtn','.fpat','#seqSnd','#seqDrums'], KEEP_C=['.tbT','.tbMore','.tbBr','.xyhero','.pbrand','#pmeter','.seqdemo','#igLink','#seqPlay','#seqFreeze','#seqRec','#seqSlots','#pasteBtn','.fpat','#seqSnd','#seqDrums','#stepsBtn'];
   const btn=document.createElement('button'); btn.type='button'; btn.className='fpat'; btn.title='Pattern tools: rate, steps, slots A-D, gate, swing, octave, transpose, shift, random, clear, MIDI in, undo, build, edit, CLIP';
   btn.id='fpatBtn'; btn.innerHTML='PATTERN <span class="ftri">▸</span>';
   const share=document.getElementById('shareBtn'), rec=document.getElementById('seqRec'); (share&&share.parentNode===seqtop?share:rec).after(btn);
