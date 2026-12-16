@@ -6066,7 +6066,8 @@ function lpWaveDraw(c,l,ph){ if(!c||!c.offsetParent)return; if(!l.wave&&l.obuf)l
     const x=i*bw, y=Math.max(.5,m/top*(h/2-1)); g.globalAlpha=x<x0?1:.38; g.fillStyle=col; g.fillRect(x+.5,h/2-y,Math.max(1,bw-1.2),2*y); }      // straight loudness (4 Dec, owner: the old boost made every layer a full block)
   g.globalAlpha=1; if(ph>=0){ g.fillStyle='#fff'; g.shadowColor='#fff'; g.shadowBlur=6; g.fillRect(x0-1,0,2,h); g.shadowBlur=0; } }
 function lpOut(){ if(!lp.out){ lp.out=ctx.createGain(); lp.out.connect(nodes.sum); } return lp.out; }
-function lpDry(){ if(!lp.dry){ lp.dry=ctx.createGain(); lp.dry.connect(lpOut()); lp.dry.gain.value=lpDryGain(); } return lp.dry; }      // the loops' own sound (not their sends): the ECHO strip's DRY / WET turns it down      // into the final sum + limiter (not nodes.analyser, which the recorder taps)
+const LP_COMP_LAT=.006;      // the browser's compressor node holds its input back 6 ms (look-ahead), so the loops' dry sound is delayed the same: no comb / flanger when COMP is blended in
+function lpDry(){ if(!lp.dry){ lp.dry=ctx.createGain(); const dd=ctx.createDelay(.05); dd.delayTime.value=LP_COMP_LAT; lp.dry.connect(dd); dd.connect(lpOut()); lp.dry.gain.value=lpDryGain(); } return lp.dry; }      // the loops' own sound (not their sends): the ECHO strip's DRY / WET turns it down      // into the final sum + limiter (not nodes.analyser, which the recorder taps)
 // ---- Effect sends (19 Nov 2026 night, owner picked option B; PROTOTYPE on claude/loop-mixer, not live) ----
 // Every strip has DELAY and REVERB knobs (0-100 %). They send the layer, after its fader (so mute / solo / level also apply to the echo), into ONE shared
 // tape-style delay (dotted 1/8 at the loop's tempo, filtered repeats) and ONE shared reverb. The delay repeats also feed the reverb a little, for the dub wash.
@@ -6456,7 +6457,7 @@ async function lpFxRender(DL,DR,RL,RR,CL,CR,sr){      // the sends through the s
 async function lpMix(dry){
   const sr=lp.layers[0].buf.sampleRate, N=Math.round(lp.period*sr), L=new Float32Array(N), R=new Float32Array(N);
   const DL=new Float32Array(N), DR=new Float32Array(N), RL=new Float32Array(N), RR=new Float32Array(N), CL=new Float32Array(N), CR=new Float32Array(N); let sends=false;
-  for(const l of lp.layers){ if(!lpAudible(l))continue; let [a,b]=await lpLayerOut(l,N,dry); const v=l.vol; if(lpEqOn(l)||l.flt)[a,b]=await lpEqRender(a,b,sr,l.eq,l.flt); for(let i=0;i<N;i++){ L[i]+=a[i]*v; R[i]+=b[i]*v; }
+  for(const l of lp.layers){ if(!lpAudible(l))continue; let [a,b]=await lpLayerOut(l,N,dry); const v=l.vol; if(lpEqOn(l)||l.flt)[a,b]=await lpEqRender(a,b,sr,l.eq,l.flt); for(let i=0,j=Math.round(LP_COMP_LAT*sr)%N;i<N;i++,j=j+1===N?0:j+1){ L[j]+=a[i]*v; R[j]+=b[i]*v; }      // dry shifted 6 ms like live (the COMP return is 6 ms late)
     const f=l.fx||[], sg=l.pre?1:v, sd=(f[0]||0)/100*sg, sv=(f[1]||0)/100*sg, sc=(f[2]||0)/100*sg; if(sd||sv||sc){ sends=true; for(let i=0;i<N;i++){ DL[i]+=a[i]*sd; DR[i]+=b[i]*sd; RL[i]+=a[i]*sv; RR[i]+=b[i]*sv; CL[i]+=a[i]*sc; CR[i]+=b[i]*sc; } } }      // PRE sends ignore the fader
   if(sends){ const [wl,wr]=await lpFxRender(DL,DR,RL,RR,CL,CR,sr); for(let i=0;i<N;i++){ L[i]+=wl[i]; R[i]+=wr[i]; } }      // the DELAY / REVERB sends, as heard live
   let pk=0; for(let i=0;i<N;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));
