@@ -14,6 +14,7 @@ const {chromium}=require('playwright');
   if(lp.layers.length!==1)out.bad.push('drum freeze made no layer');
   else { out.drumRms=+rms(l1).toFixed(4); out.period=+lp.period.toFixed(3); if(Math.abs(lp.period-seq.len*60/P.bpm*ARP_RATES[seq.rate])>.001)out.bad.push('loop length != pattern'); if(out.drumRms<.01)out.bad.push('drum layer silent'); }
   if(!lp.playing||!l1.src)out.bad.push('layer not playing');
+  await W(300); out.mixerShown=document.documentElement.dataset.focus==='record'&&recBox.dataset.mode==='loop'&&!!document.querySelector('#loopMix')&&document.querySelector('#loopMix').offsetHeight>0; if(!out.mixerShown)out.bad.push('mixer not shown after freeze');
   // 2. a synth pattern frozen ON TOP: a 2nd layer at the loop's length
   demoLoad('Demo 01',true); await W(800);
   out.synthMs=await frz();
