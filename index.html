@@ -6274,6 +6274,15 @@ function lpFinish(){
 // played into it step by step, two passes; the 2nd pass is kept, so echo and reverb tails from the end ring into the start like a running loop.
 // Every swap of ctx / nodes is synchronous, so the live page never sees the offline graph. Tested against live recordings 16 Dec (Experiments/freeze-test).
 let frzBusy=false;
+function lpGrow(m,t0){      // owner 16 Dec: a longer pattern frozen on top makes the loop m times longer; the layers already there repeat m times (a loop is periodic, so this is exact)
+  const tile=b=>{ if(!b)return b; const o=ctx.createBuffer(b.numberOfChannels,b.length*m,b.sampleRate); for(let c=0;c<b.numberOfChannels;c++){ const x=b.getChannelData(c), y=o.getChannelData(c); for(let k=0;k<m;k++)y.set(x,k*b.length); } return o; };
+  const when=ctx.currentTime+.06;
+  if(lp.playing)lp.layers.forEach(l=>lpStopLayer(l,when));
+  lp.layers.forEach(l=>{ const same=l.obuf===l.buf; l.buf=tile(l.buf); l.obuf=same?l.buf:tile(l.obuf); l.dobuf=tile(l.dobuf); l.wave=null;
+    if(l.notes)l.notes=[].concat(...Array.from({length:m},(_,k)=>l.notes.map(n=>Object.assign({},n,{b0:(n.b0+k)/m,b1:(n.b1+k)/m})))); });
+  lp.period*=m; lp.bars*=m; if(t0!=null)lp.t0=t0;
+  if(lp.playing)lp.layers.forEach(l=>lpPlayLayer(l,when,true));      // same sound, now on the long buffers: a crossfade nobody hears
+}
 async function freezePattern(){
   if(frzBusy)return;
   if(lp.state!=='idle'||rec.state!=='idle'||lp.busy||lp.tw){ lpSay('Wait for the recording to finish first.'); return; }
@@ -6282,7 +6291,7 @@ async function freezePattern(){
   if(lp.layers.length&&lpStale(P.bpm)){ lpSay('The loop is catching up with the new tempo. Try FREEZE again in a moment.'); return; }
   frzBusy=true; const btn=document.getElementById('seqFreeze'); btn.classList.add('busy'); lpSay('Freezing the pattern…');
   const T0=performance.now(), sr=ctx.sampleRate, rb=ARP_RATES[seq.rate], stepDur=60/P.bpm*rb, first=!lp.layers.length;
-  const period=first?seq.len*stepDur:lp.period, N=Math.round(period*sr), nAll=2*Math.round(period/stepDur);
+  const patLen=seq.len*stepDur, grow=first?1:Math.round(patLen/lp.period), period=first||grow>=2&&Math.abs(patLen/lp.period-grow)<.001?patLen:lp.period, N=Math.round(period*sr), nAll=2*Math.round(period/stepDur);
   const straight=rb===.5||rb===.25||rb===.125, barSteps=Math.max(1,Math.round(4/rb));
   let oc, on; const st={vl:null,notes:[]};
   try{
@@ -6291,10 +6300,11 @@ async function freezePattern(){
       ctx=undefined; nodes={}; try{ ensureAudio(); on=nodes; on.outPost.disconnect(); on.analyser.connect(oc.destination); }      // tap where LOOP records (before the loop sum and the last limiter)
       finally{ window.AudioContext=AC; ctx=c; nodes=n; } }
     await Promise.allSettled(on.wl||[]);      // filter / flanger / shine worklets ready in the offline context
-    const swap=fn=>{ const c=ctx,n=nodes,f=fxCutUntil,so=seq.on,vp=seq.vlPrev,av=[...allVoices],kf=window.kvFlash,rh=recHook.onNote;
-      ctx=oc; nodes=on; fxCutUntil=0; seq.on=true; seq.vlPrev=st.vl; allVoices.clear(); window.kvFlash=null; recHook.onNote=nr=>st.notes.push(nr);
-      // fxCutUntil is a LIVE-clock time (offline would build the echo with no feedback); allVoices: frozen notes never steal live ones (their cleanup timers run on the wall clock)
-      try{ fn(); } finally{ st.vl=seq.vlPrev; ctx=c; nodes=n; fxCutUntil=f; seq.on=so; seq.vlPrev=vp; allVoices.clear(); av.forEach(v=>allVoices.add(v)); window.kvFlash=kf; recHook.onNote=rh; } };
+    const SETS=[allVoices,liveHP,liveVCF,livePW,liveNotes];      // live registries of sounding notes (knob moves reach them): frozen notes must never join them
+    const swap=fn=>{ const c=ctx,n=nodes,f=fxCutUntil,so=seq.on,vp=seq.vlPrev,keep=SETS.map(x=>[...x]),kf=window.kvFlash,rh=recHook.onNote;
+      ctx=oc; nodes=on; fxCutUntil=0; seq.on=true; seq.vlPrev=st.vl; SETS.forEach(x=>x.clear()); window.kvFlash=null; recHook.onNote=nr=>st.notes.push(nr);
+      // fxCutUntil is a LIVE-clock time (offline would build the echo with no feedback); SETS: frozen notes never steal live ones nor get live knob moves (their cleanup timers run on the wall clock)
+      try{ fn(); } finally{ st.vl=seq.vlPrev; ctx=c; nodes=n; fxCutUntil=f; seq.on=so; seq.vlPrev=vp; SETS.forEach((x,i)=>{ x.clear(); keep[i].forEach(v=>x.add(v)); }); window.kvFlash=kf; recHook.onNote=rh; } };
     const fire=(n0,n1)=>swap(()=>{ for(let k=n0;k<n1;k++){ const sw=straight&&k%2?(seq.swing/100-.5)*2*stepDur:0; seqFire(k*stepDur+sw+1e-4,(k%(nAll/2))%seq.len,stepDur); } });      // both passes start on step 1 (a pattern longer than the loop is cut at the loop end)
     swap(()=>{ updFlanger(); updShine(); updGate(); });      // the worklets arrived after ensureAudio set its params
     fire(0,barSteps);
@@ -6303,6 +6313,8 @@ async function freezePattern(){
     const L=out.getChannelData(0).slice(N,2*N), R=out.getChannelData(1).slice(N,2*N);
     let pk=0; for(let i=0;i<N;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));
     if(pk<1e-3){ lpSay('The frozen pattern came out silent. Is the sound on?'); return; }
+    const tStart=seq.on&&seq.startN!=null?beatAnchor+seq.startN*stepDur:null;      // a playing pattern: the loop starts where the pattern does, so it carries on in step
+    const grew=!first&&period>lp.period*1.5; if(grew)lpGrow(grow,tStart);
     if(first){ const t=ctx.currentTime; Object.assign(lp,{bpm0:P.bpm,bars:period*P.bpm/240,period,t0:seq.on&&seq.startN!=null?beatAnchor+seq.startN*stepDur:t+.05}); }      // a playing pattern: the loop starts where the pattern does, so it carries on in step
     const buf=ctx.createBuffer(2,N,sr); buf.copyToChannel(L,0); buf.copyToChannel(R,1);
     const S=period, notes=st.notes.flatMap(nr=>{ const a=Math.max(nr.t0,S), z=nr.off==null?2*S:Math.min(nr.off,2*S); return z<=S||a>=2*S-.002?[]:[{m:nr.midi&127,v:Math.max(1,Math.min(127,nr.vel)),b0:(a-S)/period,b1:(z-S)/period}]; });      // as lpNotes, for the loop's MIDI
@@ -6310,7 +6322,7 @@ async function freezePattern(){
     if(seq.on)document.getElementById('seqPlay').click();      // the frozen layer takes over: the pattern would play twice otherwise
     lp.layers.push(layer); lp.playing=true; lpPlayLayer(layer); if(lp.layers.length===1)setTimeout(()=>{ try{ mixFocusUpd(true); }catch(e){} },0);
     lpPersist(); lpUI();
-    lpSay('❄ Layer '+lp.layers.length+' frozen in '+((performance.now()-T0)/1000).toFixed(1)+' s  ·  '+(+lp.bars.toFixed(2))+' bar'+(lp.bars===1?'':'s')+' at '+bpmFmt(P.bpm)+' BPM');
+    lpSay((grew?'❄ The loop grew to '+(+lp.bars.toFixed(2))+' bars, the other layers repeat  ·  ':'')+'❄ Layer '+lp.layers.length+' frozen in '+((performance.now()-T0)/1000).toFixed(1)+' s  ·  '+(+lp.bars.toFixed(2))+' bar'+(lp.bars===1?'':'s')+' at '+bpmFmt(P.bpm)+' BPM');
   }catch(e){ console.warn('FREEZE failed',e); lpSay('FREEZE failed: '+e.message); }
   finally{ frzBusy=false; btn.classList.remove('busy'); }
 }
