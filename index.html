@@ -6320,6 +6320,12 @@ function lpGrow(m,t0){      // owner 16 Dec: a longer pattern frozen on top make
   lp.period*=m; lp.bars*=m; if(t0!=null)lp.t0=t0;
   if(lp.playing)lp.layers.forEach(l=>lpPlayLayer(l,when,true));      // same sound, now on the long buffers: a crossfade nobody hears
 }
+function frzTag(ns){      // owner 17 Dec: frozen layers are named like recorded ones (lpHearNote): the sound's tab first, then what the notes look like
+  if(drumVoice||drumPatch)return 'DRUMS'; const tab=curTab(); if(tab==='bass')return 'BASS'; if(tab==='pad')return 'PAD'; if(tab==='keys')return 'KEYS';
+  if(!ns.length)return 'SYNTH';
+  const t=ns.map(n=>n.t0).sort((a,b)=>a-b); let g=0, at=-1; t.forEach(x=>{ if(x-at>.07){ g++; at=x; } });      // notes starting within 70 ms = one chord (strum included)
+  return ns.length/g>=2.5?'CHORDS':ns.filter(n=>(n.midi&127)<48).length>ns.length/2?'BASS':'LEAD';
+}
 async function freezePattern(){
   if(frzBusy)return;
   if(lp.state!=='idle'||rec.state!=='idle'||lp.busy||lp.tw){ lpSay('Wait for the recording to finish first.'); return; }
@@ -6357,7 +6363,7 @@ async function freezePattern(){
     if(first){ const t=ctx.currentTime; Object.assign(lp,{bpm0:P.bpm,bars:period*P.bpm/240,period,t0:seq.on&&seq.startN!=null?beatAnchor+seq.startN*stepDur:t+.05}); }      // a playing pattern: the loop starts where the pattern does, so it carries on in step
     const buf=ctx.createBuffer(2,N,sr); buf.copyToChannel(L,0); buf.copyToChannel(R,1);
     const S=period, notes=st.notes.flatMap(nr=>{ const a=Math.max(nr.t0,S), z=nr.off==null?2*S:Math.min(nr.off,2*S); return z<=S||a>=2*S-.002?[]:[{m:nr.midi&127,v:Math.max(1,Math.min(127,nr.vel)),b0:(a-S)/period,b1:(z-S)/period}]; });      // as lpNotes, for the loop's MIDI
-    const layer={buf,obuf:buf,obpm:P.bpm,pbpm:P.bpm,src:null,gain:null,vol:1,mute:false,eq:[0,0,0],dobuf:null,tag:drumVoice||drumPatch?'DRUMS':'SYNTH',notes,frz};
+    const layer={buf,obuf:buf,obpm:P.bpm,pbpm:P.bpm,src:null,gain:null,vol:1,mute:false,eq:[0,0,0],dobuf:null,tag:frzTag(st.notes),notes,frz};
     if(seq.on)document.getElementById('seqPlay').click();      // the frozen layer takes over: the pattern would play twice otherwise
     const at=lp.refreezeAt!=null&&lp.refreezeAt<=lp.layers.length?lp.refreezeAt:lp.layers.length; lp.refreezeAt=null; lp.del=[];      // after UNFREEZE: back in its old place
     lp.layers.splice(at,0,layer); lp.playing=true; lpPlayLayer(layer);
