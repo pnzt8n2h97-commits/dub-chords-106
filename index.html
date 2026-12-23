@@ -1500,7 +1500,7 @@ html body #lcd3d{order:0!important;flex:0 1 420px;min-width:0;height:66px;paddin
 html.phone body #lcd3d{display:none}
 /* keys */
 html:not(.phone) body .keys{padding-top:5px;background:#050506;border-radius:4px;box-shadow:inset 0 6px 8px #000}
-html body .key:not(.black){background:linear-gradient(#bdbab0,#e4e1d7 14%,#efede4 88%,#c9c6bb);border:0;border-right:1.5px solid #0009;margin:0;border-radius:0 0 5px 5px;box-shadow:inset 1.5px 0 0 #fff9,inset 0 -5px 0 #aaa79c}
+html body .key:not(.black){background:linear-gradient(#ecebe6,#fbfbf8 8%,#fffffc 90%,#e6e5df);border:0;border-right:1.5px solid #0009;margin:0;border-radius:0 0 5px 5px;box-shadow:inset 1.5px 0 0 #fff9,inset 0 -5px 0 #c9c7be}
 html body .key.black{background:linear-gradient(90deg,#2b2c2f,#101113 18% 82%,#000);box-shadow:inset 0 -13px 0 -2px #26272a,inset 0 -15px 0 -2px #55575c,6px 8px 7px #000a}
 html body .key:not(.black):is(.act,.lit){background:linear-gradient(#a9a69b,#ffc7a6 40%,#f59a68);box-shadow:inset 0 10px 10px #0005}
 html body .key.black:is(.act,.lit){background:linear-gradient(#a8451c,#e8692c);box-shadow:inset 0 -5px 0 #7a300e,2px 3px 3px #000a}
@@ -9593,13 +9593,23 @@ function recTop(){      // owner 14 Dec: the REC page scrolls so the red LOOP bu
 })();
 </script>
 <script>
-// The display from the 3D mock-up: preset at rest, the fader you move while you move it. Only reads the page, never changes it.
+// The display from the 3D mock-up: the chord while something plays, the current sound at rest, the fader you move while you move it (owner 23 Dec: it was stuck on the last demo).
 (() => { const stripe = document.querySelector('header .stripe'), el = document.createElement('div'); el.id = 'lcd3d'; el.setAttribute('aria-hidden', 'true'); stripe.after(el); let t = 0;
   const put = (a, b, p) => { el.innerHTML = '<span></span><b></b><i><u></u></i>'; el.children[0].textContent = a; el.children[1].textContent = b; if (p == null) el.children[2].remove(); else el.querySelector('u').style.width = p + '%' };
-  const rest = () => { const s = document.getElementById('demoSel'); put(s?.options[s.selectedIndex]?.text ? 'Demo' : 'Dub Chords 106', s?.options[s.selectedIndex]?.text || 'Ready') };
+  let chord = '', until = 0, shown = '', kept = '', keptDemo;
+  const txt = s => s && s.value !== '' && s.selectedIndex >= 0 ? s.options[s.selectedIndex].text.trim() : '';
+  const sound = () => { const tab = curTab(), demo = txt(document.getElementById('demoSel')), n = txt(SELS()[tab]);      // the USER tab only opens, the sound stays: keep its name
+    if (n || tab != 'user' || demo != keptDemo) { kept = n || demo || 'Your sound'; keptDemo = demo } return kept };
+  const rest = () => { t = 0; shown = ''; tick() };
+  const tick = () => { if (t || !el.offsetParent) return;      // a fader is on the display, or there is no display (phone)
+    const drums = drumVoice || drumPatch || dgOn(), on = seq.on || arp.pool.size || Object.keys(active).length, now = performance.now();
+    if (on) { if (np.textContent != '–') chord = np.textContent; until = now + 700 } else if (now > until) { chord = ''; np.textContent = '–' }      // a short tap stays readable
+    const name = sound(), play = chord && !drums, a = play ? (P.chordOn ? 'Chord' : 'Note') + ' · ' + name : (drums ? 'Drums' : 'Sound') + (!drums && isScaleMode() ? ' · ' + P.rootKey + ' ' + P.scale : '') + ' · ' + Math.round(P.bpm) + ' BPM', b = play ? chord : name;
+    if (a + '|' + b != shown) { put(a, b); shown = a + '|' + b } };
+  setInterval(tick, 50);
   addEventListener('input', e => { const i = e.target, sl = i.closest?.('.sl'); if (i.type != 'range' || !sl) return; requestAnimationFrame(() => { const sec = (sl.closest('.sec')?.dataset.t || ''), v = sl.querySelector('.val')?.textContent || i.value; put((sec + ' ' + (sl.querySelector('.lab')?.textContent || '')).trim(), v, 100 * (i.value - i.min) / (i.max - i.min)); clearTimeout(t); t = setTimeout(rest, 1600) }) }, true);
   document.getElementById('inScaleBtn').addEventListener('click', () => { put('In scale', inScale.on ? P.rootKey + ' ' + P.scale : 'Off, all 12 notes'); clearTimeout(t); t = setTimeout(rest, 1600) });
-  addEventListener('change', e => { if (e.target.id == 'demoSel') setTimeout(rest, 50) }, true); setTimeout(rest, 300); rest() })();
+  rest() })();
 </script>
 <style id="arrange">
 /* ARRANGE: opens from the loop waveforms, above the mixer */
