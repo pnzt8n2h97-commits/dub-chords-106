@@ -1433,6 +1433,90 @@ html.ipad.phone #viewBtn{display:none!important}
   #lpMenu button{text-align:left;padding:10px 12px;font-weight:800;letter-spacing:.08em;border-radius:7px} #lpMenu .lm-del{color:#ff6b6b} #lpMenu .lm-unf{color:#8fdcff} #lpMenu button:disabled{opacity:.35}
   .lmix .lms .lmore{font-size:15px;line-height:1} .lprow .lmore{flex:none;width:30px;height:24px;padding:0;font-size:15px;line-height:1} html.phone .lprow .lmore{width:40px;height:30px}      /* ⋯ layer menu (owner 16 Dec) */
 </style>
+<style id="dress">
+/* NEW LOOK (owner 22 Dec). Clothes only: no layout moves, no sound changes. Light comes from the top left, so shadows fall down-right. */
+html:root{--panel:#1b1c1f;--panel2:#141517;--line:#33363b;--cap:#dcdad2;--orange:#e8692c;--lcd:#5fd8c4}
+html body{background:radial-gradient(120% 90% at 30% 0,#c9cac6,#a4a5a2 60%,#858683) fixed}
+html{background:#8f908d}
+/* body: matte black case with end cheeks */
+html body .synth{overflow:visible;border-radius:10px;box-shadow:22px 34px 50px #0009,6px 10px 14px #0007}
+html body .body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(165deg,#26272b,#1a1b1e 40%,#131416);border-radius:10px;box-shadow:inset 0 2px 0 #ffffff24,inset 0 -5px 0 #08090a}
+html:not(.phone) body .body{box-shadow:inset 10px 0 0 #0c0d0e,inset -10px 0 0 #0c0d0e,inset 11px 0 0 #ffffff14,inset -11px 0 0 #ffffff14,inset 0 2px 0 #ffffff24,inset 0 -6px 0 #08090a}
+html body .logo{color:#eceae2;text-shadow:0 1px 0 #000}
+html body .seq{background:none;border:0;box-shadow:none}
+/* menus bars and coloured line stay, as raised strips */
+html:not(.phone).fold body .fbar,html:not(.phone) body #rowC{background:linear-gradient(#303237,#232529)!important;border:0!important;border-radius:6px;box-shadow:inset 0 1.5px 0 #ffffff2b,inset 0 -2px 0 #0008,0 3px 0 #08090a,3px 7px 9px #000a!important}
+html:not(.phone).fold body .fbar:active{transform:translateY(2px)}
+html:not(.phone) body #rowA{background:none!important;box-shadow:none!important}
+/* buttons: solid keys with an edge you can press */
+html body button:not(.fbar):not(.spad):not(.cb button):not(.key):not(.rack .fxon button):not(.seg button):not(.kdrum):not(.on){background:linear-gradient(#4a4d55,#373a40)}
+html body button:not(.fbar):not(.spad):not(.cb button):not(.key):not(.rack .fxon button):not(.seg button):not(.kdrum){border:0;border-radius:5px;box-shadow:inset 0 1.5px 0 #ffffff38,inset 0 -1px 0 #0006,0 3px 0 #141518,2px 6px 7px #000b;transition:transform .05s,box-shadow .05s}
+html body button:not(.fbar):not(.spad):not(.cb button):not(.key):not(.rack .fxon button):not(.seg button):not(.kdrum):active{transform:translateY(2px);box-shadow:inset 0 1px 0 #ffffff20,0 1px 0 #141518,1px 2px 3px #000b}
+html body #seqDrums{background:linear-gradient(#4aa5e6,#2a7cc0)!important;color:#06121c!important;box-shadow:inset 0 1.5px 0 #ffffff70,0 3px 0 #123d61,2px 6px 7px #000b!important}
+html body #seqFreeze{color:#8fd6ff}
+html body .fpat.on{background:linear-gradient(#6b3a26,#4d2a1c)!important}
+html body #seqSlots button.on{background:linear-gradient(#f5823f,#d65a1e)!important;color:#1d0c04!important;box-shadow:inset 0 1.5px 0 #ffffff60,0 3px 0 #7a300e,0 0 12px #e8692c66!important}
+html body .seqplay.led.on::before{background:#5dff7a;box-shadow:0 0 5px #5dff7a,0 0 16px #37ff5a}
+html body button.led:not(.on)::before{background:radial-gradient(circle at 35% 30%,#7a2a20,#2c0c08 70%)}
+/* menus: little glass windows */
+html body select{background:#07100f!important;color:var(--lcd)!important;border:0!important;border-radius:4px;box-shadow:inset 0 2px 4px #000,0 0 0 1px #000,0 1px 0 1px #ffffff1c}
+html body :is(#rowA,#rowB,.fsum,#scope,#meter) canvas,html body canvas:is(#scope,#meter){box-shadow:inset 0 2px 5px #000,0 0 0 1px #000,0 1px 0 1px #ffffff1c}
+/* step pads: thick orange plastic, number printed on it, lamp above */
+html body .spitch{background:#07100f;border:0;box-shadow:inset 0 2px 5px #000,0 0 0 1px #000,0 1px 0 1px #ffffff1c}
+html body .spitch b{background:linear-gradient(#6c83aa,#4a5f86)}
+html body .sstep.now .spitch b{background:linear-gradient(#ff9a5a,#e8692c)}
+html body .sled{border-radius:50%!important;width:8px!important;height:8px!important;margin:0 auto!important;background:radial-gradient(circle at 35% 30%,#7a2a20,#2c0c08 70%)}
+html body .sstep.now .sled{background:#ffb08a!important;box-shadow:0 0 5px #ff5a2c,0 0 18px 4px #ff4a1c!important}
+html body .spad{border:0;border-radius:5px;background:linear-gradient(#3c3f46,#2c2e33);box-shadow:inset 0 1.5px 0 #ffffff26,0 4px 0 #101113,3px 8px 8px #000c;transition:transform .05s}
+html:not(.phone) body .spad{height:36px}
+html body .sstep[data-s="1"] .spad{background:linear-gradient(#f58443,#df6124 70%,#cf571d);box-shadow:inset 0 2px 0 #ffc39a,inset 0 -2px 0 #a8420f,0 4px 0 #7a300e,3px 8px 8px #000c}
+html body .sstep[data-s="2"] .spad{background:linear-gradient(#ffe29a,#eda92a);box-shadow:inset 0 2px 0 #fff3cf,inset 0 -2px 0 #b87a12,0 4px 0 #85570b,3px 8px 8px #000c}
+html body .spad:active,html body .sstep.now .spad{transform:translateY(2px)}
+html:not(.phone) body .sstep em{margin-top:-33px;height:28px;line-height:28px;margin-bottom:7px;position:relative;z-index:1;pointer-events:none;font-weight:800;font-size:15px!important;color:#c9ccd2!important}
+html:not(.phone) body .sstep:not([data-s="0"]) em{color:#2a1206!important}
+html:not(.phone) body .spad::after{display:none}
+/* faders: the range input is turned 90 degrees, so in here right = up and down = right */
+html:not(.phone) body .vs input::-webkit-slider-runnable-track{height:11px;border-radius:4px;background:#040405;box-shadow:inset -3px 2px 4px #000,0 0 0 1px #000,-1px 1px 0 1px #ffffff17}
+html:not(.phone) body .vs input::-webkit-slider-thumb{width:34px;height:42px;margin-top:-15px;border:0;border-radius:4px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--cap) 42%,#000) 0 13px,color-mix(in srgb,var(--cap) 78%,#000) 13px 15px,var(--cap) 15px 21px,#17181a 21px 23px,color-mix(in srgb,var(--cap) 80%,#fff) 23px 32px,#fff 34px);
+  box-shadow:-9px 6px 9px #000c,-3px 2px 3px #000a}
+html:not(.phone) body .vs input:active::-webkit-slider-thumb{filter:brightness(1.12)}
+html body .sec.f{--cap:#7fb2de}html body .sec.e{--cap:#e9ab2c}
+html body .sl .val{color:#b9c0c4}
+html body .sec h2::after{opacity:.25}
+/* effect knobs and cards */
+html body .sec.rack{border-radius:8px;border:0!important;background:linear-gradient(170deg,#24262a,#17181b);box-shadow:inset 0 1.5px 0 #ffffff22,inset 0 -3px 0 #0007,0 0 0 1px #000,5px 10px 16px #000a}
+html body .rk i{background:radial-gradient(circle at 36% 26%,#54575e,#26282c 48%,#0f1012 85%);border:0;box-shadow:5px 9px 10px #000d,0 0 0 2px #0b0c0d,inset 0 2px 1px #ffffff3a,inset 0 -3px 4px #000a}
+html body .rk i b{background:#fff;box-shadow:0 0 2px #0008}
+/* chorus: cream buttons with lamps */
+html body .cb button{background:linear-gradient(#f2efe4,#cfcbbd);border:0;border-radius:4px;box-shadow:inset 0 2px 0 #fff,0 5px 0 #77746a,3px 9px 8px #000b}
+html body .cb.on button{box-shadow:inset 0 2px 3px #0004,0 2px 0 #77746a,1px 3px 4px #000b}
+html body .cb.on i{background:#ffb0a0;box-shadow:0 0 5px #ff4a3c,0 0 16px 3px #ff3a22}
+/* tempo + new display */
+html:not(.phone) body .bpm{background:none!important;border:0!important;box-shadow:none!important}
+html body #lcd3d{order:0!important;flex:0 1 420px;min-width:0;height:66px;padding:8px 16px;box-sizing:border-box;border-radius:5px;background:linear-gradient(165deg,#0d1b19,#050b0a 60%);box-shadow:inset 0 3px 8px #000,0 0 0 2px #050505,0 1px 0 3px #ffffff1c;color:var(--lcd);font:700 11px/1.25 "Helvetica Neue",Arial,sans-serif;overflow:hidden;white-space:nowrap;text-shadow:0 0 9px #3fd8c088}
+#lcd3d b{display:block;font-size:22px;line-height:1.15;overflow:hidden;text-overflow:ellipsis}#lcd3d span{opacity:.8;letter-spacing:.12em;text-transform:uppercase}
+#lcd3d i{display:block;height:4px;margin-top:4px;background:#12312d;border-radius:2px}#lcd3d i u{display:block;height:100%;background:var(--lcd);border-radius:2px;box-shadow:0 0 8px var(--lcd)}
+html.phone body #lcd3d{display:none}
+/* keys */
+html:not(.phone) body .keys{padding-top:5px;background:#050506;border-radius:4px;box-shadow:inset 0 6px 8px #000}
+html body .key:not(.black){background:linear-gradient(#bdbab0,#e4e1d7 14%,#efede4 88%,#c9c6bb);border:0;border-right:1.5px solid #0009;margin:0;border-radius:0 0 5px 5px;box-shadow:inset 1.5px 0 0 #fff9,inset 0 -5px 0 #aaa79c}
+html body .key.black{background:linear-gradient(90deg,#2b2c2f,#101113 18% 82%,#000);box-shadow:inset 0 -13px 0 -2px #26272a,inset 0 -15px 0 -2px #55575c,6px 8px 7px #000a}
+html body .key:not(.black):is(.act,.lit){background:linear-gradient(#a9a69b,#ffc7a6 40%,#f59a68);box-shadow:inset 0 10px 10px #0005}
+html body .key.black:is(.act,.lit){background:linear-gradient(#a8451c,#e8692c);box-shadow:inset 0 -5px 0 #7a300e,2px 3px 3px #000a}
+@media (prefers-reduced-motion:reduce){html body *{transition:none!important}}
+/* IN SCALE: keys outside the scale step back */
+html body .key.out:not(.black):not(.act):not(.lit){background:linear-gradient(#77756e,#8f8d86 14%,#98968e)}
+html body .key.black.out:not(.act):not(.lit){filter:brightness(.9);opacity:.55}
+html body #inScaleBtn.on{background:linear-gradient(#2d6d62,#1f4f47)!important;color:#d6fff6}
+html body #inScaleBtn.on::before{background:#5fe8d0;box-shadow:0 0 5px #5fe8d0,0 0 14px #3fd8c0}
+html body #inScaleBtn:disabled{opacity:.45;cursor:default}
+html.phone .sndc #inScaleBtn{grid-column:1/-1;min-height:44px;font-size:15px}
+/* A held note = one long solid bar: bright where it starts, darker while it rings (was stripes, which looked like a glitch) */
+html body .sstep.held[data-s="0"] .spad{background:linear-gradient(#a9532a,#934420 70%,#863c1b);border-color:transparent;border-radius:0;color:#ffd9c2;box-shadow:inset 0 2px 0 #c8703f,inset 0 -2px 0 #6d2c10,0 4px 0 #54210b,-2px 0 0 #a04c25,-2px 4px 0 #54210b}
+html body .sstep.held[data-s="0"]:not(:has(+ .sstep.held[data-s="0"])) .spad{border-radius:0 5px 5px 0}
+html body .sstep.hold:has(+ .sstep.held[data-s="0"]) .spad{border-top-right-radius:0;border-bottom-right-radius:0}
+</style>
 </head>
 <body>
 <div id="start">CLICK / TAP TO START</div>
@@ -1498,6 +1582,7 @@ html.ipad.phone #viewBtn{display:none!important}
   <div class="tools">
     <div class="tg" id="scaleGrp"></div>
     <div class="tg">
+      <button id="inScaleBtn" class="led" aria-pressed="false">IN SCALE</button>
       <button id="chordBtn" class="led on">CHORDS (Q)</button>
       <button id="throwBtn" class="led">DELAY THROW (V)</button>
       <button id="xyBtn" class="led" title="XY pad: drag (or tilt the phone) for filter cutoff and delay send">XY PAD</button>
@@ -3967,8 +4052,22 @@ function noteAt(idx){
   return 24+NAMES.indexOf(P.rootKey)+12*Math.floor(idx/n)+sc[idx%n];
 }
 function degreeFor(m){ let lo=0; for(let i=0;i<260;i++){ if(noteAt(i)<=m)lo=i; else break; } return lo; }
+// IN SCALE (owner 22 Dec): no wrong notes. A note outside the scale plays the nearest one inside it (a tie goes down). Only what is HEARD changes: saved patterns keep their own notes.
+const inScale={on:(()=>{ try{ return localStorage.getItem('dubChords106.inScale')==='1'; }catch(e){ return false; } })()};
+function snapNote(m){
+  if(!inScale.on||!isScaleMode()||drumVoice||drumPatch)return m;      // drums: every key is another drum
+  const sc=SCALES[P.scale], root=NAMES.indexOf(P.rootKey);
+  for(let k=0;k<12;k++)for(const v of [m-k,m+k])if(sc.includes(((v-root)%12+12)%12))return v;
+  return m;
+}
+const snapNotes=ns=>inScale.on?[...new Set(ns.map(snapNote))]:ns;
+function inScaleSet(on){
+  inScale.on=on; try{ localStorage.setItem('dubChords106.inScale',on?'1':'0'); }catch(e){}
+  releaseAll(); inScaleUI(); refreshKeys();
+}
+function inScaleUI(){ const b=document.getElementById('inScaleBtn'), ok=isScaleMode(); b.classList.toggle('on',inScale.on&&ok); b.setAttribute('aria-pressed',inScale.on&&ok); b.disabled=!ok; b.title=ok?'No wrong notes: keys, MIDI, arp and patterns all play in your scale':'Pick a scale first'; }
 function getNotes(midi){
-  if(!P.chordOn)return [midi];
+  if(!P.chordOn)return [snapNote(midi)];
   if(!isScaleMode())return CHORDS[P.chType].map(i=>midi+i);
   const d=degreeFor(midi), size=SIZES[P.cSize], out=[];
   for(let j=0;j<size;j++)out.push(noteAt(d+2*j));
@@ -4044,13 +4143,14 @@ function buildKeys(){
 }
 buildKeys();
 function refreshKeys(){
+  if(window.__seqReady)inScaleUI();
   if(keyEls.length!==keysFor()){ buildKeys(); }
   if(window.__seqReady)seqDraw();
   const st=startMidi(), sc=isScaleMode()?SCALES[P.scale]:null, kpc=NAMES.indexOf(P.rootKey);
   keyEls.forEach((el,i)=>{
     const m=st+i;
-    const inScale=sc&&sc.includes(((m-kpc)%12+12)%12);
-    el.classList.toggle('in',!!inScale);
+    const isIn=sc&&sc.includes(((m-kpc)%12+12)%12);
+    el.classList.toggle('in',!!isIn); el.classList.toggle('out',inScale.on&&!!sc&&!isIn&&!drumVoice&&!drumPatch);
     const letter=i<=15&&!PHONE?LETTER[i]:'';      // computer-key letter: only where there's a computer keyboard
     const flats=useFlats();   // flat keys (like Bb, C minor) spell black keys as flats
     const pc=m%12, nm=(flats&&KEY_FLAT[NAMES[pc]])?KEY_FLAT[NAMES[pc]]:NAMES[pc];
@@ -5056,13 +5156,13 @@ function press(id,midi,el){
   if(active[id])return;
   ensureAudio();
   if(ctx&&lfoBars()&&!seq.on&&id!=='demo'){ const now=ctx.currentTime; if(!Object.keys(active).length&&now-lfoKeyT>60/P.bpm*4)lfoRestart(now); lfoKeyT=now; }      // LFO Sync, playing the keys: the first chord after a bar of silence starts the arc from its dark end
-  if(seq.rec&&!arp.on)seqRecNote(midi);      // REC: also write it into the sequencer (with the arp on, arpFire writes what is heard)
+  if(seq.rec&&!arp.on)seqRecNote(midi,id);      // REC: also write it into the sequencer (with the arp on, arpFire writes what is heard)
   if(arp.on){ arpPress(id,midi,el); return; }
   if(P.vmode==='Unison'){            // mono, last note wins
     heldStack.push({id,midi,el});
     Object.keys(active).forEach(k=>{
       const a=active[k]; a.vs.forEach(v=>P.porta>.001?v.kill():v.release());
-      a.el&&a.el.classList.remove('act'); delete active[k];
+      a.el&&a.el.classList.remove('act'); delete active[k]; seqRecOff(k);
     });
   } else if(P.vmode==='Poly 2'){     // re-pressing a key cuts that key's own release tail
     (tails[midi]||[]).forEach(v=>v.kill()); delete tails[midi];
@@ -5071,6 +5171,7 @@ function press(id,midi,el){
 }
 function doRelease(id){
   const a=active[id]; if(!a)return;
+  seqRecOff(id);
   a.vs.forEach(v=>v.release()); tails[a.midi]=a.vs; delete active[id];
   a.el&&a.el.classList.remove('act');
   if(!Object.keys(active).length)np.textContent='–';
@@ -5095,6 +5196,7 @@ function toggleChords(){
   chordBtn.classList.toggle('on',P.chordOn);
 }
 chordBtn.onclick=()=>{toggleChords();chordBtn.blur()};
+document.getElementById('inScaleBtn').onclick=function(){ inScaleSet(!inScale.on); this.blur(); };
 function setThrow(on){ throwing=on; document.getElementById('throwBtn').classList.toggle('on',on); updDelay(); }
 const tb=document.getElementById('throwBtn');
 tb.addEventListener('pointerdown',()=>{ensureAudio();setThrow(true)});
@@ -6813,7 +6915,7 @@ function seqDraw(){
   const held=new Set(); seq.steps.forEach((x,j)=>{ if(x.s&&x.l>1&&j<seq.len) for(let k=1;k<x.l&&j+k<seq.len;k++)held.add(j+k); });
   seqEl.cells.forEach((c,ci)=>{
     const i=seq.page*16+ci, st=seq.steps[i]; c.el.classList.toggle('held',held.has(i)); c.el.classList.toggle('hold',!!(st.s&&st.l>1)); c.el.dataset.s=st.s; c.pad.dataset.b=st.s?((st.r>1?'\u00d7'+st.r:'')):''; c.num.textContent=i+1; c.el.classList.toggle('off',i>=seq.len); c.el.classList.toggle('cur',seq.edit&&i===seq.cur);
-    if(st.n){ c.bar.style.height=clamp((st.n[0]-BASE+7)/(SEQ_MAX-SEQ_MIN)*100,4,100)+'%'; c.name.textContent=chordName(st.n); }
+    if(st.n){ const ns=snapNotes(st.n); c.bar.style.height=clamp((ns[0]-BASE+7)/(SEQ_MAX-SEQ_MIN)*100,4,100)+'%'; c.name.textContent=chordName(ns); }
     else{ c.bar.style.height=((st.d-SEQ_MIN)/(SEQ_MAX-SEQ_MIN)*100)+'%'; c.name.textContent=midiName(seqMidi(st.d)); }
   });
   if(typeof dgDraw==='function')dgDraw();
@@ -7073,12 +7175,21 @@ function seqRandomPattern(){
   seq.steps=steps;
 }
 document.getElementById('seqRnd').onclick=function(){ seqRandomPattern(); seqDraw(); seqSave(); if(seqPopStep>=0)seqPopRender(); this.blur(); };
-function seqStop(){ seq.minStart=0; if(seq.rec||seq.recArm){ cdCancel(); seq.rec=false; seq.recArm=false; document.getElementById('seqRec').classList.remove('on','arm'); } seq.on=false; seq.startN=null; seq.vlPrev=null; seq.queue=null; seq.chainPos=0; if(typeof slotsDraw==='function')slotsDraw(); seq.marks.length=0; seqEl.cells.forEach(c=>c.el.classList.remove('now')); if(typeof dgNow==='function')dgNow(-1); seqEl.play.classList.remove('on'); }
+function seqStop(){ seqRecOffAll(); seq.minStart=0; if(seq.rec||seq.recArm){ cdCancel(); seq.rec=false; seq.recArm=false; document.getElementById('seqRec').classList.remove('on','arm'); } seq.on=false; seq.startN=null; seq.vlPrev=null; seq.queue=null; seq.chainPos=0; if(typeof slotsDraw==='function')slotsDraw(); seq.marks.length=0; seqEl.cells.forEach(c=>c.el.classList.remove('now')); if(typeof dgNow==='function')dgNow(-1); seqEl.play.classList.remove('on'); }
 // REC into the sequencer: each note played is snapped to the nearest step (swing ignored) and written there as an exact note.
 // Notes landing on the same step in the same pass build a chord; the first note on a step in a new pass replaces what was there.
 // A step that hasn't sounded yet in this pass is muted once, so the note you just played isn't heard twice.
 seq.rec=false; seq.recArm=false; seq.recPass=new Map(); seq.recSkip=new Set();
-function seqRecNote(midi){ if(ctx)seqRecWrite(getNotes(midi),ctx.currentTime); }
+function seqRecNote(midi,id){ if(!ctx)return; const t=ctx.currentTime, w=seqRecWrite(getNotes(midi),t); if(w&&!drumVoice&&!drumPatch)seq.recHeld.set(id,{...w,t}); }
+// Letting go of a key writes how long it was held as the step's HOLD (keys on one step: the longest wins). It stops at the end of the pattern.
+seq.recHeld=new Map();
+function seqRecOff(id){
+  const h=seq.recHeld.get(id); if(!h)return; seq.recHeld.delete(id);
+  if(seq.steps[h.i]!==h.st)return;      // the step was replaced meanwhile
+  const l=Math.min(Math.round((ctx.currentTime-h.t)/h.stepDur),16,seq.len-h.i);      // 16 = the most HOLD can be
+  if(l>(h.st.l||1)){ h.st.l=l; seqDraw(); seqSave(); }
+}
+const seqRecOffAll=()=>[...seq.recHeld.keys()].forEach(seqRecOff);
 function seqRecWrite(notes,t){
   if(!seq.on||!ctx||beatAnchor==null||seq.startN==null)return;
   const rb=ARP_RATES[seq.rate], stepDur=60/P.bpm*rb, n=Math.round((t-beatAnchor)/stepDur);
@@ -7089,11 +7200,12 @@ function seqRecWrite(notes,t){
   else{ seq.steps[i]={s:1,d:st.d,n:ms.slice(0,8)}; seq.recPass.set(i,n); }
   if(n>seq.lastN)seq.recSkip.add(n);
   seqDraw(); clearTimeout(seqRecNote.t); seqRecNote.t=setTimeout(seqSave,400);
+  return {i,st:seq.steps[i],stepDur};
 }
 const seqRecBtn=document.getElementById('seqRec');
 seqRecBtn.onclick=function(){
   seq.recPass.clear(); seq.recSkip.clear();
-  if(seq.rec||seq.recArm){ seq.rec=false; seq.recArm=false; this.classList.remove('on','arm'); cdCancel(); }
+  if(seq.rec||seq.recArm){ seqRecOffAll(); seq.rec=false; seq.recArm=false; this.classList.remove('on','arm'); cdCancel(); }
   else{      // a full four-beat count-in first (4-3-2-1 on screen, clicks you hear), then step 1 of the pattern records; CLICK keeps a metronome going while it records
     ensureAudio(); if(ctx.state==='suspended')ctx.resume();
     if(seq.on&&seq.startN!=null){      // pattern already running: recording starts at the first step 1 that is a full count-in away, never mid-phrase
@@ -7137,7 +7249,7 @@ function voiceLead(prev,notes,mode){
   return best||n;
 }
 function seqVoices(t,d,accent,gateAt,fixed,acc){      // acc: pads (note % 12) accented on their own (drum grid)
-  let notes=fixed?fixed.map(m=>m+12*seq.oct):getNotes(seqMidi(d)); const col=stepColour(accent?1.2:.8);
+  let notes=fixed?snapNotes(fixed).map(m=>m+12*seq.oct):getNotes(seqMidi(d)); const col=stepColour(accent?1.2:.8);
   const rootPc=((notes[0]%12)+12)%12, vo=(!fixed&&!drumVoice&&!drumPatch)?seq.vo:'off';
   if(vo!=='off')notes=voiceLead(seq.vlPrev,notes,vo);
   if(seq.on&&!drumVoice&&!drumPatch)seq.vlPrev=notes.slice();      // the next chord leads from this one (a note-by-note chord counts too)
@@ -9314,7 +9426,7 @@ if(PHONE){ const $=id=>document.getElementById(id), tabs=document.querySelector(
     setTimeout(()=>{ const au=$('autoPrev'); if(au&&au.parentElement!==meta){ au.classList.add('led'); meta.appendChild(au); } showPos();      // looked up a moment later: the patch row is filled in after this runs
       const pc=$('patchCount'); if(pc)new MutationObserver(showPos).observe(pc,{childList:true,characterData:true,subtree:true}); },0);
     // 2 CHORDS
-    const b2=blk('CHORDS'); b2.appendChild(lbl('chordBtn','CHORDS')); b2.appendChild(sg); const rs=$('rndScaleBtn'); if(rs)sg.appendChild(rs);
+    const b2=blk('CHORDS'); b2.appendChild(lbl('chordBtn','CHORDS')); b2.appendChild(sg); const rs=$('rndScaleBtn'); if(rs)sg.appendChild(rs); const is=$('inScaleBtn'); if(is)sg.appendChild(is);
     // 3 PLAY TRICKS: one line each, the small line says what it does
     const b3=blk('PLAY TRICKS'), g3=document.createElement('div'); g3.className='g3';
     g3.append(lbl('throwBtn','THROW','hold · delay'),lbl('morphBtn','MORPH','blend 2 sounds'),lbl('rndBtn','RANDOM','new sound')); b3.appendChild(g3);
@@ -9457,6 +9569,15 @@ function recTop(){      // owner 14 Dec: the REC page scrolls so the red LOOP bu
   box.textContent='DIAG  state '+ctx.state+'  t '+ctx.currentTime.toFixed(1)+'  sr '+ctx.sampleRate+'  voices '+voices+'\nsync '+(P.lfoSync||'-')+'  lfoD '+P.lfoD+'  fc '+P.fc+'  famt '+P.famt+'\n'+row.join('  ')+(firstBad?'\nFIRST BAD: '+firstBad:'');
  }catch(e){ box.textContent='DIAG error '+e.message; } },250);
 })();
+</script>
+<script>
+// The display from the 3D mock-up: preset at rest, the fader you move while you move it. Only reads the page, never changes it.
+(() => { const stripe = document.querySelector('header .stripe'), el = document.createElement('div'); el.id = 'lcd3d'; el.setAttribute('aria-hidden', 'true'); stripe.after(el); let t = 0;
+  const put = (a, b, p) => { el.innerHTML = '<span></span><b></b><i><u></u></i>'; el.children[0].textContent = a; el.children[1].textContent = b; if (p == null) el.children[2].remove(); else el.querySelector('u').style.width = p + '%' };
+  const rest = () => { const s = document.getElementById('demoSel'); put(s?.options[s.selectedIndex]?.text ? 'Demo' : 'Dub Chords 106', s?.options[s.selectedIndex]?.text || 'Ready') };
+  addEventListener('input', e => { const i = e.target, sl = i.closest?.('.sl'); if (i.type != 'range' || !sl) return; requestAnimationFrame(() => { const sec = (sl.closest('.sec')?.dataset.t || ''), v = sl.querySelector('.val')?.textContent || i.value; put((sec + ' ' + (sl.querySelector('.lab')?.textContent || '')).trim(), v, 100 * (i.value - i.min) / (i.max - i.min)); clearTimeout(t); t = setTimeout(rest, 1600) }) }, true);
+  document.getElementById('inScaleBtn').addEventListener('click', () => { put('In scale', inScale.on ? P.rootKey + ' ' + P.scale : 'Off, all 12 notes'); clearTimeout(t); t = setTimeout(rest, 1600) });
+  addEventListener('change', e => { if (e.target.id == 'demoSel') setTimeout(rest, 50) }, true); setTimeout(rest, 300); rest() })();
 </script>
 </body>
 </html>
