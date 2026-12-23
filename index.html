@@ -1563,6 +1563,7 @@ html body .sstep.hold:has(+ .sstep.held[data-s="0"]) .spad{border-top-right-radi
     <div class="stripe"></div>
     <button id="helpBtn" class="fsTop" title="Show / hide the keyboard help text">?</button>
     <button id="shareBtn" class="fsTop" title="Make a link that carries your sound and pattern: anyone who opens it hears it">Share</button>
+    <button id="songsBtn" class="fsTop" title="Open a folder of saved songs and skip through them like presets">Songs</button>
     <button id="clipBtn" class="fsTop" title="Record 10 seconds of what you hear into a vertical video with the site address on it, ready for Instagram">Clip 10s</button>
     <button id="junoTop" class="fsTop led" title="Juno-106 view (same as JUNO VIEW in the SOUND bar)">Juno</button>
     <button id="dmTop" class="fsTop led" title="DeepMind view (same as DEEPMIND VIEW in the SOUND bar)">DeepMind</button>
@@ -5709,10 +5710,21 @@ document.getElementById('userDel').onclick=function(){
 const PRJ_I16=a=>{ const o=new Int16Array(a.length); for(let i=0;i<a.length;i++){ const v=a[i]; o[i]=v>=1?32767:v<=-1?-32768:Math.round(v*32767); } return new Uint8Array(o.buffer); };
 const PRJ_B64=u=>{ let t=''; for(let i=0;i<u.length;i+=0x8000)t+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(t); };
 const PRJ_F32=t=>{ const b=atob(t), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i); const s16=new Int16Array(u.buffer), f=new Float32Array(s16.length); for(let i=0;i<s16.length;i++)f[i]=s16[i]/32768; return f; };
+const PRJ_N=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
+function prjRec(L){      // a project file's loops -> a loop record; a file can come from anyone, so every number is checked
+  const bars=[1,2,4,8,16,32,64].includes(L.bars)?L.bars:4, bpm0=PRJ_N(L.bpm0,20,400,120), list=(a,n,lo,hi)=>Array.from({length:n},(_,i)=>PRJ_N((a||[])[i],lo,hi,0));
+  return {v:2,bars,bpm0,period:bars*240/bpm0,layers:L.layers.slice(0,64).map(d=>Object.assign({sr:PRJ_N(d.sr,8000,192000,44100),bpm:PRJ_N(d.bpm,20,400,bpm0),vol:PRJ_N(d.vol,0,1.25,1),mute:!!d.mute,solo:!!d.solo,eq:list(d.eq,3,-12,12),fx:list(d.fx,3,0,100),pre:!!d.pre,tag:d.tag,flt:PRJ_N(d.flt,-100,100,0),notes:Array.isArray(d.notes)?d.notes:[],L:PRJ_F32(d.L),R:PRJ_F32(d.R)},d.DL&&d.DR?{DL:PRJ_F32(d.DL),DR:PRJ_F32(d.DR)}:{}))}; }
+// the mixer's shared strips (ECHO, REVERB, COMP, MASTER): part of how a song sounds, so projects carry them since 23 Dec
+const lpFxGet=()=>JSON.parse(JSON.stringify({echo:lpEcho(),rev:lpRev(),comp:lpComp(),mst:lpMst()}));
+function lpFxPut(o){ const R={fb:[0,95],ret:[0,125],vol:[0,1.25],att:[0,1000],rel:[0,3000],ratio:[1,20],type:[0,2],sty:[0,1]};
+  const take=(now,x,own)=>{ Object.keys(now).forEach(k=>{ const v=(x||{})[k], [a,b]=(own&&own[k])||R[k]||[-100,100]; if(typeof v!==typeof now[k])return; if(typeof v==='number')now[k]=PRJ_N(v,a,b,now[k]); else if(typeof v==='boolean')now[k]=v; else if(Array.isArray(now[k])&&Array.isArray(v))now[k]=now[k].map((y,i)=>PRJ_N(v[i],k==='eq'?-12:0,k==='eq'?12:100,y)); else if((k==='div'?LP_ECHO_DIVS:k==='mode'?LP_ECHO_MODES:[]).includes(v))now[k]=v; }); };
+  take(lpEcho(),o.echo,{tone:[500,6000]}); take(lpRev(),o.rev); take(lpComp(),o.comp); take(lpMst(),o.mst);
+  try{ [[LP_ECHO_KEY,lp.echo],[LP_REV_KEY,lp.rev],[LP_COMP_KEY,lp.comp],[LP_MST_KEY,lp.mst]].forEach(([k,v])=>localStorage.setItem(k,JSON.stringify(v))); }catch(e){}
+  lpEchoApply(); lpRevApply(true); lpCompApply(); lpMstApply(true); }
 function projectBundle(){
-  const b=syncBundle(); b.version=3; b.kind='project'; try{ b.session=localStorage.getItem('dubChords106.session.v1'); }catch(e){}
+  const b=syncBundle(); b.version=3; b.kind='project'; try{ b.session=JSON.stringify({v:1,snap:snapshot(),ui:{pre:presetSel.value,demo:document.getElementById('demoSel').value}}); }catch(e){}      // as it is right now: the browser's own copy can be 1.5 s old, or missing (23 Dec)
   if(lp.layers.length&&lp.layers.every(l=>l.obuf)) b.loops={bars:lp.bars,bpm0:lp.bpm0,period:lp.period,layers:lp.layers.map(l=>Object.assign({sr:l.obuf.sampleRate,bpm:l.obpm,vol:l.vol,mute:!!l.mute,solo:!!l.solo,eq:(l.eq||[0,0,0]).slice(),fx:(l.fx||[0,0,0]).slice(),pre:!!l.pre,tag:l.tag||'',flt:l.flt||0,notes:l.notes||[],L:PRJ_B64(PRJ_I16(l.obuf.getChannelData(0))),R:PRJ_B64(PRJ_I16(l.obuf.getChannelData(1)))},l.dobuf?{DL:PRJ_B64(PRJ_I16(l.dobuf.getChannelData(0))),DR:PRJ_B64(PRJ_I16(l.dobuf.getChannelData(1)))}:{}))};
-  try{ const a=JSON.parse(localStorage.getItem('dubChords106.arrange.v1')); if(a&&a.clips.length)b.arrange=a; }catch(e){}
+  try{ const a=JSON.parse(localStorage.getItem('dubChords106.arrange.v1')); if(a&&a.clips.length)b.arrange=a; b.fx=lpFxGet(); }catch(e){}
   return b; }
 async function projectOpen(o){      // returns true when it took over (the page reloads)
   const nL=o.loops&&o.loops.layers?o.loops.layers.length:0, J=window.__J;      // the app / plugin: its engine takes the loop layers ('loopLoad')
@@ -5721,7 +5733,8 @@ async function projectOpen(o){      // returns true when it took over (the page 
   try{ if(typeof o.session==='string')localStorage.setItem('dubChords106.session.v1',o.session); }catch(e){}
   try{ const a=o.arrange; if(a&&a.len>0&&a.len<=128&&Array.isArray(a.clips))localStorage.setItem('dubChords106.arrange.v1',JSON.stringify(a)); else if(nL)localStorage.removeItem('dubChords106.arrange.v1'); }catch(e){}      // the ARRANGE song
   if(nL&&J){ try{ localStorage.setItem('dc106tags',JSON.stringify(o.loops.layers.map(d=>d.tag||''))); }catch(e){} J.emitEvent('loopLoad',o.loops); updNote('Opening the project…'); setTimeout(()=>location.reload(),1500); return true; }
-  if(nL){ try{ const db=await lpDb(), L=o.loops, rec={v:2,bars:L.bars,bpm0:L.bpm0,period:L.period,layers:L.layers.map(d=>Object.assign({},d,{L:PRJ_F32(d.L),R:PRJ_F32(d.R)},d.DL&&d.DR?{DL:PRJ_F32(d.DL),DR:PRJ_F32(d.DR)}:{}))};
+  if(o.fx&&!J)try{ lpFxPut(o.fx); }catch(e){}
+  if(nL){ try{ const db=await lpDb(), L=o.loops, rec=prjRec(L);
       await new Promise((ok,no)=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').put(rec,'loop'); tx.oncomplete=ok; tx.onerror=()=>no(tx.error); }); db.close(); }catch(e){ updNote('The loops could not be put back.'); } }
   location.reload(); return true; }
 document.getElementById('userExp').onclick=function(){
@@ -6659,12 +6672,13 @@ async function lpStretch(Lin,Rin,N2,sr){
   return [L,R];
 }
 function lpDb(){ return new Promise((ok,no)=>{ try{ const r=indexedDB.open(LOOP_DB,1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }catch(e){ no(e); } }); }
+const lpRec=()=>({v:2,bars:lp.bars,bpm0:lp.bpm0,period:lp.period,layers:lp.layers.map(l=>Object.assign({L:l.obuf.getChannelData(0).slice(),R:l.obuf.getChannelData(1).slice(),sr:l.obuf.sampleRate,bpm:l.obpm,vol:l.vol,mute:!!l.mute,solo:!!l.solo,eq:(l.eq||[0,0,0]).slice(),fx:(l.fx||[0,0,0]).slice(),pre:!!l.pre,tag:l.tag||'',flt:l.flt||0,notes:l.notes||[],frz:l.frz||null},l.dobuf?{DL:l.dobuf.getChannelData(0).slice(),DR:l.dobuf.getChannelData(1).slice()}:{}))});      // the loops as one record: for the browser's own save, and for SONGS
 let lpSaveT=null;
 function lpPersist(){ clearTimeout(lpSaveT); lpSaveT=setTimeout(async()=>{
   try{
     const db=await lpDb(), tx=db.transaction('kv','readwrite'), st=tx.objectStore('kv');
     if(!lp.layers.length)st.delete('loop');
-    else st.put({v:2,bars:lp.bars,bpm0:lp.bpm0,period:lp.period,layers:lp.layers.map(l=>Object.assign({L:l.obuf.getChannelData(0).slice(),R:l.obuf.getChannelData(1).slice(),sr:l.obuf.sampleRate,bpm:l.obpm,vol:l.vol,mute:!!l.mute,solo:!!l.solo,eq:(l.eq||[0,0,0]).slice(),fx:(l.fx||[0,0,0]).slice(),pre:!!l.pre,tag:l.tag||'',flt:l.flt||0,notes:l.notes||[],frz:l.frz||null},l.dobuf?{DL:l.dobuf.getChannelData(0).slice(),DR:l.dobuf.getChannelData(1).slice()}:{}))},'loop');      // the original recordings and their tempos; stretched copies are remade
+    else st.put(lpRec(),'loop');      // the original recordings and their tempos; stretched copies are remade
     tx.oncomplete=()=>db.close();
   }catch(e){}
 },400); }
@@ -6679,13 +6693,16 @@ async function lpRestore(){
   try{
     const db=await lpDb(), o=await new Promise((ok,no)=>{ const q=db.transaction('kv').objectStore('kv').get('loop'); q.onsuccess=()=>ok(q.result); q.onerror=()=>no(q.error); }); db.close();
     if(!o||!o.layers||!o.layers.length||lp.layers.length||lp.state!=='idle')return;
+    lpLoad(o); lpSay('Your loop is back  ·  '+lp.layers.length+' layer'+(lp.layers.length>1?'s':'')+', '+lp.bars+' bar'+(lp.bars>1?'s':'')+' at '+bpmFmt(lp.bpm0)+' BPM. Press PLAY.');
+    lpFollow(true); lpWantPlay();
+  }catch(e){}
+}
+function lpLoad(o){      // a loop record into the (empty) looper
     const oc=new OfflineAudioContext(2,1,o.layers[0].sr);      // only used to make AudioBuffers; they play in any context, so no audio has to start at page load
     o.layers.forEach(d=>{ const buf=oc.createBuffer(2,d.L.length,d.sr), b=d.bpm||o.bpm0; buf.copyToChannel(d.L,0); buf.copyToChannel(d.R,1); let dobuf=null; if(d.DL&&d.DR&&d.DL.length===d.L.length){ dobuf=oc.createBuffer(2,d.DL.length,d.sr); dobuf.copyToChannel(d.DL,0); dobuf.copyToChannel(d.DR,1); }      // DL / DR: the dry copy, only in layers recorded since 16 Nov
       lp.layers.push({frz:d.frz&&d.frz.snap?d.frz:null,notes:Array.isArray(d.notes)?d.notes:[],buf,obuf:buf,obpm:b,pbpm:b,src:null,gain:null,vol:d.vol,mute:d.mute,solo:d.solo,eq:Array.isArray(d.eq)&&d.eq.length===3?d.eq.slice():[0,0,0],fx:Array.isArray(d.fx)&&d.fx.length>=2?[+d.fx[0]||0,+d.fx[1]||0,+d.fx[2]||0]:[0,0,0],pre:!!d.pre,flt:+d.flt||0,tag:LP_TAGS.includes(d.tag)?d.tag:'',dobuf}); });
     Object.assign(lp,{bars:o.bars,bpm0:o.bpm0,period:o.bars*4*60/o.bpm0,want:o.bars,playing:false,restored:true}); loopLen.value=lp.want;
-    lpUI(); lpSay('Your loop is back  ·  '+lp.layers.length+' layer'+(lp.layers.length>1?'s':'')+', '+lp.bars+' bar'+(lp.bars>1?'s':'')+' at '+bpmFmt(lp.bpm0)+' BPM. Press PLAY.');
-    lpFollow(true); lpWantPlay();
-  }catch(e){}
+    lpUI();
 }
 function lpClear(msg){
   lp.layers.forEach(l=>lpDropLayer(l)); lp.layers=[]; lp.playing=false; lp.tw=null; lp.del=[]; lp.refreezeAt=null; lpPersist(); lpUI(); loopProg.style.width='0';
@@ -9620,7 +9637,8 @@ html body #arrDrop:not(:disabled){background:linear-gradient(#f5823f,#d65a1e)!im
   const col = i => LP_COL[i % LP_COL.length], bar = () => lp.period / lp.bars, wrapB = b => ((b % A.len) + A.len) % A.len, layers = () => lp.layers;
   const pos = t => (t - A.t0) / bar(), playing = () => A.on && lp.playing && ctx;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ len: A.len, clips: A.clips, open: A.on })) } catch (e) {} };
-  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.clips)) { const w = x => Number.isInteger(x) && x >= 0 && x <= 128; A.len = w(o.len) && o.len ? o.len : 32; A.clips = o.clips.filter(c => c && w(c.l) && w(c.s) && w(c.n) && c.n).map(c => ({ l: c.l, s: c.s, n: c.n })); A.reopen = o.open === true } } catch (e) {}
+  const w = x => Number.isInteger(x) && x >= 0 && x <= 128, take = o => { const c = o && Array.isArray(o.clips) ? o.clips : []; A.len = o && w(o.len) && o.len ? o.len : 32; A.clips = c.filter(c => c && w(c.l) && w(c.s) && w(c.n) && c.n).map(c => ({ l: c.l, s: c.s, n: c.n })) };
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { take(o); A.reopen = o.open === true } } catch (e) {}
   // ---- the page parts
   const openB = $('arrOpen'); openB.onclick = () => setOn(true);
   const el = $('arr'); el.innerHTML = '<div class="ahead"><strong>ARRANGE</strong><button id="arrPlay" type="button">PLAY SONG</button><button id="arrLess" type="button" aria-label="Shorter song">−</button><span id="arrLen"></span><button id="arrMore" type="button" aria-label="Longer song">+</button><button id="arrFill" type="button" title="Put every loop in the whole song">FILL</button><button id="arrDrop" type="button" title="Sweep over the bar numbers first, then DROP takes all loops out of those bars">DROP</button><span id="arrMsg" role="status"></span><span class="sp"></span><button id="arrUndo" type="button">UNDO</button><button id="arrClear" type="button">CLEAR</button><button id="arrClose" type="button">BACK TO LOOPS</button></div><div class="ascroll"><div class="agrid"></div></div>';
@@ -9704,7 +9722,74 @@ html body #arrDrop:not(:disabled){background:linear-gradient(#f5823f,#d65a1e)!im
   // the waveforms and mixer redraw themselves; follow them
   const realStack = lpStackUI; window.lpStackUI = function () { realStack(); if (A.on && !layers().length) setOn(false); stackBtn(); if (A.on) { fitLen(); draw() } else if (A.reopen && layers().length) { A.reopen = false; setOn(true) } };
   addEventListener('resize', () => { if (A.on) requestAnimationFrame(draw) }); tick();
-  const realMix = lpMixUI; window.lpMixUI = function () { realMix(); if (!PHONE) layers().forEach(l => { if (l.wc) { l.wc.classList.add('wdrag'); l.wc.title = 'Drag this loop into the song' } }) }; lpMixUI(); lpStackUI(); window.ARR = { A, setOn, seek, covers, pos } })();
+  const realMix = lpMixUI; window.lpMixUI = function () { realMix(); if (!PHONE) layers().forEach(l => { if (l.wc) { l.wc.classList.add('wdrag'); l.wc.title = 'Drag this loop into the song' } }) }; lpMixUI(); lpStackUI(); window.ARR = { A, setOn, seek, covers, pos, load: o => { if (A.on) setOn(false); take(o); A.undo = []; A.reopen = false; save() } } })();
+</script>
+<style id="songsCss">
+#songBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 20px);box-sizing:border-box;padding:10px 12px;border-radius:12px;background:#15181c;border:1px solid #4a515b;box-shadow:0 10px 34px #000b;color:#e9edf0;font:600 14px system-ui,sans-serif}
+#songBar[hidden],#songBar [hidden]{display:none!important}
+html body #songBar button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:8px;background:#363c45;color:#f2f4f6;font:700 13px system-ui,sans-serif;cursor:pointer}
+html body #songBar button:disabled{opacity:.4;cursor:default}html body #songBar :is(button,select):focus-visible{outline:2px solid #fff;outline-offset:1px}
+html body #songBar :is(#sgPrev,#sgNext){font-size:18px;min-width:46px;background:#e8672a;color:#1d0c04}
+html body #songBar select{flex:0 1 340px;min-width:90px;height:40px;padding:0 8px;border:1px solid #4a515b;border-radius:8px;background:#0a0f0f;color:#5eead4;font:600 15px system-ui,sans-serif}
+#sgMsg{flex:0 1 auto;min-width:3.6em;color:#c4cad1;font-weight:500;line-height:1.35}
+@media(max-width:900px){#songBar{flex-wrap:wrap;justify-content:center;width:calc(100vw - 20px)}html body #songBar select{flex:1 1 150px;font-size:16px}#sgMsg{flex:1 1 100%;text-align:center}}
+html.phone #songBar{bottom:calc(env(safe-area-inset-bottom) + 72px)}
+</style>
+<script>
+// SONGS (Berk's idea, 23 Dec 2026): pick a folder of saved projects (.json) and skip through them like presets. Works in every browser; the files never leave the device.
+// Your own song is put aside before the first skip (in this browser, so a refresh keeps it) and MY SONG brings it back. A song you changed while skipping stays changed until you close the page.
+(() => { const btn = document.getElementById('songsBtn'); if (window.__J || window.__PLUGIN) { btn.remove(); return }      // the app / plugin: its own engine holds the loops
+  const AWAY = 'dubChords106.songsAway', KITS = [[SD_KEY, sdSweep], [DV_EDIT_KEY, dvEdits], [KIT_EDIT_KEY, kitEdits]];
+  const bar = document.createElement('div'); bar.id = 'songBar'; bar.hidden = true; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Songs');
+  bar.innerHTML = '<button id="sgPrev" type="button" aria-label="Previous song">◀</button><select id="sgList" aria-label="Song"></select><button id="sgNext" type="button" aria-label="Next song">▶</button><button id="sgPlay" type="button">PLAY</button><span id="sgMsg" role="status"></span><button id="sgPick" type="button">CHOOSE FOLDER</button><button id="sgBack" type="button" title="Go back to the song you had before you started skipping">MY SONG</button><button id="sgKeep" type="button" title="Close SONGS and go on with the song you hear now">KEEP THIS</button><button id="sgClose" type="button" aria-label="Close">✕</button><input id="sgFiles" type="file" hidden multiple>';
+  document.body.appendChild(bar); const $ = id => document.getElementById(id), inp = $('sgFiles'), folder = 'webkitdirectory' in inp && !PHONE; if (folder) inp.webkitdirectory = true; else { inp.accept = '.json,application/json'; $('sgPick').textContent = 'CHOOSE SONGS' }
+  let list = [], cur = -1, sig = '', busy = false, want = null; const say = t => { $('sgMsg').textContent = t; $('sgMsg').hidden = !t };
+  const away = v => { try { if (v === undefined) return localStorage.getItem(AWAY) === '1'; if (v) localStorage.setItem(AWAY, '1'); else localStorage.removeItem(AWAY) } catch (e) { return false } };
+  const kv = async (how, k, v) => { const db = await lpDb(); try { return await new Promise((ok, no) => { const tx = db.transaction('kv', how === 'get' ? 'readonly' : 'readwrite'), q = tx.objectStore('kv')[how](...(how === 'put' ? [v, k] : [k])); tx.oncomplete = () => ok(q.result); tx.onerror = tx.onabort = () => no(tx.error) }) } finally { db.close() } };
+  const copy = o => JSON.parse(JSON.stringify(o)), names = () => ({ pre: presetSel.value, demo: demoSel.value }), demoSel = $('demoSel');
+  const song = () => ({ len: ARR.A.len, clips: copy(ARR.A.clips) });
+  const grab = () => ({ snap: copy(snapshot()), ui: names(), kits: copy(KITS.map(k => k[1])), fx: lpFxGet(), arrange: song(), rec: lp.layers.length ? lpRec() : null });      // everything you hear, as it is now
+  const mark = () => JSON.stringify([snapshot(), lpFxGet(), song(), KITS.map(k => k[1]), lp.layers.map(l => [l.vol, l.mute, l.solo, l.eq, l.fx, l.pre, l.flt, l.tag, l.obuf.length])]);
+  function stop() { if (lp.playing) loopPlay.click(); if (seq.on) seqEl.play.click(); releaseAll(); fxFlush() }
+  function play() { ensureAudio(); if (lp.layers.length) { if (ARR.A.on && ARR.A.clips.length) ARR.seek(0); else loopPlay.click() } else if (!seq.on) seqEl.play.click() }
+  function put(g) {      // g: what grab() gives, or the same made from a file
+    stop(); ARR.load(null); lp.layers.forEach(l => lpDropLayer(l)); Object.assign(lp, { layers: [], playing: false, tw: null, del: [], refreezeAt: null });
+    KITS.forEach(([k, live], i) => { Object.keys(live).forEach(x => delete live[x]); Object.assign(live, copy(g.kits[i] || {})); dvJput(k, live) });
+    if (g.snap) { loadSnapshot(g.snap); if (g.ui) { presetSel.value = g.ui.pre || ''; demoSel.value = g.ui.demo || '' } }
+    else demoLoad('Groove 04');      // older files without a sound were saved on the opening one
+    if (g.fx) lpFxPut(g.fx); if (g.rec) lpLoad(g.rec); else lpUI(); lpMixUI(); lpPersist(); ARR.load(g.arrange); if (g.rec && g.arrange && g.arrange.clips.length) ARR.setOn(true); if (typeof dvRender === 'function') try { dvRender() } catch (e) {} }
+  async function ready() { await lpFollow(true); for (let i = 0; i < 150 && lp.busy; i++) await new Promise(r => setTimeout(r, 100)) }      // loops fitted to the tempo
+  async function read(f, mine) { const o = JSON.parse(await f.text()); if (!o || o.kind !== 'project') throw 0; let s = {}; try { s = JSON.parse(o.session) || {} } catch (e) {}
+    const x = o.extra || {}, obj = k => { try { const v = JSON.parse(x[k]); return v && typeof v === 'object' ? v : {} } catch (e) { return {} } }, user = obj(KIT_USER_KEY);
+    Object.keys(user).forEach(n => { if (!DRUM_KITS[n] && Array.isArray(user[n]) && user[n].length === 12) { userKits[n] = user[n]; DRUM_KITS[n] = user[n].map(p => p.drum) } });      // the song's own drum kits play; yours keep their names
+    return { snap: cleanPatch(s.snap), ui: { pre: '', demo: '' }, kits: KITS.map(k => obj(k[0])), fx: o.fx || (mine && mine.fx), arrange: o.arrange || null, rec: o.loops && Array.isArray(o.loops.layers) && o.loops.layers.length ? prjRec(o.loops) : null } }      // songs saved before 23 Dec have no ECHO / REVERB settings: yours are used
+  function ui() { const n = list.length, sel = $('sgList'), on = away(); [sel, $('sgPrev'), $('sgNext'), $('sgPlay')].forEach(e => { e.hidden = !n }); [$('sgPrev'), $('sgNext')].forEach(e => { e.disabled = n < 2 }); $('sgBack').hidden = $('sgKeep').hidden = !on; $('sgClose').hidden = on; if (cur >= 0) sel.value = cur; else sel.selectedIndex = -1 }
+  setInterval(() => { if (!bar.hidden) $('sgPlay').textContent = lp.playing || seq.on ? 'STOP' : 'PLAY' }, 200);
+  async function go(i) {      // skip to song i; a quick second press wins over the first
+    if (!list.length) return; want = (i + list.length) % list.length; $('sgList').value = want; ensureAudio(); if (busy) return; if (lp.state !== 'idle' || rec.state !== 'idle' || frzBusy) { say('Finish the recording first.'); ui(); return }
+    busy = true; try { while (want !== null) { const n = want; want = null; say('Opening…'); await new Promise(r => setTimeout(r, 0)); let g, mine;
+      try { mine = away() ? await kv('get', 'mine') : null; g = list[n].edit || await read(list[n].file, mine) } catch (e) { say('This file could not be opened. Skip on.'); cur = n; sig = ''; stop(); continue }
+      if (want !== null) continue;
+      if (!away()) { try { await kv('put', 'mine', grab()); away(true) } catch (e) { say('Your own song could not be put aside (no space in this browser), so nothing was changed.'); break } }
+      else if (cur >= 0 && list[cur] && sig && mark() !== sig) list[cur].edit = grab();
+      put(g); cur = n; await ready(); sig = mark(); ui(); if (want === null) { play(); say((n + 1) + ' of ' + list.length) } } } finally { busy = false; ui() } }
+  async function pick(files) { const all = [...files].filter(f => /\.json$/i.test(f.name) && (f.webkitRelativePath || '').split('/').length < 3); say('Looking for songs…');      // the folder itself, not the ones inside it
+    const isSong = async f => { const h = await f.slice(0, 4e5).text(); if (!/"app"\s*:\s*"dub-chords-106"/.test(h)) return false; return /"kind"\s*:\s*"project"/.test(h) || /"kind"\s*:\s*"project"/.test(await f.slice(-4e5).text()) };
+    const ok = []; for (const f of all) try { if (await isSong(f)) ok.push(f) } catch (e) {}
+    if (!ok.length) { say(list.length ? 'No saved songs in there.' : 'No saved songs in there. Save one first: SOUND > USER > ⇩.'); ui(); return }
+    const lost = away() && (cur < 0 || (sig && mark() !== sig)) ? { name: 'Last song you had open', edit: grab() } : null;
+    list = ok.sort((a, b) => b.lastModified - a.lastModified).map(f => ({ file: f, name: f.name.replace(/\.json$/i, '').replace(/^dub-chords-project-/, '') })); if (lost) list.push(lost); cur = -1; sig = '';
+    const sel = $('sgList'); sel.innerHTML = ''; list.forEach((s, i) => { const o = document.createElement('option'); o.value = i; o.textContent = s.name; sel.appendChild(o) }); ui(); go(0) }
+  function open() { bar.hidden = false; ui(); if (!list.length) say(away() ? 'Your own song is safe: press MY SONG.' : (folder ? 'Pick a folder with your saved songs.' : 'Pick your saved songs.') + ' Your browser may say “upload”, but nothing leaves this device.') }
+  btn.onclick = function () { this.blur(); if (bar.hidden) open(); else if (!away()) bar.hidden = true };
+  $('sgPick').onclick = function () { this.blur(); ensureAudio(); inp.value = ''; inp.click() }; inp.onchange = () => { if (inp.files.length) pick(inp.files) };
+  $('sgPrev').onclick = () => go((want ?? cur) - 1); $('sgNext').onclick = () => go((want ?? cur) + 1); $('sgList').onchange = function () { go(+this.value); this.blur() };
+  $('sgPlay').onclick = function () { this.blur(); if (busy) return; if (lp.playing || seq.on) stop(); else play() };
+  $('sgBack').onclick = async function () { this.blur(); if (busy) return; busy = true; try { const g = await kv('get', 'mine'); if (!g) { say('Your song could not be found.'); return } if (cur >= 0 && list[cur] && sig && mark() !== sig) list[cur].edit = grab(); put(g); await ready(); away(false); cur = -1; sig = ''; say('Your song is back.') } catch (e) { say('Your song could not be opened. It is still saved: try again.') } finally { busy = false; ui() } };
+  $('sgKeep').onclick = function () { this.blur(); if (busy) return; away(false); cur = -1; sig = ''; bar.hidden = true };
+  $('sgClose').onclick = () => { bar.hidden = true };
+  if (away()) open();
+  window.SONGS = { go, get cur() { return cur }, get list() { return list }, get busy() { return busy }, away } })();
 </script>
 </body>
 </html>
