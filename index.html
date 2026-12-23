@@ -2497,11 +2497,12 @@ function applyParams(set){
 }
 const presetSel=document.getElementById('preset');
 Object.keys(PRESETS).forEach(n=>{const o=document.createElement('option');o.textContent=n;presetSel.appendChild(o)});
-presetSel.onchange=()=>{fxFlush();applyParams(Object.assign({},withoutKeys(DEFAULTS,PERF),PRESETS[presetSel.value]));presetSel.blur()};
+const KEY_KEEP=['scale','rootKey','cSize','chType'];      // picking a sound never changes your scale / key / chord settings (owner 22 Dec; the Presets tab did)
+presetSel.onchange=()=>{fxFlush();applyParams(withoutKeys(Object.assign({},withoutKeys(DEFAULTS,PERF),PRESETS[presetSel.value]),KEY_KEEP));presetSel.blur()};
 
 // ---------- Juno-106 style patch bank (second tab) ----------
 // Inspired by the classic Juno categories; approximations mapped to this synth's engine, not a factory dump.
-const JUNO_KEEP=['scale','rootKey','cSize','chType',...PERF];   // a Juno patch never changes your scale/key/chord settings
+const JUNO_KEEP=[...KEY_KEEP,...PERF];   // a Juno patch never changes your scale/key/chord settings
 const JUNO_BASE=(()=>{
   const b=Object.assign({},DEFAULTS); JUNO_KEEP.forEach(k=>delete b[k]);
   return Object.assign(b,{o1w:'sawtooth',o2w:'sawtooth',o3w:'square',o1o:0,o2o:0,o3o:-1,o1d:-6,o2d:7,o3d:0,o1l:.7,o2l:.7,o3l:0,
@@ -3094,7 +3095,7 @@ tabDub.onclick=()=>{ tabPick('dub'); tabDub.blur(); };
 bassSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_BASSES[bassSel.value])); bassSel.blur(); };
 tabPad.onclick=()=>{ tabPick('pad'); tabPad.blur(); };
 tabBass.onclick=()=>{ tabPick('bass'); tabBass.blur(); };
-keysSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_KEYS[keysSel.value])); keysSel.blur(); };
+keysSel.onchange=()=>{ fxFlush(); applyParams(withoutKeys(Object.assign({},JUNO_BASE,DUB_KEYS[keysSel.value]),KEY_KEEP)); keysSel.blur(); };
 tabKeys.onclick=()=>{ tabPick('keys'); tabKeys.blur(); };
 motSel.onchange=()=>{ fxFlush(); applyParams(Object.assign({},JUNO_BASE,DUB_MOTION[motSel.value])); motSel.blur(); };
 tabMotion.onclick=()=>{ tabPick('mot'); tabMotion.blur(); };
