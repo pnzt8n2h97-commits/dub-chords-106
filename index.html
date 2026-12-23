@@ -928,7 +928,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   #userPane2{margin-top:6px}
   #userPane2 .urow{display:flex;gap:3px;margin-top:3px}
   #userPane2 input[type=text]{width:130px;background:#23262b;color:var(--fg);border:1px solid #1a1c20;border-radius:3px;padding:5px 6px;font:inherit;font-size:11px}
-  #userPane2 button{padding:7px 9px;font-size:11px}
+  #userPane2 button{padding:7px 9px;font-size:11px;white-space:nowrap}#userExp{margin-left:10px}.phone #userPane2 .urow{flex-wrap:wrap}.phone #userPane2 #userName{flex:1 1 100%}.phone #userPane2 :is(#userSave,#userLoad,#userDel){flex:1 1 26%;width:auto}.phone #userPane2 :is(#userExp,#userImp){flex:1 1 40%;margin-left:0}
   #userNote{font-size:10px;color:var(--dim);margin-top:2px;max-width:250px;min-height:11px}
   #rowC{justify-content:flex-start}
   html.big:not(.phone):not(.jline) #rowA,html.big:not(.phone) #rowB{flex-wrap:wrap!important;row-gap:26px!important}
@@ -1602,7 +1602,7 @@ html body .sstep.hold:has(+ .sstep.held[data-s="0"]) .spad{border-top-right-radi
         <div id="userPane" style="display:none"><select id="userSel"></select></div></div>
         <button id="patchNext" class="pbtn" title="Next patch ( → or ] )"><svg width="9" height="10" viewBox="0 0 9 10" aria-hidden="true" style="display:inline-block;vertical-align:-1px"><path d="M1 0v10l8-5z" fill="currentColor"/></svg></button><span id="patchCount"></span><button id="autoPrev" type="button" title="Auto preview: play a note each time you step to another patch (◀ ▶, [ ], arrows, or a new tab). Off by default.">AUTO</button></div>
         <div id="userPane2" style="display:none">
-          <div class="urow"><input id="userName" type="text" placeholder="patch name" maxlength="24"><button id="userSave">Save</button><button id="userLoad">Load</button><button id="userDel">Del</button><button id="userExp" title="SAVE EVERYTHING: one file with your patches, sequencer pattern, drums, MIDI map, the sound as it is now and the loop layers. Open it with the arrow next to it">&#8681;</button><button id="userImp" title="Load patches from a file">&#8679;</button><input id="userFile" type="file" accept=".json,application/json" style="display:none"></div>
+          <div class="urow"><input id="userName" type="text" placeholder="patch name" maxlength="24"><button id="userSave">Save</button><button id="userLoad">Load</button><button id="userDel">Del</button><button id="userExp" title="SAVE EVERYTHING: one file with your patches, sequencer pattern, drums, MIDI map, the sound as it is now and the loop layers. Open it with OPEN FILE, or skip through many with SONGS">Save file</button><button id="userImp" title="Open a saved file: a whole song, or patches">Open file</button><input id="userFile" type="file" accept=".json,application/json" style="display:none"></div>
           <div id="userNote"></div></div></div>
       <div><div class="lab0">Octave (Z/X)</div>
         <button id="octDn">−</button> <span id="octLbl" style="font-weight:700;font-size:13px;display:inline-block;min-width:18px;text-align:center">0</span> <button id="octUp">+</button></div>
@@ -9776,7 +9776,7 @@ html.phone #songBar{bottom:calc(env(safe-area-inset-bottom) + 72px)}
   async function pick(files) { const all = [...files].filter(f => /\.json$/i.test(f.name) && (f.webkitRelativePath || '').split('/').length < 3); say('Looking for songs…');      // the folder itself, not the ones inside it
     const isSong = async f => { const h = await f.slice(0, 4e5).text(); if (!/"app"\s*:\s*"dub-chords-106"/.test(h)) return false; return /"kind"\s*:\s*"project"/.test(h) || /"kind"\s*:\s*"project"/.test(await f.slice(-4e5).text()) };
     const ok = []; for (const f of all) try { if (await isSong(f)) ok.push(f) } catch (e) {}
-    if (!ok.length) { say(list.length ? 'No saved songs in there.' : 'No saved songs in there. Save one first: SOUND > USER > ⇩.'); ui(); return }
+    if (!ok.length) { say(list.length ? 'No saved songs in there.' : 'No saved songs in there. Save one first: SOUND > USER > SAVE FILE.'); ui(); return }
     const lost = away() && (cur < 0 || (sig && mark() !== sig)) ? { name: 'Last song you had open', edit: grab() } : null;
     list = ok.sort((a, b) => b.lastModified - a.lastModified).map(f => ({ file: f, name: f.name.replace(/\.json$/i, '').replace(/^dub-chords-project-/, '') })); if (lost) list.push(lost); cur = -1; sig = '';
     const sel = $('sgList'); sel.innerHTML = ''; list.forEach((s, i) => { const o = document.createElement('option'); o.value = i; o.textContent = s.name; sel.appendChild(o) }); ui(); go(0) }
