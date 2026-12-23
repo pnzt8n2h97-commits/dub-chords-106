@@ -1635,6 +1635,8 @@ html body .sstep.hold:has(+ .sstep.held[data-s="0"]) .spad{border-top-right-radi
     <button id="clickBtn" class="recdl on" title="Click: a metronome you hear while you record (REC, LOOP and the sequencer's REC). The count-in before a recording always plays. The click is never in the recording.">CLICK</button>
   </div>
   <div id="lpStack" style="display:none" aria-label="Loop layers"></div>
+  <button id="arrOpen" type="button" hidden title="Build a song from your loops">ARRANGE</button>
+  <section id="arr" aria-label="Arrange"></section>
   <div id="loopMix" class="packrow" style="display:none"></div>
   <div id="packRow" class="packrow" style="display:none">
     <label>Range <select id="packRange" title="Note names follow the MPC: middle C is C3 here (the on-screen keyboard calls it C4)"><option value="36-72" selected>C1 – C4</option><option value="24-60">C0 – C3 (bass)</option><option value="48-84">C2 – C5 (high)</option><option value="24-84">C0 – C5 (wide)</option></select></label>
@@ -5710,12 +5712,14 @@ const PRJ_F32=t=>{ const b=atob(t), u=new Uint8Array(b.length); for(let i=0;i<b.
 function projectBundle(){
   const b=syncBundle(); b.version=3; b.kind='project'; try{ b.session=localStorage.getItem('dubChords106.session.v1'); }catch(e){}
   if(lp.layers.length&&lp.layers.every(l=>l.obuf)) b.loops={bars:lp.bars,bpm0:lp.bpm0,period:lp.period,layers:lp.layers.map(l=>Object.assign({sr:l.obuf.sampleRate,bpm:l.obpm,vol:l.vol,mute:!!l.mute,solo:!!l.solo,eq:(l.eq||[0,0,0]).slice(),fx:(l.fx||[0,0,0]).slice(),pre:!!l.pre,tag:l.tag||'',flt:l.flt||0,notes:l.notes||[],L:PRJ_B64(PRJ_I16(l.obuf.getChannelData(0))),R:PRJ_B64(PRJ_I16(l.obuf.getChannelData(1)))},l.dobuf?{DL:PRJ_B64(PRJ_I16(l.dobuf.getChannelData(0))),DR:PRJ_B64(PRJ_I16(l.dobuf.getChannelData(1)))}:{}))};
+  try{ const a=JSON.parse(localStorage.getItem('dubChords106.arrange.v1')); if(a&&a.clips.length)b.arrange=a; }catch(e){}
   return b; }
 async function projectOpen(o){      // returns true when it took over (the page reloads)
   const nL=o.loops&&o.loops.layers?o.loops.layers.length:0, J=window.__J;      // the app / plugin: its engine takes the loop layers ('loopLoad')
   if(!J&&!confirm('Open this project? It replaces your pattern, drums, settings and sound'+(nL?' and puts back its '+nL+' loop layer'+(nL>1?'s':''):'')+'. (The page reloads.)'))return true;      // the app: the person just picked the file (its web view shows no confirm boxes)
   syncMergePatches(o.patches); persistUser(); syncWriteExtra(o.extra); sessionForget();
   try{ if(typeof o.session==='string')localStorage.setItem('dubChords106.session.v1',o.session); }catch(e){}
+  try{ const a=o.arrange; if(a&&a.len>0&&a.len<=128&&Array.isArray(a.clips))localStorage.setItem('dubChords106.arrange.v1',JSON.stringify(a)); else if(nL)localStorage.removeItem('dubChords106.arrange.v1'); }catch(e){}      // the ARRANGE song
   if(nL&&J){ try{ localStorage.setItem('dc106tags',JSON.stringify(o.loops.layers.map(d=>d.tag||''))); }catch(e){} J.emitEvent('loopLoad',o.loops); updNote('Opening the project…'); setTimeout(()=>location.reload(),1500); return true; }
   if(nL){ try{ const db=await lpDb(), L=o.loops, rec={v:2,bars:L.bars,bpm0:L.bpm0,period:L.period,layers:L.layers.map(d=>Object.assign({},d,{L:PRJ_F32(d.L),R:PRJ_F32(d.R)},d.DL&&d.DR?{DL:PRJ_F32(d.DL),DR:PRJ_F32(d.DR)}:{}))};
       await new Promise((ok,no)=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').put(rec,'loop'); tx.oncomplete=ok; tx.onerror=()=>no(tx.error); }); db.close(); }catch(e){ updNote('The loops could not be put back.'); } }
@@ -6421,7 +6425,7 @@ let frzBusy=false;
 function lpCopy(l){ return {notes:l.notes,buf:l.buf,obuf:l.obuf,obpm:l.obpm,pbpm:l.pbpm,src:null,gain:null,vol:l.vol,mute:!!l.mute,solo:!!l.solo,eq:(l.eq||[0,0,0]).slice(),fx:(l.fx||[0,0,0]).slice(),pre:!!l.pre,flt:l.flt||0,tag:l.tag,dobuf:l.dobuf,frz:l.frz||null}; }      // a fresh layer on the same audio (buffers are never changed in place)
 function lpAction(i,what){      // owner 16 Dec: the strip's name menu. DELETE (UNDO brings it back), ❄ UNFREEZE (pattern + sound back in the grid, FREEZE puts it back here)
   const l=lp.layers[i]; if(!l||lp.state!=='idle'||frzBusy)return;
-  lp.layers.splice(i,1); lpDropLayer(l); (lp.del=lp.del||[]).push({l:lpCopy(l),i});
+  lp.layers.splice(i,1); lpDropLayer(l); (lp.del=lp.del||[]).push({l:lpCopy(l),i,song:arrDel(i)});
   if(what==='unf'&&l.frz){ lp.refreezeAt=i; lpUnfreezeApply(l.frz); }
   if(!lp.layers.length){ lp.playing=false; lpPersist(); lpUI(); } else { lpPersist(); lpUI(); }
   lpSay(what==='unf'?'❄ Unfrozen: the pattern and its sound are back. Change it, then FREEZE puts it back as layer '+(i+1)+'.':'Layer '+(i+1)+' deleted. UNDO brings it back.');
@@ -6502,7 +6506,7 @@ async function freezePattern(){
     const S=period, notes=st.notes.flatMap(nr=>{ const a=Math.max(nr.t0,S), z=nr.off==null?2*S:Math.min(nr.off,2*S); return z<=S||a>=2*S-.002?[]:[{m:nr.midi&127,v:Math.max(1,Math.min(127,nr.vel)),b0:(a-S)/period,b1:(z-S)/period}]; });      // as lpNotes, for the loop's MIDI
     const layer={buf,obuf:buf,obpm:P.bpm,pbpm:P.bpm,src:null,gain:null,vol:1,mute:false,eq:[0,0,0],dobuf:null,tag:frzTag(st.notes),notes,frz};
     if(seq.on)document.getElementById('seqPlay').click();      // the frozen layer takes over: the pattern would play twice otherwise
-    const at=lp.refreezeAt!=null&&lp.refreezeAt<=lp.layers.length?lp.refreezeAt:lp.layers.length; lp.refreezeAt=null; lp.del=[];      // after UNFREEZE: back in its old place
+    const at=lp.refreezeAt!=null&&lp.refreezeAt<=lp.layers.length?lp.refreezeAt:lp.layers.length; const back=lp.refreezeAt!=null?(lp.del||[]).filter(d=>d.i===at).pop():null; lp.refreezeAt=null; lp.del=[]; if(at<lp.layers.length||back)arrIns(at,back&&back.song);      // after UNFREEZE: back in its old place, with its parts of the ARRANGE song
     lp.layers.splice(at,0,layer); lp.playing=true; lpPlayLayer(layer);
     lpPersist(); lpUI();
     { recModeSet('loop',true); const r=fold.D&&fold.D.find(d=>d.id==='record'); if(r&&!r.open)foldSet(r,true); setTimeout(()=>{ try{ const mb=PHONE&&document.querySelector('#pnav [data-nav="mix"]'); if(mb&&mb.offsetParent)mb.click(); else mixFocusUpd(true); }catch(e){} },0); }      // owner 16 Dec: every freeze (phone: the MIX tab) shows the mixer at once, so people see where their pattern went
@@ -6724,7 +6728,7 @@ loopPlay.onclick=()=>{
   else if(lp.layers.length){ ensureAudio(); if(lp.restored){ lp.restored=false; lp.t0=ctx.currentTime; } lp.layers.forEach(l=>lpPlayLayer(l)); lp.playing=true; lpSay('Looping  ·  '+lp.layers.length+' layer'+(lp.layers.length>1?'s':'')+'.'); }
   lpUI(); loopPlay.blur();
 };
-loopUndo.onclick=()=>{ if(lp.del&&lp.del.length&&lp.period>0){ const d=lp.del.pop(), at=Math.min(d.i,lp.layers.length); lp.layers.splice(at,0,d.l); if(lp.refreezeAt===d.i)lp.refreezeAt=null; lp.playing=true; lpPlayLayer(d.l); lpPersist(); lpUI(); lpSay('Layer '+(at+1)+' is back.'); return; }      // the last action was a DELETE / UNFREEZE
+loopUndo.onclick=()=>{ if(lp.del&&lp.del.length&&lp.period>0){ const d=lp.del.pop(), at=Math.min(d.i,lp.layers.length); lp.layers.splice(at,0,d.l); arrIns(at,d.song); if(lp.refreezeAt===d.i)lp.refreezeAt=null; lp.playing=true; lpPlayLayer(d.l); lpPersist(); lpUI(); lpSay('Layer '+(at+1)+' is back.'); return; }      // the last action was a DELETE / UNFREEZE
   const l=lp.layers.pop(); if(l)lpDropLayer(l); lpPersist(); if(!lp.layers.length)lpClear('Removed the last layer. Press LOOP to start again.'); else{ lpUI(); lpSay('Removed the last layer  ·  '+lp.layers.length+' left.'); } loopUndo.blur(); };
 loopClear.onclick=()=>{ lpClear(); loopClear.blur(); };
 const lpDryTag=()=>fxDry&&lp.layers.some(l=>l.dobuf)?'-dry':'';
@@ -9266,7 +9270,7 @@ function foldMake(){
     sq.after(wrap); const d=bar('scope','Scope','The waveform you hear',()=>[wrap],wrap); d.always=true; d.phoneOnly=true; }
   const tools=document.querySelector('.tools'), rb=document.getElementById('recBarBox');
   bar('sound','Sound','Scale · key · chords · patches · XY · morph',()=>[tools],tools);
-  bar('record','Record','LOOP · REC · WAV · MIDI · SAMPLE PACK',()=>[rb,document.getElementById('lpStack'),document.getElementById('loopMix'),document.getElementById('packRow')].filter(Boolean),rb);
+  bar('record','Record','LOOP · REC · WAV · MIDI · SAMPLE PACK',()=>[rb,document.getElementById('lpStack'),document.getElementById('arrOpen'),document.getElementById('arr'),document.getElementById('loopMix'),document.getElementById('packRow')].filter(Boolean),rb);
   // computers only (the phone already shows these as folding cards of its own)
   const jr=document.getElementById('junoRow');
   bar('synth','Synth','LFO · PWM · DCO 1-3 · sub · HPF · VCF · envelopes · poly-mod',()=>PHONE?[]:[rowA,jr].filter(Boolean),jr||rowA).computerOnly=true;
@@ -9578,6 +9582,109 @@ function recTop(){      // owner 14 Dec: the REC page scrolls so the red LOOP bu
   addEventListener('input', e => { const i = e.target, sl = i.closest?.('.sl'); if (i.type != 'range' || !sl) return; requestAnimationFrame(() => { const sec = (sl.closest('.sec')?.dataset.t || ''), v = sl.querySelector('.val')?.textContent || i.value; put((sec + ' ' + (sl.querySelector('.lab')?.textContent || '')).trim(), v, 100 * (i.value - i.min) / (i.max - i.min)); clearTimeout(t); t = setTimeout(rest, 1600) }) }, true);
   document.getElementById('inScaleBtn').addEventListener('click', () => { put('In scale', inScale.on ? P.rootKey + ' ' + P.scale : 'Off, all 12 notes'); clearTimeout(t); t = setTimeout(rest, 1600) });
   addEventListener('change', e => { if (e.target.id == 'demoSel') setTimeout(rest, 50) }, true); setTimeout(rest, 300); rest() })();
+</script>
+<style id="arrange">
+/* ARRANGE: opens from the loop waveforms, above the mixer */
+#lpStack .lprow{cursor:grab;touch-action:pan-y}#lpStack .lprow:active{cursor:grabbing}
+#arrOpen{flex:none!important;align-self:flex-start;margin:2px 0 6px;padding:9px 18px!important;font-size:13px!important}
+html body #arrOpen{color:#ffd9a0}
+#arr{display:none;margin:0 10px 10px;padding:12px;border-radius:8px;background:#0b0d0e;box-shadow:inset 0 3px 9px #000,0 0 0 1px #000,0 1px 0 1px #ffffff1c;color:#dfe3e4;user-select:none;-webkit-user-select:none}
+html.arranging #arr{display:block}html.arranging #arrOpen{display:none}
+html.arranging #lpStack{display:none!important}
+#loopMix canvas.wdrag{cursor:grab;touch-action:pan-x}#loopMix canvas.wdrag:active{cursor:grabbing}html.arranging #loopMix canvas.wdrag{box-shadow:0 0 0 2px #ffffff59}html.arranging #loopMix canvas.wdrag:hover{box-shadow:0 0 0 2px #fff}
+#arr .ahead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}#arr .ahead strong{font-size:17px;letter-spacing:.06em}#arr .ahead button{padding:9px 14px;font-size:13px;min-height:38px}#arr .ahead .sp{flex:1}
+#arrPlay.on{background:linear-gradient(#2d6d62,#1f4f47)!important;color:#d6fff6}
+#arrMsg{font-size:14px;color:#aeb6ba;min-width:0}#arrLen{font-weight:700;font-size:14px;min-width:62px;text-align:center}
+#arr .ascroll{overflow-x:auto;-webkit-overflow-scrolling:touch}#arr .agrid{position:relative;min-width:calc(var(--n)*22px + 84px)}
+#arr .arow{display:flex;height:48px;margin-top:4px}#arr .aname{flex:none;width:84px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;letter-spacing:.05em;position:sticky;left:0;background:#0b0d0e;z-index:3}#arr .aname i{width:10px;height:10px;border-radius:50%;background:var(--lc)}
+#arr .alane{position:relative;flex:1;border-radius:4px;background-color:#14181a;background-image:linear-gradient(90deg,#ffffff2b 1px,#0000 1px),linear-gradient(90deg,#ffffff0f 1px,#0000 1px);background-size:calc(400%/var(--n)) 100%,calc(100%/var(--n)) 100%}
+#arr .aruler{height:26px;margin:0}#arr .aruler .alane{background-color:#0000;cursor:pointer}#arr .aruler span{position:absolute;top:4px;padding-left:5px;font-size:12px;color:#9ba4a8;pointer-events:none}
+#arr .arow.dim .aclip{opacity:.35}#arr .arow.target .alane{box-shadow:inset 0 0 0 1.5px var(--lc)}
+#arr .aclip{position:absolute;top:2px;bottom:2px;border-radius:5px;overflow:hidden;cursor:grab;touch-action:none;background:color-mix(in srgb,var(--lc) 26%,#0c0e0f);box-shadow:inset 0 0 0 1.5px var(--lc),1px 3px 6px #000a;outline-offset:2px}
+#arr .aclip canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#arr .aclip u{position:absolute;right:0;top:0;bottom:0;width:12px;cursor:ew-resize;background:linear-gradient(90deg,#0000,var(--lc))}
+#arr .aclip:focus-visible{outline:2px solid #fff}#arr .aclip.gone{opacity:.25}#arr .aghost{position:absolute;top:2px;bottom:2px;border-radius:5px;border:2px dashed var(--lc);background:color-mix(in srgb,var(--lc) 22%,#0000);pointer-events:none;z-index:2}
+#arrHead{position:absolute;top:0;bottom:0;left:84px;width:2px;background:#fff;box-shadow:0 0 8px #fff;pointer-events:none;z-index:2;display:none}
+#arrFly{position:fixed;z-index:99999;pointer-events:none;padding:9px 16px;border-radius:6px;font:800 14px system-ui,sans-serif;color:#111;background:var(--lc);box-shadow:4px 9px 16px #000a;transform:translate(-50%,-50%) rotate(-2deg)}
+#arrOpen[hidden]{display:none!important}html.arranging :is(#loopClear,#loopUndo){display:none!important}      /* one CLEAR and one UNDO at a time: the song's own */
+#recBarBox[data-mode=rec]~:is(#arr,#arrOpen){display:none!important}html.phone :is(#arr,#arrOpen){display:none!important}
+</style>
+<script>
+// ARRANGE (Berk's idea, 22 Dec 2026): open it from the loop waveforms, drag loops into a song right above the mixer.
+// Every loop gets one on/off gain BEFORE its strip, so the mixer keeps working and echo tails ring on after a loop drops out.
+(() => { const KEY = 'dubChords106.arrange.v1', $ = id => document.getElementById(id), root = document.documentElement;
+  const A = { on: false, len: 32, clips: [], undo: [], t0: 0, lt: null, lp: null, until: 0 };      // clip: {l: layer number, s: first bar, n: bars}
+  const col = i => LP_COL[i % LP_COL.length], bar = () => lp.period / lp.bars, wrapB = b => ((b % A.len) + A.len) % A.len, layers = () => lp.layers;
+  const pos = t => (t - A.t0) / bar(), playing = () => A.on && lp.playing && ctx;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ len: A.len, clips: A.clips, open: A.on })) } catch (e) {} };
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.clips)) { const w = x => Number.isInteger(x) && x >= 0 && x <= 128; A.len = w(o.len) && o.len ? o.len : 32; A.clips = o.clips.filter(c => c && w(c.l) && w(c.s) && w(c.n) && c.n).map(c => ({ l: c.l, s: c.s, n: c.n })); A.reopen = o.open === true } } catch (e) {}
+  // ---- the page parts
+  const openB = $('arrOpen'); openB.onclick = () => setOn(true);
+  const el = $('arr'); el.innerHTML = '<div class="ahead"><strong>ARRANGE</strong><button id="arrPlay" type="button">PLAY SONG</button><button id="arrLess" type="button" aria-label="Shorter song">−</button><span id="arrLen"></span><button id="arrMore" type="button" aria-label="Longer song">+</button><span id="arrMsg" role="status"></span><span class="sp"></span><button id="arrUndo" type="button">UNDO</button><button id="arrClear" type="button">CLEAR</button><button id="arrClose" type="button">BACK TO LOOPS</button></div><div class="ascroll"><div class="agrid"></div></div>';
+  const grid = el.querySelector('.agrid'), say = t => { $('arrMsg').textContent = t };
+  function setOn(on) { if (window.__J || (on && PHONE)) return;      // owner 22 Dec: horizontal view only, not on phones / upright tablets
+    A.on = on; root.classList.toggle('arranging', on); if (on) { fitLen(); draw(); hint(); if (lp.playing) seek(0) } else { gates() } stackBtn(); if (layers().length) save(); dispatchEvent(new Event('resize')) }
+  const hint = () => say(A.clips.length ? 'Pull a right edge to make it longer. Drag a loop out to delete it.' : 'Drag a waveform up from the mixer into the song.');
+  function fitLen() { A.len = Math.max(lp.bars, Math.min(128, Math.ceil(A.len / lp.bars) * lp.bars)); A.clips = A.clips.filter(c => c.s < A.len).map(c => ({ ...c, n: Math.min(c.n, A.len - c.s) })) }
+  function stackBtn() { openB.hidden = !!window.__J || PHONE || !layers().length || A.on }      // the app / plugin has its own loop engine: not there yet
+  // ---- changing the song
+  function change(fn) { A.undo.push(JSON.stringify([A.len, A.clips])); if (A.undo.length > 60) A.undo.shift(); fn(); save(); gates(); draw(); hint() }
+  function put(c) {      // a clip dropped on others in its row replaces what it covers
+    const out = []; for (const o of A.clips) { if (o.l !== c.l || o.s + o.n <= c.s || o.s >= c.s + c.n) { out.push(o); continue } if (o.s < c.s) out.push({ l: o.l, s: o.s, n: c.s - o.s }); if (o.s + o.n > c.s + c.n) out.push({ l: o.l, s: c.s + c.n, n: o.s + o.n - c.s - c.n }) }
+    out.push(c); A.clips = out }
+  // a deleted (or unfrozen) loop takes its parts along; the rows under it move up. UNDO / FREEZE puts loop and parts back.
+  window.arrDel = i => { const mine = A.clips.filter(c => c.l === i); A.clips = A.clips.filter(c => c.l !== i).map(c => c.l > i ? { ...c, l: c.l - 1 } : c); A.undo.push('LOOP'); save(); A.until = 0; return mine };
+  window.arrIns = (i, mine) => { A.clips = A.clips.map(c => c.l >= i ? { ...c, l: c.l + 1 } : c).concat((mine || []).map(c => ({ ...c, l: i }))); const k = A.undo.lastIndexOf('LOOP'); if (k >= 0) A.undo.length = k; save(); A.until = 0 };
+  const covers = (i, b) => A.clips.some(c => c.l === i && b >= c.s && b < c.s + c.n);
+  function addEnd(i) { let b = Math.max(0, ...A.clips.filter(c => c.l === i).map(c => c.s + c.n)); if (b >= A.len) { say('This row is full. Press + for a longer song.'); return } change(() => put({ l: i, s: b, n: Math.min(lp.bars, A.len - b) })) }
+  // ---- sound: one on/off gain per loop, planned ahead on the audio clock so every change lands on the bar
+  const realPlay = lpPlayLayer; window.lpPlayLayer = function (l, ...a) { realPlay(l, ...a); if (!l.ag || l.agE !== l.eqN[0]) { l.ag = ctx.createGain(); l.agE = l.eqN[0]; l.ag.connect(l.agE) } l.fade.disconnect(); l.fade.connect(l.ag); A.until = 0 };
+  function gates() { if (!ctx) return; const now = ctx.currentTime, end = now + 20; A.until = end - 10;
+    layers().forEach((l, i) => { if (!l.ag) return; const g = l.ag.gain, v = g.value; g.cancelScheduledValues(now); g.setValueAtTime(v, now);
+      if (!A.on) { g.linearRampToValueAtTime(1, now + .01); return } const p = Math.max(0, pos(now)), B = Math.floor(p + 1e-4); let on = covers(i, wrapB(B)); g.linearRampToValueAtTime(on ? 1 : 0, now + .01);
+      for (let b = B + 1; ; b++) { const t = A.t0 + b * bar(); if (t > end) break; const w = covers(i, wrapB(b)); if (w !== on && t > now + .02) { g.setValueAtTime(on ? 1 : 0, t - .006); g.linearRampToValueAtTime(w ? 1 : 0, t - .001) } else if (w !== on) g.setValueAtTime(w ? 1 : 0, t); on = w } }) }
+  function seek(b) { ensureAudio(); if (!lp.playing) { if (lp.busy) { say('Getting your loops ready. Press PLAY SONG again in a moment.'); return } loopPlay.click() } if (!lp.playing) return; let when = ctx.currentTime + .08; if (seq.on && lp.t0) when = lp.t0 + Math.ceil((when - lp.t0) / bar()) * bar(); layers().forEach(l => lpStopLayer(l, when)); lp.t0 = when - b * bar(); A.t0 = lp.t0; A.lt = lp.t0; A.lp = lp.period; layers().forEach(l => window.lpPlayLayer(l, when)); gates() }
+  function tick() { requestAnimationFrame(tick); if (A.on && PHONE) setOn(false); const h = $('arrHead'); $('arrPlay').classList.toggle('on', !!playing()); $('arrPlay').textContent = playing() ? 'STOP' : 'PLAY SONG'; if (!A.on) return;
+    if (!playing()) { if (h) h.style.display = 'none'; return }
+    if (lp.t0 !== A.lt || lp.period !== A.lp) { const now = ctx.currentTime, was = A.lp ? (now - A.t0) / (A.lp / lp.bars) : 0, ph = (now - lp.t0) / bar(); A.t0 = lp.t0 + Math.round((ph - was) / lp.bars) * lp.period; A.lt = lp.t0; A.lp = lp.period; A.until = 0 }      // the looper moved its start (tempo change): stay at the same song bar
+    if (ctx.currentTime > A.until) gates();
+    if (h) { const p = wrapB(Math.max(0, pos(ctx.currentTime))) / A.len, lane = grid.querySelector('.alane'); h.style.display = 'block'; h.style.transform = `translateX(${p * lane.offsetWidth}px)` } }
+  setInterval(() => { if (playing() && ctx.currentTime > A.until) gates() }, 1000);
+  // ---- drawing
+  function wave(cv, l, c) { const k = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; if (!w) return; cv.width = w * k; cv.height = h * k; const g = cv.getContext('2d'); g.scale(k, k); if (!l.wave && l.obuf) l.wave = lpPeaks(l.obuf); const p = l.wave; if (!p) return; const top = Math.max(...p) || 1, N = Math.max(4, Math.floor(w / 3)); g.fillStyle = col(c.l);
+    for (let i = 0; i < N; i++) { const at = x => ((c.s + x * c.n / N) % lp.bars) / lp.bars * p.length; let m = 0, a = Math.floor(at(i)), e = Math.max(a + 1, a + Math.ceil(c.n / N / lp.bars * p.length)); for (let j = a; j < e; j++) m = Math.max(m, p[j % p.length]); const y = Math.max(.5, m / top * (h / 2 - 5)); g.fillRect(i * w / N + .5, h / 2 - y, Math.max(1, w / N - 1.2), 2 * y) } }
+  function draw() { if (!A.on) return; const keep = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.c : null; grid.style.setProperty('--n', A.len); $('arrLen').textContent = A.len + ' bars'; $('arrUndo').disabled = !A.undo.length; $('arrClear').disabled = !A.clips.length;
+    grid.innerHTML = '<div class="arow aruler"><div class="aname"></div><div class="alane" title="Click to play from here">' + Array.from({ length: Math.ceil(A.len / 4) }, (_, k) => `<span style="left:${400 * k / A.len}%">${k * 4 + 1}</span>`).join('') + '</div></div>' + layers().map((l, i) => `<div class="arow${lpAudible(l) ? '' : ' dim'}" data-l="${i}" style="--lc:${col(i)}"><div class="aname"><i></i>${l.tag || 'LOOP ' + (i + 1)}</div><div class="alane"></div></div>`).join('') + '<div id="arrHead"></div>';
+    A.clips.forEach((c, k) => { const lane = grid.querySelector(`[data-l="${c.l}"] .alane`); if (!lane) return; const d = document.createElement('div'); d.className = 'aclip'; d.dataset.c = k; d.tabIndex = 0; d.setAttribute('role', 'button'); d.setAttribute('aria-label', `${layers()[c.l].tag || 'Loop'}, bar ${c.s + 1} to ${c.s + c.n}. Arrows move it, Shift and arrows change the length, Delete removes it`); d.style.left = 100 * c.s / A.len + '%'; d.style.width = 100 * c.n / A.len + '%'; d.innerHTML = '<canvas></canvas><u></u>'; lane.appendChild(d); wave(d.firstChild, layers()[c.l], c) }); if (keep != null) { const f = grid.querySelector(`[data-c="${keep}"]`); if (f) f.focus() } }
+  // ---- dragging: from the waveforms, or a clip already in the song
+  const laneOf = i => grid.querySelector(`[data-l="${i}"] .alane`), barAt = (i, x) => { const r = laneOf(i).getBoundingClientRect(); return (x - r.left) / r.width * A.len }, inside = e => { const r = grid.getBoundingClientRect(), s = el.querySelector('.ascroll').getBoundingClientRect(); return e.clientY > r.top - 12 && e.clientY < r.bottom + 12 && e.clientX > s.left && e.clientX < s.right };
+  let D = null; const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  function ghost(c) { grid.querySelectorAll('.aghost').forEach(g => g.remove()); grid.querySelectorAll('.target').forEach(g => g.classList.remove('target')); if (!c) return; const g = document.createElement('div'); g.className = 'aghost'; g.style.left = 100 * c.s / A.len + '%'; g.style.width = 100 * c.n / A.len + '%'; laneOf(c.l).appendChild(g); laneOf(c.l).parentNode.classList.add('target') }
+  function start(e, d) { D = { ...d, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false } }
+  addEventListener('pointerdown', e => { if (e.button) return; const strip = layers().findIndex(l => l.wc === e.target), row = e.target.closest('#lpStack .lprow'), clip = e.target.closest('#arr .aclip');
+    if (PHONE) return; if (strip >= 0) start(e, { kind: 'new', l: strip, n: Math.min(lp.bars, A.len) });      // the waveform on top of a mixer strip
+    else if (row && !e.target.closest('button')) { const i = [...row.parentNode.querySelectorAll('.lprow')].indexOf(row); start(e, { kind: 'new', l: i, n: Math.min(lp.bars, A.len) }) }
+    else if (clip) { const k = +clip.dataset.c, c = A.clips[k]; start(e, { kind: e.target.tagName === 'U' ? 'size' : 'move', k, l: c.l, n: c.n, s: c.s, off: barAt(c.l, e.clientX) - c.s, el: clip }) } }, true);
+  addEventListener('pointermove', e => { if (!D || e.pointerId !== D.id) return; if (!D.moved) { if (Math.hypot(e.clientX - D.x, e.clientY - D.y) < 6) return; D.moved = true; if (D.kind === 'new' && !A.on) setOn(true);
+      if (D.kind !== 'size') { D.fly = document.createElement('div'); D.fly.id = 'arrFly'; D.fly.style.setProperty('--lc', col(D.l)); D.fly.textContent = layers()[D.l].tag || 'LOOP'; root.appendChild(D.fly) } }
+    e.preventDefault(); if (D.fly) { D.fly.style.left = e.clientX + 'px'; D.fly.style.top = e.clientY + 'px' }
+    if (D.kind === 'size') { D.to = { l: D.l, s: D.s, n: cl(Math.round(barAt(D.l, e.clientX)) - D.s, 1, A.len - D.s) }; ghost(D.to); say(D.to.n + (D.to.n > 1 ? ' bars' : ' bar')); return }
+    const on = inside(e), b = barAt(D.l, e.clientX) - (D.off || 0); D.to = on ? { l: D.l, s: cl(D.kind === 'new' ? Math.floor(b) : Math.round(b), 0, A.len - 1), n: D.n } : null; if (D.to) D.to.n = Math.min(D.n, A.len - D.to.s); if (D.el) D.el.classList.add('gone'); ghost(D.to); say(D.to ? 'Drops on bar ' + (D.to.s + 1) : D.kind === 'move' ? 'Let go here to delete it' : 'Drag it up onto the song') }, { passive: false });
+  function end(e, cancel) { if (!D || e.pointerId !== D.id) return; const d = D; D = null; ghost(null); if (d.fly) d.fly.remove();
+    if (cancel) { if (A.on) { draw(); hint() } return }
+    if (!d.moved) { if (d.kind === 'new') { if (A.on) addEnd(d.l); else setOn(true) } return }
+    if (d.kind === 'new') { if (d.to) change(() => put(d.to)); else hint() } else change(() => { A.clips.splice(d.k, 1); if (d.to) put(d.to) }) }
+  addEventListener('pointerup', e => end(e)); addEventListener('pointercancel', e => end(e, true));
+  grid.addEventListener('click', e => { const lane = e.target.closest('.alane'); if (!lane || e.target.closest('.aclip')) return; const r = lane.getBoundingClientRect(), b = cl(Math.floor((e.clientX - r.left) / r.width * A.len), 0, A.len - 1), row = lane.parentNode; if (row.classList.contains('aruler')) seek(b); else { const i = +row.dataset.l; let n = 1; while (n < lp.bars && b + n < A.len && !covers(i, b + n)) n++; change(() => put({ l: i, s: b, n })) } });      // tap an empty place = the row's loop lands there
+  grid.addEventListener('keydown', e => { const k = e.target.dataset && e.target.dataset.c; if (k == null) return; const c = A.clips[k], step = { ArrowLeft: -1, ArrowRight: 1 }[e.key], del = e.key === 'Delete' || e.key === 'Backspace'; if (!step && !del) return; e.preventDefault(); e.stopPropagation();
+    change(() => { A.clips.splice(k, 1); if (del) return; put(e.shiftKey ? { ...c, n: cl(c.n + step, 1, A.len - c.s) } : { ...c, s: cl(c.s + step, 0, A.len - c.n) }) }); if (!del) { const f = grid.querySelector(`[data-c="${A.clips.length - 1}"]`); if (f) f.focus() } });
+  $('arrPlay').onclick = function () { if (lp.playing) loopPlay.click(); else if (!A.clips.length) say('The song is empty. Drag a loop into it first.'); else seek(0); this.blur() };
+  $('arrMore').onclick = $('arrLess').onclick = function () { const n = A.len + (this.id === 'arrMore' ? 1 : -1) * Math.max(lp.bars, 4 % lp.bars ? lp.bars : 4); if (n < lp.bars || n > 128) return; const at = playing() ? pos(ctx.currentTime) : 0; change(() => { A.len = n; fitLen() }); if (playing() && at >= n) seek(0); this.blur() };
+  $('arrUndo').onclick = function () { const u = A.undo[A.undo.length - 1]; if (u === 'LOOP') { if (lp.del && lp.del.length) loopUndo.click(); else { A.undo = []; draw() } } else if (u) { A.undo.pop(); [A.len, A.clips] = JSON.parse(u); fitLen(); save(); gates(); draw(); hint() } this.blur() };
+  $('arrClear').onclick = function () { change(() => { A.clips = [] }); this.blur() }; $('arrClose').onclick = function () { setOn(false); this.blur() };
+  // the waveforms and mixer redraw themselves; follow them
+  const realStack = lpStackUI; window.lpStackUI = function () { realStack(); if (A.on && !layers().length) setOn(false); stackBtn(); if (A.on) { fitLen(); draw() } else if (A.reopen && layers().length) { A.reopen = false; setOn(true) } };
+  addEventListener('resize', () => { if (A.on) requestAnimationFrame(draw) }); tick();
+  const realMix = lpMixUI; window.lpMixUI = function () { realMix(); if (!PHONE) layers().forEach(l => { if (l.wc) { l.wc.classList.add('wdrag'); l.wc.title = 'Drag this loop into the song' } }) }; lpMixUI(); lpStackUI(); window.ARR = { A, setOn, seek, covers, pos } })();
 </script>
 </body>
 </html>

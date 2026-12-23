@@ -1,0 +1,22 @@
+// ARRANGE (22 Dec 2026): drag a mixer strip's waveform into the song; loops sound only on their bars; deleting a loop never moves the other parts; the song survives a refresh and a saved project.
+// node tests/arrange.js <index.html>   -> OK
+const {chromium}=require('playwright');
+(async()=>{ const b=await chromium.launch({channel:process.env.PW_CHANNEL||undefined,args:['--mute-audio','--autoplay-policy=no-user-gesture-required']}), bad=[], J=JSON.stringify, p=await b.newPage({viewport:{width:1728,height:1000}});
+ const is=(n,a,w)=>{ if(J(a)!==J(w))bad.push(n+': '+J(a)+' not '+J(w)); };
+ p.on('pageerror',e=>bad.push('error '+e.message)); p.on('dialog',d=>d.accept()); const url='file://'+process.argv[2]+'?phone=0'; await p.goto(url); await p.waitForTimeout(1500);
+ is('no loops: button hidden',await p.locator('#arrOpen').isVisible(),false);
+ await p.evaluate(()=>{ const s=document.getElementById('start'); if(s)s.click(); ensureAudio(); const sr=44100, n=sr*4; applyParams({bpm:120}); [110,220,330].forEach((f,i)=>{ const u=ctx.createBuffer(2,n,sr); for(let c=0;c<2;c++){ const d=u.getChannelData(c); for(let k=0;k<n;k++)d[k]=.2*Math.sin(2*Math.PI*f*k/sr); }
+   lp.layers.push({frz:null,notes:[],buf:u,obuf:u,obpm:120,pbpm:120,src:null,gain:null,vol:1,mute:false,solo:false,eq:[0,0,0],fx:[0,0,0],pre:false,flt:0,tag:['DRUMS','BASS','PAD'][i],dobuf:null}); });
+   Object.assign(lp,{bars:2,bpm0:120,period:4,want:2,playing:false,restored:true}); lpUI(); lpMixUI(); lpPersist(); recModeSet('loop'); const r=fold.D.find(d=>d.id==='record'); if(!r.open)foldSet(r,true); });
+ await p.waitForTimeout(500); const clips=()=>p.evaluate(()=>ARR.A.clips.map(c=>[c.l,c.s,c.n]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]));
+ const drag=async(i,bar)=>{ const [a,t]=await p.evaluate(([i,bar])=>{ const w=lp.layers[i].wc.getBoundingClientRect(), r=document.querySelector('#arr [data-l="'+i+'"] .alane').getBoundingClientRect(); return [[w.x+w.width/2,w.y+w.height/2],[r.x+r.width*(bar+.4)/ARR.A.len,r.y+r.height/2]]; },[i,bar]); await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move(a[0],a[1]-20,{steps:3}); await p.mouse.move(...t,{steps:4}); await p.mouse.up(); };
+ await p.evaluate(()=>lp.layers[0].wc.scrollIntoView({block:'center'})); await p.locator('#loopMix canvas.lwf').first().click(); await p.waitForTimeout(400); await p.evaluate(()=>document.getElementById('arr').scrollIntoView()); is('opens from a waveform',await p.locator('#arr').isVisible(),true); is('one CLEAR',await p.locator('#loopClear').isVisible(),false);
+ await drag(0,0); await drag(1,1); await drag(2,2); is('drags',await clips(),[[0,0,2],[1,1,2],[2,2,2]]);
+ const heard=await p.evaluate(async()=>{ ARR.seek(0); const an=lp.layers.map(l=>{ const a=ctx.createAnalyser(); a.fftSize=2048; l.ag.connect(a); return a; }), out=[], x=new Float32Array(2048); for(let k=0;k<4;k++){ while(ARR.pos(ctx.currentTime)<k+.5)await new Promise(q=>setTimeout(q,5)); out.push(an.map(a=>{ a.getFloatTimeDomainData(x); return x.some(v=>Math.abs(v)>.01)?1:0; }).join('')); } loopPlay.click(); return out; });
+ is('sounds only on its bars',heard,['100','110','011','001']);
+ await p.evaluate(()=>lpAction(0,'del')); is('delete loop 1: others keep their parts',await clips(),[[0,1,2],[1,2,2]]); await p.click('#arrUndo'); await p.waitForTimeout(200); is('UNDO brings loop and parts back',await clips(),[[0,0,2],[1,1,2],[2,2,2]]); is('loops back',await p.evaluate(()=>lp.layers.map(l=>l.tag)),['DRUMS','BASS','PAD']); await p.evaluate(()=>{ if(lp.playing)loopPlay.click(); });
+ await p.click('#arrUndo'); is('UNDO goes on',(await clips()).length,2); await p.evaluate(()=>{ lpAction(0,'del'); lp.del=[]; }); await p.click('#arrUndo'); is('old UNDO never removes a loop',await p.evaluate(()=>lp.layers.length),2);
+ const keep=await clips(); await p.waitForTimeout(900); const proj=await p.evaluate(()=>projectBundle()); await p.goto(url); await p.waitForTimeout(2500); is('after refresh',await clips(),keep); is('still open',await p.evaluate(()=>ARR.A.on),true);
+ await p.evaluate(()=>localStorage.removeItem('dubChords106.arrange.v1')); await p.evaluate(o=>{ projectOpen(o); },proj).catch(()=>{}); await p.waitForTimeout(3500); is('from a saved project',await clips(),keep);
+ await p.evaluate(()=>{ const r=fold.D.find(d=>d.id==='record'); focusOff(); foldSet(r,false); }); is('folds away with RECORD',await p.locator('#arr').isVisible(),false);
+ console.log(bad.length?'FAIL '+bad.join(' ; '):'OK'); await b.close(); process.exit(bad.length?1:0); })();
