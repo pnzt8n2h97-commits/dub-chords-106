@@ -6055,8 +6055,9 @@ function lpUI(){ { const g=document.querySelector('#loopMix .lghost'); if(g)g.cl
   lpMixUI();
 }
 // A layer is heard if it is not muted, and when any layer is soloed only the soloed layers are heard.
+const lpSoloed=l=>!lp.layers.some(x=>x.solo)||!!l.solo, lpWetOnly=l=>!!l.pre&&!!l.mute&&lpSoloed(l)&&(l.fx||[]).some(x=>x>0);      // lpWetOnly: muted on PRE, still heard through its sends
 function lpAudible(l){ const anySolo=lp.layers.some(x=>x.solo); return anySolo?!!l.solo&&!l.mute:!l.mute; }
-function lpApplyGain(l){ if(l.gain)l.gain.gain.value=lpAudible(l)?l.vol:0; if(l.pg)l.pg.gain.value=lpAudible(l)?1:0; }      // pg: the PRE-fader send tap still follows mute / solo
+function lpApplyGain(l){ if(l.gain)l.gain.gain.value=lpAudible(l)?l.vol:0; if(l.pg)l.pg.gain.value=lpSoloed(l)?1:0; }      // pg: the PRE send tap ignores MUTE too (owner 22 Dec: M on PRE cuts only the dry sound), solo still counts
 function lpRefreshGains(){ lp.layers.forEach(lpApplyGain); }
 // Per-layer 3-band EQ (dB, +-12): LOW shelf, MID bell, HIGH shelf. Live and in the WAV mix; a stem stays as recorded, like its level.
 const LP_EQ=[{n:'LOW',t:'lowshelf',f:100},{n:'MID',t:'peaking',f:900,q:.7},{n:'HIGH',t:'highshelf',f:5000}];
@@ -6134,7 +6135,7 @@ function lpMixUI(){      // a console: one vertical channel strip per layer, EQ 
     const so=document.createElement('button'); so.className='so'; so.textContent='S'; so.title='Solo layer '+(i+1)+' (hear only the soloed layers)'; so.classList.toggle('on',!!l.solo);
     so.onclick=()=>{ l.solo=!l.solo; lpMixUI(); lpRefreshGains(); lpPersist(); };
     ms.append(m,so); if(!l.ghost){ const mo=document.createElement('button'); mo.className='lmore'; mo.textContent='⋯'; mo.title='Layer '+(i+1)+': DELETE, UNFREEZE'; mo.setAttribute('aria-label',mo.title); mo.onclick=()=>lpMenu(lp.layers.indexOf(l),mo); ms.append(mo); }      // owner 16 Dec
-    const pp=lpSeg(['PRE','POST'],l.pre?0:1,k=>{ l.pre=k===0; lpSendSet(l); lpPersist(); lpMixUI(); },['PRE fader: the sends ignore this fader. Pull the fader down to hear only the echo, reverb and comp of layer '+(i+1),'POST fader (normal): the sends follow this fader, mute and solo']);
+    const pp=lpSeg(['PRE','POST'],l.pre?0:1,k=>{ l.pre=k===0; lpSendSet(l); lpPersist(); lpMixUI(); },['PRE fader: the sends ignore this fader and M. Press M or pull the fader down to hear only the echo, reverb and comp of layer '+(i+1),'POST fader (normal): the sends follow this fader, mute and solo']);
     w.classList.toggle('pre',!!l.pre); w.classList.toggle('ronly',!!l.pre&&!l.vol);
     const ro=document.createElement('span'); ro.className='lro'; ro.textContent='RETURN ONLY'; ro.title='PRE with the fader down: you hear only this layer\'s echo, reverb and comp';
     const val=document.createElement('div'); val.className='lval'; val.textContent=Math.round(l.vol*100)+'%';
@@ -6335,7 +6336,7 @@ function lpFxGraph(c,out){      // the shared send effects in context c (live or
   cIn.connect(cOn); cOn.connect(cmp); cmp.connect(cMk); cMk.connect(cF[0]); cF[1].connect(cG); cG.connect(cO); cO.connect(out); cG.connect(aC); cF[1].connect(cTp); cG.connect(cTq); cTp.connect(cS); cTq.connect(cS); cS.connect(c2d); c2d.connect(dIn); cS.connect(c2r); c2r.connect(rIn);      // COMP: squash + make-up, FILTER, RETURN. Loops through the echo / reverb stay bounded: above the threshold the comp grows only 1/RATIO per dB
   const g={dIn,rIn,cIn,side,eG,eO,rO,d2r,cv,pd,rG,r2d,aE,aR,aC,eOn,rOn,cOn,eF,rF,cF,cmp,cMk,cG,cO,e2c,r2c,c2d,c2r,eTp,eTq,rTp,rTq,cTp,cTq}; lpFxParams(g,c,0); return g; }
 function lpFx(){ if(!lp.fx)lp.fx=lpFxGraph(ctx,lpOut()); return lp.fx; }
-function lpSendSet(l){ if(!l.sD)return; const f=l.fx||[]; l.sD.gain.value=(f[0]||0)/100; l.sR.gain.value=(f[1]||0)/100; l.sC.gain.value=(f[2]||0)/100; l.tPre.gain.value=l.pre?1:0; l.tPost.gain.value=l.pre?0:1; }      // PRE: the sends are taken before the fader (still after mute / solo)
+function lpSendSet(l){ if(!l.sD)return; const f=l.fx||[]; l.sD.gain.value=(f[0]||0)/100; l.sR.gain.value=(f[1]||0)/100; l.sC.gain.value=(f[2]||0)/100; l.tPre.gain.value=l.pre?1:0; l.tPost.gain.value=l.pre?0:1; }      // PRE: the sends are taken before the fader and mute (still after solo)
 // A layer's buffer always spans exactly one loop: it plays at rate = its own length / the loop period. That rate is 1 for a buffer made for the
 // current tempo, and within LOOP_NUDGE of 1 while the looper follows a small tempo change without re-stretching (see lpTempo).
 function lpPlayLayer(l,when,fade){      // join the loop at the right place in it; fade: short fade-in, used when a re-stretched buffer takes over
@@ -6707,7 +6708,7 @@ async function lpFxRender(DL,DR,RL,RR,CL,CR,sr){      // the sends through the s
 async function lpMix(dry){
   const sr=lp.layers[0].buf.sampleRate, N=Math.round(lp.period*sr); let L=new Float32Array(N), R=new Float32Array(N);
   const DL=new Float32Array(N), DR=new Float32Array(N), RL=new Float32Array(N), RR=new Float32Array(N), CL=new Float32Array(N), CR=new Float32Array(N); let sends=false;
-  for(const l of lp.layers){ if(!lpAudible(l))continue; let [a,b]=await lpLayerOut(l,N,dry); const v=l.vol; if(lpEqOn(l)||l.flt)[a,b]=await lpEqRender(a,b,sr,l.eq,l.flt); for(let i=0,j=Math.round(LP_COMP_LAT*sr)%N;i<N;i++,j=j+1===N?0:j+1){ L[j]+=a[i]*v; R[j]+=b[i]*v; }      // dry shifted 6 ms like live (the COMP return is 6 ms late)
+  for(const l of lp.layers){ if(!lpAudible(l)&&!lpWetOnly(l))continue; let [a,b]=await lpLayerOut(l,N,dry); const v=l.mute?0:l.vol; if(lpEqOn(l)||l.flt)[a,b]=await lpEqRender(a,b,sr,l.eq,l.flt); for(let i=0,j=Math.round(LP_COMP_LAT*sr)%N;i<N;i++,j=j+1===N?0:j+1){ L[j]+=a[i]*v; R[j]+=b[i]*v; }      // dry shifted 6 ms like live (the COMP return is 6 ms late)
     const f=l.fx||[], sg=l.pre?1:v, sd=(f[0]||0)/100*sg, sv=(f[1]||0)/100*sg, sc=(f[2]||0)/100*sg; if(sd||sv||sc){ sends=true; for(let i=0;i<N;i++){ DL[i]+=a[i]*sd; DR[i]+=b[i]*sd; RL[i]+=a[i]*sv; RR[i]+=b[i]*sv; CL[i]+=a[i]*sc; CR[i]+=b[i]*sc; } } }      // PRE sends ignore the fader
   const M=lpMst(), mEq=lpEqOn(M)||!!M.flt, ms=M.mute?0:M.pre?1:M.vol, mf=M.fx||[];      // MASTER: its sends take the layers' mix through its EQ / FILTER, like live
   if(ms&&(mf[0]||mf[1]||mf[2])){ let [a,b]=[L.slice(),R.slice()]; if(mEq)[a,b]=await lpEqRender(a,b,sr,M.eq,M.flt); sends=true; const sd=(mf[0]||0)/100*ms, sv=(mf[1]||0)/100*ms, sc=(mf[2]||0)/100*ms;
@@ -6746,7 +6747,7 @@ document.getElementById('loopMid').onclick=function(){ this.blur(); if(!lp.layer
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); };
 loopWav.onclick=async()=>{
   loopWav.blur();
-  if(lp.layers.length){ if(!lp.layers.some(lpAudible))lpSay('Every layer is muted, so the mix would be silent.'); else{ const tag=lpDryTag(); lpSave(await lpMix(!!tag),lpName(tag+'.wav')); } }
+  if(lp.layers.length){ if(!lp.layers.some(l=>lpAudible(l)||lpWetOnly(l)))lpSay('Every layer is muted, so the mix would be silent.'); else{ const tag=lpDryTag(); lpSave(await lpMix(!!tag),lpName(tag+'.wav')); } }
 };
 loopStems.onclick=async()=>{      // every layer as its own WAV in one zip, at the level it was recorded (the mixer does not change a stem)
   if(lp.layers.length){
