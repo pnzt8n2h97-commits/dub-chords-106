@@ -1,0 +1,13 @@
+// IN SCALE: no wrong notes from keys or demo patterns, saved patterns and drums untouched. REC: a held key is written as HOLD (owner 22 Dec 2026).
+// node tests/in-scale-rec-hold.js <index.html>   -> OK
+const {chromium}=require('playwright');
+(async()=>{ const b=await chromium.launch({channel:process.env.PW_CHANNEL||undefined,args:['--mute-audio','--autoplay-policy=no-user-gesture-required']}), bad=[], p=await b.newPage();
+ p.on('pageerror',e=>bad.push('error '+e.message)); await p.goto('file://'+process.argv[2]+'?phone=0'); await p.waitForTimeout(1200);
+ const r=await p.evaluate(async()=>{ const s=document.getElementById('start'); if(s)s.click(); ensureAudio(); await ctx.resume(); const out=[], heard=[], mv=window.makeVoice; window.makeVoice=function(m){ heard.push(m); return mv.apply(this,arguments); };
+  const wrong=()=>{ const sc=SCALES[P.scale], k=NAMES.indexOf(P.rootKey); return heard.splice(0).filter(m=>!sc.includes(((m-k)%12+12)%12)).length; };
+  inScaleSet(true); P.chordOn=false; for(const scale of Object.keys(SCALES).filter(x=>SCALES[x])){ applyParams({scale,rootKey:'F#',arpOn:'Off'}); for(let i=0;i<12;i++){ press('t',48+i,null); release('t'); } if(!heard.length)out.push('silent'); if(wrong())out.push('wrong key note in '+scale); }
+  for(const d of Object.keys(DEMOS)){ if(DEMOS[d].drum)continue; demoLoad(d); applyParams({scale:'Harmonic minor',rootKey:'E'}); const was=JSON.stringify(seq.steps); heard.length=0; seq.steps.slice(0,seq.len).forEach(x=>{ if(x.s)seqVoices(ctx.currentTime+.05,x.d,false,ctx.currentTime+.07,x.n); }); if(wrong())out.push('wrong pattern note in '+d); if(JSON.stringify(seq.steps)!==was)out.push('pattern changed '+d); }
+  drumSet('909 Kit'); if(snapNote(37)!==37)out.push('drums snapped'); drumSet(null); inScaleSet(false); if(getNotes(61)[0]!==61)out.push('off still snaps');
+  applyParams({bpm:120,vmode:'Poly 1',arpOn:'Off'}); seq.rate='1/16'; seq.len=16; seq.steps=seq.steps.map(()=>({s:0,d:0})); seqSync(); seqEl.play.click(); const at=async i=>{ while(seq.startN==null||ctx.currentTime<beatAnchor+(seq.startN+i)*.125)await new Promise(q=>setTimeout(q,4)); };
+  await at(0); seq.rec=true; await at(2); press('a',60); await at(8); release('a'); await at(9); press('b',62); await at(9.4); release('b'); await at(12); press('c',64); await at(19); release('c'); const got=seq.steps.slice(0,16).map((x,i)=>x.s?i+':'+(x.l||1):0).filter(Boolean).join(' '); if(got!=='2:6 9:1 12:4')out.push('REC hold '+got); return out; });
+ bad.push(...r); console.log(bad.length?'FAIL '+bad.slice(0,6).join(' ; '):'OK'); await b.close(); process.exit(bad.length?1:0); })();
