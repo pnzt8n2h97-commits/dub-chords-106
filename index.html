@@ -1599,7 +1599,7 @@ html body .sstep.hold:has(+ .sstep.held[data-s="0"]) .spad{border-top-right-radi
         <div id="userPane" style="display:none"><select id="userSel"></select></div></div>
         <button id="patchNext" class="pbtn" title="Next patch ( → or ] )"><svg width="9" height="10" viewBox="0 0 9 10" aria-hidden="true" style="display:inline-block;vertical-align:-1px"><path d="M1 0v10l8-5z" fill="currentColor"/></svg></button><span id="patchCount"></span><button id="autoPrev" type="button" title="Auto preview: play a note each time you step to another patch (◀ ▶, [ ], arrows, or a new tab). Off by default.">AUTO</button></div>
         <div id="userPane2" style="display:none">
-          <div class="urow"><input id="userName" type="text" placeholder="patch name" maxlength="24"><button id="userSave">Save</button><button id="userLoad">Load</button><button id="userDel">Del</button><button id="userExp" title="SAVE EVERYTHING: one file with your patches, sequencer pattern, drums, MIDI map, the sound as it is now and the loop layers. Open it with OPEN FILE, or skip through many with SONGS">Save file</button><button id="userImp" title="Open a saved file: a whole song, or patches">Open file</button><input id="userFile" type="file" accept=".json,application/json" style="display:none"></div>
+          <div class="urow"><input id="userName" type="text" placeholder="patch name" maxlength="24"><button id="userSave">Save</button><button id="userLoad">Load</button><button id="userDel">Del</button><button id="userExp" title="SAVE EVERYTHING: one file with your patches, sequencer pattern, drums, MIDI map, the sound as it is now and the loop layers. Open it with OPEN FILE, or skip through many with SONGS">Save file</button><button id="userImp" title="Open a saved file: a whole song, or patches">Open file</button><input id="userFile" type="file" accept=".dub,.json,application/json" style="display:none"></div>
           <div id="userNote"></div></div></div>
       <div><div class="lab0">Octave (Z/X)</div>
         <button id="octDn">−</button> <span id="octLbl" style="font-weight:700;font-size:13px;display:inline-block;min-width:18px;text-align:center">0</span> <button id="octUp">+</button></div>
@@ -5737,8 +5737,8 @@ async function projectOpen(o){      // returns true when it took over (the page 
 document.getElementById('userExp').onclick=function(){
   if(window.__J){ const b=projectBundle(); b.loopMeta=lp.layers.map(l=>({tag:l.tag||'',solo:!!l.solo,notes:l.notes||[]})); window.__J.emitEvent('saveProject',{json:JSON.stringify(b)}); updNote('Choose where to save the project.'); this.blur(); return; }      // the app / plugin: it adds its engine's loops and saves with its own file picker
   try{
-    const blob=new Blob([JSON.stringify(projectBundle())],{type:'application/json'});
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='dub-chords-project-'+dstamp()+'.json';
+    const blob=new Blob([JSON.stringify(projectBundle())],{type:'application/octet-stream'});      // .dub (Berk, 17 + 24 Dec): JSON inside; as 'application/json' some phones rename it to .dub.json
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='dub-chords-project-'+dstamp()+'.dub';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     updNote('Saved everything'+(lp.layers.length&&lp.layers.every(l=>l.obuf)?' with '+lp.layers.length+' loop layer'+(lp.layers.length>1?'s':''):'')+'.');
   }catch(err){ updNote('Download blocked here.'); }
@@ -5754,6 +5754,7 @@ function impPick(){
   try{ if(typeof ctx!=='undefined'&&ctx&&ctx.state==='running'){ if(typeof seq!=='undefined'&&seq.on&&typeof seqStop==='function')seqStop(); releaseAll(); ctx.suspend(); impPaused=true; } }catch(e){}
   try{ localStorage.setItem(IMP_PENDING,String(Date.now())); }catch(e){}
   document.getElementById('userFile').click(); }
+if(navigator.maxTouchPoints>0)document.getElementById('userFile').removeAttribute('accept');      // iPhone / Android do not know .dub and would grey those files out
 document.getElementById('userFile').addEventListener('cancel',()=>{ impDone(); impResume(); });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden)setTimeout(impResume,300); });
 // Import from text (a backup file's contents). Used by the file picker and by the paste box.
@@ -5776,7 +5777,7 @@ document.getElementById('userFile').onchange=async function(e){
 function importBox(msg){
   if(document.getElementById('impBox'))return;
   const b=document.createElement('div'); b.id='impBox';
-  b.innerHTML='<div class="ib"><b>Import patches</b><textarea placeholder="Paste a backup here (from COPY BACKUP on another device, or a dub-chords-backup.json opened in Files: select all, copy)"></textarea>'
+  b.innerHTML='<div class="ib"><b>Import patches</b><textarea placeholder="Paste a backup here (from COPY BACKUP on another device, or an older dub-chords-backup.json opened in Files: select all, copy)"></textarea>'
     +'<div class="ibb"><button type="button" data-a="paste">IMPORT PASTED</button><button type="button" data-a="file">CHOOSE FILE…</button><button type="button" data-a="copy">COPY BACKUP</button><button type="button" data-a="x">CLOSE</button></div><div class="ibn"></div></div>';
   document.body.appendChild(b);
   const ta=b.querySelector('textarea'), note=b.querySelector('.ibn'), close=()=>b.remove(); if(msg)note.textContent=msg;
@@ -6441,20 +6442,20 @@ function lpAction(i,what){      // owner 16 Dec: the strip's name menu. DELETE (
   if(!lp.layers.length){ lp.playing=false; lpPersist(); lpUI(); } else { lpPersist(); lpUI(); }
   lpSay(what==='unf'?'❄ Unfrozen: the pattern and its sound are back. Change it, then FREEZE puts it back as layer '+(i+1)+'.':'Layer '+(i+1)+' deleted. UNDO brings it back.');
 }
-function lpMenu(i,at){      // the small layer menu under a ⋯ button (strip or waveform row)
+function popMenu(at,key,title,items){      // the small menu under a button; items: [class, text, what it does, why it is off]
   let m=document.getElementById('lpMenu');
   if(!m){ m=document.createElement('div'); m.id='lpMenu'; m.hidden=true; m.setAttribute('role','menu'); document.body.appendChild(m);
-    document.addEventListener('pointerdown',e=>{ if(!m.hidden&&!m.contains(e.target)&&!(e.target.closest&&e.target.closest('.lmore')))m.hidden=true; },true);
+    document.addEventListener('pointerdown',e=>{ if(!m.hidden&&!m.contains(e.target)&&!(e.target.closest&&e.target.closest('.lmore,#loopWav')))m.hidden=true; },true);
     addEventListener('keydown',e=>{ if(e.key==='Escape')m.hidden=true; }); }
-  const l=lp.layers[i]; if(!l)return;
-  if(!m.hidden&&m.dataset.i===String(i)&&m.at===at){ m.hidden=true; return; }      // tap again = close
-  m.dataset.i=i; m.at=at; m.innerHTML='<div class="lmh">LAYER '+(i+1)+' · '+(l.tag||'LAYER')+'</div>';
-  [['del','✕ DELETE'],['unf','❄ UNFREEZE']].forEach(([a,t])=>{ const b=document.createElement('button'); b.type='button'; b.className='lm-'+a; b.setAttribute('role','menuitem'); b.textContent=t;
-    if(a==='unf'&&!l.frz){ b.disabled=true; b.title='Only a frozen layer can be unfrozen (this one was recorded)'; }
-    b.onclick=()=>{ m.hidden=true; lpAction(i,a); }; m.appendChild(b); });
+  if(!m.hidden&&m.dataset.i===String(key)&&m.at===at){ m.hidden=true; return; }      // tap again = close
+  m.dataset.i=key; m.at=at; m.innerHTML='<div class="lmh"></div>'; m.firstChild.textContent=title;
+  items.forEach(([c,t,fn,off])=>{ const b=document.createElement('button'); b.type='button'; b.className=c; b.setAttribute('role','menuitem'); b.textContent=t; if(off){ b.disabled=true; b.title=off; }
+    b.onclick=()=>{ m.hidden=true; fn(); }; m.appendChild(b); });
   m.hidden=false; const r=at.getBoundingClientRect(), W=m.offsetWidth, H=m.offsetHeight;
   m.style.left=Math.max(8,Math.min(innerWidth-W-8,r.left+r.width/2-W/2))+'px'; m.style.top=(r.bottom+6+H<innerHeight?r.bottom+6:Math.max(8,r.top-H-6))+'px';
 }
+function lpMenu(i,at){ const l=lp.layers[i]; if(!l)return;      // DELETE / UNFREEZE under a ⋯ button (strip or waveform row)
+  popMenu(at,i,'LAYER '+(i+1)+' · '+(l.tag||'LAYER'),[['lm-del','✕ DELETE',()=>lpAction(i,'del')],['lm-unf','❄ UNFREEZE',()=>lpAction(i,'unf'),!l.frz&&'Only a frozen layer can be unfrozen (this one was recorded)']]); }
 function lpUnfreezeApply(f){      // as demoLoad: the tab, the drum / kit, then the sound + pattern (the tempo stays: the loop is on it)
   seqStop(); releaseAll(); seqPopClose();
   const o=Object.assign({},f.snap); delete o.bpm;
@@ -6709,28 +6710,32 @@ function dstamp(){ const d=new Date(), z=n=>String(n).padStart(2,'0'); return d.
 function lpName(x){ return 'dub-chords-loop-'+Math.round(lp.bpm0)+'bpm-'+lp.bars+'bars-'+dstamp()+x; }
 function lpSave(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); }
 async function lpLayerOut(l,N,dry){ return (dry&&await lpDryAt(l,N))||lpExact(l,N); }      // DRY when asked and the layer has it, else the wet layer (quietly)
-async function lpEqRender(a,b,sr,eq,flt){      // the layer through its EQ, offline. Two loops go in and the second comes out, so the filters are already running at the loop start (no click at the seam)
-  const N=a.length, oc=new OfflineAudioContext(2,2*N,sr), buf=oc.createBuffer(2,2*N,sr);
-  buf.getChannelData(0).set(a); buf.getChannelData(0).set(a,N); buf.getChannelData(1).set(b); buf.getChannelData(1).set(b,N);
+async function lpEqRender(a,b,sr,eq,flt,K=2){      // the layer through its EQ, offline. Two loops go in and the second comes out, so the filters are already running at the loop start (no click at the seam)
+  const N=a.length, oc=new OfflineAudioContext(2,K*N,sr), buf=oc.createBuffer(2,K*N,sr);      // K = 1: a whole song, played once
+  for(let k=0;k<K;k++){ buf.getChannelData(0).set(a,k*N); buf.getChannelData(1).set(b,k*N); }
   const s=oc.createBufferSource(), n=lpEqNodes(oc); s.buffer=buf; lpEqSet(n,eq); const fl=lpFltNodes(oc); lpFltSet(fl,flt,oc); s.connect(n[0]); n[0].connect(n[1]); n[1].connect(n[2]); n[2].connect(fl[0]); fl[1].connect(oc.destination); s.start();
-  const r=await oc.startRendering(); return [r.getChannelData(0).slice(N),r.getChannelData(1).slice(N)];
+  const r=await oc.startRendering(); return [r.getChannelData(0).slice((K-1)*N),r.getChannelData(1).slice((K-1)*N)];
 }
-async function lpFxRender(DL,DR,RL,RR,CL,CR,sr){      // the sends through the shared delay + reverb, offline; 3 loops in, the last one out (tails wrap like live)
-  const N=DL.length, K=3, oc=new OfflineAudioContext(2,K*N,sr), mk=(x,y)=>{ const b=oc.createBuffer(2,K*N,sr); for(let k=0;k<K;k++){ b.getChannelData(0).set(x,k*N); b.getChannelData(1).set(y,k*N); } const s=oc.createBufferSource(); s.buffer=b; return s; };
+async function lpFxRender(DL,DR,RL,RR,CL,CR,sr,K=3){      // the sends through the shared delay + reverb, offline; 3 loops in, the last one out (tails wrap like live)
+  const N=DL.length, oc=new OfflineAudioContext(2,K*N,sr), mk=(x,y)=>{ const b=oc.createBuffer(2,K*N,sr); for(let k=0;k<K;k++){ b.getChannelData(0).set(x,k*N); b.getChannelData(1).set(y,k*N); } const s=oc.createBufferSource(); s.buffer=b; return s; };
   const g=lpFxGraph(oc,oc.destination), d=mk(DL,DR), r=mk(RL,RR), q=mk(CL,CR); d.connect(g.dIn); r.connect(g.rIn); q.connect(g.cIn); d.start(); r.start(); q.start();
   const out=await oc.startRendering(); return [out.getChannelData(0).slice((K-1)*N),out.getChannelData(1).slice((K-1)*N)]; }
-async function lpMix(dry){
-  const sr=lp.layers[0].buf.sampleRate, N=Math.round(lp.period*sr); let L=new Float32Array(N), R=new Float32Array(N);
+// one loop laid out over the ARRANGE song: on only in its bars, 5 ms ramps that end right before the bar line (like live), then silence for the echo tails
+function lpSongLane(x,i,song,N,T,sr){ const o=new Float32Array(T), bar=N/lp.bars, S=Math.round(song.end*bar), st=1/(.005*sr), look=.006*sr; let g=song.on(i,0)?1:0, on=g;
+  for(let j=0;j<S;j++){ if((j&15)===0)on=j+look<S&&song.on(i,Math.floor((j+look)/bar)); g=Math.max(0,Math.min(1,g+(on?st:-st))); if(g)o[j]=x[j%N]*g; } return o; }
+async function lpMix(dry,song){
+  const sr=lp.layers[0].buf.sampleRate, N0=Math.round(lp.period*sr), N=song?Math.round(song.end*N0/lp.bars)+8*sr:N0, once=song?1:undefined; let L=new Float32Array(N), R=new Float32Array(N);
   const DL=new Float32Array(N), DR=new Float32Array(N), RL=new Float32Array(N), RR=new Float32Array(N), CL=new Float32Array(N), CR=new Float32Array(N); let sends=false;
-  for(const l of lp.layers){ if(!lpAudible(l))continue; let [a,b]=await lpLayerOut(l,N,dry); const v=l.vol; if(lpEqOn(l)||l.flt)[a,b]=await lpEqRender(a,b,sr,l.eq,l.flt); for(let i=0,j=Math.round(LP_COMP_LAT*sr)%N;i<N;i++,j=j+1===N?0:j+1){ L[j]+=a[i]*v; R[j]+=b[i]*v; }      // dry shifted 6 ms like live (the COMP return is 6 ms late)
+  for(const l of lp.layers){ if(!lpAudible(l))continue; let [a,b]=await lpLayerOut(l,N0,dry); if(song){ const i=lp.layers.indexOf(l); a=lpSongLane(a,i,song,N0,N,sr); b=lpSongLane(b,i,song,N0,N,sr); } const v=l.vol; if(lpEqOn(l)||l.flt)[a,b]=await lpEqRender(a,b,sr,l.eq,l.flt,once); for(let i=0,j=Math.round(LP_COMP_LAT*sr)%N;i<N;i++,j=j+1===N?0:j+1){ L[j]+=a[i]*v; R[j]+=b[i]*v; }      // dry shifted 6 ms like live (the COMP return is 6 ms late)
     const f=l.fx||[], sg=l.pre?1:v, sd=(f[0]||0)/100*sg, sv=(f[1]||0)/100*sg, sc=(f[2]||0)/100*sg; if(sd||sv||sc){ sends=true; for(let i=0;i<N;i++){ DL[i]+=a[i]*sd; DR[i]+=b[i]*sd; RL[i]+=a[i]*sv; RR[i]+=b[i]*sv; CL[i]+=a[i]*sc; CR[i]+=b[i]*sc; } } }      // PRE sends ignore the fader
   const M=lpMst(), mEq=lpEqOn(M)||!!M.flt, ms=M.mute?0:M.pre?1:M.vol, mf=M.fx||[];      // MASTER: its sends take the layers' mix through its EQ / FILTER, like live
-  if(ms&&(mf[0]||mf[1]||mf[2])){ let [a,b]=[L.slice(),R.slice()]; if(mEq)[a,b]=await lpEqRender(a,b,sr,M.eq,M.flt); sends=true; const sd=(mf[0]||0)/100*ms, sv=(mf[1]||0)/100*ms, sc=(mf[2]||0)/100*ms;
+  if(ms&&(mf[0]||mf[1]||mf[2])){ let [a,b]=[L.slice(),R.slice()]; if(mEq)[a,b]=await lpEqRender(a,b,sr,M.eq,M.flt,once); sends=true; const sd=(mf[0]||0)/100*ms, sv=(mf[1]||0)/100*ms, sc=(mf[2]||0)/100*ms;
     for(let i=0;i<N;i++){ DL[i]+=a[i]*sd; DR[i]+=b[i]*sd; RL[i]+=a[i]*sv; RR[i]+=b[i]*sv; CL[i]+=a[i]*sc; CR[i]+=b[i]*sc; } }
-  if(sends){ const [wl,wr]=await lpFxRender(DL,DR,RL,RR,CL,CR,sr); for(let i=0;i<N;i++){ L[i]+=wl[i]; R[i]+=wr[i]; } }      // the DELAY / REVERB sends, as heard live
-  if(mEq)[L,R]=await lpEqRender(L,R,sr,M.eq,M.flt); if(M.mute){ L.fill(0); R.fill(0); }      // the whole mix through the MASTER EQ / FILTER (its fader level is undone by the -1 dB peak below)
+  if(sends){ const [wl,wr]=await lpFxRender(DL,DR,RL,RR,CL,CR,sr,once); for(let i=0;i<N;i++){ L[i]+=wl[i]; R[i]+=wr[i]; } }      // the DELAY / REVERB sends, as heard live
+  if(mEq)[L,R]=await lpEqRender(L,R,sr,M.eq,M.flt,once); if(M.mute){ L.fill(0); R.fill(0); }      // the whole mix through the MASTER EQ / FILTER (its fader level is undone by the -1 dB peak below)
   let pk=0; for(let i=0;i<N;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));
   const g=pk>0?Math.pow(10,-1/20)/pk:1; for(let i=0;i<N;i++){ L[i]*=g; R[i]*=g; }      // peak at -1 dBFS
+  if(song){ let e=N; const S=N-8*sr; while(e>S&&Math.abs(L[e-1])<3e-4&&Math.abs(R[e-1])<3e-4)e--; L=L.subarray(0,e); R=R.subarray(0,e); }      // the song, then its echo until it is silent (-70 dB)
   return encodeWav24(L,R,sr);
 }
 [loopBtn,loopAdd].forEach(b=>b.addEventListener('click',()=>{ if(PHONE&&!IPAD&&document.body.dataset.nav!=='rec'){ const r=document.querySelector('#pnav [data-nav="rec"]'); if(r)r.click(); } },true));      // owner 14 Dec: recording on the phone always shows the clean REC page
@@ -6759,10 +6764,16 @@ document.getElementById('loopMid').onclick=function(){ this.blur(); if(!lp.layer
     ev.push({t:t1,o:2,b:[0x90,n.m,n.v]}); ev.push({t:t2,o:1,b:[0x80,n.m,0]}); }); });
   const a=document.createElement('a'); a.href=URL.createObjectURL(midiBlob(ev,end)); a.download='dub-chords-loop-'+Math.round(lp.bpm0)+'bpm-'+lp.bars+'bars-'+dstamp()+'.mid'; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); };
-loopWav.onclick=async()=>{
-  loopWav.blur();
-  if(lp.layers.length){ if(!lp.layers.some(lpAudible))lpSay('Every layer is muted, so the mix would be silent.'); else{ const tag=lpDryTag(); lpSave(await lpMix(!!tag),lpName(tag+'.wav')); } }
-};
+// WAV: with an ARRANGE song it asks one thing, the whole song or the loops (Berk, 24 Dec); without one it saves straight away
+function lpSongWav(){ const A=window.ARR&&!PHONE&&ARR.A, c=A?A.clips.filter(x=>x.l<lp.layers.length&&x.s<A.len):[]; if(!c.length)return null; return {end:Math.min(A.len,Math.max(...c.map(x=>x.s+x.n))),on:ARR.covers}; }
+function wavAsk(save){ const song=lpSongWav(), bars=n=>n+(n===1?' bar':' bars'); if(!song){ save(null); return; }
+  popMenu(loopWav,'wav','SAVE AS WAV',[['','WHOLE SONG · '+bars(song.end),()=>save(song)],['','LOOPS · '+bars(lp.bars),()=>save(null)]]); }
+async function lpWavSave(song){
+  if(!lp.layers.some((l,i)=>lpAudible(l)&&(!song||ARR.A.clips.some(c=>c.l===i)))){ lpSay('Every layer is muted, so the mix would be silent.'); return; }
+  const tag=lpDryTag(); if(song)lpSay('Making the WAV of your song…');
+  try{ lpSave(await lpMix(!!tag,song),song?'dub-chords-song-'+Math.round(lp.bpm0)+'bpm-'+song.end+'bars-'+dstamp()+tag+'.wav':lpName(tag+'.wav')); if(song)lpSay('Saved your song as a WAV.'); }catch(e){ lpSay('Could not make the WAV. Try a shorter song.'); }
+}
+loopWav.onclick=()=>{ loopWav.blur(); if(lp.layers.length)wavAsk(lpWavSave); };
 loopStems.onclick=async()=>{      // every layer as its own WAV in one zip, at the level it was recorded (the mixer does not change a stem)
   if(lp.layers.length){
     const tag=lpDryTag(), files=[]; for(let i=0;i<lp.layers.length;i++){ const l=lp.layers[i], b=l.buf, dry=!!tag&&!!l.dobuf, [sl,sr2]=await lpLayerOut(l,Math.round(lp.period*b.sampleRate),dry), w=encodeWav24(sl,sr2,b.sampleRate); files.push({name:lpName('-layer'+(i+1)+(dry?'-dry':'')+'.wav'),data:new Uint8Array(await w.arrayBuffer())}); }
@@ -9743,13 +9754,13 @@ html body #songBar select{flex:0 1 340px;min-width:90px;height:40px;padding:0 8p
 html.phone #songBar{bottom:calc(env(safe-area-inset-bottom) + 72px)}
 </style>
 <script>
-// SONGS (Berk's idea, 23 Dec 2026): pick a folder of saved projects (.json) and skip through them like presets. Works in every browser; the files never leave the device.
+// SONGS (Berk's idea, 23 Dec 2026): pick a folder of saved projects (.dub, older .json) and skip through them like presets. Works in every browser; the files never leave the device.
 // Your own song is put aside before the first skip (in this browser, so a refresh keeps it) and MY SONG brings it back. A song you changed while skipping stays changed until you close the page.
 (() => { const btn = document.getElementById('songsBtn'); if (window.__J || window.__PLUGIN) { btn.remove(); return }      // the app / plugin: its own engine holds the loops
   const AWAY = 'dubChords106.songsAway', KITS = [[SD_KEY, sdSweep], [DV_EDIT_KEY, dvEdits], [KIT_EDIT_KEY, kitEdits]];
   const bar = document.createElement('div'); bar.id = 'songBar'; bar.hidden = true; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Songs');
   bar.innerHTML = '<button id="sgPrev" type="button" aria-label="Previous song">◀</button><select id="sgList" aria-label="Song"></select><button id="sgNext" type="button" aria-label="Next song">▶</button><button id="sgPlay" type="button">PLAY</button><span id="sgMsg" role="status"></span><button id="sgPick" type="button">CHOOSE FOLDER</button><button id="sgBack" type="button" title="Go back to the song you had before you started skipping">MY SONG</button><button id="sgKeep" type="button" title="Close SONGS and go on with the song you hear now">KEEP THIS</button><button id="sgClose" type="button" aria-label="Close">✕</button><input id="sgFiles" type="file" hidden multiple>';
-  document.body.appendChild(bar); const $ = id => document.getElementById(id), inp = $('sgFiles'), folder = 'webkitdirectory' in inp && !PHONE; if (folder) inp.webkitdirectory = true; else { inp.accept = '.json,application/json'; $('sgPick').textContent = 'CHOOSE SONGS' }
+  document.body.appendChild(bar); const $ = id => document.getElementById(id), inp = $('sgFiles'), folder = 'webkitdirectory' in inp && !PHONE; if (folder) inp.webkitdirectory = true; else { if (!(navigator.maxTouchPoints > 0)) inp.accept = '.dub,.json,application/json'; $('sgPick').textContent = 'CHOOSE SONGS' }
   let list = [], cur = -1, sig = '', busy = false, want = null; const say = t => { $('sgMsg').textContent = t; $('sgMsg').hidden = !t };
   const away = v => { try { if (v === undefined) return localStorage.getItem(AWAY) === '1'; if (v) localStorage.setItem(AWAY, '1'); else localStorage.removeItem(AWAY) } catch (e) { return false } };
   const kv = async (how, k, v) => { const db = await lpDb(); try { return await new Promise((ok, no) => { const tx = db.transaction('kv', how === 'get' ? 'readonly' : 'readwrite'), q = tx.objectStore('kv')[how](...(how === 'put' ? [v, k] : [k])); tx.oncomplete = () => ok(q.result); tx.onerror = tx.onabort = () => no(tx.error) }) } finally { db.close() } };
@@ -9780,12 +9791,12 @@ html.phone #songBar{bottom:calc(env(safe-area-inset-bottom) + 72px)}
       if (!away()) { try { await kv('put', 'mine', grab()); away(true) } catch (e) { say('Your own song could not be put aside (no space in this browser), so nothing was changed.'); break } }
       else if (cur >= 0 && list[cur] && sig && mark() !== sig) list[cur].edit = grab();
       put(g); cur = n; await ready(); sig = mark(); ui(); if (want === null) { play(); say((n + 1) + ' of ' + list.length) } } } finally { busy = false; ui() } }
-  async function pick(files) { const all = [...files].filter(f => /\.json$/i.test(f.name) && (f.webkitRelativePath || '').split('/').length < 3); say('Looking for songs…');      // the folder itself, not the ones inside it
+  async function pick(files) { const all = [...files].filter(f => /\.(dub|json)$/i.test(f.name) && (f.webkitRelativePath || '').split('/').length < 3); say('Looking for songs…');      // the folder itself, not the ones inside it
     const isSong = async f => { const h = await f.slice(0, 4e5).text(); if (!/"app"\s*:\s*"dub-chords-106"/.test(h)) return false; return /"kind"\s*:\s*"project"/.test(h) || /"kind"\s*:\s*"project"/.test(await f.slice(-4e5).text()) };
     const ok = []; for (const f of all) try { if (await isSong(f)) ok.push(f) } catch (e) {}
     if (!ok.length) { say(list.length ? 'No saved songs in there.' : 'No saved songs in there. Save one first: SOUND > USER > SAVE FILE.'); ui(); return }
     const lost = away() && (cur < 0 || (sig && mark() !== sig)) ? { name: 'Last song you had open', edit: grab() } : null;
-    list = ok.sort((a, b) => b.lastModified - a.lastModified).map(f => ({ file: f, name: f.name.replace(/\.json$/i, '').replace(/^dub-chords-project-/, '') })); if (lost) list.push(lost); cur = -1; sig = '';
+    list = ok.sort((a, b) => b.lastModified - a.lastModified).map(f => ({ file: f, name: f.name.replace(/\.(dub|json)$/i, '').replace(/^dub-chords-project-/, '') })); if (lost) list.push(lost); cur = -1; sig = '';
     const sel = $('sgList'); sel.innerHTML = ''; list.forEach((s, i) => { const o = document.createElement('option'); o.value = i; o.textContent = s.name; sel.appendChild(o) }); ui(); go(0) }
   function open() { bar.hidden = false; ui(); if (!list.length) say(away() ? 'Your own song is safe: press MY SONG.' : (folder ? 'Pick a folder with your saved songs.' : 'Pick your saved songs.') + ' Your browser may say “upload”, but nothing leaves this device.') }
   btn.onclick = function () { this.blur(); if (bar.hidden) open(); else if (!away()) bar.hidden = true };
