@@ -1,0 +1,26 @@
+// iCloud sync of saved sounds + drum kits (24 Dec 2026): several devices, one pretend folder.   node tests/cloud-sync.js "$PWD/index.html"
+const {chromium}=require('playwright');
+(async()=>{ const b=await chromium.launch(), F={}, bad=[]; const is=(n,a,w)=>{ const o=JSON.stringify(a)===JSON.stringify(w); console.log((o?'  ok ':'  BAD ')+n+(o?'':' '+JSON.stringify(a)+' not '+JSON.stringify(w))); if(!o)bad.push(n); };
+ const dev=async name=>{ const c=await b.newContext({viewport:{width:1600,height:900}}), p=await c.newPage(); p.on('pageerror',e=>bad.push(name+' '+e.message));
+   await p.exposeFunction('__io',(d,t)=>{ if(t)F[d]=t; return Object.keys(F).filter(k=>k!==d).map(k=>F[k]); });
+   await p.addInitScript(()=>{ window.dubCloud={sync:async(d,t)=>window.__err?{err:window.__err}:{texts:await __io(d,t)}}; });
+   await p.goto('file://'+process.argv[2]); await p.waitForTimeout(1200); return p; };
+ const [A,B,C]=await Promise.all(['A','B','C'].map(dev));
+ const save=(p,n,fc)=>p.evaluate(([n,fc])=>{ applyParams({fc}); userName.value=n; userSave.click(); },[n,fc]), del=(p,n)=>p.evaluate(n=>{ userSel.value=n; userDel.click(); },n);
+ const has=p=>p.evaluate(()=>Object.fromEntries(Object.keys(userPatches).sort().map(k=>[k,Math.round(userPatches[k].fc)])));
+ const sync=async(...ps)=>{ for(const p of ps)await p.evaluate(async()=>{ clearTimeout(cloud.timer); while(cloud.busy)await new Promise(r=>setTimeout(r,20)); await cloudSync(); clearTimeout(cloud.timer); }); };
+ is('button shows, off at first',await A.evaluate(()=>[userCloud.hidden,cloud.on]),[false,false]);
+ await save(A,'Deep',500); await save(B,'Bright',5000); is('off = nothing leaves',Object.keys(F).length,0);
+ await A.click('#userCloud',{force:true}).catch(()=>A.evaluate(()=>userCloud.click())); await B.evaluate(()=>userCloud.click()); await sync(A,B,A,B);
+ is('both have both',[await has(A),await has(B)],[{Bright:5000,Deep:500},{Bright:5000,Deep:500}]);
+ await save(A,'Deep',600); await sync(A,B,A); is('a changed sound arrives, no copies',[await has(A),await has(B)],[{Bright:5000,Deep:600},{Bright:5000,Deep:600}]);
+ await save(B,'Deep',700); await sync(B,A,B); is('and back again',[await has(A),await has(B)],[{Bright:5000,Deep:700},{Bright:5000,Deep:700}]);
+ await save(A,'Deep',610); await save(B,'Deep',620); await sync(A,B,A,B,A,B); const a=await has(A), bb=await has(B); is('changed on both: both versions kept',[Object.values(a).sort(),Object.values(bb).sort(),Object.keys(a).length],[[5000,610,620].sort(),[5000,610,620].sort(),3]);
+ const before=JSON.stringify([await has(A),await has(B)]); for(let i=0;i<3;i++)await sync(A,B); is('then it is quiet',JSON.stringify([await has(A),await has(B)]),before);
+ await del(A,'Bright'); await sync(A,B,A,B); is('deleted here stays deleted here, stays there',[!!(await has(A)).Bright,!!(await has(B)).Bright],[false,true]);
+ await save(C,'Bright',9000); await C.evaluate(()=>{ userKits['Mine Kit']=dvClone(kitPads('909 Kit')); DRUM_KITS['Mine Kit']=userKits['Mine Kit'].map(p=>p.drum); dvJput(KIT_USER_KEY,userKits); userCloud.click(); }); await sync(C,B,A,C);
+ is('same name, other sound: nothing lost',Object.values(await has(C)).filter(x=>x===9000||x===5000).sort(),[5000,9000]); is('drum kit arrives',await A.evaluate(()=>[!!userKits['Mine Kit'],!!JSON.parse(localStorage.getItem(KIT_USER_KEY))['Mine Kit'],[...document.getElementById('myKitsGrp').children].some(o=>o.textContent==='Mine Kit')]),[true,true,true]);
+ const keep=await has(A); await A.reload(); await A.waitForTimeout(1500); is('after a reload: still on, all there',[await A.evaluate(()=>cloud.on),await has(A)],[true,keep]);
+ F.evil='{broken'; F.evil2=JSON.stringify({app:'dub-chords-106',kind:'cloud',dev:'x',patches:{'__proto__':{fc:1},'Bad':5,'<img src=x onerror=boom()>':{fc:400}},kits:{'<b>':Array(12).fill({drum:'x'}),K:Array(12).fill({drum:'<img src=x>'})},seen:'x'}); await sync(A); is('a broken file does no harm',await A.evaluate(()=>[({}).fc===undefined,!!userKits.K,!!userKits['<b>'],document.querySelectorAll('#userSel img').length]),[true,false,false,0]);
+ await A.evaluate(()=>{ window.__err='off'; }); await sync(A); is('iCloud Drive off: says so, switches off, keeps sounds',await A.evaluate(()=>[cloud.on,userNote.textContent.includes('iCloud Drive is off'),Object.keys(userPatches).length>1]),[false,true,true]);
+ console.log(bad.length?'FAIL '+bad.join(' ; '):'PASS'); await b.close(); process.exit(bad.length?1:0); })();
