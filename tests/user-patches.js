@@ -1,0 +1,6 @@
+// Saved patches must survive a reload, also the ones that hold a pattern (24 Dec 2026: they vanished, and the next SAVE wiped them).   node tests/user-patches.js <index.html>   -> OK
+const {chromium}=require('playwright');
+(async()=>{ const b=await chromium.launch(), bad=[]; try{ const p=await (await b.newContext({viewport:{width:1728,height:1000}})).newPage(); p.on('pageerror',e=>bad.push('error '+e.message)); await p.goto('file://'+process.argv[2]+'?phone=0'); await p.waitForTimeout(1500);
+ const save=n=>p.evaluate(n=>{ document.getElementById('userName').value=n; document.getElementById('userSave').click(); },n), names=()=>p.evaluate(()=>[Object.keys(userPatches),[...userSel.options].map(o=>o.value).filter(Boolean),userPatches.One&&userPatches.One.seq?1:0,canPersist]);
+ await p.evaluate(()=>{ seq.steps[3].on=true; }); await save('One'); await p.reload(); await p.waitForTimeout(1500); const a=await names(); if(JSON.stringify(a)!=='[["One"],["One"],1,true]')bad.push('after reload '+JSON.stringify(a));
+ await save('Two'); await p.reload(); await p.waitForTimeout(1500); const c=await names(); if(c[0].sort().join()!=='One,Two')bad.push('after a second save '+JSON.stringify(c)); }catch(e){ bad.push(e.message.slice(0,300)); } console.log(bad.length?'FAIL '+bad.join(' ; '):'OK'); await b.close(); process.exit(bad.length?1:0); })();
