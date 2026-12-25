@@ -7348,6 +7348,13 @@ function midiPick(f,parts){      // -> p.snd = [tab, name], p.oct = octaves to a
   return style;
 }
 const GM_909={35:0,36:0,37:1,38:2,39:3,40:2,41:4,42:6,43:4,44:6,45:5,46:10,47:5,48:7,49:9,50:7,51:11,52:9,53:11,54:6,55:9,56:1,57:9,59:11,60:7,61:5,62:7,63:7,64:4,65:7,66:5,69:6,70:6,75:1,76:1,77:1,80:6,81:11,82:6};      // General MIDI drum note -> pad of the 909 kit
+function midiTick(parts,w){      // which parts play in these bars; ticked: the fullest part of each kind, and one that plays where it rests (chords split over two tracks)
+  const order=MIDI_KINDS;
+  parts.forEach(p=>{ const k=p.notes.map(n=>Math.floor((n.t+w.stepT/2-w.t0)/w.barT)).filter(k=>k>=0&&k<w.bars); p.n=k.length; p.bars=new Set(k); p.on=false; });
+  parts.sort((a,b)=>order.indexOf(a.kind)-order.indexOf(b.kind)||(b.n>0)-(a.n>0)||(a.sfx?1:0)-(b.sfx?1:0)||b.lead-a.lead||b.n-a.n);
+  order.forEach(k=>{ const has=new Set(); parts.filter(p=>p.kind===k&&p.n).forEach(p=>{ p.on=!has.size||[...p.bars].filter(x=>!has.has(x)).length>=w.bars/4; if(p.on)p.bars.forEach(x=>has.add(x)); }); });
+  if(!w.song)parts.filter(p=>!p.on&&!p.sfx&&p.bars.size>=w.bars/2).sort((a,b)=>b.bars.size-a.bars.size||b.n-a.n).slice(0,Math.max(0,8-parts.filter(p=>p.on).length)).forEach(p=>{ p.on=true; });      // one busy loop: up to 8 of the parts that play in most of it
+}
 function midiParts(f){
   const by=new Map();
   f.notes.forEach(n=>{ const nm=f.names[n.tr]||'', dr=n.ch===9||/\b(drums?|perc\w*|kick|snare|clap|hi-?hats?|tr-?[789]0\d( set)?|(drum|rhythm) ?(kit|set))\b/i.test(nm)&&!/bass/i.test(nm), k=dr?'d':n.tr+':'+n.ch; if(!by.has(k))by.set(k,{dr,nm,notes:[]}); by.get(k).notes.push(n); });
@@ -7357,10 +7364,7 @@ function midiParts(f){
     const d=notes.map(n=>n.dur).sort((a,b)=>a-b), p={dr,nm,notes,pg,mid,thick,chordy,len:d[d.length>>1]/f.div*(f.tempo?f.tempo/1e6:60/P.bpm)}; p.fam=midiFamily(p);
     const kind=dr?'DRUMS':/bass$|^(fretless|acid|reese)$/.test(p.fam)?'BASS':/strings$|^(choir|pad)$/.test(p.fam)?'STRINGS':chordy||thick>=2?'CHORDS':'MELODY';
     return Object.assign(p,{kind,name:dr?'':nm,sfx:!dr&&pg>=120,lead:kind==='MELODY'&&/^(voice|lead|saw|square)$/.test(p.fam)?1:0}); });
-  const w=midiWindow(f,parts), barT=w.stepT*w.len/w.bars, order=MIDI_KINDS;
-  parts.forEach(p=>{ const k=p.notes.map(n=>Math.floor((n.t+w.stepT/2-w.t0)/barT)).filter(k=>k>=0&&k<w.bars); p.n=k.length; p.bars=new Set(k); });
-  parts.sort((a,b)=>order.indexOf(a.kind)-order.indexOf(b.kind)||(b.n>0)-(a.n>0)||(a.sfx?1:0)-(b.sfx?1:0)||b.lead-a.lead||b.n-a.n);
-  order.forEach(k=>{ const has=new Set(); parts.filter(p=>p.kind===k&&p.n).forEach(p=>{ p.on=!has.size||[...p.bars].filter(x=>!has.has(x)).length>=w.bars/4; if(p.on)p.bars.forEach(x=>has.add(x)); }); });      // ticked: the fullest part of each kind, and one that plays where it rests (chords split over two tracks)
+  midiTick(parts,midiBusy(f,parts));
   parts.style=midiPick(f,parts);
   return parts;
 }
@@ -7370,11 +7374,35 @@ function midiGrid(f,parts){      // the first grid the notes really sit on; none
   const [st,t8,t16]=g, tr=t16.err<t8.err*.7?t16:t8;
   return g.find(x=>x.off<.03)||(tr.err<st.err*.5?tr:st);
 }
-function midiWindow(f,parts){      // owner 24 Dec: from the beginning of the song, never mid phrase: 16 bars (8 on 1/16T) from the first bar with a note on its first beat (a pickup before it is left out)
-  const barT=f.div*4*(f.ts&&f.ts.n&&f.ts.d?f.ts.n/f.ts.d:1), {rate,stepT}=midiGrid(f,parts), barSteps=Math.max(1,Math.round(barT/stepT)), ts=parts.flatMap(p=>p.notes).map(n=>Math.round(n.t/stepT)).sort((a,b)=>a-b);
-  const b0=Math.floor((ts.find(s=>s%barSteps===0)??ts[0])/barSteps), last=Math.floor(ts[ts.length-1]/barSteps)-b0+1;
-  let bars=1; while(bars<last&&bars<16&&bars*2*barSteps<=SEQ_STEPS)bars*=2;
-  return {t0:b0*barSteps*stepT,bars,first:b0+1,rate,stepT,len:Math.min(SEQ_STEPS,bars*barSteps)};
+function midiSpan(f,parts){      // the grid, and the song from its first bar with a note on the first beat (never mid phrase: a pickup bar before it is left out)
+  const ratio=f.ts&&f.ts.n&&f.ts.d?f.ts.n/f.ts.d:1, {rate,stepT}=midiGrid(f,parts), barSteps=Math.max(1,Math.round(f.div*4*ratio/stepT)), ts=parts.flatMap(p=>p.notes).map(n=>Math.round(n.t/stepT)).sort((a,b)=>a-b);
+  const n0=Math.floor(ts[0]/barSteps), n1=Math.floor((ts.find(s=>s%barSteps===0)??ts[0])/barSteps), b0=n1-n0>1?n0:n1; return {ratio,rate,stepT,barSteps,b0,last:Math.floor(ts[ts.length-1]/barSteps)-b0+1};
+}
+const midiBars=(g,at,bars)=>({t0:(g.b0+at)*g.barSteps*g.stepT,barT:g.barSteps*g.stepT,bars,first:g.b0+at+1,rate:g.rate,stepT:g.stepT,len:Math.min(SEQ_STEPS,bars*g.barSteps)});
+function midiBusy(f,parts){      // owner 25 Dec "the most busy parts ... it's hard to loop": the 16 or 8 bars where most parts play, from the start of a 4-bar phrase, best where the song itself goes round there
+  const g=midiSpan(f,parts), on=parts.map(p=>{ const m=new Map(); p.notes.forEach(n=>{ const i=Math.round(n.t/g.stepT)-g.b0*g.barSteps; if(i<0)return; const b=Math.floor(i/g.barSteps); if(!m.has(b))m.set(b,new Set()); m.get(b).add(i%g.barSteps*128+n.m); }); return m; });
+  const like=(m,a,b)=>{ const x=m.get(a), y=m.get(b); if(!x||!y)return 0; let k=0; x.forEach(v=>{ if(y.has(v))k++; }); return k/Math.max(x.size,y.size); };
+  let top=1; while(top<16&&top<g.last&&top*2*g.barSteps<=SEQ_STEPS)top*=2; let best=null;
+  for(const W of top>8?[top,top/2]:[top])for(let at=0;at===0||at+W<=g.last;at+=4){ let sc=0, all=0;
+    parts.forEach((p,i)=>{ const w=p.sfx?.3:p.kind==='DRUMS'||p.kind==='BASS'?1.5:1; let n=0, r=0; for(let b=at;b<at+W;b++){ if(on[i].has(b))n++; if(on[i].has(b+W))r+=like(on[i],b,b+W); } all+=w; sc+=w*(n/W+.25*r/W); });      // r: the bars after it play the same again
+    sc=sc/all+(W>8?.03:0); if(!best||sc>best.sc+1e-9)best={sc,at,W}; }
+  return midiBars(g,best.at,best.W);
+}
+const MIDI_LOOPS=32;      // loops an ENTIRE SONG may have. shortcut: memory (about 6 MB each) and waiting time, raise it when freezing gets faster
+function midiSong(f,parts){      // the whole song in 8-bar blocks, ARRANGE's 128 bars at most
+  const g=midiSpan(f,parts); let B=8; while(B>1&&B*g.barSteps>SEQ_STEPS||B>1&&B*g.ratio%1)B/=2; const lb=B*g.ratio, n=Math.max(1,Math.min(Math.ceil(g.last/B),Math.floor(128/lb)));      // lb: a block in the mixer's bars of 4/4
+  return Object.assign(midiBars(g,0,Math.min(n*B,Math.max(B,g.last))),{song:n,B,lb,ratio4:g.ratio===1,len:B*g.barSteps,cut:g.last>n*B});
+}
+function midiBlocks(parts,w){      // ENTIRE SONG -> the loops to make: [{p, k: the block it is taken from, at: [blocks it plays in]}]; a repeat uses the same loop; too many: the most alike ones share one
+  const all=[], bl=w.len/w.B, bar=v=>Math.floor((v>>7)/bl); w.near=0;
+  parts.forEach((p,pi)=>{ const mine=[], bs=Array.from({length:w.song},()=>new Set()); p.notes.forEach(n=>{ const i=Math.round((n.t-w.t0)/w.stepT), k=Math.floor(i/w.len); if(bs[k])bs[k].add((i-k*w.len)*128+n.m); });
+    bs.map((set,k)=>({set,k,bars:new Set([...set].map(bar))})).filter(o=>o.set.size).sort((a,b)=>b.set.size-a.set.size||a.k-b.k).forEach(({set,k,bars})=>{ const lo=w.ratio4?Math.min(...bars):0, hi=w.ratio4?Math.max(...bars):w.B;      // the fullest first: a phrase that stops half way is the same loop, taken out earlier
+      const o=mine.find(l=>{ let n=0; for(const v of l.set){ const b=bar(v); if(b<lo||b>hi)continue; if(!set.has(v))return false; n++; } return n===set.size; }); if(o){ o.at.push([k,bars]); o.k0=Math.min(o.k0,k); } else mine.push({p,pi,k,k0:k,set,at:[[k,bars]]}); });
+    all.push(...mine.sort((a,b)=>a.k0-b.k0)); });
+  const far=(a,b)=>{ let k=0; a.set.forEach(v=>{ if(b.set.has(v))k++; }); return 1-k/(a.set.size+b.set.size-k); };
+  const pairs=[]; all.forEach((a,i)=>{ for(let j=i+1;j<all.length&&all[j].pi===a.pi;j++)pairs.push([far(a,all[j]),a,all[j]]); }); let left=all.length;
+  while(left>Math.max(MIDI_LOOPS,parts.length)){ let m=null, c=0; pairs.forEach(x=>{ if(x[1].gone||x[2].gone)return; const v=x[0]*Math.min(x[1].at.length,x[2].at.length); if(!m||v<c){ m=x; c=v; } }); if(!m)break; const [a,b]=m[1].at.length>=m[2].at.length?[m[1],m[2]]:[m[2],m[1]]; w.near+=b.at.length; a.at.push(...b.at); b.gone=true; left--; }
+  return all.filter(l=>!l.gone);
 }
 const MIDI_LEVEL={DRUMS:.16,BASS:.13,CHORDS:.12,STRINGS:.07,MELODY:.09};
 function midiLoud(buf){      // average loudness of the parts that sound (rests left out)
@@ -7387,32 +7415,40 @@ async function midiStrip(f,parts,w){
   const before={snap:snapshot(),drum:drumVoice||drumPatchName||null,tab:curTab(),preset:presetSel.value}, lock=inScale.on;
   if(before.drum&&kitEdits[before.drum])before.kit=JSON.parse(JSON.stringify(kitEdits[before.drum]));
   seqStop(); releaseAll(); if(lp.layers.length)lpClear(); if(f.tempo)setBpm(60e6/f.tempo);
-  seqLenOption(w.len); let done=0; const quiet=[], made=[];
+  ARR.load(null);      // an older ARRANGE song belonged to the loops that just went
+  seqLenOption(w.len); let done=0; const quiet=[], made=[], clips=[], list=w.song?midiBlocks(parts,w):parts.map(p=>({p,k:0}));
   try{
     inScale.on=false;      // the song's own notes, never moved into your scale
-    for(const p of parts){
-      seqMidiToast('Making '+p.kind+' ('+(parts.indexOf(p)+1)+' of '+parts.length+')…');
-      const ns=p.notes.map(n=>Object.assign({},n,{t:n.t-w.t0},p.kind==='DRUMS'?{m:48+(GM_909[n.m]??1),dur:1}:null)).filter(n=>n.t>-w.stepT/2);
+    let was=null; for(const o of list){ const p=o.p;
+      seqMidiToast('Making '+(w.song?'loop ':p.kind+' (')+(list.indexOf(o)+1)+' of '+list.length+(w.song?' · '+p.kind+'…':')…'));
+      const t0=w.t0+o.k*w.len*w.stepT, ns=p.notes.map(n=>Object.assign({},n,{t:n.t-t0},p.kind==='DRUMS'?{m:48+(GM_909[n.m]??1),dur:1}:null)).filter(n=>n.t>-w.stepT/2);
       const {steps,gate,used}=midiSteps(ns,w.stepT,w.len); if(!used){ quiet.push(p.kind); continue; }
-      const [tab,snd]=p.snd, sel=SELS()[tab]; showTab(tab); sel.value=snd; sel.onchange();
+      if(p!==was){ const [tab,snd]=p.snd, sel=SELS()[tab]; showTab(tab); sel.value=snd; sel.onchange(); was=p; }
       seqApply({steps,len:w.len,rate:w.rate,gate,swing:50,oct:p.oct});
-      const n=lp.layers.length; await freezePattern(); if(lp.layers.length>n){ const l=lp.layers[n]; l.tag={STRINGS:'PAD',MELODY:'LEAD'}[p.kind]||p.kind; made.push([l,MIDI_LEVEL[p.kind]/midiLoud(l.buf)]); done++; }
+      const n=lp.layers.length; await freezePattern(); if(lp.layers.length>n){ const l=lp.layers[n]; l.tag={STRINGS:'PAD',MELODY:'LEAD'}[p.kind]||p.kind; made.push([l,MIDI_LEVEL[p.kind]/midiLoud(l.buf),p]); done++;
+        (o.at||[]).forEach(([k,bars])=>{ const a=w.ratio4?Math.min(...bars):0, z=w.ratio4?Math.max(...bars)+1:w.lb; clips.push({l:n,s:k*w.lb+a,n:z-a}); }); }
     }
+    parts.forEach(p=>{ const m=made.filter(x=>x[2]===p), g=Math.min(...m.map(x=>x[1])); m.forEach(x=>x[1]=g); });      // the loops of one part share one level
     const top=Math.min(1/Math.max(...made.map(m=>m[1])),1.5/Math.min(...made.map(m=>m[1]))); made.forEach(([l,g])=>{ l.vol=clamp(Math.round(g*top*100)/100,.2,1); if(l.gain)l.gain.gain.value=l.vol; });      // balance: the quietest part stays at 100 %, louder ones come down to it
+    if(w.song&&done){ clips.sort((a,b)=>a.l-b.l||a.s-b.s); const j=[]; clips.forEach(c=>{ const q=j[j.length-1]; if(q&&q.l===c.l&&q.s+q.n===c.s)q.n+=c.n; else j.push(c); }); ARR.load({len:w.song*w.lb,clips:j}); }
   }finally{ inScale.on=lock; lpUnfreezeApply(before); lpPersist(); lpUI(); }      // your own sound and pattern come back (the tempo stays the song's)
-  if(done)mixFocusUpd(true);
-  seqMidiToast(done?done+' of '+parts.length+' parts are in the mixer: bars '+w.first+'-'+(w.first+w.bars-1)+' of the song, '+w.rate+' grid.'+(quiet.length?' '+quiet.join(', ')+' does not play in those bars.':'')+' Press PLAY. UNFREEZE a strip to change its sound.':'None of these parts could be made.');
+  if(done)mixFocusUpd(true); if(w.song&&done)ARR.setOn(true);
+  seqMidiToast(done&&w.song?'The song is in ARRANGE: '+parts.length+' parts, '+done+' loops, bars '+w.first+'-'+(w.first+w.bars-1)+(w.cut?' (longer songs are cut there)':'')+'.'+(w.near?' '+w.near+' spots use the closest loop instead of the exact notes.':'')+' Press PLAY SONG.':done?done+' of '+parts.length+' parts are in the mixer: bars '+w.first+'-'+(w.first+w.bars-1)+' of the song, '+w.rate+' grid.'+(quiet.length?' '+quiet.join(', ')+' does not play in those bars.':'')+' Press PLAY. UNFREEZE a strip to change its sound.':'None of these parts could be made.');
 }
 function midiAsk(file,buf,f,parts){
   const d=document.createElement('dialog'), own=lp.layers.length; d.id='midiAsk';
   d.style.cssText='background:#17191c;color:#eee;border:1px solid #444;border-radius:10px;padding:18px;width:min(380px,88vw);max-height:84vh;overflow:auto;font:15px/1.4 system-ui,sans-serif';
   const add=(tag,txt,css)=>{ const e=document.createElement(tag); e.textContent=txt; e.style.cssText=css||''; d.appendChild(e); return e; };
   add('b',file.name,'display:block;overflow-wrap:anywhere'); add('div','Pick the parts. Each one gets our sound and its own mixer strip.','color:#aab;margin:4px 0 10px;font-size:13px');
-  const box=parts.map(p=>{ const l=add('label','','display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer'), c=document.createElement('input'), s=document.createElement('span'); c.type='checkbox'; c.checked=!!p.on; c.style.cssText='width:20px;height:20px;flex:none'; s.textContent=p.kind+(p.name?' · '+p.name:'')+' → '+p.snd[1]+(p.n?'':' (comes in later)'); l.append(c,s); return c; });
+  const ways=[midiBusy(f,parts)]; if(!PHONE)ways.push(midiSong(f,parts)); let w=ways[0];      // ARRANGE is not on phones
+  const row=(type,on,txt)=>{ const l=document.createElement('label'), c=document.createElement('input'), t=document.createElement('span'); l.style.cssText='display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer'; c.type=type; c.checked=on; c.style.cssText='width:20px;height:20px;flex:none'; t.textContent=txt; l.append(c,t); return [l,c]; };
+  const q=add('div','','border-bottom:1px solid #444;margin-bottom:8px;padding-bottom:6px'), list=add('div',''); let box=[], go;
+  if(ways.length>1)ways.forEach((x,i)=>{ const [l,c]=row('radio',!i,(x.song?'ENTIRE SONG':'BUSIEST PART')+' · bars '+x.first+'-'+(x.first+x.bars-1)+(x.song?', in ARRANGE':', one loop')); c.name='midiWay'; c.onchange=()=>{ w=x; fill(); }; q.appendChild(l); }); else q.remove();
+  const ready=()=>{ if(go){ go.disabled=!box.some(x=>x[1].checked); go.style.opacity=go.disabled?.4:1; } };
+  const fill=()=>{ midiTick(parts,w); list.replaceChildren(); box=parts.map(p=>{ const [l,c]=row('checkbox',!!p.on,p.kind+(p.name?' · '+p.name:'')+' → '+p.snd[1]+(p.n?'':' (not in these bars)')); l.className='part'; c.onchange=ready; list.appendChild(l); return [p,c]; }); ready(); }; fill();
   if(own)add('div','This replaces the '+own+' loop'+(own>1?'s':'')+' in your mixer. Save them first if you want to keep them.','color:#ffb35c;margin:8px 0;font-size:13px');
   const btn=(txt,fn,main)=>{ const b=add('button',txt,'display:block;width:100%;min-height:44px;margin-top:8px;border-radius:6px;border:1px solid #555;font:600 14px system-ui;cursor:pointer;'+(main?'background:#d8452e;color:#fff':'background:#24272b;color:#eee')); b.type='button'; b.onclick=()=>{ d.close(); fn(); }; return b; };
-  const go=btn('STRIP DOWN',()=>midiStrip(f,parts.filter((p,i)=>box[i].checked),midiWindow(f,parts)).catch(e=>seqMidiToast('Could not open '+file.name+': '+(e&&e.message||e))),true);
-  box.forEach(c=>c.onchange=()=>{ go.disabled=!box.some(x=>x.checked); go.style.opacity=go.disabled?.4:1; });
+  go=btn('STRIP DOWN',()=>midiStrip(f,box.filter(x=>x[1].checked).map(x=>x[0]),w).catch(e=>seqMidiToast('Could not open '+file.name+': '+(e&&e.message||e))),true); ready();
   btn('OPEN AS IS · ONE PATTERN',()=>seqMidiOne(file,buf)); btn('CANCEL',()=>{});
   d.addEventListener('keydown',e=>e.stopPropagation()); d.onclose=()=>d.remove(); document.body.appendChild(d); d.showModal();
 }

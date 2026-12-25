@@ -16,7 +16,7 @@ const bar=[0,1,2,3], T=96, song=Buffer.from([...Buffer.from('MThd'),0,0,0,6,0,1,
   await p.goto('file://'+process.argv[2]+'?phone=0'); await p.waitForTimeout(1500); await p.evaluate(()=>{const s=document.getElementById('start'); if(s)s.click();}); await p.waitForTimeout(600);
   const pre=await p.evaluate(()=>{ inScaleSet(true); return {tab:curTab(),fc:P.fc,steps:JSON.stringify(seq.steps),len:seq.len}; });
   await p.setInputFiles('#seqMidiFile',{name:f.name,mimeType:'audio/midi',buffer:f.buffer}); await p.waitForSelector('#midiAsk[open]',{timeout:5000});
-  const ask=await p.$$eval('#midiAsk label',l=>l.map(x=>(x.querySelector('input').checked?'[x] ':'[ ] ')+x.textContent)); if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/'+f.name+'-ask.png'});
+  const ask=await p.$$eval('#midiAsk label.part',l=>l.map(x=>(x.querySelector('input').checked?'[x] ':'[ ] ')+x.textContent)); if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/'+f.name+'-ask.png'});
   const want=ask.filter(x=>x[1]==='x').length, t0=Date.now(); await p.click('#midiAsk button:has-text("STRIP DOWN")');
   await p.waitForFunction(()=>/parts are in the mixer|None of|Could not/.test((document.getElementById('seqMidiMsg')||{}).textContent),null,{timeout:300000}); const s=(Date.now()-t0)/1000; await p.waitForTimeout(500);
   if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/'+f.name+'-mix.png'});
