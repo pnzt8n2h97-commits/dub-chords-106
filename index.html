@@ -5828,9 +5828,12 @@ const PRJ_I16=a=>{ const o=new Int16Array(a.length); for(let i=0;i<a.length;i++)
 const PRJ_B64=u=>{ let t=''; for(let i=0;i<u.length;i+=0x8000)t+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(t); };
 const PRJ_F32=t=>{ const b=atob(t), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i); const s16=new Int16Array(u.buffer), f=new Float32Array(s16.length); for(let i=0;i<s16.length;i++)f[i]=s16[i]/32768; return f; };
 const PRJ_N=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
+function prjFrz(f){      // a layer's frozen pattern from a file (24 Dec): what UNFREEZE puts back; null = none, or not usable
+  const snap=f&&cleanPatch(f.snap); if(!snap||!snap.seq)return null; const str=x=>typeof x==='string'?x:null;
+  return Object.assign({snap,drum:str(f.drum),tab:str(f.tab),preset:str(f.preset)},Array.isArray(f.kit)&&f.kit.length===12&&f.kit.every(p=>p&&typeof p==='object')?{kit:f.kit}:{}); }
 function prjRec(L){      // a project file's loops -> a loop record; a file can come from anyone, so every number is checked
   const bars=[1,2,4,8,16,32,64].includes(L.bars)?L.bars:4, bpm0=PRJ_N(L.bpm0,20,400,120), list=(a,n,lo,hi)=>Array.from({length:n},(_,i)=>PRJ_N((a||[])[i],lo,hi,0));
-  return {v:2,bars,bpm0,period:bars*240/bpm0,layers:L.layers.slice(0,64).map(d=>Object.assign({sr:PRJ_N(d.sr,8000,192000,44100),bpm:PRJ_N(d.bpm,20,400,bpm0),vol:PRJ_N(d.vol,0,1.25,1),mute:!!d.mute,solo:!!d.solo,eq:list(d.eq,3,-12,12),fx:list(d.fx,3,0,100),pre:!!d.pre,tag:LP_TAGS.includes(d.tag)?d.tag:'',flt:PRJ_N(d.flt,-100,100,0),notes:Array.isArray(d.notes)?d.notes:[],L:PRJ_F32(d.L),R:PRJ_F32(d.R)},d.DL&&d.DR?{DL:PRJ_F32(d.DL),DR:PRJ_F32(d.DR)}:{}))}; }
+  return {v:2,bars,bpm0,period:bars*240/bpm0,layers:L.layers.slice(0,64).map(d=>Object.assign({sr:PRJ_N(d.sr,8000,192000,44100),bpm:PRJ_N(d.bpm,20,400,bpm0),vol:PRJ_N(d.vol,0,1.25,1),mute:!!d.mute,solo:!!d.solo,eq:list(d.eq,3,-12,12),fx:list(d.fx,3,0,100),pre:!!d.pre,tag:LP_TAGS.includes(d.tag)?d.tag:'',flt:PRJ_N(d.flt,-100,100,0),notes:Array.isArray(d.notes)?d.notes:[],frz:prjFrz(d.frz),L:PRJ_F32(d.L),R:PRJ_F32(d.R)},d.DL&&d.DR?{DL:PRJ_F32(d.DL),DR:PRJ_F32(d.DR)}:{}))}; }
 // the mixer's shared strips (ECHO, REVERB, COMP, MASTER): part of how a song sounds, so projects carry them since 23 Dec
 const lpFxGet=()=>JSON.parse(JSON.stringify({echo:lpEcho(),rev:lpRev(),comp:lpComp(),mst:lpMst()}));
 function lpFxPut(o){ const R={fb:[0,95],ret:[0,125],vol:[0,1.25],att:[0,1000],rel:[0,3000],ratio:[1,20],type:[0,2],sty:[0,1]};
@@ -5840,7 +5843,7 @@ function lpFxPut(o){ const R={fb:[0,95],ret:[0,125],vol:[0,1.25],att:[0,1000],re
   lpEchoApply(); lpRevApply(true); lpCompApply(); lpMstApply(true); }
 function projectBundle(){
   const b=syncBundle(); b.version=3; b.kind='project'; try{ b.session=JSON.stringify({v:1,snap:snapshot(),ui:{pre:presetSel.value,demo:document.getElementById('demoSel').value,side:sideSave()}}); }catch(e){}      // as it is right now: the browser's own copy can be 1.5 s old, or missing (23 Dec)
-  if(lp.layers.length&&lp.layers.every(l=>l.obuf)) b.loops={bars:lp.bars,bpm0:lp.bpm0,period:lp.period,layers:lp.layers.map(l=>Object.assign({sr:l.obuf.sampleRate,bpm:l.obpm,vol:l.vol,mute:!!l.mute,solo:!!l.solo,eq:(l.eq||[0,0,0]).slice(),fx:(l.fx||[0,0,0]).slice(),pre:!!l.pre,tag:l.tag||'',flt:l.flt||0,notes:l.notes||[],L:PRJ_B64(PRJ_I16(l.obuf.getChannelData(0))),R:PRJ_B64(PRJ_I16(l.obuf.getChannelData(1)))},l.dobuf?{DL:PRJ_B64(PRJ_I16(l.dobuf.getChannelData(0))),DR:PRJ_B64(PRJ_I16(l.dobuf.getChannelData(1)))}:{}))};
+  if(lp.layers.length&&lp.layers.every(l=>l.obuf)) b.loops={bars:lp.bars,bpm0:lp.bpm0,period:lp.period,layers:lp.layers.map(l=>Object.assign({sr:l.obuf.sampleRate,bpm:l.obpm,vol:l.vol,mute:!!l.mute,solo:!!l.solo,eq:(l.eq||[0,0,0]).slice(),fx:(l.fx||[0,0,0]).slice(),pre:!!l.pre,tag:l.tag||'',flt:l.flt||0,notes:l.notes||[],frz:l.frz||null,L:PRJ_B64(PRJ_I16(l.obuf.getChannelData(0))),R:PRJ_B64(PRJ_I16(l.obuf.getChannelData(1)))},l.dobuf?{DL:PRJ_B64(PRJ_I16(l.dobuf.getChannelData(0))),DR:PRJ_B64(PRJ_I16(l.dobuf.getChannelData(1)))}:{}))};
   try{ const a=JSON.parse(localStorage.getItem('dubChords106.arrange.v1')); if(a&&a.clips.length)b.arrange=a; b.fx=lpFxGet(); }catch(e){}
   return b; }
 async function projectOpen(o){      // returns true when it took over (the page reloads)
@@ -6580,6 +6583,7 @@ function lpMenu(i,at){ const l=lp.layers[i]; if(!l)return;      // DELETE / UNFR
   popMenu(at,i,'LAYER '+(i+1)+' · '+(l.tag||'LAYER'),[['lm-del','✕ DELETE',()=>lpAction(i,'del')],['lm-unf','❄ UNFREEZE',()=>lpAction(i,'unf'),!l.frz&&'Only a frozen layer can be unfrozen (this one was recorded)']]); }
 function lpUnfreezeApply(f){      // as demoLoad: the tab, the drum / kit, then the sound + pattern (the tempo stays: the loop is on it)
   seqStop(); releaseAll(); seqPopClose();
+  if(f.drum&&!DRUM_KITS[f.drum]&&!DRUM_VOICE[f.drum]&&!DRUM_PATCH[f.drum])f=Object.assign({},f,{drum:'909 Kit',kit:null});      // an own kit deleted since, or not on this device: the beat stays a beat
   const o=Object.assign({},f.snap); delete o.bpm; if(f.drum)o.kit=f.drum;
   if(!!f.drum!==(curTab()==='drum')){ if(f.drum)tabPick('drum'); else sideOut(); }      // what was open there waits behind it
   if(f.drum){ showTab('drum'); drumSel.value=f.drum; drumSet(f.drum); if(f.kit)kitEdits[f.drum]=JSON.parse(JSON.stringify(f.kit)); patchCountUpd(); dvw.pad=null; dvMode(dvFor(f.drum),true); }

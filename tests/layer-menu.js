@@ -15,7 +15,7 @@ const {chromium}=require('playwright');
   const dots=document.querySelectorAll('#loopMix .lmix:not(.lghost) .lmore'), rowDots=document.querySelectorAll('#lpStack .lprow .lmore');
   out.dots=[dots.length,rowDots.length]; if(dots.length!==2||rowDots.length!==2)out.bad.push('⋯ buttons '+out.dots);
   rowDots[1].click(); const mn=document.getElementById('lpMenu'); out.menu=mn&&!mn.hidden?[...mn.querySelectorAll('button')].map(b=>b.textContent+(b.disabled?'(off)':'')).join(','):'closed';
-  if(out.menu!=='✕ DELETE,❄ UNFREEZE')out.bad.push('menu '+out.menu); document.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); if(!mn.hidden)out.bad.push('menu does not close');
+  if(out.menu!=='✕ DELETE,❄ UNFREEZE')out.bad.push('menu '+out.menu); document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); if(!mn.hidden)out.bad.push('menu does not close');
   // a 3rd layer (the drums again), through the menu path for DELETE below
   demoLoad('909 beat · 909 kit',true); await W(600); lp.refreezeAt=1; await freezePattern(); out.three=tags(); if(out.three!=='DRUMS* DRUMS* SYNTH*')out.bad.push('3 layers '+out.three);
   // DELETE layer 2, UNDO brings it back in place
