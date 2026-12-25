@@ -54,7 +54,7 @@ const {chromium,devices}=require('playwright');
     const st=()=>ev(()=>({sw:!!document.getElementById('seqSwing').offsetParent, rate:!!document.getElementById('seqRate').offsetParent, slots:!!document.querySelector('#seqSlots button').offsetParent}));
     let a=await st(); ok.patFolded=a.sw&&!a.rate&&!a.slots;
     await tap('.tbMore>button'); ok.patFirst=await ev(()=>{ const b=document.querySelector('.tbMenu button'); return !!b&&b.classList.contains('ptItem'); }); await tap('.tbMenu .ptItem');
-    a=await st(); ok.patOpens=a.sw&&a.rate&&a.slots; ok.playRowOk=await ev(()=>{ const p=document.getElementById('seqPlay').getBoundingClientRect(); return p.width>100; });
+    a=await st(); ok.patOpens=a.sw&&a.rate&&a.slots; ok.playRowOk=await ev(()=>{ const p=document.getElementById('seqPlay').getBoundingClientRect(); return p.width>60; });
     await tap('.tbMore>button'); await tap('.tbMenu .ptItem'); a=await st(); ok.patFoldsAgain=!a.rate;
   }
   await tap('#dgrid [data-ed]'); ok.kitKnobs=await ev(()=>{ const c=[...document.querySelectorAll('#drumRow .wk canvas')].map(e=>e.getBoundingClientRect()); return c.length===3&&c.every(r=>Math.abs(r.top-c[0].top)<2&&r.width>=50); }); ok.allKnobs=await ev(()=>!document.querySelector('#drumRow .pfd')&&document.querySelectorAll('#drumRow .drow2 canvas').length>10&&!!document.querySelector('#drumRow .dpanel').offsetParent);

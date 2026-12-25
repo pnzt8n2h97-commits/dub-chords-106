@@ -10,22 +10,22 @@ const {chromium}=require('playwright');
   const W=ms=>new Promise(r=>setTimeout(r,ms)), out={bad:[]}, tags=()=>lp.layers.map(l=>l.tag+(l.frz?'*':'')).join(' '), pat=()=>seq.steps.slice(0,seq.len).map(x=>x.s?x.s+':'+(x.n||[x.d]).join('.'):'-').join(' ');
   demoLoad('909 beat · 909 kit',true); await W(800); const drumPat=pat(); await freezePattern();
   demoLoad('Demo 01',true); await W(600); await freezePattern();
-  out.start=tags(); if(out.start!=='DRUMS* SYNTH*')out.bad.push('setup '+out.start);
+  out.start=tags(); if(out.start!=='DRUMS* CHORDS*')out.bad.push('setup '+out.start);
   // the menu is on the strip's name
   const dots=document.querySelectorAll('#loopMix .lmix:not(.lghost) .lmore'), rowDots=document.querySelectorAll('#lpStack .lprow .lmore');
   out.dots=[dots.length,rowDots.length]; if(dots.length!==2||rowDots.length!==2)out.bad.push('⋯ buttons '+out.dots);
   rowDots[1].click(); const mn=document.getElementById('lpMenu'); out.menu=mn&&!mn.hidden?[...mn.querySelectorAll('button')].map(b=>b.textContent+(b.disabled?'(off)':'')).join(','):'closed';
-  if(out.menu!=='✕ DELETE,❄ UNFREEZE')out.bad.push('menu '+out.menu); document.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); if(!mn.hidden)out.bad.push('menu does not close');
+  if(out.menu!=='✕ DELETE,❄ UNFREEZE')out.bad.push('menu '+out.menu); document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); if(!mn.hidden)out.bad.push('menu does not close');
   // a 3rd layer (the drums again), through the menu path for DELETE below
-  demoLoad('909 beat · 909 kit',true); await W(600); lp.refreezeAt=1; await freezePattern(); out.three=tags(); if(out.three!=='DRUMS* DRUMS* SYNTH*')out.bad.push('3 layers '+out.three);
+  demoLoad('909 beat · 909 kit',true); await W(600); lp.refreezeAt=1; await freezePattern(); out.three=tags(); if(out.three!=='DRUMS* DRUMS* CHORDS*')out.bad.push('3 layers '+out.three);
   // DELETE layer 2, UNDO brings it back in place
   document.querySelectorAll('#loopMix .lmix:not(.lghost) .lmore')[1].click(); document.querySelector('#lpMenu .lm-del').click(); out.afterDel=tags(); if(lp.layers.length!==2)out.bad.push('del');
-  document.getElementById('loopUndo').click(); out.afterUndo=tags(); if(out.afterUndo!=='DRUMS* DRUMS* SYNTH*'||!lp.layers[1].src)out.bad.push('undo '+out.afterUndo);
+  document.getElementById('loopUndo').click(); out.afterUndo=tags(); if(out.afterUndo!=='DRUMS* DRUMS* CHORDS*'||!lp.layers[1].src)out.bad.push('undo '+out.afterUndo);
   // UNFREEZE layer 1 (drums) while the synth is on screen: the drum pattern + kit come back, the layer goes, FREEZE puts it back as layer 1
   lpAction(0,'unf'); await W(300);
   out.unf={layers:tags(),drum:drumVoice,pat:pat()===drumPat,refreezeAt:lp.refreezeAt,status:loopStatus.textContent.slice(0,40)};
   if(lp.layers.length!==2||drumVoice!=='909 Kit'||pat()!==drumPat||lp.refreezeAt!==0)out.bad.push('unfreeze '+JSON.stringify(out.unf));
-  await freezePattern(); out.refrozen=tags(); if(out.refrozen!=='DRUMS* DRUMS* SYNTH*')out.bad.push('refreeze '+out.refrozen);
+  await freezePattern(); out.refrozen=tags(); if(out.refrozen!=='DRUMS* DRUMS* CHORDS*')out.bad.push('refreeze '+out.refrozen);
   // a synth layer unfreezes back to its sound
   lpAction(2,'unf'); await W(300); out.synthBack={drumVoice,preset:presetSel.value,chords:!!P.chordOn}; if(drumVoice)out.bad.push('synth unfreeze left drums on');
   // saved with the loop (IndexedDB keeps the frozen info)
