@@ -7387,14 +7387,19 @@ function midiSpan(f,parts){      // the grid, and the song from its first bar wi
   const n0=Math.floor(ts[0]/barSteps), n1=Math.floor((ts.find(s=>s%barSteps===0)??ts[0])/barSteps), b0=n1-n0>1?n0:n1; return {ratio,rate,stepT,barSteps,b0,last:Math.floor(ts[ts.length-1]/barSteps)-b0+1};
 }
 const midiBars=(g,at,bars)=>({t0:(g.b0+at)*g.barSteps*g.stepT,barT:g.barSteps*g.stepT,bars,first:g.b0+at+1,rate:g.rate,stepT:g.stepT,len:Math.min(SEQ_STEPS,bars*g.barSteps)});
-function midiBusy(f,parts){      // owner 25 Dec "the most busy parts ... it's hard to loop": the 16 or 8 bars where most parts play, from the start of a 4-bar phrase, best where the song itself goes round there
+function midiBusy(f,parts,seen){      // owner 25 Dec "the most busy parts ... it's hard to loop": the 16 or 8 bars where most parts play, from the start of a 4-bar phrase, best where the song itself goes round there. seen: the parts that loop already has -> the busiest bars for the others (a chorus next to the verse), or null when there are none
   const g=midiSpan(f,parts), on=parts.map(p=>{ const m=new Map(); p.notes.forEach(n=>{ const i=Math.round(n.t/g.stepT)-g.b0*g.barSteps; if(i<0)return; const b=Math.floor(i/g.barSteps); if(!m.has(b))m.set(b,new Set()); m.get(b).add(i%g.barSteps*128+n.m); }); return m; });
   const like=(m,a,b)=>{ const x=m.get(a), y=m.get(b); if(!x||!y)return 0; let k=0; x.forEach(v=>{ if(y.has(v))k++; }); return k/Math.max(x.size,y.size); };
   let top=1; while(top<16&&top<g.last&&top*2*g.barSteps<=SEQ_STEPS)top*=2; let best=null;
   for(const W of top>8?[top,top/2]:[top])for(let at=0;at===0||at+W<=g.last;at+=4){ let sc=0, all=0;
-    parts.forEach((p,i)=>{ const w=p.sfx?.3:p.kind==='DRUMS'||p.kind==='BASS'?1.5:1; let n=0, r=0; for(let b=at;b<at+W;b++){ if(on[i].has(b))n++; if(on[i].has(b+W))r+=like(on[i],b,b+W); } all+=w; sc+=w*(n/W+.25*r/W); });      // r: the bars after it play the same again
+    parts.forEach((p,i)=>{ const w=(p.sfx?.3:p.kind==='DRUMS'||p.kind==='BASS'?1.5:1)*(seen&&seen.has(p)?.2:1); let n=0, r=0; for(let b=at;b<at+W;b++){ if(on[i].has(b))n++; if(on[i].has(b+W))r+=like(on[i],b,b+W); } all+=w; sc+=w*(n/W+.25*r/W); });      // r: the bars after it play the same again
     sc=sc/all+(W>8?.03:0); if(!best||sc>best.sc+1e-9)best={sc,at,W}; }
-  return midiBars(g,best.at,best.W);
+  const r=midiBars(g,best.at,best.W); if(seen){ const there=parts.filter((p,i)=>!p.sfx&&[...Array(best.W).keys()].filter(b=>on[i].has(best.at+b)).length>=best.W/2); r.more=there.filter(p=>!seen.has(p)); if(!r.more.length||there.length<2)return null; }
+  return r;
+}
+function midiWhere(p,w){      // the longest stretch a part plays in, in the song's bars
+  const b=[...new Set(p.notes.map(n=>Math.floor((n.t+w.stepT/2-w.t0)/w.barT)+w.first))].sort((x,y)=>x-y); let best=[b[0],b[0]], a=b[0]; b.forEach((x,i)=>{ if(i&&x-b[i-1]>2)a=x; if(x-a>best[1]-best[0])best=[a,x]; });
+  return best[0]===best[1]?'bar '+best[0]:'bars '+best[0]+'-'+best[1];
 }
 const MIDI_LOOPS=32;      // loops an ENTIRE SONG may have. shortcut: memory (about 6 MB each) and waiting time, raise it when freezing gets faster
 function midiSong(f,parts){      // the whole song in 8-bar blocks, ARRANGE's 128 bars at most
@@ -7444,19 +7449,19 @@ async function midiStrip(f,parts,w){
     if(w.song&&done){ clips.sort((a,b)=>a.l-b.l||a.s-b.s); const j=[]; clips.forEach(c=>{ const q=j[j.length-1]; if(q&&q.l===c.l&&q.s+q.n===c.s)q.n+=c.n; else j.push(c); }); ARR.load({len:w.song*w.lb,clips:j}); }
   }finally{ inScale.on=lock; lpUnfreezeApply(before); lpPersist(); lpUI(); }      // your own sound and pattern come back (the tempo stays the song's)
   if(done)mixFocusUpd(true); if(w.song&&done)ARR.setOn(true);
-  seqMidiToast(done&&w.song?'The song is in ARRANGE: '+parts.length+' parts, '+done+' loops, bars '+w.first+'-'+(w.first+w.bars-1)+(w.cut?' (longer songs are cut there)':'')+'.'+(w.near?' '+w.near+' spots use the closest loop instead of the exact notes.':'')+' Press PLAY SONG.':done?done+' of '+parts.length+' parts are in the mixer: bars '+w.first+'-'+(w.first+w.bars-1)+' of the song, '+w.rate+' grid.'+(quiet.length?' '+quiet.join(', ')+' does not play in those bars.':'')+' Press PLAY. UNFREEZE a strip to change its sound.':'None of these parts could be made.');
+  seqMidiToast(done&&w.song?'The song is in ARRANGE: '+parts.length+' parts, '+done+' loops, bars '+w.first+'-'+(w.first+w.bars-1)+(w.cut?' (longer songs are cut there)':'')+'.'+(w.near?' '+w.near+' spots use the closest loop instead of the exact notes.':'')+' Press PLAY SONG.':done?done+' of '+parts.length+' parts are in the mixer: bars '+w.first+'-'+(w.first+w.bars-1)+' of the song.'+(quiet.length?' '+quiet.join(', ')+' does not play in those bars.':'')+' Press PLAY. UNFREEZE a strip to change its sound.':'None of these parts could be made.');
 }
 function midiAsk(file,buf,f,parts){
   const d=document.createElement('dialog'), own=lp.layers.length; d.id='midiAsk';
   d.style.cssText='background:#17191c;color:#eee;border:1px solid #444;border-radius:10px;padding:18px;width:min(380px,88vw);max-height:84vh;overflow:auto;font:15px/1.4 system-ui,sans-serif';
   const add=(tag,txt,css)=>{ const e=document.createElement(tag); e.textContent=txt; e.style.cssText=css||''; d.appendChild(e); return e; };
   add('b',file.name,'display:block;overflow-wrap:anywhere'); add('div','Pick the parts. Each one gets our sound and its own mixer strip.','color:#aab;margin:4px 0 10px;font-size:13px');
-  const ways=[midiBusy(f,parts)]; if(!PHONE)ways.push(midiSong(f,parts)); let w=ways[0];      // ARRANGE is not on phones
+  const ways=[midiBusy(f,parts)], other=midiBusy(f,parts,new Set(parts.filter(p=>p.n))); if(other)ways.push(other); if(!PHONE)ways.push(midiSong(f,parts)); let w=ways[0];      // ARRANGE is not on phones
   const row=(type,on,txt)=>{ const l=document.createElement('label'), c=document.createElement('input'), t=document.createElement('span'); l.style.cssText='display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer'; c.type=type; c.checked=on; c.style.cssText='width:20px;height:20px;flex:none'; t.textContent=txt; l.append(c,t); return [l,c]; };
   const q=add('div','','border-bottom:1px solid #444;margin-bottom:8px;padding-bottom:6px'), list=add('div',''); let box=[], go;
-  if(ways.length>1)ways.forEach((x,i)=>{ const [l,c]=row('radio',!i,(x.song?'ENTIRE SONG':'BUSIEST PART')+' · bars '+x.first+'-'+(x.first+x.bars-1)+(x.song?', in ARRANGE':', one loop')); c.name='midiWay'; c.onchange=()=>{ w=x; fill(); }; q.appendChild(l); }); else q.remove();
+  if(ways.length>1)ways.forEach((x,i)=>{ const [l,c]=row('radio',!i,(x.song?'ENTIRE SONG':x.more?'OTHER PART':'BUSIEST PART')+' · bars '+x.first+'-'+(x.first+x.bars-1)+(x.song?', in ARRANGE':x.more?', one loop with '+[...new Set(x.more.map(p=>p.kind))].join(', '):', one loop')); c.name='midiWay'; c.onchange=()=>{ w=x; fill(); }; q.appendChild(l); }); else q.remove();
   const ready=()=>{ if(go){ go.disabled=!box.some(x=>x[1].checked); go.style.opacity=go.disabled?.4:1; } };
-  const fill=()=>{ midiTick(parts,w); list.replaceChildren(); box=parts.map(p=>{ const [l,c]=row('checkbox',!!p.on,p.kind+(p.name?' · '+p.name:'')+' → '+p.snd[1]+(p.n?'':' (not in these bars)')); l.className='part'; c.onchange=ready; list.appendChild(l); return [p,c]; }); ready(); }; fill();
+  const fill=()=>{ midiTick(parts,w); list.replaceChildren(); box=parts.map(p=>{ const [l,c]=row('checkbox',!!p.on,p.kind+(p.name?' · '+p.name:'')+' → '+p.snd[1]+(p.n?'':' (plays in '+midiWhere(p,w)+')')); l.className='part'; c.onchange=ready; list.appendChild(l); return [p,c]; }); ready(); }; fill();
   if(own)add('div','This replaces the '+own+' loop'+(own>1?'s':'')+' in your mixer. Save them first if you want to keep them.','color:#ffb35c;margin:8px 0;font-size:13px');
   const btn=(txt,fn,main)=>{ const b=add('button',txt,'display:block;width:100%;min-height:44px;margin-top:8px;border-radius:6px;border:1px solid #555;font:600 14px system-ui;cursor:pointer;'+(main?'background:#d8452e;color:#fff':'background:#24272b;color:#eee')); b.type='button'; b.onclick=()=>{ d.close(); fn(); }; return b; };
   go=btn('STRIP DOWN',()=>midiStrip(f,box.filter(x=>x[1].checked).map(x=>x[0]),w).catch(e=>seqMidiToast('Could not open '+file.name+': '+(e&&e.message||e))),true); ready();
