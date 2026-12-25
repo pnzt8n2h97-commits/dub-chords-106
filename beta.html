@@ -39,13 +39,13 @@ nav.top{display:flex;align-items:center;flex-wrap:wrap;gap:6px 28px;font:600 14p
 nav.top a{text-decoration:none;color:#cfd3d8}nav.top a:hover{color:var(--ye)}
 .pill{font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--ye);border:1px solid var(--ye);border-radius:999px;padding:8px 14px}
 /* hero */
-.hero{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:56px 64px;padding-top:56px;padding-bottom:96px}
-.hero .l{flex:1 1 480px;min-width:0}
+.hero{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:flex-end;gap:36px 64px;padding-top:32px;padding-bottom:96px}
+.hero .l,.hero .r{flex:1 1 440px;min-width:0}
 .eyebrow{font:700 12px/1.5 var(--mono);letter-spacing:.24em;color:var(--ye)}
 h1{margin:22px 0 0;font:italic 800 clamp(54px,7.4vw,104px)/.92 var(--disp);letter-spacing:-.01em}
 h1 span{display:block}
 .hero .stripe{margin-top:22px;width:min(420px,70%);box-shadow:0 0 24px rgba(232,103,42,.45)}
-.lead{margin:28px 0 0;max-width:520px;font:400 19px/1.55 var(--body);color:var(--soft)}
+.lead{margin:0;max-width:520px;font:400 19px/1.55 var(--body);color:var(--soft)}
 .st{margin-top:34px;max-width:560px}
 .st label{display:block;font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--te);margin-bottom:10px}
 .frm{display:flex;flex-wrap:wrap;gap:12px}
@@ -68,8 +68,8 @@ h1 span{display:block}
 .plats .ic{display:flex;gap:14px}.plats svg{width:24px;height:24px;fill:#cfd3d8}
 .plats a{font:600 14px/1 var(--body);color:var(--ye);text-decoration:none;border-bottom:1px solid rgba(242,182,50,.5);padding-bottom:3px}
 /* product shot: a real screenshot of the app's SYNTH panel */
-.shot{flex:1 1 560px;min-width:0;max-width:720px;margin:0 auto;position:relative;align-self:flex-start}
-@media(min-width:1100px){.shot{margin-top:var(--h1top,0px)}}
+/* as wide as the window allows, but never taller than it, so the whole synth is in view */
+.shot{--w:min(1720px,96vw,(100vh - 40px)*1.6);flex:none;width:max(100%,var(--w));margin:16px min(0px,(100% - var(--w))/2) 0;position:relative}
 .shot:before{content:"";position:absolute;inset:-40px;background:radial-gradient(ellipse at 25% 30%,rgba(242,182,50,.20),transparent 60%),radial-gradient(ellipse at 85% 75%,rgba(79,227,214,.16),transparent 60%);filter:blur(22px)}
 .rack{position:relative;border-radius:18px;background:linear-gradient(180deg,#323840,#1b1e23);border:1px solid #4a525a;box-shadow:0 50px 90px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.14);padding:10px}
 .shotcap{position:relative;margin:14px 4px 0;font:500 13px/1.4 var(--body);color:var(--dim)}
@@ -148,7 +148,7 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
  .newpill{margin-bottom:14px;font-size:12px}.eyebrow{display:none}
  body #sndBtn{position:absolute;top:22px;right:14px;bottom:auto;padding:9px 12px}#sndTx{display:none}
  .row{flex-wrap:wrap;row-gap:6px}.row span{flex:1 1 0;min-width:0}.row em{margin-left:24px;flex-basis:100%}
- .hero{padding-top:8px;padding-bottom:56px;gap:36px}
+ .hero{padding-top:8px;padding-bottom:56px;gap:28px}.rack{padding:4px;border-radius:12px}
  .frm .btn{width:100%}
  .steps{padding-bottom:64px}.step{padding:18px 18px 20px;display:flex;gap:16px;align-items:flex-start;flex-basis:100%}.step b{margin-top:0;font-size:19px}.step .n{flex:none;width:36px;height:36px;font-size:16px}
  #downloads .wrap{padding-top:56px;padding-bottom:64px}.cards{margin-top:34px;gap:26px}
@@ -195,6 +195,8 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
   <div class="eyebrow">PUBLIC BETA · MAC · WINDOWS · LINUX · ANDROID · CHROMEBOOK</div>
   <h1><span>Chords</span><span>that dub.</span></h1>
   <span class="stripe" aria-hidden="true"></span>
+ </div>
+ <div class="r">
   <p class="lead">A free Juno-style chord synth with tape delay, lush reverb, drums, a looper and an XY pad. Take the beta as a VST3 or Audio Unit plugin for your DAW, or as a standalone app.</p>
 
   <div class="st" id="stSignup">
@@ -223,7 +225,7 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
   <div class="plats"><div class="ic" id="heroIcons" aria-label="Builds for Mac, Windows, Linux and Android"></div><a href="/">Or try it right now in your browser</a></div>
  </div>
 
- <div class="shot"><div class="rack"><video src="/beta-loop.mp4" width="1600" height="900" autoplay muted loop playsinline preload="auto" poster="/beta-main.jpg" aria-label="Dub Chords 106 playing: the pattern runs while the chorus, dub delay, reverb, flanger and sidechain move"></video></div><p class="shotcap">The real synth, recorded straight from the browser. No edits.</p></div>
+ <div class="shot"><div class="rack"><video src="/beta-loop.mp4" width="1920" height="1200" autoplay muted loop playsinline preload="auto" poster="/beta-main.jpg" aria-label="Dub Chords 106 playing: the synth with its filter moving, then the drum machine, then a song running in the loop mixer"></video></div><p class="shotcap">The real synth, recorded from the browser: the chords, the drum machine, and a song in the mixer.</p></div>
 </section>
 
 <section id="how" class="wrap steps">
@@ -294,8 +296,8 @@ footer .s{width:120px;height:8px}footer nav{display:flex;flex-wrap:wrap;gap:12px
 
 <section id="phone" class="sec"><div class="wrap">
  <div class="kick" style="color:var(--ye)">ON YOUR PHONE</div><h2>Pocket-sized, same synth.</h2>
- <div class="phoneSec"><div class="txt"><p>The same synth, laid out for one hand. Tap through sounds, run the pattern and loop it, all with the keys under your thumb.</p><ul><li>Big touch faders and a pattern you can play with one finger</li><li>Tilt your phone to move the XY pad, like in the video</li><li>Loop, layer and record right on the phone</li><li>Android phone, tablet and Fire TV builds in Downloads above</li></ul></div>
- <div class="phone3d"><div class="phone"><video src="/beta-phone.mp4" width="540" height="1170" autoplay muted loop playsinline preload="metadata" aria-label="Dub Chords 106 on an iPhone: tilting the phone moves the dot on the XY pad"></video></div></div></div>
+ <div class="phoneSec"><div class="txt"><p>The same synth, laid out for one hand. Tap through sounds, run the pattern and loop it, all with the keys under your thumb.</p><ul><li>Big touch faders and a pattern you can play with one finger</li><li>Slide on the XY pad, like in the video, or tilt the phone</li><li>Loop, layer and record right on the phone</li><li>Android phone, tablet and Fire TV builds in Downloads above</li></ul></div>
+ <div class="phone3d"><div class="phone"><video src="/beta-phone.mp4" width="780" height="1688" autoplay muted loop playsinline preload="metadata" aria-label="Dub Chords 106 on a phone: the pattern plays, then the XY pad opens and a finger moves the dot"></video></div></div></div>
 </div></section>
 
 <section id="notes" class="sec"><div class="wrap"><div class="nb">
@@ -331,8 +333,6 @@ const OS=/CrOS/.test(ua)?'chromebook':/Android/i.test(ua)?'android':/Windows/i.t
 const $=id=>document.getElementById(id);
 let LINKS=null;
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function alignShot(){ const h=document.querySelector('.hero h1'),l=document.querySelector('.hero .l'); if(h&&l)document.documentElement.style.setProperty('--h1top',(h.getBoundingClientRect().top-l.getBoundingClientRect().top+14)+'px'); }
-addEventListener('load',alignShot); addEventListener('resize',alignShot); document.fonts&&document.fonts.ready.then(alignShot);
 function renderCards(){
  $('cards').innerHTML=PLATFORMS.map(p=>{
   const rows=p.builds.map(([k,n,s])=>{
