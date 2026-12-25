@@ -1,15 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<script>
-// The synth lived at this address until Dec 2026. Shared sound links (#p=), test switches and the installed web app all go on to /play.
-if(/^#p=/.test(location.hash)||/[?&](phone|gate|diag)=/.test(location.search)||matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone)location.replace('/play'+location.search+location.hash);
-</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dub Chords 106: free dub techno chord synth, online and VST</title>
+<title>Dub Chords 106 manual and tour: free dub techno synth</title>
 <meta name="description" content="A free Juno-style chord synth, drum machine and loop mixer. Play it in your browser, or get the VST3, AU and desktop apps. Full manual included.">
-<link rel="canonical" href="https://dubchords106.com/">
+<link rel="canonical" href="https://dubchords106.com/welcome">
 <link rel="icon" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="theme-color" content="#15161a">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Dub Chords 106"><meta property="og:url" content="https://dubchords106.com/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Dub Chords 106"><meta property="og:url" content="https://dubchords106.com/welcome">
 <meta property="og:title" content="Dub Chords 106: free dub techno chord synth"><meta property="og:description" content="A chord synth, drum machine and loop mixer you play in your browser. Free, nothing to install.">
 <meta property="og:image" content="https://dubchords106.com/icons/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Dub Chords 106 synth panel with Juno-style sliders"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +14,7 @@ if(/^#p=/.test(location.hash)||/[?&](phone|gate|diag)=/.test(location.search)||m
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","@id":"https://dubchords106.com/#site","url":"https://dubchords106.com/","name":"Dub Chords 106","inLanguage":"en"},
-{"@type":"SoftwareApplication","@id":"https://dubchords106.com/#app","name":"Dub Chords 106","url":"https://dubchords106.com/","image":"https://dubchords106.com/icons/og.png","applicationCategory":"MultimediaApplication","applicationSubCategory":"Software synthesizer","operatingSystem":"Web browser, macOS, Windows, Linux, Android","softwareVersion":"@VERSION@","downloadUrl":"https://dubchords106.com/beta","softwareHelp":"https://dubchords106.com/#manual","sameAs":["https://www.instagram.com/dubchords106/"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Juno-style chord synth with 392 sounds","Drum machine with 27 kits","Tape delay, reverb, chorus and flanger","Step sequencer up to 256 steps","Loop mixer and song arranger","MIDI file import","WAV, stems and MIDI export"]}
+{"@type":"SoftwareApplication","@id":"https://dubchords106.com/#app","name":"Dub Chords 106","url":"https://dubchords106.com/","image":"https://dubchords106.com/icons/og.png","applicationCategory":"MultimediaApplication","applicationSubCategory":"Software synthesizer","operatingSystem":"Web browser, macOS, Windows, Linux, Android","softwareVersion":"@VERSION@","downloadUrl":"https://dubchords106.com/beta","softwareHelp":"https://dubchords106.com/welcome#manual","sameAs":["https://www.instagram.com/dubchords106/"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Juno-style chord synth with 392 sounds","Drum machine with 27 kits","Tape delay, reverb, chorus and flanger","Step sequencer up to 256 steps","Loop mixer and song arranger","MIDI file import","WAV, stems and MIDI export"]}
 ]}
 </script>
 <style>
@@ -85,13 +81,13 @@ footer{border-top:1px solid var(--line);padding:34px 0 60px;color:var(--soft);fo
 </head><body>
 <a class="skip" href="#manual">Skip to the manual</a>
 <span class="stripe" aria-hidden="true"></span>
-<header class="top wrap"><a class="logo" href="/">DUB CHORDS 106</a><nav aria-label="Main"><a href="/play">Play</a><a href="#manual">Manual</a><a href="/beta">Downloads</a><a href="/beta#new">What's new</a><a href="#questions">Questions</a></nav></header>
+<header class="top wrap"><a class="logo" href="/welcome">DUB CHORDS 106</a><nav aria-label="Main"><a href="/">Play</a><a href="#manual">Manual</a><a href="/beta">Downloads</a><a href="/beta#new">What's new</a><a href="#questions">Questions</a></nav></header>
 <main>
 <section class="hero wrap">
  <h1>The dub chord synth you play in your browser</h1>
  <p>Dub Chords 106 is a free Juno-style chord synth with tape delay, a drum machine and a loop mixer. Open it, press PLAY, and a groove starts. There is nothing to install and no account to make.</p>
- <div class="go"><a class="btn" href="/play"><i aria-hidden="true"></i>Play it now</a><a class="btn key" href="/beta">Get the plugin and apps</a></div>
- <a class="panel" href="/play" aria-label="Open the synth"><img src="/img/dub-chord-synth.webp" srcset="/img/dub-chord-synth-small.webp 860w, /img/dub-chord-synth.webp 1600w" sizes="(max-width:1300px) 94vw, 1240px" width="1600" height="975" fetchpriority="high" alt="Dub Chords 106 synth: step sequencer on top, Juno-style sliders in the middle, piano keys below"></a>
+ <div class="go"><a class="btn" href="/"><i aria-hidden="true"></i>Play it now</a><a class="btn key" href="/beta">Get the plugin and apps</a></div>
+ <a class="panel" href="/" aria-label="Open the synth"><img src="/img/dub-chord-synth.webp" srcset="/img/dub-chord-synth-small.webp 860w, /img/dub-chord-synth.webp 1600w" sizes="(max-width:1300px) 94vw, 1240px" width="1600" height="975" fetchpriority="high" alt="Dub Chords 106 synth: step sequencer on top, Juno-style sliders in the middle, piano keys below"></a>
 </section>
 
 <div class="wrap">
@@ -109,7 +105,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 60px;color:var(--soft);fo
 </section>
 <section class="plain"><h2>Where it runs</h2>
  <table><tbody>
- <tr><th scope="row">Browser</th><td>Any recent Chrome, Edge or Safari, on a computer, tablet or phone. <a href="/play">Open the synth</a></td></tr>
+ <tr><th scope="row">Browser</th><td>Any recent Chrome, Edge or Safari, on a computer, tablet or phone. <a href="/">Open the synth</a></td></tr>
  <tr><th scope="row">Mac</th><td>Audio Unit for Logic and GarageBand, VST3, and a standalone app. Apple Silicon and Intel.</td></tr>
  <tr><th scope="row">Windows</th><td>VST3 and a standalone app, 64-bit.</td></tr>
  <tr><th scope="row">Linux</th><td>VST3 and a standalone app for Intel, AMD and Raspberry Pi (64-bit). Not yet tested on real hardware.</td></tr>
@@ -130,7 +126,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 60px;color:var(--soft);fo
  </ol></nav>
  <div class="wrap">
  <article class="ch" id="start"><h3><span>1</span>Start</h3><ol>
-  <li>Open <a href="/play">dubchords106.com/play</a> and click anywhere. Browsers only allow sound after a click.</li>
+  <li>Open <a href="/">dubchords106.com</a> and click anywhere. Browsers only allow sound after a click.</li>
   <li>Press <b>PLAY</b>, or the space bar. A groove starts. Press again to stop.</li>
   <li>Try another groove in the <b>DEMO</b> menu, top left.</li>
   <li>Change the speed with <b>−</b> and <b>+</b> next to the tempo, or click <b>TAP</b> in time with a song.</li></ol></article>
@@ -204,7 +200,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 60px;color:var(--soft);fo
   <li>Knobs that send CC 74 and CC 71 move the filter and the resonance.</li>
   <li>For any other knob, press <b>MIDI Learn</b>, click a slider on screen, then move the knob.</li></ol></article>
  <article class="ch" id="phone"><h3><span>14</span>On a phone</h3><div><ul>
-  <li>Open the same address, <a href="/play">dubchords106.com/play</a>. The synth changes its layout by itself.</li>
+  <li>Open the same address, <a href="/">dubchords106.com</a>. The synth changes its layout by itself.</li>
   <li>The four buttons at the bottom are <b>SYNTH</b>, <b>DRUMS</b>, <b>MIX</b> and <b>REC</b>.</li>
   <li>Press <b>XY PAD</b> and slide your thumb, or press <b>TILT</b> and move the phone.</li>
   <li>Add it to your home screen and it opens full screen, like an app.</li></ul>
@@ -238,10 +234,10 @@ footer{border-top:1px solid var(--line);padding:34px 0 60px;color:var(--soft);fo
  <details><summary>Does it work in Ableton Live, Logic, GarageBand or FL Studio?</summary><p>Logic and GarageBand load the Audio Unit. Ableton Live, FL Studio and other DAWs that load VST3 plugins use the VST3. Put it on a MIDI or instrument track.</p></details>
  <details><summary>Is it a copy of the Roland Juno-106?</summary><p>No. It is its own instrument, inspired by the simple slider layout and chorus of that synth, with chords, a sequencer, drums and dub effects added. It is not made by Roland or connected to them.</p></details>
  <details><summary>How do I make a dub techno chord?</summary><p>Choose a minor scale and a 7th or 9th chord. Pick a short sound from DUB STABS, set the delay to a dotted 1/8, and add a long reverb. Keep the filter low and move it slowly while one chord repeats.</p></details>
- <details><summary>Is there an iPhone app?</summary><p>Not in the App Store yet. On an iPhone, open <a href="/play">dubchords106.com/play</a> in Safari. The synth has its own phone layout.</p></details>
+ <details><summary>Is there an iPhone app?</summary><p>Not in the App Store yet. On an iPhone, open <a href="/">dubchords106.com</a> in Safari. The synth has its own phone layout.</p></details>
 </div></section>
 </main>
-<footer><div class="wrap"><p>Dub Chords 106 is an independent instrument. Product names belong to their owners.</p><nav aria-label="Footer"><a href="/play">Play</a><a href="#manual">Manual</a><a href="/beta">Downloads</a><a href="https://www.instagram.com/dubchords106/" rel="noopener">Instagram</a><a href="mailto:dubchords@proton.me">Email</a></nav></div></footer>
+<footer><div class="wrap"><p>Dub Chords 106 is an independent instrument. Product names belong to their owners.</p><nav aria-label="Footer"><a href="/">Play</a><a href="#manual">Manual</a><a href="/beta">Downloads</a><a href="https://www.instagram.com/dubchords106/" rel="noopener">Instagram</a><a href="mailto:dubchords@proton.me">Email</a></nav></div></footer>
 <script>
 // the light over a pad shows the chapter you are reading
 { const li=[...document.querySelectorAll('.pads li')], ch=li.map(l=>document.querySelector(l.firstElementChild.getAttribute('href'))); let q=0;

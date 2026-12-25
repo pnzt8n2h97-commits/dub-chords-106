@@ -1,5 +1,5 @@
 // 25 Dec 2026: the manual says its bold words are written on the synth exactly like that. This checks each one against what the synth really shows (after CSS capitals).
-// node tests/manual-words.js <index.html> <main.html>   -> OK
+// node tests/manual-words.js <index.html> <welcome.html>   -> OK
 const {chromium}=require('playwright'); (async()=>{ const b=await chromium.launch({args:['--mute-audio','--autoplay-policy=no-user-gesture-required']}), m=await b.newPage(); await m.goto('file://'+process.argv[3]); const words=await m.$$eval('.manual .ch:not(#help) b',e=>[...new Set(e.map(x=>x.textContent.trim()))]);
  let seen=''; const look=async p=>{ seen+='\n'+await p.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.offsetParent&&(e.children.length===0||e.tagName==='BUTTON'||e.tagName==='LABEL')).map(e=>e.tagName==='SELECT'||e.tagName==='OPTION'?'':e.innerText).join('\n')+'\n'+[...document.querySelectorAll('option')].map(o=>o.text).join('\n')); };
  const p=await b.newPage({viewport:{width:1440,height:900}}); p.on('dialog',d=>d.accept()); await p.goto('file://'+process.argv[2]); await p.waitForTimeout(1300); await p.mouse.click(700,450); await p.waitForTimeout(400); await look(p);

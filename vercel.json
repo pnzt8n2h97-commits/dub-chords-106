@@ -7,8 +7,8 @@
       "destination": "/beta.html"
     },
     {
-      "source": "/play",
-      "destination": "/play.html"
+      "source": "/welcome",
+      "destination": "/welcome.html"
     }
   ]
 }
