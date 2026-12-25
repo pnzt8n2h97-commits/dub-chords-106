@@ -59,6 +59,7 @@ export function stripHtml(html) {
     let m;
     if ((m = /^(<script\b[^>]*>)([\s\S]*?)(<\/script>)$/i.exec(p))) {
       if (/\bsrc=/.test(m[1])) return p;
+      if (/ld\+json/.test(m[1])) { JSON.parse(m[2]); return p; }      // structured data for Google: no code, only checked
       const before = m[2], after = stripJs(before);
       new vm.Script(before); new vm.Script(after);      // both must parse, or we stop
       if (stripJs(after) !== after) throw new Error('second pass changed a script');

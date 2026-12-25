@@ -5,6 +5,10 @@
     {
       "source": "/beta",
       "destination": "/beta.html"
+    },
+    {
+      "source": "/play",
+      "destination": "/play.html"
     }
   ]
 }

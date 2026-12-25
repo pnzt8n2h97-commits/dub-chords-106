@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<script>
+// The synth lived at this address until Dec 2026. Shared sound links (#p=), test switches and the installed web app all go on to /play.
+if(/^#p=/.test(location.hash)||/[?&](phone|gate|diag)=/.test(location.search)||matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone)location.replace('/play'+location.search+location.hash);
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dub Chords 106: free dub techno chord synth, online and VST</title>
+<meta name="description" content="A free Juno-style chord synth, drum machine and loop mixer. Play it in your browser, or get the VST3, AU and desktop apps. Full manual included.">
+<link rel="canonical" href="https://dubchords106.com/">
+<link rel="icon" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="theme-color" content="#15161a">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Dub Chords 106"><meta property="og:url" content="https://dubchords106.com/">
+<meta property="og:title" content="Dub Chords 106: free dub techno chord synth"><meta property="og:description" content="A chord synth, drum machine and loop mixer you play in your browser. Free, nothing to install.">
+<meta property="og:image" content="https://dubchords106.com/icons/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Dub Chords 106 synth panel with Juno-style sliders"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;0,800;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="/img/dub-chord-synth.webp" imagesrcset="/img/dub-chord-synth-small.webp 860w, /img/dub-chord-synth.webp 1600w" imagesizes="(max-width:1300px) 94vw, 1240px">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://dubchords106.com/#site","url":"https://dubchords106.com/","name":"Dub Chords 106","inLanguage":"en"},
+{"@type":"SoftwareApplication","@id":"https://dubchords106.com/#app","name":"Dub Chords 106","url":"https://dubchords106.com/","image":"https://dubchords106.com/icons/og.png","applicationCategory":"MultimediaApplication","applicationSubCategory":"Software synthesizer","operatingSystem":"Web browser, macOS, Windows, Linux, Android","softwareVersion":"@VERSION@","downloadUrl":"https://dubchords106.com/beta","softwareHelp":"https://dubchords106.com/#manual","sameAs":["https://www.instagram.com/dubchords106/"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Juno-style chord synth with 392 sounds","Drum machine with 27 kits","Tape delay, reverb, chorus and flanger","Step sequencer up to 256 steps","Loop mixer and song arranger","MIDI file import","WAV, stems and MIDI export"]}
+]}
+</script>
+<style>
+:root{--bg:#15161a;--panel:#1f2227;--line:#343941;--fg:#ecebe5;--soft:#b9bfc6;--or:#e8672a;--ye:#f2b632;--re:#e0453b;--bl:#4d97dc;--cream:#dad5c7;--ink:#1b1c1f;--ink2:#4a4a46;
+ --disp:'Archivo','Helvetica Neue',Arial,sans-serif;--body:'Inter','Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}img{max-width:100%;height:auto;display:block}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--ye);outline-offset:3px}
+.wrap{max-width:1304px;margin:0 auto;padding:0 32px}
+.stripe{display:block;height:8px;background:linear-gradient(90deg,var(--or) 0 25%,var(--ye) 25% 50%,#d6372f 50% 75%,#2f7fc1 75%)}
+h1,h2{font-family:var(--disp);font-style:italic;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:16px;background:var(--ye);color:var(--ink);padding:10px 16px;z-index:20}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 28px;padding-top:22px;padding-bottom:22px}
+.logo{font:italic 800 24px/1 var(--disp);letter-spacing:.06em;text-decoration:none}
+.top nav{display:flex;flex-wrap:wrap;gap:4px 26px;font-weight:600;font-size:15px}.top nav a{text-decoration:none;color:var(--soft);padding:8px 0}.top nav a:hover{color:var(--ye)}
+.hero{padding-top:44px}
+.hero h1{margin:0;font-size:clamp(44px,6.5vw,92px);line-height:.98;max-width:22ch}
+.hero p{margin:24px 0 0;max-width:56ch;font-size:20px;line-height:1.5;color:var(--soft)}
+.go{display:flex;flex-wrap:wrap;gap:14px;margin:30px 0 44px}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:58px;padding:0 28px;border-radius:8px;background:linear-gradient(#f58a4f,var(--or));color:var(--ink);font:800 18px/1 var(--body);text-decoration:none;box-shadow:0 4px 0 #8f3a12}
+.btn i{width:0;height:0;border:9px solid transparent;border-left:14px solid var(--ink);border-right:0}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8f3a12}
+.btn.key{background:linear-gradient(#50555f,#363a42);color:var(--fg);box-shadow:0 4px 0 #0c0d0f}.btn.key:active{box-shadow:0 1px 0 #0c0d0f}
+.panel{display:block;border-radius:10px;overflow:hidden;box-shadow:0 30px 70px #000a}
+.duo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:28px 64px;align-items:center;margin-top:128px}
+.duo.flip{grid-template-columns:minmax(0,8fr) minmax(0,5fr)}
+.duo h2,.plain h2{margin:0;font-size:clamp(32px,3.6vw,50px);line-height:1.04}
+.duo p{margin:18px 0 0;color:var(--soft);max-width:46ch}
+.phones{display:flex;gap:22px;justify-content:center}.phones img{width:min(46%,280px);border-radius:26px;border:6px solid #2b2e34}
+.plain{margin-top:128px;max-width:900px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:14px 20px 14px 0;border-bottom:1px solid var(--line)}th{font-weight:700;white-space:nowrap}td{color:var(--soft)}
+.plain table{margin-top:26px}
+/* the manual: printed on the drum machine's cream panel, its 16 pads are the chapters */
+.manual{margin-top:140px;background:var(--cream);color:var(--ink);scroll-margin-top:0}
+.manual .head{padding-top:72px;padding-bottom:34px}
+.manual h2{margin:0;font-size:clamp(44px,6.4vw,88px);line-height:1}
+.manual .head p{margin:16px 0 0;max-width:60ch;color:var(--ink2);font-size:19px}
+.pads{position:sticky;top:0;z-index:5;background:var(--cream);padding-top:8px;padding-bottom:12px;box-shadow:0 1px 0 #b5b0a2}
+.pads ol{list-style:none;margin:0 auto;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:6px}
+.pads a{display:flex;flex-direction:column;justify-content:space-between;height:64px;padding:7px 8px;border-radius:6px;background:linear-gradient(#ffffff40,#ffffff00) var(--c);color:var(--ink);font:700 11.5px/1.15 var(--body);text-decoration:none;box-shadow:0 3px 0 #0004;hyphens:manual}
+.pads b{font:800 17px/1 var(--disp)}
+.pads li::before{content:"";display:block;width:8px;height:8px;border-radius:50%;margin:0 auto 6px;background:#4b1512}
+.pads li.on::before{background:#ff3b2e;box-shadow:0 0 9px #ff3b2e}
+.pads li:nth-child(-n+16){--c:var(--bl)}.pads li:nth-child(-n+12){--c:var(--re)}.pads li:nth-child(-n+8){--c:var(--ye)}.pads li:nth-child(-n+4){--c:var(--or)}
+.ch{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr);gap:10px 56px;padding:52px 0;border-top:1px solid #b5b0a2;scroll-margin-top:104px}
+.ch:first-child{border-top:0}
+.ch h3{margin:0;font:italic 800 32px/1.08 var(--disp);text-wrap:balance}
+.ch h3 span{display:inline-block;min-width:1.7em;color:#8a3412}
+.ch ol,.ch ul{margin:4px 0 0;padding-left:1.3em;max-width:68ch}.ch li{margin:0 0 12px;padding-left:4px}.ch li::marker{font-weight:700;color:#8a3412}
+.ch p{margin:4px 0 14px;max-width:68ch}.ch img{margin-top:18px;border-radius:8px}
+.ch .phones{justify-content:flex-start;margin-top:18px}.ch .phones img{margin:0;width:min(30%,220px)}
+.manual b{font-weight:700}.manual kbd{display:inline-block;min-width:1.9em;text-align:center;padding:1px 7px;border-radius:5px;background:#2c2f35;color:#fff;font:600 14px/1.6 var(--body);box-shadow:0 2px 0 #0005}
+.manual th,.manual td{border-color:#b5b0a2;color:var(--ink);padding-top:10px;padding-bottom:10px}
+.note{border-left:4px solid var(--or);padding:2px 0 2px 16px}
+.faq{padding-bottom:120px}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:18px 0;font-weight:700;font-size:19px}details p{margin:0 0 20px;max-width:70ch;color:var(--soft)}
+footer{border-top:1px solid var(--line);padding:34px 0 60px;color:var(--soft);font-size:15px}footer .wrap{display:flex;flex-wrap:wrap;gap:14px 40px;justify-content:space-between}footer nav{display:flex;flex-wrap:wrap;gap:6px 24px}footer p{margin:0;max-width:62ch}
+@media (max-width:1000px){.pads{position:static}.pads ol{grid-template-columns:repeat(8,minmax(0,1fr))}.ch{scroll-margin-top:16px}}
+@media (max-width:820px){.duo,.duo.flip,.ch{grid-template-columns:minmax(0,1fr)}.duo.flip>:first-child{order:2}.duo,.plain{margin-top:88px}.manual{margin-top:96px}}
+@media (max-width:560px){body{font-size:16px}.wrap{padding-left:18px;padding-right:18px}.top nav{gap:0 16px;font-size:14.5px}.hero{padding-top:22px}.hero p{font-size:18px}.btn{flex:1 1 100%;justify-content:center}.pads ol{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.pads a{height:70px;font-size:13px}.ch .phones{flex-wrap:wrap;gap:12px}.ch .phones img{width:calc(50% - 6px)}.ch{padding:38px 0}.plain table,.plain tbody,.plain tr,.plain th,.plain td{display:block}.plain th{border:0;padding-bottom:0}.plain td{padding-top:2px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head><body>
+<a class="skip" href="#manual">Skip to the manual</a>
+<span class="stripe" aria-hidden="true"></span>
+<header class="top wrap"><a class="logo" href="/">DUB CHORDS 106</a><nav aria-label="Main"><a href="/play">Play</a><a href="#manual">Manual</a><a href="/beta">Downloads</a><a href="/beta#new">What's new</a><a href="#questions">Questions</a></nav></header>
+<main>
+<section class="hero wrap">
+ <h1>The dub chord synth you play in your browser</h1>
+ <p>Dub Chords 106 is a free Juno-style chord synth with tape delay, a drum machine and a loop mixer. Open it, press PLAY, and a groove starts. There is nothing to install and no account to make.</p>
+ <div class="go"><a class="btn" href="/play"><i aria-hidden="true"></i>Play it now</a><a class="btn key" href="/beta">Get the plugin and apps</a></div>
+ <a class="panel" href="/play" aria-label="Open the synth"><img src="/img/dub-chord-synth.webp" srcset="/img/dub-chord-synth-small.webp 860w, /img/dub-chord-synth.webp 1600w" sizes="(max-width:1300px) 94vw, 1240px" width="1600" height="975" fetchpriority="high" alt="Dub Chords 106 synth: step sequencer on top, Juno-style sliders in the middle, piano keys below"></a>
+</section>
+
+<div class="wrap">
+<section class="duo">
+ <div><h2>One key, one whole chord</h2><p>Hold a single key and get a minor 7th, a 9th or a stack made for dub techno. Pick a scale and every key fits. There are 392 sounds to start from: stabs, pads, basses, keys and a full Juno-106 style bank.</p><p>Then send it into the tape delay and the reverb. That is where the dub happens.</p></div>
+ <div class="phones"><img src="/img/phone-xy.webp" width="600" height="1298" loading="lazy" alt="XY pad on a phone: slide up for a brighter sound, right for more echo"><img src="/img/phone-synth.webp" width="600" height="1298" loading="lazy" alt="Dub Chords 106 on a phone with big knobs, a pattern and piano keys"></div>
+</section>
+<section class="duo flip">
+ <a class="panel" href="#beat"><img src="/img/drum-machine.webp" srcset="/img/drum-machine-small.webp 860w, /img/drum-machine.webp 1600w" sizes="(max-width:820px) 94vw, 760px" width="1600" height="975" loading="lazy" alt="The drum machine: cream panel, 12 drum pads, a step grid and 16 colored step keys"></a>
+ <div><h2>A drum machine is built in</h2><p>Twelve drums on a 16-step grid, with 27 kits from 909 house to deep dub. Every drum in the new kits can be tuned, stretched, driven and sent into the same echo as your chords.</p></div>
+</section>
+<section class="duo">
+ <div><h2>From loop to finished song</h2><p>FREEZE turns a pattern into a loop on its own mixer strip. Stack drums, bass and chords, mix them, then drag the loops onto a timeline and save the song as a WAV.</p><p>You can also drop in a MIDI file. The synth picks a sound for every part and lays the song out for you.</p></div>
+ <a class="panel" href="#arrange"><img src="/img/loop-mixer-arrange.webp" srcset="/img/loop-mixer-arrange-small.webp 860w, /img/loop-mixer-arrange.webp 1500w" sizes="(max-width:820px) 94vw, 760px" width="1500" height="1310" loading="lazy" alt="Loops of lead, drums, bass and pad arranged on a timeline above the loop mixer"></a>
+</section>
+<section class="plain"><h2>Where it runs</h2>
+ <table><tbody>
+ <tr><th scope="row">Browser</th><td>Any recent Chrome, Edge or Safari, on a computer, tablet or phone. <a href="/play">Open the synth</a></td></tr>
+ <tr><th scope="row">Mac</th><td>Audio Unit for Logic and GarageBand, VST3, and a standalone app. Apple Silicon and Intel.</td></tr>
+ <tr><th scope="row">Windows</th><td>VST3 and a standalone app, 64-bit.</td></tr>
+ <tr><th scope="row">Linux</th><td>VST3 and a standalone app for Intel, AMD and Raspberry Pi (64-bit). Not yet tested on real hardware.</td></tr>
+ <tr><th scope="row">Android</th><td>An app for phones and tablets. Not yet tested on real hardware.</td></tr>
+ </tbody></table>
+ <p style="margin:22px 0 0"><a href="/beta">Get the free downloads</a></p>
+</section>
+</div>
+
+<section class="manual" id="manual">
+ <span class="stripe" aria-hidden="true"></span>
+ <div class="wrap head"><h2>Manual</h2><p>Sixteen short chapters, one per pad. Words in bold are written on the synth exactly like that. This manual is for a computer; chapter 14 covers phones.</p></div>
+ <nav class="pads" aria-label="Manual chapters"><ol class="wrap">
+ <li><a href="#start"><b>1</b>Start</a></li><li><a href="#keys"><b>2</b>Play keys</a></li><li><a href="#sounds"><b>3</b>Pick a sound</a></li><li><a href="#shape"><b>4</b>Shape it</a></li>
+ <li><a href="#pattern"><b>5</b>Write a pattern</a></li><li><a href="#beat"><b>6</b>Make a beat</a></li><li><a href="#freeze"><b>7</b>Freeze loops</a></li><li><a href="#mix"><b>8</b>Mix</a></li>
+ <li><a href="#arrange"><b>9</b>Arrange</a></li><li><a href="#midi-file"><b>10</b>MIDI files</a></li><li><a href="#save"><b>11</b>Save, share</a></li><li><a href="#export"><b>12</b>Export</a></li>
+ <li><a href="#keyboard"><b>13</b>MIDI keys</a></li><li><a href="#phone"><b>14</b>On a phone</a></li><li><a href="#shortcuts"><b>15</b>Short&shy;cuts</a></li><li><a href="#help"><b>16</b>Fix a problem</a></li>
+ </ol></nav>
+ <div class="wrap">
+ <article class="ch" id="start"><h3><span>1</span>Start</h3><ol>
+  <li>Open <a href="/play">dubchords106.com/play</a> and click anywhere. Browsers only allow sound after a click.</li>
+  <li>Press <b>PLAY</b>, or the space bar. A groove starts. Press again to stop.</li>
+  <li>Try another groove in the <b>DEMO</b> menu, top left.</li>
+  <li>Change the speed with <b>−</b> and <b>+</b> next to the tempo, or click <b>TAP</b> in time with a song.</li></ol></article>
+ <article class="ch" id="keys"><h3><span>2</span>Play the keys</h3><ul>
+  <li>Your computer keyboard is a piano. <kbd>A</kbd> to <kbd>L</kbd> are the white keys, and <kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>O</kbd> <kbd>P</kbd> are the black ones. You can also click the keys on screen.</li>
+  <li><kbd>Z</kbd> goes an octave down, <kbd>X</kbd> an octave up.</li>
+  <li><kbd>Q</kbd> switches between single notes and a whole chord from every key.</li>
+  <li>Open <b>SOUND</b> to choose the <b>SCALE</b>, <b>KEY</b> and chord <b>SIZE</b>. Turn on <b>IN SCALE</b> and you cannot play a wrong note.</li></ul></article>
+ <article class="ch" id="sounds"><h3><span>3</span>Pick a sound</h3><ul>
+  <li>Open <b>SOUND</b>. The tabs are <b>PRESETS</b>, <b>JUNO 106</b>, <b>DUB STABS</b>, <b>DUB PADS</b>, <b>BASS</b>, <b>KEYS</b> and <b>MOTION</b>.</li>
+  <li>Step through them with the <kbd>←</kbd> and <kbd>→</kbd> keys.</li>
+  <li><kbd>R</kbd> makes a random sound.</li>
+  <li>To keep a sound, open the <b>USER</b> tab, type a name and press <b>Save</b>.</li></ul></article>
+ <article class="ch" id="shape"><h3><span>4</span>Shape it</h3><ul>
+  <li>The blue <b>FREQ</b> slider under <b>VCF</b> is the filter. Pull it down for dark, push it up for bright. It is the most important slider on the panel.</li>
+  <li>Open <b>SOUND</b> and press <b>XY PAD</b>. Slide on it: up is brighter, right is more echo.</li>
+  <li>Hold <kbd>V</kbd> to throw a chord into the delay, then let go.</li>
+  <li>Open <b>EFFECTS</b> for the chorus, dub delay, reverb, flanger and sidechain. The delay and the reverb each have a style menu. Try <b>Dub techno</b> on the delay and <b>Dub chamber</b> on the reverb.</li>
+  <li><kbd>B</kbd> turns the arpeggiator on and off.</li></ul></article>
+ <article class="ch" id="pattern"><h3><span>5</span>Write a pattern</h3><ul>
+  <li>Every orange pad is one step. Click it to go from on, to accent, to off.</li>
+  <li>Drag the blue bar above a pad up or down to change its note.</li>
+  <li><b>A B C D</b> hold four different patterns.</li>
+  <li><b>PATTERN</b> opens the rest: <b>RATE</b>, <b>STEPS</b> (up to 256), <b>SWING</b>, <b>RANDOM</b> for a new chord progression in your scale, and more.</li>
+  <li><b>REC</b> writes what you play on the keys into the pattern while it runs.</li>
+  <li><kbd>Ctrl</kbd> or <kbd>Cmd</kbd> + <kbd>Z</kbd> brings the last pattern back. It undoes patterns, not slider moves.</li></ul></article>
+ <article class="ch" id="beat"><h3><span>6</span>Make a beat</h3><div><ol>
+  <li>Press <b>DRUMS</b>. The drum machine opens with an empty grid. Your synth pattern is kept.</li>
+  <li>Click a square for a hit, again for an accent, again for off. Slide across squares to fill them.</li>
+  <li>Choose a <b>KIT</b> at the top, or pick a ready beat in <b>DEMO</b>.</li>
+  <li>Click a drum pad to select that drum, then shape it with the knobs above. <b>ECHO</b> and <b>REVERB</b> send it into the same effects as your chords.</li>
+  <li>Press <b>SYNTH</b> to go back.</li></ol>
+  <img src="/img/drum-machine.webp" srcset="/img/drum-machine-small.webp 860w, /img/drum-machine.webp 1600w" sizes="(max-width:820px) 94vw, 820px" width="1600" height="975" loading="lazy" alt="A beat in the drum machine: kick on every beat, claps, hats and percussion"></div></article>
+ <article class="ch" id="freeze"><h3><span>7</span>Freeze patterns into loops</h3><ol>
+  <li>Press <b>FREEZE</b>. In a second or two your pattern becomes a loop, and the mixer opens.</li>
+  <li>Press <b>BACK TO FULL SYNTH</b> or <kbd>Esc</kbd>. Change the sound, write the next part, and press <b>FREEZE</b> again.</li>
+  <li>Repeat for drums, bass, chords and pads. Every loop gets its own strip.</li>
+  <li>Changed your mind? Press <b>⋯</b> on a strip, then <b>UNFREEZE</b>. The pattern and its sound come back so you can edit them.</li>
+  <li>To record your own playing instead, open <b>RECORD</b> and press <b>LOOP</b>. Start playing: it records from the next bar line. A silent take is not kept.</li></ol></article>
+ <article class="ch" id="mix"><h3><span>8</span>Mix the loops</h3><ul>
+  <li>Every strip has <b>HIGH</b>, <b>MID</b> and <b>LOW</b>, a <b>FILTER</b>, sends to <b>DELAY</b> and <b>REVERB</b>, and a volume fader.</li>
+  <li><b>M</b> mutes a loop. <b>S</b> plays it alone.</li>
+  <li><b>XY</b> on a strip sweeps the filter and echo of that one loop.</li>
+  <li><b>ECHO</b>, <b>REVERB</b> and <b>COMP</b> on the right are the shared effects. <b>MASTER</b> is everything you hear.</li></ul></article>
+ <article class="ch" id="arrange"><h3><span>9</span>Arrange a song</h3><div><ol>
+  <li>Press <b>ARRANGE</b>, or click any waveform in the mixer.</li>
+  <li>Drag a waveform from the mixer up into the bars where it should play. Or press <b>FILL</b> to put every loop in the whole song.</li>
+  <li>Make a break: sweep over the bar numbers, then press <b>DROP</b>. All loops leave those bars.</li>
+  <li>Press <b>PLAY SONG</b>. <b>BACK TO LOOPS</b> takes you out again.</li></ol>
+  <p class="note">ARRANGE needs a computer or an iPad. It is not on phones.</p>
+  <img src="/img/loop-mixer-arrange.webp" srcset="/img/loop-mixer-arrange-small.webp 860w, /img/loop-mixer-arrange.webp 1500w" sizes="(max-width:820px) 94vw, 820px" width="1500" height="1310" loading="lazy" alt="Four loops arranged over 32 bars, with the mixer below"></div></article>
+ <article class="ch" id="midi-file"><h3><span>10</span>Open a MIDI file</h3><div><ol>
+  <li>Drag a <b>.mid</b> file onto the synth, or press <b>PATTERN</b>, then <b>MIDI IN</b>.</li>
+  <li>If the file has several parts, choose what to open. <b>BUSIEST PART</b> is the fullest section as one loop. <b>OTHER PART</b> is a different section, when the song has one. <b>ENTIRE SONG</b> lays it all out in ARRANGE.</li>
+  <li>Tick the parts you want and press <b>STRIP DOWN</b>. The synth picks a sound for each one.</li></ol>
+  <p class="note">An entire song can be 128 bars and 32 loops long. In very busy songs some bars use the closest matching loop.</p></div></article>
+ <article class="ch" id="save"><h3><span>11</span>Save and share</h3><ul>
+  <li>The synth remembers where you stopped, loops included, in the browser you used.</li>
+  <li>To keep a song for good, open <b>SOUND</b>, then <b>USER</b>, and press <b>Save file</b>. You get one <b>.dub</b> file with everything in it. <b>Open file</b> brings it back.</li>
+  <li><b>SONGS</b> opens a folder of .dub files and lets you skip through them.</li>
+  <li><b>SHARE</b> makes a link. Whoever opens it hears your sound and pattern. Loops are too big for a link, so send the .dub file for those.</li></ul></article>
+ <article class="ch" id="export"><h3><span>12</span>Export</h3><div><p>All of these are in <b>RECORD</b>, except the clip.</p><ul>
+  <li><b>WAV</b> saves the mix. With an arranged song it asks: whole song, or just the loops.</li>
+  <li><b>STEMS</b> saves every loop as its own WAV, in one zip.</li>
+  <li><b>MIDI</b> saves the notes, ready for your DAW.</li>
+  <li><b>SAMPLE PACK</b> records your sound note by note for a sampler. It plays each note, so it takes about a minute and a half. Keep the tab in front.</li>
+  <li><b>CLIP 10S</b>, at the top, makes a 10 second vertical video for Instagram. If the browser asks what to film, pick this tab.</li></ul></div></article>
+ <article class="ch" id="keyboard"><h3><span>13</span>Use a MIDI keyboard</h3><ol>
+  <li>Plug it in, and open the synth in Chrome or Edge. Safari cannot use MIDI keyboards; use the <a href="/beta">Mac app</a> there.</li>
+  <li>Open <b>MIDI</b>, press <b>Enable MIDI</b> and allow it. Notes, pitch bend, mod wheel and sustain pedal work right away.</li>
+  <li>Knobs that send CC 74 and CC 71 move the filter and the resonance.</li>
+  <li>For any other knob, press <b>MIDI Learn</b>, click a slider on screen, then move the knob.</li></ol></article>
+ <article class="ch" id="phone"><h3><span>14</span>On a phone</h3><div><ul>
+  <li>Open the same address, <a href="/play">dubchords106.com/play</a>. The synth changes its layout by itself.</li>
+  <li>The four buttons at the bottom are <b>SYNTH</b>, <b>DRUMS</b>, <b>MIX</b> and <b>REC</b>.</li>
+  <li>Press <b>XY PAD</b> and slide your thumb, or press <b>TILT</b> and move the phone.</li>
+  <li>Add it to your home screen and it opens full screen, like an app.</li></ul>
+  <div class="phones"><img src="/img/phone-synth.webp" width="600" height="1298" loading="lazy" alt="SYNTH page on a phone"><img src="/img/phone-drums.webp" width="600" height="1298" loading="lazy" alt="DRUMS page on a phone"><img src="/img/phone-xy.webp" width="600" height="1298" loading="lazy" alt="XY pad on a phone"></div></div></article>
+ <article class="ch" id="shortcuts"><h3><span>15</span>Keyboard shortcuts</h3><table><tbody>
+  <tr><th scope="row"><kbd>Space</kbd></th><td>Play and stop</td></tr>
+  <tr><th scope="row"><kbd>A</kbd> to <kbd>L</kbd></th><td>White piano keys. The row above has the black ones.</td></tr>
+  <tr><th scope="row"><kbd>Z</kbd> <kbd>X</kbd></th><td>Octave down, octave up</td></tr>
+  <tr><th scope="row"><kbd>Q</kbd></th><td>Chords on or off</td></tr>
+  <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd></th><td>Previous sound, next sound</td></tr>
+  <tr><th scope="row"><kbd>R</kbd></th><td>Random sound</td></tr>
+  <tr><th scope="row"><kbd>V</kbd></th><td>Delay throw, while you hold it</td></tr>
+  <tr><th scope="row"><kbd>B</kbd></th><td>Arpeggiator on or off</td></tr>
+  <tr><th scope="row"><kbd>N</kbd></th><td>New arpeggiator groove</td></tr>
+  <tr><th scope="row"><kbd>Tab</kbd></th><td>Edit the steps with the keyboard</td></tr>
+  <tr><th scope="row"><kbd>−</kbd> <kbd>+</kbd></th><td>Smaller, bigger</td></tr>
+  <tr><th scope="row"><kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>Z</kbd></th><td>Undo the last pattern change</td></tr>
+  <tr><th scope="row"><kbd>Esc</kbd></th><td>From the mixer back to the full synth</td></tr></tbody></table></article>
+ <article class="ch" id="help"><h3><span>16</span>Fix a problem</h3><ul>
+  <li><b>No sound.</b> Click the page once, then press PLAY. Check that the browser tab is not muted.</li>
+  <li><b>The letter keys play nothing.</b> Your typing may be going into a menu or a text box. Click an empty part of the panel first.</li>
+  <li><b>Everything is too small.</b> Press <kbd>+</kbd>, or use <b>BIG VIEW</b> or <b>FULL SCREEN</b> at the top.</li>
+  <li><b>You want a fresh start.</b> Save your song first, then press <b>RESET</b>. It goes back to the opening sound and pattern. Your loops stay; <b>CLEAR</b> in RECORD removes those.</li>
+  <li><b>The plugin will not open on a Mac.</b> Follow the Mac steps under <a href="/beta#help">how to install</a>.</li>
+  <li><b>Still stuck?</b> Write to <a href="mailto:dubchords@proton.me">dubchords@proton.me</a> and say which browser or app you use.</li></ul></article>
+ </div>
+</section>
+
+<section class="plain wrap faq" id="questions" style="max-width:1304px"><h2>Questions</h2><div style="max-width:900px;margin-top:18px">
+ <details open><summary>Is Dub Chords 106 free?</summary><p>Yes. The browser synth is free with no account. The plugins and apps are a free beta: you enter your email on the <a href="/beta">downloads page</a> to unlock them.</p></details>
+ <details><summary>Does it work in Ableton Live, Logic, GarageBand or FL Studio?</summary><p>Logic and GarageBand load the Audio Unit. Ableton Live, FL Studio and other DAWs that load VST3 plugins use the VST3. Put it on a MIDI or instrument track.</p></details>
+ <details><summary>Is it a copy of the Roland Juno-106?</summary><p>No. It is its own instrument, inspired by the simple slider layout and chorus of that synth, with chords, a sequencer, drums and dub effects added. It is not made by Roland or connected to them.</p></details>
+ <details><summary>How do I make a dub techno chord?</summary><p>Choose a minor scale and a 7th or 9th chord. Pick a short sound from DUB STABS, set the delay to a dotted 1/8, and add a long reverb. Keep the filter low and move it slowly while one chord repeats.</p></details>
+ <details><summary>Is there an iPhone app?</summary><p>Not in the App Store yet. On an iPhone, open <a href="/play">dubchords106.com/play</a> in Safari. The synth has its own phone layout.</p></details>
+</div></section>
+</main>
+<footer><div class="wrap"><p>Dub Chords 106 is an independent instrument. Product names belong to their owners.</p><nav aria-label="Footer"><a href="/play">Play</a><a href="#manual">Manual</a><a href="/beta">Downloads</a><a href="https://www.instagram.com/dubchords106/" rel="noopener">Instagram</a><a href="mailto:dubchords@proton.me">Email</a></nav></div></footer>
+<script>
+// the light over a pad shows the chapter you are reading
+{ const li=[...document.querySelectorAll('.pads li')], ch=li.map(l=>document.querySelector(l.firstElementChild.getAttribute('href'))); let q=0;
+  const upd=()=>{ q=0; let n=-1; ch.forEach((c,i)=>{ if(c.getBoundingClientRect().top<innerHeight*.35)n=i; }); if(n===15&&ch[15].getBoundingClientRect().bottom<0)n=-1; li.forEach((l,i)=>l.classList.toggle('on',i===n)); };
+  addEventListener('scroll',()=>{ if(!q)q=requestAnimationFrame(upd); },{passive:true}); upd(); }
+if(location.protocol==='https:'){ window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}; const s=document.createElement('script'); s.defer=true; s.src='/_vercel/insights/script.js'; document.head.appendChild(s); }      // page views only, no cookies (the synth page does the same)
+</script>
+</body></html>
