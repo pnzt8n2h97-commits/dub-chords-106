@@ -1005,7 +1005,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   #dgrid{display:none} body.dgon #dgrid{display:block} body.dgon #seqGrid,body.dgon #seqSnd,body.dgon #kitViewBtn,body.dgon #drumViewBtn{display:none!important}      /* the grid page is the one drum place: its sound panel replaces DRUM VIEW / KIT VIEW / DRUM SOUNDS */
   body.dgon #drumRow{display:block;margin-top:12px} body.dgon .seqtop>#seqUndo{display:inline-block!important} #seqDrums{background:linear-gradient(#5aa2ea,#2f6fb8)!important;color:#0d1117!important;border-color:#000!important;font-weight:800;font-size:15px;padding:11px 20px}      /* DRUMS: its own colour (jury: it looked like REC) */ body.dgon .seqdemo select{width:150px} .phone #seqDrums{display:none} .phone body.drumtab #seqDrums{display:inline-block}      /* owner 13 Dec: on the phone there was no way out of drum mode */ html:not(.phone) #dgrid .dgrate{display:none!important}      /* phone: speed next to LENGTH under the pads (the computer has RATE on top) */      /* drum page: UNDO in sight (deleting rows); phones keep the Drums tab (shortcut: no top-bar room on phones) */
   #dgrid .snm{display:flex;gap:4px;min-width:0} #dgrid .snm .nm{flex:0 0 76px} #dgrid .snm .rstep{all:unset;cursor:pointer;flex:0 0 18px;height:30px;border-radius:4px;background:#2f3238;border:1px solid #4a4f57;box-sizing:border-box;color:#c9ced5;font-size:10px;text-align:center;line-height:28px} #dgrid .snm .rstep:hover{background:#3a3f47;color:#fff} #dgrid .snm .rsnd-ph{flex:0 0 0} #dgrid .snm select.chg{border-color:#ffb35a;border-width:2px} #dgrid .snm .rsnd{all:unset;cursor:pointer;flex:0 0 26px;height:30px;border-radius:4px;background:#ffb35a;color:#111;font:900 15px Arial;text-align:center;line-height:30px} #dgrid .snm select{flex:1;min-width:0;height:30px;background:#1b1c1f;color:#eef0f3;border:1px solid #000;border-radius:4px;font:700 11.5px "Helvetica Neue",Arial;padding:0 4px}
-  body.dgon #rowA,body.dgon #rowB,body.dgon #junoRow{display:none!important}      /* drum mode: the synth's panels hide */
+  body.dgon #rowA,body.dgon #junoRow{display:none!important}      /* drum mode: the synth's panels hide; EFFECTS stays, the drums' ECHO / REVERB go into it (owner 25 Dec) */
   body.dgon #rowCtabs>:is([data-t="Voice"],[data-t="Tune"],[data-t="Bender"],[data-t="Mod wheel"]){display:none}      /* and the synth-only menus */
   #seq .seqtop>.bpm{margin-left:auto;padding:3px 8px;gap:6px} #seq .seqtop>.bpm .step{width:30px;height:34px;font-size:18px} #seq .seqtop>.bpm .lab0{display:none}
   #dgrid .leg,#dgrid .more label{font-size:13px;color:#eef0f3} #dgrid .more button{font-size:12px} #dgrid .swv{font-style:normal;width:38px;font-variant-numeric:tabular-nums}
@@ -2606,7 +2606,9 @@ function sfFit(){
   window.__sf={S:+S.toFixed(3),cssW,kb:Math.round(kh),bottom:Math.round(bottom()),H}; return true;
 }
 // Main full view: both panel rows get ONE zoom, as big as fills the width while the page still fits the screen height; the effects spread out to the same width.
-function mainFit(){
+function mainFit(){ mainFit0();
+  if(!PHONE&&document.body.classList.contains('dgon')){ document.documentElement.classList.add('fx5'); rowB.style.zoom=(rowB.parentNode.clientWidth/1890).toFixed(3); fit(); } }      // DRUMS: EFFECTS in one row of five, as on SYNTH (25 Dec)
+function mainFit0(){
   const de=document.documentElement, rows=[rowA,rowB];
   rows.forEach(r=>{ r.style.zoom=''; r.style.width=''; });
   if(PHONE||!de.classList.contains('jfold')||de.classList.contains('jline')){ sfFit(); fit(); return; }
@@ -3287,7 +3289,7 @@ const DRUMS=['808 Kick','808 Kick (Long)','808 Snare','808 Clap','808 Rimshot','
 // owner 13 Dec: opening a kit = general reverb 0 (per-drum reverb stays); a single drum keeps a little
 drumSel.onchange=()=>{ fxFlush(); const dp=DRUM_PATCH[drumSel.value];
   if(dp){ applyParams(Object.assign({},JUNO_BASE,DRUM_BASE,dp.p)); drumSet(drumSel.value); }
-  else{ applyParams(Object.assign({},JUNO_BASE,{chMode:'Off',dMix:0,rMix:DRUM_KITS[drumSel.value]?0:.06,strum:0,porta:0})); drumSet(drumSel.value); kitFxTake(); } drumSel.blur(); if(typeof ctx!=='undefined'&&ctx&&dvUsesSamples(drumSel.value))dvLoadSamples(); drumViewsSync(); };
+  else{ applyParams(Object.assign({},JUNO_BASE,{chMode:'Off',dMix:0,rMix:DRUM_KITS[drumSel.value]?0:.06,strum:0,porta:0})); drumSet(drumSel.value); } drumSel.blur(); if(typeof ctx!=='undefined'&&ctx&&dvUsesSamples(drumSel.value))dvLoadSamples(); drumViewsSync(); };
 tabDrums.onclick=()=>{ tabPick('drum'); tabDrums.blur(); };
 document.getElementById('seqDrums').onclick=function(){ this.blur(); if(curTab()!=='drum')return tabPick('drum');
   sideOut(); };
@@ -3541,9 +3543,9 @@ function voiceHit(v,midi,t,vel,o){
       gl.gain.value=Math.SQRT2*Math.cos((pn+1)*Math.PI/4); gr.gain.value=Math.SQRT2*Math.sin((pn+1)*Math.PI/4); sp.connect(gl); sp.connect(gr); gl.connect(mg,0,0); gr.connect(mg,0,1); mg.connect(out); out=sp;
       setTimeout(()=>{ try{ sp.disconnect(); mg.disconnect(); }catch(e){} },(t-ctx.currentTime+9)*1000); } }
   const L=ctx.createGain(); L.gain.value=vel*v.level*m.level; L.connect(out);
-  if(o&&(o.ds>0||o.rs>0)){ const sends=[];      // a kit pad's own ECHO / REVERB send, into the drums' own units (kitFx)
-    if(o.ds>0&&nodes.kE){ const g=ctx.createGain(); g.gain.value=o.ds; L.connect(g); g.connect(nodes.kE); sends.push(g); }
-    if(o.rs>0&&nodes.kR){ const g=ctx.createGain(); g.gain.value=o.rs; L.connect(g); g.connect(nodes.kR); sends.push(g); }
+  if(o&&(o.ds>0||o.rs>0)){ const sends=[];      // a kit pad's own ECHO / REVERB send, into the Dub delay / Reverb in EFFECTS (owner 25 Dec: shared again, so its knobs shape the drums' echo)
+    if(o.ds>0&&nodes.dSide){ const g=ctx.createGain(); g.gain.value=o.ds; L.connect(g); nodes.dSide.forEach(sd=>g.connect(sd.inG)); sends.push(g); }
+    if(o.rs>0&&nodes.rIn){ const g=ctx.createGain(); g.gain.value=o.rs; L.connect(g); g.connect(nodes.rIn); sends.push(g); }
     setTimeout(()=>sends.forEach(g=>{ try{ g.disconnect(); }catch(e){} }),(t-ctx.currentTime+12)*1000); }
   const fm=Math.pow(2,m.tune/12)*(v.key?Math.pow(2,clamp(midi-60,-24,24)/12):1), br=Math.pow(2,m.tone), ds=m.decay;
   const F=f=>clamp(f*br,20,20000);
@@ -4012,7 +4014,7 @@ function dgDraw(){ if(!dgEl)return;
     const bpm=document.querySelector('.bpm'), top=document.querySelector('#seq .seqtop'), hd=document.querySelector('#synth header');
     if(bpm&&top&&hd){ if(on)top.appendChild(bpm); else hd.appendChild(bpm); }
     if(on)try{ const k=fold.D.find(x=>x.id==='keys'); if(k&&k.open){ foldSet(k,false); foldRefit(); } }catch(e){}
-    requestAnimationFrame(()=>foldRefit()); }      // refit after the switch, both ways: the drum page's size stayed and left a huge gap on the synth page (owner 12 Dec)
+    requestAnimationFrame(()=>{ foldRefit(); if(on){ drumUnit(); foldRefit(); } }); }      // twice on DRUMS: the panel's size follows the new scale (490 px of blank page at 1440x800). Refit after the switch, both ways: the drum page's size stayed and left a huge gap on the synth page (owner 12 Dec)
   if(on&&drumRow.parentNode!==dgEl.parentNode){ if(dvw.mode==='kit')dvMode(null); dgEl.after(drumRow); dvRender(); }
   if(!on){ if(dvw.mode!=='drum')dvw.pad=null; if(drumRow.parentNode!==dgHome.p){ dgHome.p.insertBefore(drumRow,dgHome.next); dvRender(); } dgEl.innerHTML=''; return; }
   const kit=drumSel.value, pads=kitPads(kit), used=new Set(PHONE?dgExtra:[...Array(12).keys()]), pg=seq.page*16, solo=pads.some(p=>p.solo);
@@ -4351,11 +4353,7 @@ function ensureAudio(){
   n.rLushG=ctx.createGain(); n.rLushG.gain.value=0; n.rLushG.connect(n.rAir);
   n.rShimFb=ctx.createGain(); n.rShimFb.gain.value=0; n.rShimFb.connect(n.rIn); n.rShimOut=ctx.createGain(); n.rShimOut.gain.value=0; n.rShimOut.connect(n.rOut);
   loadShine();
-  // the drums' own echo + reverb (owner 24 Dec): same wiring as the synth's, settings from kitFx, so the synth's Delay / Reverb never change a drum. Always 2 channels: a mono input pans 6 dB quieter
-  n.kE=ctx.createGain(); n.kOut=ctx.createGain(); n.kR=ctx.createGain(); [n.kE,n.kR].forEach(g=>{ g.channelCount=2; g.channelCountMode='explicit'; }); n.kSide=dlySides(ctx,n.kE,n.kOut); n.kOut.connect(n.master);
-  n.kPre=ctx.createDelay(.5); n.kConv=ctx.createConvolver(); n.kRO=ctx.createGain(); n.kRO.gain.value=REV_OUT;
-  { const g=ctx.createGain(); g.gain.value=.5; n.kOut.connect(g); g.connect(n.kR); } n.kR.connect(n.kPre); n.kPre.connect(n.kConv); n.kConv.connect(n.kRO); n.kRO.connect(n.master);
-  makeIR(); kitFxApply(.001);
+  makeIR();
 
   n.lfo=ctx.createOscillator(); n.lfoG=ctx.createGain(); n.lfoOn=ctx.createGain(); n.lfo.connect(n.lfoOn); n.lfoOn.connect(n.lfoG); n.lfo.start();
   n.pwG=ctx.createGain(); n.lfoOn.connect(n.pwG);   // same LFO drives pulse-width modulation
@@ -4463,10 +4461,10 @@ function fxFlush(){
   if(!ctx||!nodes.dOut||!nodes.rOut)return;
   const t=ctx.currentTime, [L,R]=nodes.dSide, hold=Math.min(clamp(Math.max(L.del.delayTime.value,R.del.delayTime.value),.05,5)+.1,2.5);
   fxCutUntil=t+hold; updDelay(true);
-  [nodes.dOut.gain,nodes.kOut.gain].forEach(d=>{ d.cancelScheduledValues(t); d.setValueAtTime(d.value,t); d.linearRampToValueAtTime(0,t+.02); d.setValueAtTime(0,t+hold); d.linearRampToValueAtTime(1,t+hold+.04); });
+  { const d=nodes.dOut.gain; d.cancelScheduledValues(t); d.setValueAtTime(d.value,t); d.linearRampToValueAtTime(0,t+.02); d.setValueAtTime(0,t+hold); d.linearRampToValueAtTime(1,t+hold+.04); }
   clearTimeout(fxFlushTimer); fxFlushTimer=setTimeout(()=>{ try{ updDelay(); }catch(e){} },hold*1000+60);       // feedback comes back
-  [nodes.rOut.gain,nodes.kRO.gain].forEach(r=>{ r.cancelScheduledValues(t); r.setValueAtTime(r.value,t); r.linearRampToValueAtTime(0,t+.02); r.setValueAtTime(0,t+.07); r.linearRampToValueAtTime(REV_OUT,t+.16); });
-  clearTimeout(fxIRTimer); fxIRTimer=setTimeout(()=>{ try{ makeIR(true); nodes.kKey=''; kitFxApply(); }catch(e){} },35);
+  { const r=nodes.rOut.gain; r.cancelScheduledValues(t); r.setValueAtTime(r.value,t); r.linearRampToValueAtTime(0,t+.02); r.setValueAtTime(0,t+.07); r.linearRampToValueAtTime(REV_OUT,t+.16); }
+  clearTimeout(fxIRTimer); fxIRTimer=setTimeout(()=>{ try{ makeIR(true); }catch(e){} },35);
 }
 // Tape delay mode: soft-clip drive (ceiling = 1/drive), output make-up after the loop (the clip makes the echoes quieter), feedback scale (1: the loop filters already peak about +2 dB at the Tone frequency, so Feedbk above ~0.8 runs away, as in the other modes, but here the soft clip holds it) and the wobble oscillators [Hz, seconds of delay-time swing]
 const TAPE_DRIVE=9, TAPE_OUT=2.2, TAPE_FB=1, TAPE_WOW=[[.43,.0022],[1.1,.0006],[6.3,.00006]];
@@ -4498,19 +4496,12 @@ function updDelay(instant){
   const tl=clamp(60/P.bpm*DIVS[P.div],.01,4.9);
   const tr=clamp(60/P.bpm*DIVS[P.divR==='= L'?P.div:P.divR],.01,4.9);
   const fb=ctx.currentTime<fxCutUntil?0:throwing?Math.max(P.dFb,.88):P.dFb, mode=P.dMode, w=P.dWidth;      // fb is 0 while fxFlush() is letting the old echoes drain
-  dlyApply(nodes.dSide,now,tc,fb); kitFxApply(tc);
+  dlyApply(nodes.dSide,now,tc,fb);
   nodes.dSend.gain.setTargetAtTime(throwing?1:P.dMix,now,g);
   lpEchoApply(tc);      // owner 14 Dec: the loop mixer's delay is an exact copy of the synth's (same settings, live); THROW on a loop raises its feedback the same way
 }
-// the drums' echo + reverb settings: taken when a kit or a drum demo is loaded, then left alone by the synth's knobs; the echo follows the tempo
+// the echo + reverb of a beat saved 24 / 25 Dec 2026, when the drums had their own units (`kfx` in the file)
 const KIT_FX_KEYS=['dMode','dWidth','div','divR','dTone','dHp','dSpread','dFb','rSize','rDamp','rPre'];
-let kitFx=null, kitIR=null;
-function kitFxTake(){ kitFx={}; KIT_FX_KEYS.forEach(k=>kitFx[k]=P[k]); kitFxApply(); }
-function kitFxApply(tc){ if(!ctx||!nodes.kSide)return; const f=kitFx||JUNO_BASE, v=k=>f[k]!=null?f[k]:DEFAULTS[k], now=ctx.currentTime;
-  dlyApply(nodes.kSide,now,tc||.12,now<fxCutUntil?0:v('dFb'),{mode:v('dMode'),w:v('dWidth'),bpm:P.bpm,div:v('div'),divR:v('divR'),tone:v('dTone'),hp:v('dHp'),spread:v('dSpread')});
-  nodes.kPre.delayTime.setTargetAtTime(v('rPre'),now,.02);
-  const key=ctx.sampleRate+'|'+v('rSize')+'|'+v('rDamp'); if(!kitIR||kitIR.key!==key)kitIR={key,buf:irMake(v('rSize'),v('rDamp'))};
-  if(nodes.kKey!==key){ nodes.kKey=key; nodes.kConv.buffer=irCopy(kitIR.buf); } }
 function irCopy(b){ const o=ctx.createBuffer(2,b.length,b.sampleRate); for(let c=0;c<2;c++)o.copyToChannel(b.getChannelData(c),c); return o; }
 let irTimer;
 function queueIR(){ if(!ctx)return; clearTimeout(irTimer); irTimer=setTimeout(()=>makeIR(),200); }      // unchanged Size / Damp: nothing to rebuild (a demo load used to freeze the page ~0.3 s here)
@@ -5845,13 +5836,13 @@ function fillUser(selectName){
   else names.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; userSel.appendChild(o); });
   if(selectName&&userPatches[selectName])userSel.value=selectName;
 }
-function snapshot(){ const o={}; Object.keys(setters).forEach(k=>o[k]=P[k]); try{ if(xp.saved)Object.assign(o,xp.saved); }catch(e){} /* the XY pad's own arp settings are never saved */ o.chordOn=!!P.chordOn; o.groove=JSON.parse(JSON.stringify(arp.pat)); try{ if(xp.saved){ xpPin(o.groove,xp.saved.pin); delete o.pin; } }catch(e){} o.seq=seqState(); if(kitFx&&P.drum&&P.drum!=='Off')o.kfx=Object.assign({},kitFx); { const k=drumVoice||drumPatchName; if(k&&curTab()==='drum')o.kit=k; } return o; }      // kit: this state is a beat, played by this kit
+function snapshot(){ const o={}; Object.keys(setters).forEach(k=>o[k]=P[k]); try{ if(xp.saved)Object.assign(o,xp.saved); }catch(e){} /* the XY pad's own arp settings are never saved */ o.chordOn=!!P.chordOn; o.groove=JSON.parse(JSON.stringify(arp.pat)); try{ if(xp.saved){ xpPin(o.groove,xp.saved.pin); delete o.pin; } }catch(e){} o.seq=seqState(); { const k=drumVoice||drumPatchName; if(k&&curTab()==='drum')o.kit=k; } return o; }      // kit: this state is a beat, played by this kit
 function snapSide(o){      // a beat opens in the drum machine on its kit, a synth state in the synth: a beat must never play as synth notes
   if(o.kit&&(DRUM_KITS[o.kit]||DRUM_VOICE[o.kit]||DRUM_PATCH[o.kit])){ if(curTab()!=='drum'){ drumBack=sideNow(); showTab('drum'); } drumSel.value=o.kit; drumSet(o.kit); dvw.pad=null; patchCountUpd(); drumViewsSync(); if(ctx&&dvUsesSamples(o.kit))dvLoadSamples(); }
   else if(curTab()==='drum'&&(!o.drum||o.drum==='Off')){ drumKeep=sideNow(); drumBack=null; showTab('pre'); patchCountUpd(); } }
-function loadSnapshot(o){ snapSide(o); if(o.seq)seqApply(o.seq); const wasClassic=o.arpStyle==='Classic'; if(wasClassic)o=Object.assign({},o,{arpStyle:'Manual'}); applyParams(o); if(wasClassic){ allStepsOn(); delete o.groove; } if('chordOn' in o){ P.chordOn=!!o.chordOn; chordBtn.classList.toggle('on',P.chordOn); }
-  if(o.groove){ const g=cleanGroove(o.groove); if(g){ arp.pat=g; drawSteps(); } }
-  if(o.kfx){ kitFx=Object.assign({},o.kfx); kitFxApply(); } else if(o.drum&&o.drum!=='Off')kitFxTake(); }      // beats saved before 24 Dec: the echo they were made with was the synth's
+function loadSnapshot(o){ if(o.kfx)o=Object.assign({},o,o.kfx);      // keeps the echo it was made with
+  snapSide(o); if(o.seq)seqApply(o.seq); const wasClassic=o.arpStyle==='Classic'; if(wasClassic)o=Object.assign({},o,{arpStyle:'Manual'}); applyParams(o); if(wasClassic){ allStepsOn(); delete o.groove; } if('chordOn' in o){ P.chordOn=!!o.chordOn; chordBtn.classList.toggle('on',P.chordOn); }
+  if(o.groove){ const g=cleanGroove(o.groove); if(g){ arp.pat=g; drawSteps(); } } }
 function loadSelected(){      // a saved patch also brings back the view it was saved in (older ones have none: the view stays as it is)
   const n=userSel.value; if(!n||!userPatches[n])return; const p=userPatches[n], v=p.view; fxFlush();
   if(v){ if(v!=='juno'&&juno.on)junoSet(false); if(v!=='deepmind'&&dm.on)dmSet(false); }      // leave the other view first, so the patch loads as it is
@@ -8785,7 +8776,7 @@ function demoLoad(name,keepTempo){      // keepTempo: picking a demo from the me
   applyParams(dp);
   if(!!P.chordOn!==(d.chords!==false))toggleChords();      // Demo 01 plays chords, Acid 02 single notes
   if(d.preset){ presetSel.value=d.preset; } else presetSel.selectedIndex=-1;
-  if(d.drum){ kitFxTake(); showTab('drum'); drumSel.value=d.drum; drumSet(d.drum); patchCountUpd(); dvw.pad=null; dvMode(dvFor(d.drum),true); }      // drum demos open the Drums tab on their sound, with its editor (Kit view / Drum view) open, without scrolling
+  if(d.drum){ showTab('drum'); drumSel.value=d.drum; drumSet(d.drum); patchCountUpd(); dvw.pad=null; dvMode(dvFor(d.drum),true); }      // drum demos open the Drums tab on their sound, with its editor (Kit view / Drum view) open, without scrolling
   else{ if(drumVoice||drumPatch){ showTab('pre'); patchCountUpd(); } if(dvw.mode)dvMode(null); }      // a synth demo closes the drum editor
   demoFill(); document.getElementById('demoSel').value=name;      // the tab may have changed: menu = that tab's demos
   if(d.groove){ const g=cleanGroove(d.groove); if(g){ arp.pat=g; drawSteps(); } }      // arpeggiator demos bring their own step pattern
