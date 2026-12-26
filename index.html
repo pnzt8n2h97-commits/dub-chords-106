@@ -112,9 +112,11 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   #impBox .ibb button{flex:1 1 40%;padding:12px 6px;font-size:12px}
   #impBox .ibn{font-size:12px;color:var(--orange);min-height:16px}
   #fsTip{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:10;max-width:min(92vw,340px);background:#2c2f35;border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:12.5px;line-height:1.45;text-align:center;box-shadow:0 8px 30px #000a}
-  .logo{font-size:28px;font-weight:800;letter-spacing:.12em;font-style:italic;white-space:nowrap}
+  .logo{margin:0;line-height:inherit;font-size:28px;font-weight:800;letter-spacing:.12em;font-style:italic;white-space:nowrap}
   .logo small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.35em;font-style:normal;color:var(--dim)}
   #igLink,.igSoc{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;color:#f08a62;text-decoration:none;white-space:nowrap;padding:6px 10px;border:1px solid rgba(240,138,98,.45);border-radius:999px}
+  a.siteLink{border:1px solid rgba(240,138,98,.45);border-radius:5px;color:#f08a62;text-decoration:none}a.siteLink:hover{background:rgba(240,138,98,.12)}.phone a.siteLink{display:none}
+  .tbMenu .mSoc a.mLink{flex:1 1 auto;padding:0 8px;text-decoration:none;white-space:nowrap;font:800 13px/1 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
   .phone .igSoc{display:none}      /* phones: TikTok and YouTube are at the bottom of the ••• menu, the top row is full */
   .tbMenu .mSoc{display:flex;gap:6px}.tbMenu .mSoc a{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(240,138,98,.45);border-radius:6px;color:#f08a62}
   .tbMenu{overflow-y:auto;overscroll-behavior:contain}.tbMenu>*{flex:none}
@@ -178,7 +180,7 @@ if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.v
   .phone .seq:not(.compact) .seqtop>:not(.pbrand):not(.seqdemo):not(#pmeter):not(#igLink){order:3}
   .phone .seqtop>#igLink{order:1}      /* logo + Demo row */
   .phone .seqtop>.seqdemo select{width:100%;min-width:0}
-  .phone header .logo{display:none}
+  .phone header .logo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}      /* phones show the small logo; this stays the page's heading for Google and screen readers */
   .phone .seq.compact .seqtop>.seqpages.show{display:inline-flex}
   .sstep{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0}
   .sstep.off{opacity:.38}
@@ -1634,7 +1636,7 @@ html body .sstep.hold:has(+ .sstep.held[data-s="0"]) .spad{border-top-right-radi
     <div id="dgrid"></div><div id="dgplate" aria-hidden="true"><b>DUB DRUMS 106</b><span>RHYTHM MACHINE</span></div>
   </div>
   <header>
-    <div class="logo">DUB CHORDS 106<small>DUAL-CHORUS POLY SYNTHESIZER</small></div>
+    <h1 class="logo">DUB CHORDS 106 <small>DUAL-CHORUS POLY SYNTHESIZER</small></h1>
     <a id="igLink" href="https://www.instagram.com/dubchords106/" target="_blank" rel="noopener" title="Follow Dub Chords 106 on Instagram"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>@dubchords106</a>
     <a class="igSoc" href="https://www.tiktok.com/@dubchords106" target="_blank" rel="noopener" title="Dub Chords 106 on TikTok"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>TikTok</a>
     <a class="igSoc" href="https://www.youtube.com/@dubchords106" target="_blank" rel="noopener" title="Dub Chords 106 on YouTube"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.87.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12z"/></svg>YouTube</a>
@@ -1652,6 +1654,8 @@ html body .sstep.hold:has(+ .sstep.held[data-s="0"]) .spad{border-top-right-radi
     <button id="viewBtn" class="fsTop" style="display:none"></button>
     <button id="resetBtn" class="fsTop" title="Forget the saved session and go back to the opening sound" style="display:none">Reset</button>
     <button id="fsBtn" class="fsTop" title="Hide the browser bars (Esc to leave)" style="display:none">Full screen</button>
+    <a class="fsTop siteLink" href="https://dubchords106.com/welcome#manual" target="_blank" rel="noopener" title="How everything works, step by step">Manual</a>
+    <a class="fsTop siteLink" href="https://dubchords106.com/beta" target="_blank" rel="noopener" title="The free plugin and apps for Mac, Windows, Linux and Android">Get the plugin</a>
     <div class="bpm" title="Tempo: drag the number, click to type, or use − / +  (Shift = 5)">
       <div><div class="lab0">Tempo (BPM)</div>
         <div class="bpmrow"><button class="step" id="bpmDn">&minus;</button><input id="bpmNum" type="text" inputmode="decimal" value="124" maxlength="5" aria-label="Tempo in BPM"><button class="step" id="bpmUp">+</button></div></div>
@@ -9898,6 +9902,7 @@ if(PHONE){ const $=id=>document.getElementById(id), tabs=document.querySelector(
       const done=ok=>{ if(fin)return; fin=true; const v=parseFloat(inp.value); if(ok&&isFinite(v))setBpm(Math.round(v)); inp.remove(); val.style.display=''; sync(); };
       inp.onkeydown=e=>{ if(e.key==='Enter')done(true); if(e.key==='Escape')done(false); }; inp.onblur=()=>done(true); };      // tap the number = type a tempo right here
 
+    if(window.__PLUGIN)document.querySelectorAll('a.siteLink').forEach(a=>a.remove());      // the plugin is already here
     setInterval(sync,250);   // shortcut: polls the tempo box 4x a second; hook the tempo setter if this ever shows up in a profile
     const rec=$('seqRec'); if(rec){ const n=document.createElement('span'); n.className='tbN'; n.textContent=' NOTES'; rec.appendChild(n); }
     const mw=document.createElement('span'); mw.className='tbMore';
@@ -9911,6 +9916,7 @@ if(PHONE){ const $=id=>document.getElementById(id), tabs=document.querySelector(
         const b=document.createElement('button'); b.type='button'; b.className=mb.className;
         if(id==='fpatBtn'&&document.documentElement.classList.contains('ptOn')){ const pf=fold.D.find(d=>d.id==='pattern'), dgp=document.body.classList.contains('dgon'), on=dgp?document.body.classList.contains('ptOpen'):!!(pf&&pf.open); b.className+=' ptItem'; b.innerHTML='PATTERN '+(on?'\u25B4':'\u25B8')+'<small>A B C D \u00B7 SONG \u00B7 RATE \u00B7 STEPS</small>'; b.onclick=()=>{ close(); if(dgp)document.body.classList.toggle('ptOpen'); else if(pf)foldTap(pf); }; menu.appendChild(b); return; }      // iPhone: opens / folds the pattern panel (owner 13 Dec)
         b.textContent=(o.textContent.trim()||txt).toUpperCase(); if(stay){ b.textContent='TAP TEMPO'; b.style.touchAction='manipulation'; b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); tapTempo(); sync(); }); b.onclick=e=>e.stopPropagation(); } else b.onclick=()=>{ close(); o.click(); }; menu.appendChild(b); });      // TAP listens on pointerdown like the real one, and the menu stays open
+      const sl=document.createElement('div'); sl.className='mSoc'; document.querySelectorAll('a.siteLink').forEach(o=>{ const c=o.cloneNode(true); c.className='mLink'; c.addEventListener('click',close); sl.appendChild(c); }); if(sl.firstChild)menu.appendChild(sl);      // MANUAL, GET THE PLUGIN
       const sc=document.createElement('div'); sc.className='mSoc'; document.querySelectorAll('#igLink,.igSoc').forEach(o=>{ const c=o.cloneNode(true); c.removeAttribute('id'); c.className=''; c.setAttribute('aria-label',o.title); c.querySelector('svg').setAttribute('width',22); c.querySelector('svg').setAttribute('height',22); c.lastChild.remove(); c.addEventListener('click',close); sc.appendChild(c); }); menu.appendChild(sc);      // Instagram, TikTok, YouTube
       menu.hidden=false; menu.style.maxHeight=''; { const nav=$('pnav'), nt=nav&&nav.getBoundingClientRect().height?nav.getBoundingClientRect().top:innerHeight; menu.style.maxHeight=Math.max(200,nt-menu.getBoundingClientRect().top-8)+'px'; } menu.scrollTop=0;      // small iPhones: the menu ends above the bottom tabs and scrolls (REC NOTES was behind them)
       mb.setAttribute('aria-expanded','true'); };
