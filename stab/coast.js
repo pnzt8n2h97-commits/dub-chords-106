@@ -1,6 +1,6 @@
 // PALM COAST: islands with beaches, palms that move in the wind, and the reef you fly over in the dive. Under water (uWet = 1) the palms fold away, the ferns become coral and the kelp grows.
 const VSH='uniform float uClock,uBeat,uWet; attribute float id; varying vec3 w,n0,o; varying float z,q; ', END=' vec4 W=instanceMatrix*vec4(P,1.); W.xyz+=mv; w=W.xyz; n0=mat3(instanceMatrix)*nn; vec4 p=modelViewMatrix*W; z=-p.z; gl_Position=projectionMatrix*p; }';
-export const REAL=e=>e==='coast'||e==='sea';      // the levels with real surfaces
+export const REAL=e=>e==='coast'||e==='sea'||e==='hills';      // the levels with real surfaces
 export const kit=({T,mat,add,SKY})=>(geo,l,vs,fs,{pre='',both='',far=true,...o}={})=>{ const m=new T.InstancedMesh(geo,mat(VSH+both+pre+' void main(){ q=id; o=position; vec3 P=position, nn=normal, mv=vec3(0.); '+vs+END,'varying vec3 w,n0,o; varying float z,q; '+both+SKY+`
   vec3 lit(vec3 a,vec3 n,vec3 v,float thin){ float s=dot(n,SUND), k=.5+.5*n.y; return a*(uSky*.8*k+uFog*.30+vec3(.09)+uSun*(max(0.,s)*.95+.16)+uSun*thin*max(0.,-s)*.9)+uSun*pow(1.-max(0.,dot(n,v)),4.)*.06; }
   void main(){ vec3 v=normalize(cameraPosition-w), n=normalize(n0), c=vec3(0.); if(dot(n,v)<0.)n=-n; `+fs+' }',{side:T.DoubleSide,...o},far),l.length), id=new Float32Array(l.length); l.forEach(([M,q],i)=>{ m.setMatrixAt(i,M); id[i]=q; }); geo.setAttribute('id',new T.InstancedBufferAttribute(id,1)); return add(m); };
@@ -35,6 +35,16 @@ export function realSea({T,mat,add,SKY},SH,y,city){ const WAVES=Array.from({leng
         if(uWet>.01){ float ca=pow(sv(p0*.30+uClock*.45)*1.25*sv(p0.yx*.26-uClock*.4),1.7), du=sv(p0*.06); vec3 bed=mix(vec3(.36,.42,.32),vec3(.16,.26,.24),du)*(.30+1.5*ca*exp(-D*.004))*vec3(.42,.95,1.); c=mix(c,mix(uFog,bed,exp(-D*D*.00006)),uWet); }
         gl_FragColor=vec4(mix(c,skyr(vec3(v.x,.004,v.z)),smoothstep(700.,3800.,D)*(1.-uWet)),1.); }`,{side:T.DoubleSide},true))); m.position.y=y; m.userData.sea=true; m.material.uniforms.uShore={value:SH.map}; m.dispose=()=>SH.map.dispose(); return m; }
 
+const WIND='float ph=fract(q), an=ph*6.28318; vec3 ld=vec3(cos(an),0.,sin(an)); float wi=sin(uClock*1.1+ph*40.)*.6+sin(uClock*1.9+ph*17.)*.4;', gone='float dry=1.-smoothstep(.25,.7,uWet);';
+const LEAF=(wind,size)=>`float e=floor(q), y=fract(e*.618), x=P.x, li=mix(1.05,-.35,y), dr=mix(.95,1.05,y); float fl=wi*.05+.05*sin(uClock*2.6+e*2.+x*3.); vec3 S=P; P.x=x*mix(.86,.72,y); P.y=S.y+x*li-x*x*dr*.95-abs(S.z)*(.55+.9*x)+fl*x; P.z=S.z*(1.-.25*x)+.06*sin(uClock*1.7+e)*x; nn=normalize(vec3(.35*x-.2*li,1.,sign(S.z)*.75)); ${size} ${wind}`;
+// palms: tr = trunks, lf = fronds
+export function palms(k,tr,lf){ const {T}=k, put=kit(k);
+  // trunk: bends to one side, thick foot, rings, moves in the wind
+  put(new T.CylinderGeometry(1,1,1,8,24,true).translate(0,.5,0),tr,WIND+gone+'float h=length(instanceMatrix[1].xyz), t=P.y; float R=(.46+.34*exp(-t*14.)-.14*t)*(1.+.07*step(.5,fract(t*h*.55)))*(1.+.7*smoothstep(.93,.975,t))*(1.-smoothstep(.975,1.,t)); P.xz*=R*dry; P.y*=dry; mv=ld*h*((.10+.10*ph)*t*t+.010*wi*t*t)*dry;',
+   `float rg=fract(o.y*31.+.06*sin(atan(o.z,o.x)*3.)); c=lit(mix(vec3(.30,.22,.15),vec3(.46,.36,.26),smoothstep(.0,.5,rg)*smoothstep(1.,.75,rg))*(.8+.3*sv(vec2(atan(o.z,o.x)*3.,o.y*60.))),n,v,0.);`+FOG);
+  // fronds: the young ones stand up, the old ones hang
+   put(frond(T),lf,WIND+gone+LEAF('mv=ld*wi*.45;','P*=dry;'),`float e=floor(q), old=step(11.5,e), y=fract(e*.618); vec3 a=mix(vec3(.05,.16,.035),vec3(.17,.31,.06),o.x*.7+.3*(1.-y)); a=mix(a,vec3(.34,.22,.09),old*.8); a*=.62+.5*smoothstep(0.,.16,abs(o.z)); c=lit(a,n,v,1.5);`+FOG); }
+
 export function islands(k){ const {T,rnd,V,fr,N,DS,L,low}=k, put=kit(k), Q=new T.Quaternion(), Y=V(0,1,0), g=low+8, isl=[], tr=[], lf=[], fern=[], hut=[], rock=[];
   const top=(r)=>7*(.80*(1-Math.min(1,Math.max(0,(r-.06)/.56))**2*(3-2*Math.min(1,Math.max(0,(r-.06)/.56))))+.20*(SHORE-r)/SHORE);
   for(let s=60,i=0;s<L;s+=34+rnd()*38,i++){ const sd=rnd()<.5?1:-1, x=sd*(27+rnd()*rnd()*120), f=fr[Math.min(N,Math.floor(s/DS))], p=f.p.clone().addScaledVector(f.flat,x), R=24+rnd()*24, q=rnd(); isl.push([new T.Matrix4().compose(V(p.x,g,p.z),Q.identity(),V(R,7,R)),q,p.x,p.z,R]);
@@ -50,13 +60,7 @@ export function islands(k){ const {T,rnd,V,fr,N,DS,L,low}=k, put=kit(k), Q=new T
    `n=normalize(n+vec3(sn(w.xz*.35).yz*.10+sn(w.xz*1.1).yz*.05*exp(-z*.01),0.).xzy); float up=w.y-(${g.toFixed(2)}), wet=smoothstep(1.1,.15,up+.35*sin(uClock*.8+q*30.)), gr=smoothstep(1.5,2.9,up+1.1*sn(w.xz*.10+q*9.).x), sp=sn(w.xz*2.3).x*exp(-z*.012); vec3 sand=vec3(.80,.62,.40)*(.92+.10*sp)*mix(1.,.50,wet), grass=mix(vec3(.075,.17,.045),vec3(.20,.27,.07),.5+.5*sn(w.xz*.23).x)*(.85+.35*sp); c=lit(mix(sand,grass,gr),n,v,0.); c+=skyr(reflect(-v,n))*wet*.16*(1.-gr);
     float ca=pow(sv(w.xz*.34+uClock*.5)*1.25*sv(w.zx*.29-uClock*.45),1.7); vec3 bed=mix(vec3(.42,.50,.38),vec3(.10,.24,.22),gr)*(.32+1.5*ca)*vec3(.45,.95,1.); c=mix(c,bed,uWet);`+FOG,
    {pre:RAD+'float H(float r){ return .80*smoothstep(.62,.06,r)+.20*(.72-r)/.72-max(0.,r-.72)*1.2; } float bump(vec2 p,float q){ return .07*sin(p.x*9.+q*40.)*sin(p.y*8.+q*23.); } '});
-  // trunk: bends to one side, thick foot, rings, moves in the wind
-  const WIND='float ph=fract(q), an=ph*6.28318; vec3 ld=vec3(cos(an),0.,sin(an)); float wi=sin(uClock*1.1+ph*40.)*.6+sin(uClock*1.9+ph*17.)*.4;', gone='float dry=1.-smoothstep(.25,.7,uWet);';
-  put(new T.CylinderGeometry(1,1,1,8,24,true).translate(0,.5,0),tr,WIND+gone+'float h=length(instanceMatrix[1].xyz), t=P.y; float R=(.46+.34*exp(-t*14.)-.14*t)*(1.+.07*step(.5,fract(t*h*.55)))*(1.+.7*smoothstep(.93,.975,t))*(1.-smoothstep(.975,1.,t)); P.xz*=R*dry; P.y*=dry; mv=ld*h*((.10+.10*ph)*t*t+.010*wi*t*t)*dry;',
-   `float rg=fract(o.y*31.+.06*sin(atan(o.z,o.x)*3.)); c=lit(mix(vec3(.30,.22,.15),vec3(.46,.36,.26),smoothstep(.0,.5,rg)*smoothstep(1.,.75,rg))*(.8+.3*sv(vec2(atan(o.z,o.x)*3.,o.y*60.))),n,v,0.);`+FOG);
-  // fronds: the young ones stand up, the old ones hang
-  const LEAF=(wind,size)=>`float e=floor(q), y=fract(e*.618), x=P.x, li=mix(1.05,-.35,y), dr=mix(.95,1.05,y); float fl=wi*.05+.05*sin(uClock*2.6+e*2.+x*3.); vec3 S=P; P.x=x*mix(.86,.72,y); P.y=S.y+x*li-x*x*dr*.95-abs(S.z)*(.55+.9*x)+fl*x; P.z=S.z*(1.-.25*x)+.06*sin(uClock*1.7+e)*x; nn=normalize(vec3(.35*x-.2*li,1.,sign(S.z)*.75)); ${size} ${wind}`;
-   put(frond(T),lf,WIND+gone+LEAF('mv=ld*wi*.45;','P*=dry;'),`float e=floor(q), old=step(11.5,e), y=fract(e*.618); vec3 a=mix(vec3(.05,.16,.035),vec3(.17,.31,.06),o.x*.7+.3*(1.-y)); a=mix(a,vec3(.34,.22,.09),old*.8); a*=.62+.5*smoothstep(0.,.16,abs(o.z)); c=lit(a,n,v,1.5);`+FOG);
+  palms(k,tr,lf);
   put(frond(T),fern,WIND+LEAF('','P.y=mix(P.y+.12*x,x*1.05+.05*sin(uClock*1.4+q),uWet);'),`float e=floor(q); vec3 a=mix(vec3(.05,.15,.03),vec3(.20,.30,.07),o.x), k=fract(q*7.3)<.4?vec3(1.,.22,.10):fract(q*7.3)<.7?vec3(.95,.20,.55):vec3(1.,.62,.12); c=lit(a,n,v,1.2); c=mix(c,k*(.16+.55*o.x),uWet);`+FOG);
   put(new T.IcosahedronGeometry(1,2),rock,'P*=1.+.20*sin(P.x*4.+q*30.)*sin(P.z*3.+q*11.)+.12*sin(P.y*7.+P.x*5.+q*50.);',`vec3 f=normalize(cross(dFdx(w),dFdy(w))); if(dot(f,v)<0.)f=-f; n=normalize(n+f); float up=w.y-(${g.toFixed(2)}); c=lit(mix(vec3(.07,.065,.07),vec3(.26,.22,.20),smoothstep(.3,1.6,up))*(.8+.4*sv(w.xz*1.4+w.y)),n,v,0.)+skyr(reflect(-v,n))*.10*smoothstep(1.4,.3,up); c=mix(c,vec3(.05,.11,.13),uWet);`+FOG);
   put(new T.LatheGeometry([[.34,-.5],[.34,.06],[.66,-.04],[.36,.24],[0,.5]].map(p=>new T.Vector2(...p)),14),hut,'P*=1.-smoothstep(.25,.7,uWet);',`float a=atan(o.z,o.x), wl=step(o.y,.05)*step(length(o.xz),.36); vec3 th=mix(vec3(.40,.28,.13),vec3(.62,.45,.22),sv(vec2(a*16.,o.y*5.))), wd=vec3(.30,.18,.10)*(.7+.4*step(.15,fract(a*4.))); c=lit(mix(th,wd,wl),n,v,.0); float win=wl*step(.62,fract(a*.9549))*step(-.32,o.y)*step(o.y,-.06); c=mix(c,vec3(1.,.55,.20)*(1.1+.8*uBeat),win);`+FOG);

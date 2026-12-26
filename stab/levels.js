@@ -35,10 +35,10 @@ export const LEVELS=[
   'L=======c=======',
   ...call(part('L..L........C...','L=====c=====....',JAM)), '7..7............','3...............',
   'L===============')},
-{name:'THREE MILE DUB',env:'hills',deck:'#5d6150',rock:'#6f7a3c',circuit:{yaw:[[.36,210,0],[.12,90,2]],hill:[[.13,130,0]]},arch:3,bend:.9,city:.8,tag:'ROLLING',bpm:104,speed:.74,key:['G MINOR','DOTTED'],chords:[[55,58,62,65],[48,55,58,63],[51,55,58,62],[50,53,57,60]],side:.75,near:.38,
+{name:'THREE MILE DUB',env:'hills',deck:'#7f827a',rock:'#6f7a3c',circuit:{yaw:[[.36,210,0],[.12,90,2]],hill:[[.13,130,0]]},arch:40,bend:.9,city:.8,tag:'ROLLING',bpm:104,speed:.74,key:['G MINOR','DOTTED'],chords:[[55,58,62,65],[48,55,58,63],[51,55,58,62],[50,53,57,60]],side:.75,near:.38,
  stabs:[['Skank Organ',{dFb:.45,dMix:.3}],['Melodica Chord',{dFb:.45,dMix:.35}],['Tape Skank',{dFb:.5,dMix:.4}]],
  music:{kit:'Steppers Dub Kit',kick:'x...x...x...x...',hats:'..x..x..x..x..x.',clap:'........x.......',bass:['Dub Sine',['G1','C2','Eb2','D2'],[0,3,6,11]],pad:'Faded Tape'},
- look:[{fog:'#6f7f4a',sky:'#1f3b34',line:'#c8ff5a',sun:'#fff0b0'},{fog:'#3f7a68',sky:'#0c2c34',line:'#5affc8',sun:'#ffe9a8'},{fog:'#a8763c',sky:'#3a1f2c',line:'#ffd060',sun:'#ffd9a0'}],
+ look:[{fog:'#8f8a6a',sky:'#2f6f86',line:'#c8ff5a',sun:'#ffdc98'},{fog:'#4f8088',sky:'#143a58',line:'#5affc8',sun:'#ffdcb0'},{fog:'#a85a38',sky:'#3c2148',line:'#ffd060',sun:'#ffac68'}],
  rows:r(
   ...part('L..L.....R......','C===========....'),
   ...ask(part('L..L.....R......','R=====c=====....',JAM)),
