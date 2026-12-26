@@ -10274,6 +10274,7 @@ window.STAB={
   use(i){ const now=P, d={}; for(const k in this.sounds[i])if(k in setters&&this.sounds[i][k]!==now[k]&&!['bpm','vol','rSize','rDamp','flMix','flMode','flSync','flDepth','flFb','flPos','flRate'].includes(k))d[k]=this.sounds[i][k]; applyParams(this.cap(d)); },
   tempo(v){ setBpm(v); },      // the echoes land on the game's beat
   set(o){ applyParams(this.cap(o)); },
+  filter(hz,q){ const [f,hp]=lpFltNodes(ctx); f.disconnect(); f.Q.value=q; f.frequency.value=hz; return f; },      // the low-pass of the synth's own mixer strip (FILTER)
   bright(oct,t){ nodes.fcBus.offset.setTargetAtTime(1200*Math.log2(P.fc/VREF)+1200*oct,t||ctx.currentTime,.03); },      // the FREQ knob, in octaves above the patch
   chord(ns,t,vel,len){ noteVel=vel||100; const sc=.55/Math.sqrt(ns.length), a=P.aS, f=P.fS; if(len){ P.aS=Math.max(a,.6); P.fS=Math.max(f,.45); }      // len = a rail: the chord stays for as long as the rail does
     try{ ns.forEach((m,k)=>makeVoice(m,t,sc,k===0,null,0,t+(len||.11),null)); }finally{ P.aS=a; P.fS=f; } },
