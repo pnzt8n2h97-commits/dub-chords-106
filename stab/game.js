@@ -82,7 +82,7 @@ function pass(i,t){ const n=NOTES[i], q=n.state; cnt[q]++;
   if(q==='miss'){ say(cnt.miss===1?'FLY THROUGH THE GATES!':combo>7?'LOST IT':'MISSED',cnt.miss===1?'#ff7a2b':''); if(cnt.miss===1)sayT+=700; combo=afterMiss(combo); if(fxOn)fxSet(''); W.miss(i); hud(); return; }
   combo++; best=Math.max(best,combo); score+=POINTS[q]*mult(combo); W.hit(i,q,t,ECHO); rumble(q==='perfect'?1:.45); if(n.kind==='roll')for(const k of [1,2])setTimeout(()=>rumble(.6),k*DOT*1000); if(combo%8===0){ boost(t); say(fxOn+' BOOST','#ff7a2b'); fxT=performance.now()+1100; sayT=fxT; } else if(performance.now()>fxT)n.kind==='fork'?say(n.lane<0?'DEEP':'BRIGHT',n.lane<0?'#ff6a55':'#8fc8ff'):say(q==='perfect'?'PERFECT':'GOOD',q==='perfect'?'#ffb27a':''); hud(); }
 // the pad's filter is your speed: closed when you crawl, wide open when you fly (owner's idea, 26 Dec)
-const padHz=t=>240*Math.pow(2,(LEVEL.dub?4.1:4.8)*cl((W.speed(t)/LEVEL.speed-74)/100*.4+Math.min(1,energy*1.5)*.65,0,1));
+const padHz=t=>240*Math.pow(2,(LEVEL.dub?4.1:4.8)*cl((W.speed(t)/LEVEL.speed-112)/80*.4+Math.min(1,energy*1.5)*.65,0,1));
 // the drop: bar 19 the drums go, bar 20 it is dark and only the synth calls, bar 21 everything slams back
 const DROP=20; let boomed=false;
 const BOOM=.3;

@@ -9,7 +9,7 @@ let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 
 // ---- speed -> distance: S(t) metres after t seconds ----
 // PACE: metres on the road per metre on the speedometer. Small = the gates sit close together, so you can read two bars ahead like sheet music.
-const PACE=.56, T0=-8, DT=.02, KEY=[[-9,60],[0,74],[2,86],[9.5,96],[10,112],[17.9,116],[18.2,78],[19.9,84],[20.1,158],[29,172],[30.5,120],[34,80],[60,80]];
+const PACE=.56, T0=-8, DT=.02, KEY=[[-9,88],[0,112],[2,122],[9.5,130],[10,142],[17.9,148],[18.2,98],[19.9,106],[20.1,178],[29,190],[30.5,130],[34,88],[60,88]];      // owner 26 Dec: "the game play is slow": fast from the first second
 export const speedAt=t=>{ const b=t/BAR; let i=1; while(i<KEY.length-1&&KEY[i][0]<b)i++; return LEVEL.speed*lerp(KEY[i-1][1],KEY[i][1],ss(KEY[i-1][0],KEY[i][0],b)); };
 let ST=[0], N=0, fr=[], LOOK=[], HG=[], JP=[], LP=1e9;
 export const S=t=>{ const f=cl((t-T0)/DT,0,ST.length-2), i=Math.floor(f); return lerp(ST[i],ST[i+1],f-i); };
