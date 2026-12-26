@@ -26,13 +26,15 @@ button,a.b{font-family:inherit;font-weight:700;font-size:20px;line-height:1;lett
 button.go{background:var(--hot);border-color:var(--hot);color:#140800;font-size:26px;padding:17px 40px}
 button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}button:disabled{opacity:.5}
 #pad{font-size:16px;opacity:.8}#stats{display:flex;gap:34px;flex-wrap:wrap}#stats div{font-size:15px;opacity:.95}#stats b{display:block;font-size:34px;font-variant-numeric:tabular-nums}
+#posn{position:absolute;left:max(26px,env(safe-area-inset-left));bottom:calc(max(20px,env(safe-area-inset-bottom)) + clamp(52px,9vw,84px));font-size:26px;font-weight:700;font-style:italic}#posn small{font-size:15px;opacity:.7}
 /* phones: everything fits, also with Safari's bars; sideways or very small: it scrolls */
 .panel{overflow-y:auto;touch-action:pan-y}.panel>:first-child{margin-top:auto}
 @media (max-width:600px),(max-height:560px){.panel{gap:12px;padding:16px max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}.panel p{font-size:15px;line-height:1.35}.panel h1{font-size:clamp(40px,min(24vw,16vh),110px)}#levels{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;width:100%;box-sizing:border-box;padding:0 6px}#levels button{padding:9px 10px;min-width:0}#levels b{font-size:15px;white-space:nowrap}#levels small{font-size:11px;margin-top:3px;white-space:nowrap}}
 @media (max-height:560px) and (min-width:601px){#levels{grid-template-columns:repeat(3,1fr);max-width:560px}}
+@media (orientation:portrait) and (max-width:700px){#say{top:calc(env(safe-area-inset-top) + 118px)}}      /* under the DELAY / FLANGER / REVERB boxes */
 </style></head><body class="title">
 <iframe id="eng" src="engine.html" title="Dub Chords synth" tabindex="-1" aria-hidden="true"></iframe>
-<div id="hud"><div id="bar"><i></i></div><div id="score">0</div><div id="patch"></div><div id="fx"><b>DELAY</b><b>FLANGER</b><b>REVERB</b></div><div id="say" role="status"></div><div id="speed"><span>0</span><small>km/h</small></div><div id="combo"></div></div>
+<div id="hud"><div id="bar"><i></i></div><div id="score">0</div><div id="patch"></div><div id="fx"><b>DELAY</b><b>FLANGER</b><b>REVERB</b></div><div id="say" role="status"></div><div id="speed"><span>0</span><small>km/h</small></div><div id="posn"><small>POS</small> <b id="pos">4/4</b></div><div id="combo"></div></div>
 <div class="panel" id="title"><h1>STAB</h1><p>Fly through the arches. Each one plays a chord stab, live on a real Dub Chords synth, and the gaps between them are the rhythm. Ride the rails to hold the chord and open it up.</p><div id="levels" class="row"></div><p id="how"></p>
  <div class="row"><button class="go" id="go" disabled>LOADING</button></div><div id="pad"></div></div>
 <div class="panel" id="pause"><h2>PAUSED</h2><div class="row"><button class="go" id="res">KEEP FLYING</button><button id="again2">START OVER</button><button id="menu2">LEVELS</button></div></div>

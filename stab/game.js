@@ -33,7 +33,7 @@ let busy=false; async function begin(m){ if(busy||!E)return; busy=true;
     if(touch&&!tilt.asked){ tilt.asked=true; const D=window.DeviceOrientationEvent; if(D?.requestPermission)try{ await D.requestPermission(); }catch(e){} }
     await sound(); }catch(e){ busy=false; $('pad').textContent='The sound is locked. Click FLY once with the mouse or a finger.'; return; }
   NOTES.forEach(n=>n.state=null); W.ride(-1); combo=best=score=0; sec=-1; tier=0; energy=0; cnt={perfect:0,good:0,miss:0}; next=0; x=0; lane=0; tilt.zero=tilt.raw; dir=0; moved=-1e9; W.reset(); W.flash(.7); hud();
-  tick(); const skip=(+Q.get('from')||0)*BAR; NOTES.forEach(n=>{ if(n.t<skip)n.state='skip'; }); const T=ctx.currentTime+.35; hole=soft=false; rail=null; called=CALLS.filter(n=>n.t<skip).length; wet(1,T,.001); startStems(T,skip); t0=T-skip; E.set(OFF); /* ?from=20: start at bar 21, to try one part */ $('patch').textContent=''; show(m); busy=false; }
+  tick(); const skip=(+Q.get('from')||0)*BAR; NOTES.forEach(n=>{ if(n.t<skip)n.state='skip'; }); const T=ctx.currentTime+.35; hole=soft=false; rail=null; called=CALLS.filter(n=>n.t<skip).length; boomed=skip>=DROP*BAR; wet(1,T,.001); startStems(T,skip); t0=T-skip; E.set(OFF); /* ?from=20: start at bar 21, to try one part */ $('patch').textContent=''; show(m); busy=false; }
 function hud(){ $('score').textContent=score.toLocaleString('en-US'); $('combo').innerHTML=combo>1?'<small>x'+mult(combo)+'</small>'+combo:''; }
 // the boost rack: the synth's own effects, one more for every 8 hits in a row, all gone when you miss
 const OFF={flMix:0,flMode:'Flanger',flSync:'2 bars',flDepth:.85,flFb:.6};
@@ -45,11 +45,12 @@ let hole=false, rail=null, rode=0, held=-9, beatN=0, soft=false, called=0; const
 const best2=(a,b)=>a==='perfect'||b==='perfect'?'perfect':a==='good'||b==='good'?'good':'miss';
 // the call: the synth plays the pattern softly and darker, then you answer
 function call(lead){ while(called<CALLS.length&&CALLS[called].t<=lead){ const n=CALLS[called++], at=t0+n.t; if(at<ctx.currentTime-.05)continue; endRail(); if(!soft){ wet(.55,at,.004); soft=true; hole=false; } E.bright(-.35,at); for(const [o,c,len] of chordsOf(LEVEL,n))E.chord(c,Math.max(ctx.currentTime+.002,at+o),80,len); } }
-function book(n,late){ if(rail!==n)endRail(); const recent=performance.now()-moved<GRACE*1000?judge(n,from*LANE):'miss', at=Math.max(ctx.currentTime+.002,t0+n.t); let q=best2(judge(n,x),recent); if(q==='miss'&&lane===n.lane)q='good';
+function book(n,late){ if(rail!==n)endRail(); const fresh=performance.now()-moved<GRACE*1000; if(n.kind==='fork'){ n.lane=lane||(fresh?from:0)||-1; n.x=n.lane*LANE; }
+  const recent=fresh?judge(n,from*LANE):'miss', at=Math.max(ctx.currentTime+.002,t0+n.t); let q=best2(judge(n,x),recent); if(q==='miss'&&lane===n.lane)q='good';
   const sing=v=>{ for(const [o,c,len] of chordsOf(LEVEL,n))E.chord(c,at+o,v,len); };
   if(n.kind==='rail'&&rail!==n){ rail=n; rode=beatN=0; held=-9; if(q==='miss'&&(!hole||soft)){ wet(0,at,.001); hole=true; soft=false; } sing(100); }      // a rail always runs; you hear it while you are on it, so you can also jump on late
   if(q==='miss'){ if(late){ n.state=q; if(!hole||soft)wet(0,at,.03); hole=true; soft=false; } return; }
-  n.state=q; if(hole||soft)wet(1,at,.001); hole=soft=false; E.bright((q==='perfect'?.5:0)-.2+energy*1.7+(n.kind==='high'?.4:0),at); if(n.kind!=='rail')sing(q==='perfect'?115:95); }
+  n.state=q; if(hole||soft)wet(1,at,.001); hole=soft=false; E.bright((q==='perfect'?.5:0)-.2+energy*1.7+(n.kind==='high'?.4:n.kind==='fork'?n.lane*.75:0),at); if(n.kind!=='rail')sing(q==='perfect'?115:95); }
 // riding: the longer you stay on, the wider the filter opens, pulsing on every dotted 1/8
 function ride(t){ if(!rail||!rail.state||t<rail.t)return; if(t>rail.end){ endRail(); return; }
   const n=rail; if(onRail(n,t,lane,x))held=t; const on=t-held<.25, now=ctx.currentTime, k=cl((t-n.t)/(n.end-n.t)/.85,0,1), P=E.P, top=Math.log2(9000/P.fc)-P.famt*Math.max(P.fS,.45),      // held: crossing to the next lane never cuts the chord; top: every sound opens to the same height
@@ -59,15 +60,22 @@ function ride(t){ if(!rail||!rail.state||t<rail.t)return; if(t>rail.end){ endRai
 function endRail(){ if(!rail)return; const all=Math.ceil((rail.end-rail.t)/DOT-.01); if(rode>=all*.8&&mode==='play'){ score+=300*mult(combo); say('FULL RIDE','#ffb27a'); W.flash(.2); hud(); } rail=null; W.ride(-1); }
 function pass(i,t){ const n=NOTES[i], q=n.state; cnt[q]++;
   if(q==='miss'){ say(cnt.miss===1?'FLY THROUGH THE GATES!':combo>7?'LOST IT':'MISSED',cnt.miss===1?'#ff7a2b':''); if(cnt.miss===1)sayT+=700; combo=afterMiss(combo); setTier(); W.miss(i); hud(); return; }
-  combo++; best=Math.max(best,combo); score+=POINTS[q]*mult(combo); setTier(); W.hit(i,q,t,ECHO); rumble(q==='perfect'?1:.45); if(n.kind==='roll')for(const k of [1,2])setTimeout(()=>rumble(.6),k*DOT*1000); say(q==='perfect'?'PERFECT':'GOOD',q==='perfect'?'#ffb27a':''); hud(); }
+  combo++; best=Math.max(best,combo); score+=POINTS[q]*mult(combo); setTier(); W.hit(i,q,t,ECHO); rumble(q==='perfect'?1:.45); if(n.kind==='roll')for(const k of [1,2])setTimeout(()=>rumble(.6),k*DOT*1000); n.kind==='fork'?say(n.lane<0?'DEEP':'BRIGHT',n.lane<0?'#ff6a55':'#8fc8ff'):say(q==='perfect'?'PERFECT':'GOOD',q==='perfect'?'#ffb27a':''); hud(); }
 // the pad's filter is your speed: closed when you crawl, wide open when you fly (owner's idea, 26 Dec)
 const padHz=t=>240*Math.pow(2,5.4*cl((W.speed(t)/LEVEL.speed-74)/100*.4+Math.min(1,energy*1.5)*.65,0,1));
-function mix(t){ const b=t/BAR, brk=b>=18&&b<20, out=b>=30; const k=b>=30.98?0:1; level('kick',brk||out?0:1,.008); level('bass',b<2||brk||out?0:1,.01); level('pad',hole?0:k,hole?.03:out?.8:.1); padF.frequency.setTargetAtTime(padHz(t),ctx.currentTime,.12); level('air',k*(hole?1:.3),hole?.12:.5); level('hats',b<1||brk||out?0:combo>=4?1:.6); level('clap',b<2||out?0:combo>=8?1:.65);
-  const rise=brk?Math.max(0,(b-18)/2)*3:0; lp.frequency.setTargetAtTime(Math.min(16000,1500*Math.pow(2,energy*3+rise)),ctx.currentTime,.08); }
+// the drop: bar 19 the drums go, bar 20 it is dark and only the synth calls, bar 21 everything slams back
+const DROP=20; let boomed=false;
+function boom(at){ const o=ctx.createOscillator(), a=ctx.createGain(), nz=ctx.createBufferSource(), nf=ctx.createBiquadFilter(), na=ctx.createGain(), b=ctx.createBuffer(1,ctx.sampleRate*1.6,ctx.sampleRate), d=b.getChannelData(0); for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;
+  o.frequency.setValueAtTime(110,at); o.frequency.exponentialRampToValueAtTime(31,at+.5); a.gain.setValueAtTime(0,at); a.gain.linearRampToValueAtTime(.2,at+.006); a.gain.exponentialRampToValueAtTime(.001,at+1.5); o.connect(a).connect(E.nodes.sum); o.start(at); o.stop(at+1.6);
+  nz.buffer=b; nf.type='lowpass'; nf.frequency.setValueAtTime(9000,at); nf.frequency.exponentialRampToValueAtTime(300,at+1.4); na.gain.setValueAtTime(.1,at); na.gain.exponentialRampToValueAtTime(.001,at+1.5); nz.connect(nf).connect(na).connect(E.nodes.sum); nz.start(at); }
+function mix(t){ const b=(ctx.currentTime-t0+.02)/BAR, brk=b>=DROP-2&&b<DROP, dark=b>=DROP-1&&b<DROP, out=b>=30, k=b>=30.98?0:1;      // b: what the sound card plays next, so the first kick of the drop is never cut
+  level('kick',brk||out?0:1,.004); level('bass',b<2||brk||out?0:1,.006); level('pad',hole||dark?0:k,hole||dark?.05:out?.8:.1); padF.frequency.setTargetAtTime(brk?padHz(t)*Math.pow(.12,b-DROP+2):padHz(t),ctx.currentTime,.1); level('air',b>DROP-.25&&b<DROP?0:k*(dark?.6:hole?1:.3),dark?.03:hole?.12:.5); level('hats',b<1||brk||out?0:combo>=4?1:.6,.008); level('clap',b<2||brk||out?0:combo>=8?1:.65,.008);
+  if(!boomed&&b>=DROP-.06&&b<DROP+.1){ boomed=true; boom(Math.max(ctx.currentTime,t0+DROP*BAR)); }
+  lp.frequency.setTargetAtTime(Math.min(16000,1500*Math.pow(2,energy*3)),ctx.currentTime,.08); }
 const stopMusic=()=>{ for(const k in STEMS)level(k,0,.25); };
 function finish(){ stopMusic(); const n=NOTES.length, acc=(cnt.perfect+cnt.good*.75)/n, g=grade(acc);
   $('grade').textContent={S:'S: PURE DUB',A:'A: DEEP',B:'B: IN THE GROOVE',C:'C: WARMING UP',D:'D: LOST IN THE ECHO'}[g];
-  $('stats').innerHTML=[['score',score.toLocaleString('en-US')],['perfect',cnt.perfect+' / '+n],['good',cnt.good],['missed',cnt.miss],['best combo',best]].map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('');
+  $('stats').innerHTML=[['score',score.toLocaleString('en-US')],['position',W.pos()+' / 4'],['perfect',cnt.perfect+' / '+n],['good',cnt.good],['missed',cnt.miss],['best combo',best]].map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('');
  const o=bests[ID]; if(!bot&&!Q.has('from')&&(!o||score>o.s)){ bests[ID]={s:score,g}; try{ localStorage.setItem('stabBest2',JSON.stringify(bests)); }catch(e){} levels(); }
   const nx=LV<LEVELS.length, up=nx&&acc>=.6; $('next').hidden=!nx; $('next').className=up?'go':''; $('again').className=up?'':'go'; if(nx)$('next').textContent='NEXT: '+LEVELS[LV].name; show('end'); }
 // each level is its own page load: a clean track, song and synth
@@ -118,12 +126,13 @@ function frame(now){ requestAnimationFrame(frame); const dt=Math.min(.1,(now-las
   if(bot){ const n=NOTES[next]; if(rail&&t<rail.end-.12)go(railLane(rail,t+.1)); else if(n&&n.t-t<.4)go(n.lane); }
   const lead=audioNow(performance.now())-t0+.03; call(lead); for(let i=next;i<NOTES.length&&NOTES[i].t<=lead;i++)if(!NOTES[i].state)book(NOTES[i],t>NOTES[i].t+GRACE);
   while(next<NOTES.length&&NOTES[next].t<=t&&NOTES[next].state){ if(NOTES[next].state!=='skip')pass(next,t); next++; }
-  const b=Math.floor(t/BAR), s=section(cl(b,0,31)); if(s!==sec&&t>=0){ if(sec>=0)W.flash(s===2?.9:.4); sec=s; E.use(s); E.set({vol:VOL[s]}); setTier(true); W.look(s); $('patch').textContent=LEVEL.name+': '+PATCH[s][0]; }
+  const b=Math.floor(t/BAR), s=section(cl(b,0,31)); if(s!==sec&&t>=0){ if(sec>=0)s===2?W.drop():W.flash(.4); sec=s; E.use(s); E.set({vol:VOL[s]}); setTier(true); W.look(s); $('patch').textContent=LEVEL.name+': '+PATCH[s][0]; }
   energy+=(Math.min(1,combo/28)-energy)*(1-Math.exp(-dt*(combo?1.5:5)));
   lean(performance.now()); const tx=lane*LANE;
   x+=(tx-x)*(1-Math.exp(-dt*19)); ride(t); mix(t);
-  if(LEVEL.rows[Math.floor(t/BAR)]?.[0]==='?'){ const k=Math.floor(t%BAR/BEAT), w=k<2?'LISTEN':k===2?'YOUR':'TURN'; if($('say').textContent!==w)say(w,k<2?'#fff':'#ffb27a'); sayT=performance.now()+200; } if(performance.now()>sayT){ $('say').style.transition='opacity .25s'; $('say').style.opacity=0; }
-  $('bar').firstChild.style.transform='scaleX('+cl(t/END,0,1)+')'; $('speed').firstChild.textContent=Math.round(W.speed(t)*6);
+  if(LEVEL.rows[Math.floor(t/BAR)]?.[0]==='?'){ const k=Math.floor(t%BAR/BEAT), w=k<2?'LISTEN':k===2?'YOUR':'TURN'; if($('say').textContent!==w)say(w,k<2?'#fff':'#ffb27a'); sayT=performance.now()+200; } if(next<NOTES.length&&NOTES[next].kind==='fork'&&NOTES[next].cell===0&&NOTES[next].t-t<BEAT*1.6&&LEVEL.rows[NOTES[next].bar-1]!==LEVEL.rows[NOTES[next].bar]&&performance.now()>sayT-300)say('YOU CHOOSE','#fff');
+ if(performance.now()>sayT){ $('say').style.transition='opacity .25s'; $('say').style.opacity=0; }
+  $('bar').firstChild.style.transform='scaleX('+cl(t/END,0,1)+')'; $('speed').firstChild.textContent=Math.round(W.speed(t)*6*(1+energy*.35)); $('pos').textContent=W.pos()+'/4';
   W.draw(t,x,energy,dt,false); if(t>END+.8)finish(); }
 requestAnimationFrame(frame);
 window.G={get s(){ return {mode,t:ctx?songT(performance.now()):null,combo,score,cnt,x,sec,tier,energy,hole,rail:!!rail,pad:padF?padF.frequency.value:0,lat:ctx?lat():0,...W.info()}; },begin,tilt};
