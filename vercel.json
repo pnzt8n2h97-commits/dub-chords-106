@@ -9,6 +9,10 @@
     {
       "source": "/welcome",
       "destination": "/welcome.html"
+    },
+    {
+      "source": "/3d",
+      "destination": "/3d.html"
     }
   ]
 }
