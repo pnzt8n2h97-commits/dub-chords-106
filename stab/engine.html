@@ -10270,8 +10270,10 @@ window.STAB={
   learn(patch,sound){
     const s=[...document.querySelectorAll('select')].find(e=>['preset','junoSel','dubSel','padSel','bassSel','keysSel','motSel'].includes(e.id)&&[...e.options].some(o=>o.value===patch));
     if(!s)throw new Error('no patch '+patch);
-    s.value=patch; s.onchange(); applyParams(this.cap(Object.assign({},P.dMix>.5?{dMix:.5}:{},P.dFb>.5?{dFb:.5}:{},sound))); this.sounds.push(JSON.parse(JSON.stringify(P))); },
-  use(i){ const now=P, d={}; for(const k in this.sounds[i])if(k in setters&&this.sounds[i][k]!==now[k]&&!['bpm','vol','rSize','rDamp','flMix','flMode','flSync','flDepth','flFb','flPos','flRate'].includes(k))d[k]=this.sounds[i][k]; applyParams(this.cap(d)); },
+    s.value=patch; s.onchange(); applyParams(this.cap(Object.assign({},P.dMix>.5?{dMix:.5}:{},P.dFb>.5?{dFb:.5}:{},sound))); this.sounds.push(JSON.parse(JSON.stringify(P))); this.room(P.rSize,P.rDamp); },
+  rooms:{}, room(a,b){ return this.rooms[a+'|'+b]||(this.rooms[a+'|'+b]=irMake(a,b)); },      // each preset's own reverb room, made while the level loads
+  use(i){ const now=P, d={}; for(const k in this.sounds[i])if(k in setters&&this.sounds[i][k]!==now[k]&&!['bpm','vol','rSize','rDamp','flMix','flMode','flSync','flDepth','flFb','flPos','flRate'].includes(k))d[k]=this.sounds[i][k]; applyParams(this.cap(d)); const {rSize:a,rDamp:b}=this.sounds[i], key=ctx.sampleRate+'|'+a+'|'+b; P.rSize=a; P.rDamp=b; if(key!==irKey){ irKey=key; irCache=this.room(a,b); nodes.conv.buffer=irCopy(irCache); irStamp++; } },
+  hall(on){ if(!this.send){ const c=ctx.createConvolver(), g=ctx.createGain(), o=ctx.createGain(); c.buffer=irCopy(this.room(5,6000)); g.gain.value=0; o.gain.value=REV_OUT; nodes.post.connect(g); g.connect(c); c.connect(o); o.connect(nodes.master); this.send=g; } this.send.gain.setTargetAtTime(on?1:0,ctx.currentTime,.01); },      // the REVERB boost: the synth's Big hall, for a moment; its tail rings out by itself
   tempo(v){ setBpm(v); },      // the echoes land on the game's beat
   set(o){ applyParams(this.cap(o)); },
   filter(hz,q){ const [f,hp]=lpFltNodes(ctx); f.disconnect(); f.Q.value=q; f.frequency.value=hz; return f; },      // the low-pass of the synth's own mixer strip (FILTER)

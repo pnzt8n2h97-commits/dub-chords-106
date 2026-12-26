@@ -17,8 +17,8 @@ async function sound(){
     await Promise.all(Object.keys(STEMS).map(async k=>{ stems[k]={buf:await ctx.decodeAudioData(raw[k])}; })); for(const k in fx)if(fx[k] instanceof ArrayBuffer)fx[k]=await ctx.decodeAudioData(fx[k]);
     dust(); await new Promise(r=>setTimeout(r,250)); learn(); }
   if(ctx.state!=='running')await ctx.resume(); clockOff=null; }
-const HALL={rSize:5};      // the stab presets have a 1.5 s reverb: nobody heard it come in (owner 26 Dec). A long one, sent softly, and loud with REVERB on
-const learn=()=>{ E.sounds.length=0; for(const p of PATCH)E.learn(p[0],{div:'Dotted 1/8',...p[1],...HALL}); E.tempo(LEVEL.bpm); E.use(0); };
+// every stab is the synth's preset as it is, with its own filter, delay and reverb, nothing on top (owner 26 Dec)
+const learn=()=>{ E.sounds.length=0; for(const p of PATCH){ E.learn(p[0]); const s=E.sounds.at(-1); if(/triplet/.test(s.div))s.div='Dotted 1/8'; } E.tempo(LEVEL.bpm); E.use(0); E.hall(false); };      // never triplets (owner)
 // tape hiss + vinyl crackle, the same in every level (owner 26 Dec), and the boom of the drop: both played by the synth (render/make-fx.js). ONLY our engine makes sound (owner, twice): never an oscillator or noise in here.
 let dustG=null; const DUST=.26, dusty=(v,tc)=>dustG?.gain.setTargetAtTime(v*DUST,ctx.currentTime,tc);
 function dust(){ const o=ctx.createBufferSource(); o.buffer=fx.dust; o.loop=true; dustG=ctx.createGain(); dustG.gain.value=0; o.connect(dustG).connect(E.nodes.sum); o.start(); }
@@ -30,7 +30,7 @@ function startStems(at,skip=0){ for(const k in STEMS){ const o=stems[k]; try{ o.
 const level=(k,v,tc=.03)=>stems[k].g.gain.setTargetAtTime(v*STEMS[k],ctx.currentTime,tc);
 
 // ---- game ----
-let mode='title', combo=0, best=0, score=0, x=0, lane=0, sec=-1, tier=0, energy=0, cnt={}, next=0, sayT=0, last=performance.now(), bot=Q.has('bot');
+let mode='title', combo=0, best=0, score=0, x=0, lane=0, sec=-1, energy=0, cnt={}, next=0, sayT=0, last=performance.now(), bot=Q.has('bot');
 const show=m=>{ mode=m; body.className=m; };
 const say=(s,c)=>{ const e=$('say'); e.textContent=s; e.style.color=c||''; e.style.transition='none'; e.style.opacity=1; sayT=performance.now()+420; };
 let busy=false; async function begin(m){ if(busy||!E)return; busy=true;
@@ -38,7 +38,7 @@ let busy=false; async function begin(m){ if(busy||!E)return; busy=true;
     if(!ctx)E.start().resume();      // first, inside the tap itself: after the tilt question Safari no longer counts the tap as permission for sound
     if(touch&&!tilt.asked){ tilt.asked=true; const D=window.DeviceOrientationEvent; if(D?.requestPermission)try{ await D.requestPermission(); }catch(e){} }
     await sound(); }catch(e){ busy=false; $('pad').textContent='The sound is locked. Click FLY once with the mouse or a finger.'; return; }
-  combo=best=score=0; energy=0; tier=0; x=0; lane=0; W.flash(.7); takeOff((+Q.get('from')||0)*BAR); busy=false; }      // ?from=20: start at bar 21, to try one part
+  combo=best=score=0; energy=0; fxSet(''); x=0; lane=0; W.flash(.7); takeOff((+Q.get('from')||0)*BAR); busy=false; }      // ?from=20: start at bar 21, to try one part
 // a level starts now, from its first bar
 // the website's own visit counter (Vercel, no cookies): which levels get started and finished, nothing about the person
 const LIVE=location.hostname==='dubchords106.com'&&!bot&&!Q.has('from'); if(LIVE){ window.va=window.va||function(){ (window.vaq=window.vaq||[]).push(arguments); }; const s=document.createElement('script'); s.defer=true; s.src='/_vercel/insights/script.js'; document.head.appendChild(s); }
@@ -54,13 +54,13 @@ async function melt(){ const grade=tally(); endRail(); show('melt'); $('melted')
   oldW.dispose(); W=makeWorld(canvas,oldW); W.look(0); W.draw(-.4,x,energy,.016,false); E.set({flMix:0}); learn(); stems=now; await wait(40);
   takeOff(0); for(const k in old){ old[k].g.gain.setTargetAtTime(0,ctx.currentTime+.4,.7); old[k].src.stop(ctx.currentTime+5); } levels(); }
 function hud(){ $('score').textContent=score.toLocaleString('en-US'); $('combo').innerHTML=combo>1?'<small>x'+mult(combo)+'</small>'+combo:''; }
-// the boost rack: the synth's own effects, DELAY at 8 hits in a row, REVERB at 16; the dub levels open with DELAY on, so there REVERB comes at 8. No flanger (owner 26 Dec: "too crazy, take it off")
-const OFF={flMix:0,boost:0};
-function setTier(force){ const n=Math.min(2,Math.floor(combo/8)+(LEVEL.dub?1:0)); if(n===tier&&!force)return; if(n>tier)W.flash(.25); tier=n; const d=E.sounds[Math.max(0,sec)];
-  E.set({dMix:n?.5:Math.min(.28,d.dMix),dFb:n?.5:Math.min(.35,d.dFb),rMix:n>1?1:LEVEL.dub?.08:.2}); [...$('fx').children].forEach((e,i)=>e.className=i<n?'on':''); }
+// the boost: 8 hits in a row = the ship speeds up and one of the synth's effects comes on for one bar, DELAY or REVERB in turn, then it is gone (owner 26 Dec). No flanger
+const OFF={flMix:0,boost:0}; let fxOn='', fxEnd=0, fxN=0;
+function fxSet(k){ fxOn=k; const d=E?.sounds[Math.max(0,sec)]; if(!d)return; E.set(k==='DELAY'?{dMix:.5,dFb:.5}:{dMix:d.dMix,dFb:d.dFb}); E.hall(k==='REVERB'); for(const e of $('fx').children)e.className=e.textContent===k?'on':''; }
+function boost(t){ fxEnd=t+BAR; W.flash(.25); fxSet(fxN++%2||E.sounds[Math.max(0,sec)].dMix>.35?'REVERB':'DELAY'); }      // a preset that is already full of echo gets the reverb
 // a gate plays its own stab: the sound is booked a moment early so it lands exactly on the beat, the flash and the points come when you see it
-// a miss is a hole: the echoes and the pad (same chords) go silent too, until the next gate you hit
-let hole=false, rail=null, rode=0, held=-9, beatN=0, soft=false, called=0; const wet=(v,at,tc)=>{ const p=E.nodes.duck.gain; p.cancelScheduledValues(at); p.setTargetAtTime(v,at,tc); };
+// a miss is a hole: no stab, and the pad (same chords) goes silent too, until the next gate you hit. The echoes ring out by themselves: cutting them sounded like a gated reverb (owner 26 Dec)
+let hole=false, rail=null, rode=0, held=-9, beatN=0, soft=false, called=0; const wet=(v,at,tc)=>{ const p=E.nodes.duckPre.gain; p.cancelScheduledValues(at); p.setTargetAtTime(v,at,tc); };
 const best2=(a,b)=>a==='perfect'||b==='perfect'?'perfect':a==='good'||b==='good'?'good':'miss';
 // the call: the synth plays the pattern softly and darker, then you answer
 function call(lead){ while(called<CALLS.length&&CALLS[called].t<=lead){ const n=CALLS[called++], at=t0+n.t; if(at<ctx.currentTime-.05)continue; endRail(); if(!soft){ wet(.55,at,.004); soft=true; hole=false; } E.bright(-.35,at); for(const [o,c,len] of chordsOf(LEVEL,n))E.chord(c,Math.max(ctx.currentTime+.002,at+o),80,len); } }
@@ -77,10 +77,10 @@ function ride(t){ if(!rail||!rail.state||t<rail.t)return; if(t>rail.end){ endRai
   if(!on){ W.ride(-1); return; } const w=Math.pow(1-(p-b),1.4); E.bright(-.6+(top+.6)*k+w*(.5+k*.5),now); W.ride(NOTES.indexOf(n),t,x);
   if(b>=beatN){ beatN=b+1; rode++; score+=45*mult(combo); rumble(.3); hud(); } }
 function endRail(){ if(!rail)return; const all=Math.ceil((rail.end-rail.t)/DOT-.01); if(rode>=all*.8&&mode==='play'){ score+=300*mult(combo); say('FULL RIDE','#ffb27a'); W.flash(.2); hud(); } rail=null; W.ride(-1); }
-let fxT=0; const FX=['DELAY','REVERB'];      // a new effect is announced in big letters (owner 26 Dec: "never seen them used")
-function pass(i,t){ const n=NOTES[i], q=n.state, had=tier; cnt[q]++;
-  if(q==='miss'){ say(cnt.miss===1?'FLY THROUGH THE GATES!':combo>7?'LOST IT':'MISSED',cnt.miss===1?'#ff7a2b':''); if(cnt.miss===1)sayT+=700; combo=afterMiss(combo); setTier(); W.miss(i); hud(); return; }
-  combo++; best=Math.max(best,combo); score+=POINTS[q]*mult(combo); setTier(); W.hit(i,q,t,ECHO); rumble(q==='perfect'?1:.45); if(n.kind==='roll')for(const k of [1,2])setTimeout(()=>rumble(.6),k*DOT*1000); if(tier>had){ say(FX[tier-1]+' ON','#ff7a2b'); fxT=performance.now()+1100; sayT=fxT; } else if(performance.now()>fxT)n.kind==='fork'?say(n.lane<0?'DEEP':'BRIGHT',n.lane<0?'#ff6a55':'#8fc8ff'):say(q==='perfect'?'PERFECT':'GOOD',q==='perfect'?'#ffb27a':''); hud(); }
+let fxT=0;
+function pass(i,t){ const n=NOTES[i], q=n.state; cnt[q]++;
+  if(q==='miss'){ say(cnt.miss===1?'FLY THROUGH THE GATES!':combo>7?'LOST IT':'MISSED',cnt.miss===1?'#ff7a2b':''); if(cnt.miss===1)sayT+=700; combo=afterMiss(combo); if(fxOn)fxSet(''); W.miss(i); hud(); return; }
+  combo++; best=Math.max(best,combo); score+=POINTS[q]*mult(combo); W.hit(i,q,t,ECHO); rumble(q==='perfect'?1:.45); if(n.kind==='roll')for(const k of [1,2])setTimeout(()=>rumble(.6),k*DOT*1000); if(combo%8===0){ boost(t); say(fxOn+' BOOST','#ff7a2b'); fxT=performance.now()+1100; sayT=fxT; } else if(performance.now()>fxT)n.kind==='fork'?say(n.lane<0?'DEEP':'BRIGHT',n.lane<0?'#ff6a55':'#8fc8ff'):say(q==='perfect'?'PERFECT':'GOOD',q==='perfect'?'#ffb27a':''); hud(); }
 // the pad's filter is your speed: closed when you crawl, wide open when you fly (owner's idea, 26 Dec)
 const padHz=t=>240*Math.pow(2,(LEVEL.dub?4.1:4.8)*cl((W.speed(t)/LEVEL.speed-74)/100*.4+Math.min(1,energy*1.5)*.65,0,1));
 // the drop: bar 19 the drums go, bar 20 it is dark and only the synth calls, bar 21 everything slams back
@@ -95,9 +95,9 @@ function mix(t){ const b=(ctx.currentTime-t0+.02)/BAR, brk=b>=DROP-2&&b<DROP, da
   lp.frequency.setTargetAtTime(Math.min(12000,(LEVEL.dub?1200:1400)*Math.pow(2,energy*2.7)),ctx.currentTime,.08); }
 const stopMusic=()=>{ for(const k in STEMS)level(k,0,.25); dusty(0,.4); };
 // PLAY THIS SOUND: the synth's own share link, with the stab you are flying and the four bars around it
-function sounds(k){ let u='https://dubchords106.com/'; const [name,set]=PATCH[k]; try{ const id={Presets:'P','Juno 106':'J','Dub Stabs':'S','Dub Pads':'D',Bass:'B',Keys:'K',Motion:'M'}, g=$('eng').contentWindow.xyBank(true).find(([g,m])=>id[g]&&m[name])[0], from=[4,12,20][k], steps=Array(64).fill(0);
+function sounds(k){ let u='https://dubchords106.com/'; const [name]=PATCH[k]; try{ const id={Presets:'P','Juno 106':'J','Dub Stabs':'S','Dub Pads':'D',Bass:'B',Keys:'K',Motion:'M'}, g=$('eng').contentWindow.xyBank(true).find(([g,m])=>id[g]&&m[name])[0], from=[4,12,20][k], steps=Array(64).fill(0);
     for(const n of NOTES)if(n.bar>=from&&n.bar<from+4)for(const [o,c] of chordsOf(LEVEL,n)){ const i=Math.round((n.t+o)/BAR*16)-from*16; if(i>=0&&i<64)steps[i]=[1,0,c]; }
-    u+='#p=j'+btoa(JSON.stringify({v:2,b:id[g]+':'+name,s:{...set,...HALL,rMix:.3,bpm:LEVEL.bpm},c:0,q:{steps,len:64,rate:'1/16',gate:.6,swing:50,oct:0}})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }catch(e){}      // any trouble: the plain synth
+    u+='#p=j'+btoa(JSON.stringify({v:2,b:id[g]+':'+name,s:{bpm:LEVEL.bpm},c:0,q:{steps,len:64,rate:'1/16',gate:.6,swing:50,oct:0}})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }catch(e){}      // any trouble: the plain synth
   document.querySelectorAll('.snd').forEach(a=>{ a.href=u; }); }
 document.querySelectorAll('a.b').forEach(a=>a.addEventListener('click',()=>count('synth')));
 const NAME={S:'S: PURE DUB',A:'A: DEEP',B:'B: IN THE GROOVE',C:'C: WARMING UP',D:'D: LOST IN THE ECHO'};
@@ -153,7 +153,8 @@ function frame(now){ requestAnimationFrame(frame); const dt=Math.min(.1,(now-las
   if(bot){ const n=NOTES[next]; if(rail&&t<rail.end-.12)go(railLane(rail,t+.1)); else if(n&&n.t-t<.4)go(n.lane); }
   const lead=audioNow(performance.now())-t0+.03; call(lead); for(let i=next;i<NOTES.length&&NOTES[i].t<=lead;i++)if(!NOTES[i].state)book(NOTES[i],t>NOTES[i].t+GRACE);
   while(next<NOTES.length&&NOTES[next].t<=t&&NOTES[next].state){ if(NOTES[next].state!=='skip')pass(next,t); next++; }
-  const b=Math.floor(t/BAR), s=section(cl(b,0,31)); if(s!==sec&&t>=0){ if(sec>=0)s===2?W.drop():W.flash(.4); sec=s; E.use(s); E.set({vol:VOL[s]}); setTier(true); W.look(s); $('patch').textContent=PATCH[s][0]+' · DUB CHORDS 106'; sounds(s); }
+  const b=Math.floor(t/BAR), s=section(cl(b,0,31)); if(s!==sec&&t>=0){ if(sec>=0)s===2?W.drop():W.flash(.4); sec=s; E.use(s); E.set({vol:VOL[s]}); fxSet(fxOn); W.look(s); $('patch').textContent=PATCH[s][0]+' · DUB CHORDS 106'; sounds(s); }
+  if(fxOn){ if(t>fxEnd)fxSet(''); else W.push(1); }
   energy+=(Math.min(1,combo/28)-energy)*(1-Math.exp(-dt*(combo?1.5:5)));
   lean(performance.now()); const tx=lane*LANE;
   x+=(tx-x)*(1-Math.exp(-dt*19)); ride(t); mix(t);
@@ -163,4 +164,4 @@ function frame(now){ requestAnimationFrame(frame); const dt=Math.min(.1,(now-las
   $('bar').firstChild.style.transform='scaleX('+cl(t/END,0,1)+')'; $('speed').firstChild.textContent=Math.round(W.speed(t)*6*(1+energy*.35)); $('pos').textContent=W.pos()+'/4';
   W.draw(t,x,energy,dt,false); if(t>DROP*BAR)prepare(); if(LV<LEVELS.length?t>END-BAR:t>END+.8)LV<LEVELS.length?melt():finish(); }
 requestAnimationFrame(frame);
-window.G={get s(){ return {mode,t:ctx?songT(performance.now()):null,combo,score,cnt,x,sec,tier,energy,hole,rail:!!rail,pad:padF?padF.frequency.value:0,dull:water?Math.round(water.frequency.value):0,lat:ctx?lat():0,...W.info()}; },begin,tilt};
+window.G={get s(){ return {mode,t:ctx?songT(performance.now()):null,combo,score,cnt,x,sec,fx:fxOn,energy,hole,rail:!!rail,pad:padF?padF.frequency.value:0,dull:water?Math.round(water.frequency.value):0,lat:ctx?lat():0,...W.info()}; },begin,tilt};
