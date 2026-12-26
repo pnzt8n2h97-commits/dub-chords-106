@@ -54,10 +54,10 @@ async function melt(){ const grade=tally(); endRail(); show('melt'); $('melted')
   oldW.dispose(); W=makeWorld(canvas,oldW); W.look(0); W.draw(-.4,x,energy,.016,false); E.set({flMix:0}); learn(); stems=now; await wait(40);
   takeOff(0); for(const k in old){ old[k].g.gain.setTargetAtTime(0,ctx.currentTime+.4,.7); old[k].src.stop(ctx.currentTime+5); } levels(); }
 function hud(){ $('score').textContent=score.toLocaleString('en-US'); $('combo').innerHTML=combo>1?'<small>x'+mult(combo)+'</small>'+combo:''; }
-// the boost rack: the synth's own effects, one more for every 8 hits in a row; the dub levels open with DELAY on, so there FLANGER comes at 8 and REVERB at 16
-const OFF={flMix:0,flMode:'Flanger',flSync:'1/4',flDepth:1,flFb:.7,boost:0};      // one sweep per beat: a slow one is not heard in a short stab
-function setTier(force){ const n=Math.min(3,Math.floor(combo/8)+(LEVEL.dub?1:0)); if(n===tier&&!force)return; if(n>tier)W.flash(.25); tier=n; const d=E.sounds[Math.max(0,sec)];
-  E.set({dMix:n?.5:Math.min(.28,d.dMix),dFb:n?.5:Math.min(.35,d.dFb),flMix:n>1?1:0,boost:n>1?2:0,rMix:n>2?1:.08}); [...$('fx').children].forEach((e,i)=>e.className=i<n?'on':''); }
+// the boost rack: the synth's own effects, DELAY at 8 hits in a row, REVERB at 16; the dub levels open with DELAY on, so there REVERB comes at 8. No flanger (owner 26 Dec: "too crazy, take it off")
+const OFF={flMix:0,boost:0};
+function setTier(force){ const n=Math.min(2,Math.floor(combo/8)+(LEVEL.dub?1:0)); if(n===tier&&!force)return; if(n>tier)W.flash(.25); tier=n; const d=E.sounds[Math.max(0,sec)];
+  E.set({dMix:n?.5:Math.min(.28,d.dMix),dFb:n?.5:Math.min(.35,d.dFb),rMix:n>1?1:.08}); [...$('fx').children].forEach((e,i)=>e.className=i<n?'on':''); }
 // a gate plays its own stab: the sound is booked a moment early so it lands exactly on the beat, the flash and the points come when you see it
 // a miss is a hole: the echoes and the pad (same chords) go silent too, until the next gate you hit
 let hole=false, rail=null, rode=0, held=-9, beatN=0, soft=false, called=0; const wet=(v,at,tc)=>{ const p=E.nodes.duck.gain; p.cancelScheduledValues(at); p.setTargetAtTime(v,at,tc); };
@@ -77,7 +77,7 @@ function ride(t){ if(!rail||!rail.state||t<rail.t)return; if(t>rail.end){ endRai
   if(!on){ W.ride(-1); return; } const w=Math.pow(1-(p-b),1.4); E.bright(-.6+(top+.6)*k+w*(.5+k*.5),now); W.ride(NOTES.indexOf(n),t,x);
   if(b>=beatN){ beatN=b+1; rode++; score+=45*mult(combo); rumble(.3); hud(); } }
 function endRail(){ if(!rail)return; const all=Math.ceil((rail.end-rail.t)/DOT-.01); if(rode>=all*.8&&mode==='play'){ score+=300*mult(combo); say('FULL RIDE','#ffb27a'); W.flash(.2); hud(); } rail=null; W.ride(-1); }
-let fxT=0; const FX=['DELAY','FLANGER','REVERB'];      // a new effect is announced in big letters (owner 26 Dec: "never seen them used")
+let fxT=0; const FX=['DELAY','REVERB'];      // a new effect is announced in big letters (owner 26 Dec: "never seen them used")
 function pass(i,t){ const n=NOTES[i], q=n.state, had=tier; cnt[q]++;
   if(q==='miss'){ say(cnt.miss===1?'FLY THROUGH THE GATES!':combo>7?'LOST IT':'MISSED',cnt.miss===1?'#ff7a2b':''); if(cnt.miss===1)sayT+=700; combo=afterMiss(combo); setTier(); W.miss(i); hud(); return; }
   combo++; best=Math.max(best,combo); score+=POINTS[q]*mult(combo); setTier(); W.hit(i,q,t,ECHO); rumble(q==='perfect'?1:.45); if(n.kind==='roll')for(const k of [1,2])setTimeout(()=>rumble(.6),k*DOT*1000); if(tier>had){ say(FX[tier-1]+' ON','#ff7a2b'); fxT=performance.now()+1100; sayT=fxT; } else if(performance.now()>fxT)n.kind==='fork'?say(n.lane<0?'DEEP':'BRIGHT',n.lane<0?'#ff6a55':'#8fc8ff'):say(q==='perfect'?'PERFECT':'GOOD',q==='perfect'?'#ffb27a':''); hud(); }
