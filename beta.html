@@ -402,4 +402,7 @@ const det=document.querySelector('#help details[data-os="'+OS+'"]');if(det)det.o
  b.addEventListener('click',()=>{ if(a.paused&&!off&&b.getAttribute('aria-pressed')==='true'){ off=true; show(false); return } if(a.paused){ off=false; a.play().then(()=>show(true)).catch(()=>{tx.textContent='SOUND BLOCKED'}) } else { a.pause(); off=true; show(false) } });
 })();
 </script>
+<script>
+if(location.protocol==='https:'&&!/[?&][tk]=/.test(location.search)){ window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}; const s=document.createElement('script'); s.defer=true; s.src='/_vercel/insights/script.js'; document.head.appendChild(s); }      // page views only, no cookies; never on ?t= / ?k= links, they carry the visitor's email
+</script>
 </body></html>
