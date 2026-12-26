@@ -2866,15 +2866,15 @@ const TABS=()=>({pre:tabPre,juno:tabJuno,user:tabUser,dub:tabDub,pad:tabPad,bass
 // The synth and the drum machine share one sequencer, so each side is put away whole when you go to the other: sound, pattern, A-D + SONG, undo steps. The tempo is the song's: it stays.
 let drumBack=null, drumKeep=null;      // the synth waiting behind the drums / the beat waiting behind the synth
 const NO_SLOTS=()=>({cur:0,list:[null,null,null,null],song:0,chain:[0,1]});
-function sideNow(){ return {tab:curTab()||'pre',snap:JSON.stringify(snapshot()),extra:[...dgExtra],ds:demoSlots,undo:undoStack.slice()}; }
+function sideNow(){ return {tab:curTab()||'pre',snap:JSON.stringify(snapshot()),extra:[...dgExtra],ds:demoSlots,demo:document.getElementById('demoSel').value,undo:undoStack.slice()}; }
 function sidePut(b){ const o=JSON.parse(b.snap); delete o.bpm; if(!(o.seq&&o.seq.sl))slotsLoad(NO_SLOTS()); if(o.kit)dgExtra=new Set(b.extra||[]);
-  try{ loadSnapshot(o); }catch(e){} demoSlots=!!b.ds; undoSwap((b.undo||[]).map(s=>s.replace(/"bpm":[\d.]+/,'"bpm":'+P.bpm))); }
+  try{ loadSnapshot(o); }catch(e){} demoSlots=!!b.ds; undoSwap((b.undo||[]).map(s=>s.replace(/"bpm":[\d.]+/,'"bpm":'+P.bpm))); if(b.demo){ demoFill(); document.getElementById('demoSel').value=b.demo; } }
 function sideOut(){      // the drums make room for the synth
   drumKeep=sideNow(); const b=drumBack; drumBack=null; showTab(b?b.tab:'pre');
   if(b)sidePut(b); else { slotsLoad(NO_SLOTS()); presetSel.selectedIndex=0; presetSel.onchange(); seqApply({steps:[{s:0,d:0}],len:16,rate:'1/8'}); undoSwap(); }      // nothing behind the drums (an older song): a clean synth, not the beat as synth notes
   patchCountUpd(); }
-function sideSave(){ const f=b=>b&&{tab:b.tab,snap:b.snap,extra:b.extra,ds:b.ds}; return {back:f(drumBack),keep:f(drumKeep)}; }      // for the session and song files (undo is not kept)
-function sideRead(x){ const f=(b,drum)=>{ try{ const c=cleanPatch(JSON.parse(b.snap)); return c&&!!c.kit===drum?{tab:!drum&&TABS()[b.tab]&&b.tab!=='drum'?b.tab:drum?'drum':'pre',snap:JSON.stringify(c),extra:(Array.isArray(b.extra)?b.extra:[]).filter(i=>i>=0&&i<12),ds:!!b.ds}:null; }catch(e){ return null; } };
+function sideSave(){ const f=b=>b&&{tab:b.tab,snap:b.snap,extra:b.extra,ds:b.ds,demo:b.demo}; return {back:f(drumBack),keep:f(drumKeep)}; }      // for the session and song files (undo is not kept)
+function sideRead(x){ const f=(b,drum)=>{ try{ const c=cleanPatch(JSON.parse(b.snap)); return c&&!!c.kit===drum?{tab:!drum&&TABS()[b.tab]&&b.tab!=='drum'?b.tab:drum?'drum':'pre',snap:JSON.stringify(c),extra:(Array.isArray(b.extra)?b.extra:[]).filter(i=>i>=0&&i<12),ds:!!b.ds,demo:DEMO_SHOWN&&DEMO_SHOWN.includes(b.demo)&&!!DEMOS[b.demo].drum===drum?b.demo:''}:null; }catch(e){ return null; } };
   drumBack=x&&x.back&&curTab()==='drum'?f(x.back,false):null; drumKeep=x&&x.keep&&curTab()!=='drum'?f(x.keep,true):null; }
 function tabPick(which){
   const tabs=TABS(); if(tabs[which].classList.contains('on'))return;
@@ -7646,7 +7646,7 @@ seqRecBtn.onclick=function(){
 };
 seqEl.play.onclick=function(){
   if(seq.on){ seqStop(); }
-  else{ ensureAudio(); seq.on=true; seq.startN=null; seq.lastT=-1; seq.lastN=-Infinity; seq.follow=true; seqEl.play.classList.add('on'); }   // a fresh start follows the playhead again, even after a BAR was picked by hand
+  else{ ensureAudio(); seq.on=true; seq.fresh=true; seq.startN=null; seq.lastT=-1; seq.lastN=-Infinity; seq.follow=true; seqEl.play.classList.add('on'); }   // a fresh start follows the playhead again, even after a BAR was picked by hand
   this.blur();
 };
 // Voicing. 'smooth': of every inversion (and octave) of the chord, the one whose notes move least from the previous chord, kept near the written chord so it cannot wander;
@@ -7910,6 +7910,8 @@ function seqTick(){
   const now=ctx.currentTime, rb=ARP_RATES[seq.rate], stepDur=60/P.bpm*rb, barSteps=Math.max(1,Math.round(4/rb));
   const straight=rb===.5||rb===.25||rb===.125;
   if(seq.startN==null){     // begin on the next bar line of the beat grid
+    if(seq.fresh&&!seq.minStart&&!arp.running&&!clk.on&&!lp.playing&&lp.state==='idle'&&rec.state==='idle')beatAnchor=now+.06;      // PLAY with nothing else running: start now, not on the next bar of a beat nobody hears (up to 2 s of silence)
+    seq.fresh=false;
     let n=Math.ceil((Math.max(now+.05,(seq.minStart||0)-.01)-beatAnchor)/stepDur); while(((n%barSteps)+barSteps)%barSteps!==0)n++;
     let redo=false;
     if(lp.state==='armed'&&lp.kind==='first'&&lp.start){      // a loop is waiting for this start: take its bar line so pattern and loop begin together
@@ -9937,10 +9939,12 @@ function recTop(){      // owner 14 Dec: the REC page scrolls so the red LOOP bu
     ['mix','MIX','<path d="M6 3v18M12 3v18M18 3v18"/><circle cx="6" cy="14" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="18" cy="15" r="2.2"/>'],['rec','REC','']]
     .map(([k,t,svg])=>'<button type="button" data-nav="'+k+'">'+(svg?'<svg viewBox="0 0 24 24" aria-hidden="true">'+svg+'</svg>':'<i></i>')+t+'</button>').join('');
   document.body.appendChild(nav);
-  nav.onclick=e=>{ const b=e.target.closest('button'); if(!b)return; const k=b.dataset.nav, dr=document.body.classList.contains('drumtab'), sd=document.getElementById('seqDrums');
+  const go=()=>{ if(document.body.dataset.nav!=='mix')return; const r=document.getElementById('recBarBox'), q=document.getElementById('seq').getBoundingClientRect(); scrollTo(0,Math.max(0,scrollY+r.getBoundingClientRect().top-q.height-8)); };
+  let navW=innerWidth; addEventListener('resize',()=>{ if(innerWidth===navW)return; navW=innerWidth; if(PHONE&&document.body.dataset.nav==='mix')setTimeout(()=>{ if(document.body.dataset.nav!=='mix')return; const r=fold.D.find(d=>d.id==='record'); if(r&&!r.open)foldSet(r,true); scrollTo(0,scrollY+document.getElementById('recBarBox').getBoundingClientRect().top-60); setTimeout(go,120); setTimeout(go,300); },450); });      // phone turned: back to the mixer once foldView has laid the page out; first far enough for the pinned bar to shrink, then exactly under it
+  nav.onclick=e=>{ const b=e.target.closest('button'); if(!b)return; const k=b.dataset.nav, dr=document.body.classList.contains('drumtab'), sd=document.getElementById('seqDrums'); if(k!=='rec')xyClose();      // the pad covered the page you just picked; on REC it stays, to record while you slide
     if(k==='synth'||k==='drums')delete document.body.dataset.nav; else document.body.dataset.nav=k;      // MIX / REC from the drum page fold the drum grid away: it sits in the pinned bar and covered the mixer (owner 13 Dec)
     if(k==='synth'||k==='drums'){ if((k==='drums')!==dr&&sd)sd.click(); scrollTo(0,0); }
-    else{ const r=fold.D.find(d=>d.id==='record'); if(r&&!r.open)foldSet(r,true); if(!lp.layers.length)lpMixUI(); if(k==='rec')recTop(); else { const go=()=>{ if(document.body.dataset.nav!=='mix')return; const r=document.getElementById('recBarBox'), q=document.getElementById('seq').getBoundingClientRect(); scrollTo(0,Math.max(0,scrollY+r.getBoundingClientRect().top-q.height-8)); }; go(); setTimeout(go,120); } }      /* the mixer from its top, right under the pinned bar (centred, a tall mixer opened halfway down); twice, because the bar only shrinks once the page has scrolled */
+    else{ const r=fold.D.find(d=>d.id==='record'); if(r&&!r.open)foldSet(r,true); if(!lp.layers.length)lpMixUI(); if(k==='rec')recTop(); else { go(); setTimeout(go,120); } }      /* the mixer from its top, right under the pinned bar (centred, a tall mixer opened halfway down); twice, because the bar only shrinks once the page has scrolled */
     b.blur(); }; }
 // TOUCH FADERS (owner 11 Dec): see the CSS note. One handler for every fader (synth panel + loop mixer), touch and pen only.
 { const tag=document.createElement('div'); tag.id='tfTag'; tag.innerHTML='<small></small><span></span>'; document.body.appendChild(tag);
