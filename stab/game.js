@@ -1,4 +1,4 @@
-import {makeWorld} from './world.js';
+import {makeWorld,JUMPS} from './world.js';
 import {load,LEVELS,LEVEL,LV,NOTES,slug,chordsOf,railLane,onRail,callsOf,DOT,BEAT,BAR,END,LANE,judge,GRACE,afterMiss,mult,POINTS,grade,section} from './song.js';
 import {MIX} from './mix.js';
 const $=id=>document.getElementById(id), body=document.body, Q=new URLSearchParams(location.search), cl=(v,a,b)=>Math.max(a,Math.min(b,v)), touch=matchMedia('(pointer:coarse)').matches, NATIVE=!!window.webkit?.messageHandlers?.stab;
@@ -19,7 +19,7 @@ async function sound(){
   if(ctx.state!=='running')await ctx.resume(); clockOff=null; }
 const learn=()=>{ E.sounds.length=0; for(const p of PATCH)E.learn(p[0],{div:'Dotted 1/8',...p[1]}); E.tempo(LEVEL.bpm); E.use(0); };
 // tape hiss + vinyl crackle, the same in every level (owner 26 Dec); made here, no file. It never stops between levels.
-let dustG=null; const DUST=.0085, dusty=(v,tc)=>dustG?.gain.setTargetAtTime(v*DUST,ctx.currentTime,tc);
+let dustG=null; const DUST=.0027, dusty=(v,tc)=>dustG?.gain.setTargetAtTime(v*DUST,ctx.currentTime,tc);
 function dust(){ const sr=ctx.sampleRate, n=Math.round(sr*12), b=ctx.createBuffer(2,n,sr), z=()=>{ let u; while(!(u=Math.random())); return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*Math.random()); };
   for(const c of [0,1]){ const d=b.getChannelData(c), A=1-Math.exp(-6.2832*700/sr), B=1-Math.exp(-6.2832*7500/sr); let l=0, y=0;
     for(let i=0;i<n;i++){ const w=z(); l+=(w-l)*A; y+=(w-l-y)*B; d[i]=y*1.45*(1+.25*Math.sin(6.2832*i/n)); }
@@ -43,7 +43,10 @@ let busy=false; async function begin(m){ if(busy||!E)return; busy=true;
     await sound(); }catch(e){ busy=false; $('pad').textContent='The sound is locked. Click FLY once with the mouse or a finger.'; return; }
   combo=best=score=0; energy=0; tier=0; x=0; lane=0; W.flash(.7); takeOff((+Q.get('from')||0)*BAR); busy=false; }      // ?from=20: start at bar 21, to try one part
 // a level starts now, from its first bar
-let base=0; function takeOff(skip){ base=score; NOTES.forEach(n=>n.state=n.t<skip?'skip':null); W.ride(-1); sec=-1; cnt={perfect:0,good:0,miss:0}; next=0; tilt.zero=tilt.raw; dir=0; moved=-1e9; W.reset(); hud();
+// the website's own visit counter (Vercel, no cookies): which levels get started and finished, nothing about the person
+const LIVE=location.hostname==='dubchords106.com'&&!bot&&!Q.has('from'); if(LIVE){ window.va=window.va||function(){ (window.vaq=window.vaq||[]).push(arguments); }; const s=document.createElement('script'); s.defer=true; s.src='/_vercel/insights/script.js'; document.head.appendChild(s); }
+function count(what){ if(LIVE)window.va('pageview',{path:`/stab/${what}/${String(LEVELS.indexOf(LEVEL)+1).padStart(2,'0')}-${ID}`}); }
+let base=0; function takeOff(skip){ count('play'); base=score; NOTES.forEach(n=>n.state=n.t<skip?'skip':null); W.ride(-1); sec=-1; cnt={perfect:0,good:0,miss:0}; next=0; tilt.zero=tilt.raw; dir=0; moved=-1e9; W.reset(); hud();
   tick(); const T=ctx.currentTime+.35; hole=soft=false; rail=null; called=CALLS.filter(n=>n.t<skip).length; boomed=skip>=DROP*BAR; wet(1,T,.001); startStems(T,skip); t0=T-skip; E.set(OFF); $('patch').textContent=''; show('play'); }
 // like REZ (owner 26 Dec): a level melts into the next one. The air and the echoes keep sounding while the new world is built behind the white, your streak and your score fly along.
 let ahead=null; const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -69,10 +72,10 @@ function book(n,late){ if(rail!==n)endRail(); const fresh=performance.now()-move
   const sing=v=>{ for(const [o,c,len] of chordsOf(LEVEL,n))E.chord(c,at+o,v,len); };
   if(n.kind==='rail'&&rail!==n){ rail=n; rode=beatN=0; held=-9; if(q==='miss'&&(!hole||soft)){ wet(0,at,.001); hole=true; soft=false; } sing(100); }      // a rail always runs; you hear it while you are on it, so you can also jump on late
   if(q==='miss'){ if(late){ n.state=q; if(!hole||soft)wet(0,at,.03); hole=true; soft=false; } return; }
-  n.state=q; if(hole||soft)wet(1,at,.001); hole=soft=false; E.bright(LEVEL.dub?.1+energy+.45*Math.sin(n.t/BAR*Math.PI/4)+(n.kind==='fork'?n.lane*.45:0):(q==='perfect'?.5:0)-.2+energy*1.7+(n.kind==='high'?.4:n.kind==='fork'?n.lane*.75:0),at); if(n.kind!=='rail')sing(q==='perfect'?115:95); }
+  n.state=q; if(hole||soft)wet(1,at,.001); hole=soft=false; E.bright(LEVEL.dub?-.25+energy*.9+.45*Math.sin(n.t/BAR*Math.PI/4)+(n.kind==='fork'?n.lane*.45:0):(q==='perfect'?.5:0)-.5+energy*1.6+(n.kind==='high'?.4:n.kind==='fork'?n.lane*.75:0),at); if(n.kind!=='rail')sing(q==='perfect'?115:95); }
 // riding: the longer you stay on, the wider the filter opens, pulsing on every dotted 1/8
 function ride(t){ if(!rail||!rail.state||t<rail.t)return; if(t>rail.end){ endRail(); return; }
-  const n=rail; if(onRail(n,t,lane,x))held=t; const on=t-held<.25, now=ctx.currentTime, k=cl((t-n.t)/(n.end-n.t)/.85,0,1), P=E.P, top=Math.log2((LEVEL.dub?2600:9000)/P.fc)-P.famt*Math.max(P.fS,.45),      // held: crossing to the next lane never cuts the chord; top: every sound opens to the same height
+  const n=rail; if(onRail(n,t,lane,x))held=t; const on=t-held<.25, now=ctx.currentTime, k=cl((t-n.t)/(n.end-n.t)/.85,0,1), P=E.P, top=Math.log2((LEVEL.dub?1700:5500)/P.fc)-P.famt*Math.max(P.fS,.45),      // held: crossing to the next lane never cuts the chord; top: every sound opens to the same height
      p=(t-n.t)/DOT, b=Math.floor(p); if(on===hole&&(on||t<n.end-.2)){ wet(on?1:0,now,.015); hole=!on; }
   if(!on){ W.ride(-1); return; } const w=Math.pow(1-(p-b),1.4); E.bright(-.6+(top+.6)*k+w*(.5+k*.5),now); W.ride(NOTES.indexOf(n),t,x);
   if(b>=beatN){ beatN=b+1; rode++; score+=45*mult(combo); rumble(.3); hud(); } }
@@ -81,7 +84,7 @@ function pass(i,t){ const n=NOTES[i], q=n.state; cnt[q]++;
   if(q==='miss'){ say(cnt.miss===1?'FLY THROUGH THE GATES!':combo>7?'LOST IT':'MISSED',cnt.miss===1?'#ff7a2b':''); if(cnt.miss===1)sayT+=700; combo=afterMiss(combo); setTier(); W.miss(i); hud(); return; }
   combo++; best=Math.max(best,combo); score+=POINTS[q]*mult(combo); setTier(); W.hit(i,q,t,ECHO); rumble(q==='perfect'?1:.45); if(n.kind==='roll')for(const k of [1,2])setTimeout(()=>rumble(.6),k*DOT*1000); n.kind==='fork'?say(n.lane<0?'DEEP':'BRIGHT',n.lane<0?'#ff6a55':'#8fc8ff'):say(q==='perfect'?'PERFECT':'GOOD',q==='perfect'?'#ffb27a':''); hud(); }
 // the pad's filter is your speed: closed when you crawl, wide open when you fly (owner's idea, 26 Dec)
-const padHz=t=>240*Math.pow(2,5.4*cl((W.speed(t)/LEVEL.speed-74)/100*.4+Math.min(1,energy*1.5)*.65,0,1));
+const padHz=t=>240*Math.pow(2,(LEVEL.dub?4.1:4.8)*cl((W.speed(t)/LEVEL.speed-74)/100*.4+Math.min(1,energy*1.5)*.65,0,1));
 // the drop: bar 19 the drums go, bar 20 it is dark and only the synth calls, bar 21 everything slams back
 const DROP=20; let boomed=false;
 function boom(at){ const o=ctx.createOscillator(), a=ctx.createGain(), nz=ctx.createBufferSource(), nf=ctx.createBiquadFilter(), na=ctx.createGain(), b=ctx.createBuffer(1,ctx.sampleRate*1.6,ctx.sampleRate), d=b.getChannelData(0); for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;
@@ -91,16 +94,16 @@ function mix(t){ const b=(ctx.currentTime-t0+.02)/BAR, brk=b>=DROP-2&&b<DROP, da
   level('kick',brk||out?0:1,.004); level('bass',b<2||brk||out?0:1,.006); level('pad',hole||dark?0:k,hole||dark?.05:out?.8:.1); padF.frequency.setTargetAtTime(brk?padHz(t)*Math.pow(.12,b-DROP+2):padHz(t),ctx.currentTime,.1); level('air',b>DROP-.25&&b<DROP?0:k*(dark?.6:hole?1:.3),dark?.03:hole?.12:.5); level('hats',b<1||brk||out?0:combo>=4?1:.6,.008); level('clap',b<2||brk||out?0:combo>=8?1:.65,.008);
   dusty(b>DROP-.25&&b<DROP?0:brk?2.4:hole?1.6:1,brk?.5:.08);      // louder where it is empty, gone just before the drop
   if(!boomed&&b>=DROP-.06&&b<DROP+.1){ boomed=true; boom(Math.max(ctx.currentTime,t0+DROP*BAR)); }
-  lp.frequency.setTargetAtTime(Math.min(16000,1500*Math.pow(2,energy*3)),ctx.currentTime,.08); }
+  lp.frequency.setTargetAtTime(Math.min(12000,(LEVEL.dub?1200:1400)*Math.pow(2,energy*2.7)),ctx.currentTime,.08); }
 const stopMusic=()=>{ for(const k in STEMS)level(k,0,.25); dusty(0,.4); };
 const NAME={S:'S: PURE DUB',A:'A: DEEP',B:'B: IN THE GROOVE',C:'C: WARMING UP',D:'D: LOST IN THE ECHO'};
-function tally(){ const g=grade((cnt.perfect+cnt.good*.75)/NOTES.length), o=bests[ID], s=score-base; if(!bot&&!Q.has('from')&&(!o||s>o.s)){ bests[ID]={s,g}; try{ localStorage.setItem('stabBest2',JSON.stringify(bests)); }catch(e){} levels(); } return NAME[g]; }
+function tally(){ count('finish'); const g=grade((cnt.perfect+cnt.good*.75)/NOTES.length), o=bests[ID], s=score-base; if(!bot&&!Q.has('from')&&(!o||s>o.s)){ bests[ID]={s,g}; try{ localStorage.setItem('stabBest2',JSON.stringify(bests)); }catch(e){} levels(); } return NAME[g]; }
 function finish(){ stopMusic(); $('grade').textContent=mode==='melt'?$('melted').textContent:tally();
   $('stats').innerHTML=[['score',score.toLocaleString('en-US')],['position',W.pos()+' / 4'],['perfect',cnt.perfect+' / '+NOTES.length],['good',cnt.good],['missed',cnt.miss],['best combo',best]].map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join(''); show('end'); }
 // picking a level in the menu is a new page load: a clean track, song and synth
 function pick(n,go){ if(n<1||n>LEVELS.length||(n===LV&&!go))return; const q=new URLSearchParams(location.search); q.set('level',n); q.delete('from'); go?q.set('go',1):q.delete('go'); location.search=q; }
 let bests={}; try{ bests=JSON.parse(localStorage.getItem('stabBest2'))||{}; }catch(e){}
-const levels=()=>{ $('levels').innerHTML=LEVELS.map((l,i)=>`<button class="${i+1===LV?'on':''}" aria-pressed="${i+1===LV}"><b>${i+1} ${l.name}</b><small>${l.tag}${bests[slug(l)]?' · <b class="g">'+bests[slug(l)].g+'</b>':''}</small></button>`).join(''); [...$('levels').children].forEach((b,i)=>b.onclick=()=>pick(i+1)); }; levels();
+const levels=()=>{ $('levels').innerHTML=LEVELS.map((l,i)=>`<button class="${i+1===LV?'on':''}" aria-pressed="${i+1===LV}"><b>${i+1} ${l.name}</b><small>${l.tag}${bests[slug(l)]?' · <b class="g">'+bests[slug(l)].g+'</b>':''}</small></button>`).join(''); [...$('levels').children].forEach((b,i)=>b.onclick=()=>pick(i+1)); const on=$('levels').children[LV-1]; $('levels').scrollTop=on.offsetTop-$('levels').offsetTop-($('levels').clientHeight-on.offsetHeight)/2; }; levels();
 function pause(){ if(mode==='play'){ ctx.suspend(); show('pause'); } }
 async function resume(){ await ctx.resume(); clockOff=null; tick(); show('play'); }
 const main=()=>{ if(mode==='title')begin('play'); else if(mode==='end')begin('play'); else if(mode==='pause')resume(); };
@@ -149,6 +152,7 @@ function frame(now){ requestAnimationFrame(frame); const dt=Math.min(.1,(now-las
   energy+=(Math.min(1,combo/28)-energy)*(1-Math.exp(-dt*(combo?1.5:5)));
   lean(performance.now()); const tx=lane*LANE;
   x+=(tx-x)*(1-Math.exp(-dt*19)); ride(t); mix(t);
+  if(JUMPS.some(([b])=>t>(b-.3)*BAR&&t<b*BAR)){ say('JUMP','#ff7a2b'); sayT=performance.now()+150; }
   if(LEVEL.rows[Math.floor(t/BAR)]?.[0]==='?'){ const k=Math.floor(t%BAR/BEAT), w=k<2?'LISTEN':k===2?'YOUR':'TURN'; if($('say').textContent!==w)say(w,k<2?'#fff':'#ffb27a'); sayT=performance.now()+200; } if(next<NOTES.length&&NOTES[next].kind==='fork'&&NOTES[next].cell===0&&NOTES[next].t-t<BEAT*1.6&&LEVEL.rows[NOTES[next].bar-1]!==LEVEL.rows[NOTES[next].bar]&&performance.now()>sayT-300)say('YOU CHOOSE','#fff');
  if(performance.now()>sayT){ $('say').style.transition='opacity .25s'; $('say').style.opacity=0; }
   $('bar').firstChild.style.transform='scaleX('+cl(t/END,0,1)+')'; $('speed').firstChild.textContent=Math.round(W.speed(t)*6*(1+energy*.35)); $('pos').textContent=W.pos()+'/4';
