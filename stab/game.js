@@ -57,7 +57,7 @@ function hud(){ $('score').textContent=score.toLocaleString('en-US'); $('combo')
 // the boost rack: the synth's own effects, DELAY at 8 hits in a row, REVERB at 16; the dub levels open with DELAY on, so there REVERB comes at 8. No flanger (owner 26 Dec: "too crazy, take it off")
 const OFF={flMix:0,boost:0};
 function setTier(force){ const n=Math.min(2,Math.floor(combo/8)+(LEVEL.dub?1:0)); if(n===tier&&!force)return; if(n>tier)W.flash(.25); tier=n; const d=E.sounds[Math.max(0,sec)];
-  E.set({dMix:n?.5:Math.min(.28,d.dMix),dFb:n?.5:Math.min(.35,d.dFb),rMix:n>1?1:.08}); [...$('fx').children].forEach((e,i)=>e.className=i<n?'on':''); }
+  E.set({dMix:n?.5:Math.min(.28,d.dMix),dFb:n?.5:Math.min(.35,d.dFb),rMix:n>1?1:LEVEL.dub?.08:.2}); [...$('fx').children].forEach((e,i)=>e.className=i<n?'on':''); }
 // a gate plays its own stab: the sound is booked a moment early so it lands exactly on the beat, the flash and the points come when you see it
 // a miss is a hole: the echoes and the pad (same chords) go silent too, until the next gate you hit
 let hole=false, rail=null, rode=0, held=-9, beatN=0, soft=false, called=0; const wet=(v,at,tc)=>{ const p=E.nodes.duck.gain; p.cancelScheduledValues(at); p.setTargetAtTime(v,at,tc); };

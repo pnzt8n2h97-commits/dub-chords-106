@@ -26,7 +26,7 @@ const TECH=(kick,open,shut,extra)=>({kick:{kick},hats:{'open hat':open,'closed h
   air=(name,env,tag,bpm,key,chords,stabChords,stabs,music,fig,look,x={})=>({name,env,tag,bpm,key:[key,'OPEN AIR'],deck:'#59606a',arch:40,bend:1,city:1,speed:.88,side:.46,near:.34,tunnels:[],circuit:{yaw:[[.36,240,0],[.12,95,1]],hill:[[.09,170,0]]},seed:name.length*97+bpm,chords,stabChords,stabs:stabs.map((p,i)=>[p,{dFb:.45,dMix:.3+.03*i,rMix:.3}]),music,look:look.map(([fog,sky,line,sun])=>({fog,sky,line,sun})),rows:deepRows(fig),...x});
 export const LEVELS=[
 {name:'LOW TIDE',env:'sea',deck:'#8a96a0',circuit:{yaw:[[.62,330,0],[.2,150,1]],hill:[[.07,190,0]]},tunnels:[[14.2,15.6]],arch:40,bend:.7,city:.55,tag:'EASY',bpm:112,speed:.7,key:['C MINOR','SEVEN'],chords:[[48,55,58,63],[53,56,60,63],[44,51,55,60],[55,58,62,65]],side:.9,near:.5,
- stabs:[['Tape Skank',{dFb:.45,dMix:.3}],['Dancehall Digital',{dFb:.45,dMix:.3}],['Echo Skank',{dFb:.5,dMix:.35}]],
+ stabs:[['Tape Skank',{dFb:.45,dMix:.3}],['Rain Stab',{dFb:.45,dMix:.3}],['Echo Skank',{dFb:.5,dMix:.35}]],
  music:{kit:'Roots Dub Kit',kick:'x...x...x...x...',hats:'..x...x...x...x.',clap:'........x.......',bass:['Dub Sine',['C2','F1','Ab1','G1'],[0,6,8,14]],pad:'Deepchord Fog'},
  look:[{fog:'#2b6a7c',sky:'#0a2440',line:'#6ff5e4',sun:'#ffb27a'},{fog:'#7a3f56',sky:'#1d1238',line:'#ffa0b8',sun:'#ffc48a'},{fog:'#175a86',sky:'#06183c',line:'#6fd0ff',sun:'#ffe0b0'}],
  rows:r(
