@@ -1,10 +1,12 @@
 // The real synth page runs in a hidden frame behind the 3D picture. This file opens it, keeps every panel unfolded and gives the 3D side a small set of hands.
+// .dgk lamps: plain colours, because a 3D lamp takes the first colour of a gradient (there: the white shine)
 const CSS = `*,*::before,*::after{transition:none!important;animation:none!important;caret-color:#6ff5e4}
 .fbar,#tfTag,#betaPop,#start,#rotateHint,#pnav,#rowCtabs,.kbrow small,#lab3d{display:none!important}
 #rowC{display:flex!important;flex-wrap:wrap!important}#rowC>.sec{display:block!important}#rowC>.sec>h2{display:block!important}#rowC>.sec>.stop,#rowC>.sec>.row{display:flex!important}#rowC .midi{display:flex!important}
 body.dgon #rowB{display:flex!important}
 #stepsBtn,#fpatBtn,#bigBtn,#wideBtn,#viewBtn{display:none!important}
 #seqGrid{margin-top:14px}
+html body.dgon #dgrid .dgk .c.on+i{background:#c80000!important}html body.dgon #dgrid .dgk .c.ac+i{background:#ff9a00!important}html body.dgon #dgrid .dgk .c.now+i{background:#fff!important}
 #rowC{align-items:flex-start!important}#rowC>.sec{flex:0 0 auto!important}#rowC>.sec:has(#midiBtn){width:500px!important}#rowC .midi{max-width:100%;flex-flow:row wrap!important;gap:8px;align-items:center}#rowC .midi>*{margin:0!important;max-width:100%}#rowC .midi>button{width:auto!important}#rowC>.sec:has(#outSel){margin-top:-62px!important}
 #loopMix{width:max-content!important;max-width:none!important;flex-wrap:nowrap!important}#arr{width:1240px!important}#recBarBox,#packRow,#lpStack{width:1040px!important;box-sizing:border-box}
 #synth header{position:relative}#synth header .stripe{display:none!important}#s3pick{position:absolute;left:1131px;top:8px;width:757px}#s3pick .pickrow{width:518px!important;margin:0!important}#s3pick .tabs{position:absolute;left:0;top:98px;width:100%;margin:0!important;flex-wrap:nowrap}#s3pick .tab{flex:1 1 auto;padding:8px 6px;white-space:nowrap}
