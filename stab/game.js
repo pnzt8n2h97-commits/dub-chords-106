@@ -1,0 +1,126 @@
+import {makeWorld} from './world.js';
+import {LEVELS,LEVEL,LV,NOTES,slug,chordsOf,railLane,onRail,callsOf,DOT,BEAT,BAR,END,LANE,judge,GRACE,afterMiss,mult,POINTS,grade,section} from './song.js';
+import {MIX} from './mix.js';
+const $=id=>document.getElementById(id), body=document.body, Q=new URLSearchParams(location.search), cl=(v,a,b)=>Math.max(a,Math.min(b,v)), touch=matchMedia('(pointer:coarse)').matches, NATIVE=!!window.webkit?.messageHandlers?.stab;
+const canvas=document.createElement('canvas'); body.prepend(canvas); const W=makeWorld(canvas);
+const PATCH=LEVEL.stabs, ID=slug(LEVEL), STEMS=MIX[ID].stems, VOL=MIX[ID].vol, ECHO=.5;
+
+// ---- sound: the synth page (engine.html) plays the stabs live; recorded drums / bass / pad loop under it, on the same audio clock ----
+let E=null, ctx=null, an=null, lp=null, padF=null, stems={}, raw={}, t0=0, clockOff=null;
+const loading=Promise.all([...Object.keys(STEMS).map(async k=>{ const r=await fetch('audio/'+ID+'/'+k+'.flac'); if(!r.ok)throw new Error(k+' '+r.status); raw[k]=await r.arrayBuffer(); }),
+  new Promise((ok,no)=>{ const t=performance.now(), f=$('eng'), go=()=>{ if(f.contentWindow?.STAB){ E=f.contentWindow.STAB; ok(); } else if(performance.now()-t>20000)no(new Error('synth')); else setTimeout(go,60); }; go(); })])
+  .then(()=>{ $('go').disabled=false; $('go').textContent='FLY'; if(Q.has('go')){ const q=new URLSearchParams(location.search); q.delete('go'); history.replaceState(null,'','?'+q); begin('play'); } },e=>{ $('go').textContent="COULDN'T LOAD: RELOAD"; $('go').disabled=false; $('go').onclick=()=>location.reload(); console.error(e); });
+async function sound(){
+  if(!ctx){ ctx=E.start(); const n=E.nodes; an=ctx.createAnalyser(); an.fftSize=512; an.smoothingTimeConstant=.72; n.outPost.gain.value=1.65; n.outPost.connect(an); lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=1.2; lp.frequency.value=700; lp.connect(n.sum); padF=ctx.createBiquadFilter(); padF.type='lowpass'; padF.Q.value=4; padF.frequency.value=260; padF.connect(n.sum);
+    const wake=ctx.resume(); await Promise.race([wake,new Promise(r=>setTimeout(r,1500))]); if(ctx.state!=='running'){ ctx=null; throw new Error('locked'); }
+    await Promise.all(Object.keys(STEMS).map(async k=>{ stems[k]={buf:await ctx.decodeAudioData(raw[k])}; }));
+    await new Promise(r=>setTimeout(r,250)); for(const p of PATCH)E.learn(p[0],{div:'Dotted 1/8',...p[1]}); E.tempo(LEVEL.bpm); E.use(0); }
+  if(ctx.state!=='running')await ctx.resume(); clockOff=null; }
+const audioNow=pf=>pf/1000+clockOff;      // the audio clock at any moment, also between its coarse steps
+const tick=()=>{ const d=ctx.currentTime-performance.now()/1000; clockOff=clockOff===null||Math.abs(d-clockOff)>.08?d:Math.max(clockOff-.00004,d); };
+const lat=()=>ctx.outputLatency||ctx.baseLatency||.01;
+const songT=pf=>audioNow(pf)-t0-lat();      // what you HEAR at that moment
+function startStems(at,skip=0){ for(const k in STEMS){ const o=stems[k]; try{ o.src?.stop(); }catch(e){} o.src=ctx.createBufferSource(); o.src.buffer=o.buf; o.src.loop=true; o.src.loopEnd=BAR*4; o.g=ctx.createGain(); o.g.gain.value=0; o.src.connect(o.g); o.g.connect(k==='kick'||k==='bass'||k==='air'?E.nodes.sum:k==='pad'?padF:lp); o.src.start(at,skip%(BAR*4)); } }
+const level=(k,v,tc=.03)=>stems[k].g.gain.setTargetAtTime(v*STEMS[k],ctx.currentTime,tc);
+
+// ---- game ----
+let mode='title', combo=0, best=0, score=0, x=0, lane=0, sec=-1, tier=0, energy=0, cnt={}, next=0, sayT=0, last=performance.now(), bot=Q.has('bot');
+const show=m=>{ mode=m; body.className=m; };
+const say=(s,c)=>{ const e=$('say'); e.textContent=s; e.style.color=c||''; e.style.transition='none'; e.style.opacity=1; sayT=performance.now()+420; };
+let busy=false; async function begin(m){ if(busy||!E)return; busy=true;
+  try{ try{ if(navigator.audioSession)navigator.audioSession.type='playback'; }catch(e){}      // iPhone: sound even on silent
+    if(!ctx)E.start().resume();      // first, inside the tap itself: after the tilt question Safari no longer counts the tap as permission for sound
+    if(touch&&!tilt.asked){ tilt.asked=true; const D=window.DeviceOrientationEvent; if(D?.requestPermission)try{ await D.requestPermission(); }catch(e){} }
+    await sound(); }catch(e){ busy=false; $('pad').textContent='The sound is locked. Click FLY once with the mouse or a finger.'; return; }
+  NOTES.forEach(n=>n.state=null); W.ride(-1); combo=best=score=0; sec=-1; tier=0; energy=0; cnt={perfect:0,good:0,miss:0}; next=0; x=0; lane=0; tilt.zero=tilt.raw; dir=0; moved=-1e9; W.reset(); W.flash(.7); hud();
+  tick(); const skip=(+Q.get('from')||0)*BAR; NOTES.forEach(n=>{ if(n.t<skip)n.state='skip'; }); const T=ctx.currentTime+.35; hole=soft=false; rail=null; called=CALLS.filter(n=>n.t<skip).length; wet(1,T,.001); startStems(T,skip); t0=T-skip; E.set(OFF); /* ?from=20: start at bar 21, to try one part */ $('patch').textContent=''; show(m); busy=false; }
+function hud(){ $('score').textContent=score.toLocaleString('en-US'); $('combo').innerHTML=combo>1?'<small>x'+mult(combo)+'</small>'+combo:''; }
+// the boost rack: the synth's own effects, one more for every 8 hits in a row, all gone when you miss
+const OFF={flMix:0,flMode:'Flanger',flSync:'2 bars',flDepth:.85,flFb:.6};
+function setTier(force){ const n=Math.min(3,Math.floor(combo/8)); if(n===tier&&!force)return; if(n>tier)W.flash(.25); tier=n; const d=E.sounds[Math.max(0,sec)];
+  E.set({dMix:n?.5:Math.min(.28,d.dMix),dFb:n?.5:Math.min(.35,d.dFb),flMix:n>1?.6:0,rMix:n>2?Math.min(.75,d.rMix+.4):d.rMix}); [...$('fx').children].forEach((e,i)=>e.className=i<n?'on':''); }
+// a gate plays its own stab: the sound is booked a moment early so it lands exactly on the beat, the flash and the points come when you see it
+// a miss is a hole: the echoes and the pad (same chords) go silent too, until the next gate you hit
+let hole=false, rail=null, rode=0, held=-9, beatN=0, soft=false, called=0; const CALLS=callsOf(LEVEL); const wet=(v,at,tc)=>{ const p=E.nodes.duck.gain; p.cancelScheduledValues(at); p.setTargetAtTime(v,at,tc); };
+const best2=(a,b)=>a==='perfect'||b==='perfect'?'perfect':a==='good'||b==='good'?'good':'miss';
+// the call: the synth plays the pattern softly and darker, then you answer
+function call(lead){ while(called<CALLS.length&&CALLS[called].t<=lead){ const n=CALLS[called++], at=t0+n.t; if(at<ctx.currentTime-.05)continue; endRail(); if(!soft){ wet(.55,at,.004); soft=true; hole=false; } E.bright(-.35,at); for(const [o,c,len] of chordsOf(LEVEL,n))E.chord(c,Math.max(ctx.currentTime+.002,at+o),80,len); } }
+function book(n,late){ if(rail!==n)endRail(); const recent=performance.now()-moved<GRACE*1000?judge(n,from*LANE):'miss', at=Math.max(ctx.currentTime+.002,t0+n.t); let q=best2(judge(n,x),recent); if(q==='miss'&&lane===n.lane)q='good';
+  const sing=v=>{ for(const [o,c,len] of chordsOf(LEVEL,n))E.chord(c,at+o,v,len); };
+  if(n.kind==='rail'&&rail!==n){ rail=n; rode=beatN=0; held=-9; if(q==='miss'&&(!hole||soft)){ wet(0,at,.001); hole=true; soft=false; } sing(100); }      // a rail always runs; you hear it while you are on it, so you can also jump on late
+  if(q==='miss'){ if(late){ n.state=q; if(!hole||soft)wet(0,at,.03); hole=true; soft=false; } return; }
+  n.state=q; if(hole||soft)wet(1,at,.001); hole=soft=false; E.bright((q==='perfect'?.5:0)-.2+energy*1.7+(n.kind==='high'?.4:0),at); if(n.kind!=='rail')sing(q==='perfect'?115:95); }
+// riding: the longer you stay on, the wider the filter opens, pulsing on every dotted 1/8
+function ride(t){ if(!rail||!rail.state||t<rail.t)return; if(t>rail.end){ endRail(); return; }
+  const n=rail; if(onRail(n,t,lane,x))held=t; const on=t-held<.25, now=ctx.currentTime, k=cl((t-n.t)/(n.end-n.t)/.85,0,1), P=E.P, top=Math.log2(9000/P.fc)-P.famt*Math.max(P.fS,.45),      // held: crossing to the next lane never cuts the chord; top: every sound opens to the same height
+     p=(t-n.t)/DOT, b=Math.floor(p); if(on===hole&&(on||t<n.end-.2)){ wet(on?1:0,now,.015); hole=!on; }
+  if(!on){ W.ride(-1); return; } const w=Math.pow(1-(p-b),1.4); E.bright(-.6+(top+.6)*k+w*(.5+k*.5),now); W.ride(NOTES.indexOf(n),t,x);
+  if(b>=beatN){ beatN=b+1; rode++; score+=45*mult(combo); rumble(.3); hud(); } }
+function endRail(){ if(!rail)return; const all=Math.ceil((rail.end-rail.t)/DOT-.01); if(rode>=all*.8&&mode==='play'){ score+=300*mult(combo); say('FULL RIDE','#ffb27a'); W.flash(.2); hud(); } rail=null; W.ride(-1); }
+function pass(i,t){ const n=NOTES[i], q=n.state; cnt[q]++;
+  if(q==='miss'){ say(cnt.miss===1?'FLY THROUGH THE GATES!':combo>7?'LOST IT':'MISSED',cnt.miss===1?'#ff7a2b':''); if(cnt.miss===1)sayT+=700; combo=afterMiss(combo); setTier(); W.miss(i); hud(); return; }
+  combo++; best=Math.max(best,combo); score+=POINTS[q]*mult(combo); setTier(); W.hit(i,q,t,ECHO); rumble(q==='perfect'?1:.45); if(n.kind==='roll')for(const k of [1,2])setTimeout(()=>rumble(.6),k*DOT*1000); say(q==='perfect'?'PERFECT':'GOOD',q==='perfect'?'#ffb27a':''); hud(); }
+// the pad's filter is your speed: closed when you crawl, wide open when you fly (owner's idea, 26 Dec)
+const padHz=t=>240*Math.pow(2,5.4*cl((W.speed(t)/LEVEL.speed-74)/100*.4+Math.min(1,energy*1.5)*.65,0,1));
+function mix(t){ const b=t/BAR, brk=b>=18&&b<20, out=b>=30; const k=b>=30.98?0:1; level('kick',brk||out?0:1,.008); level('bass',b<2||brk||out?0:1,.01); level('pad',hole?0:k,hole?.03:out?.8:.1); padF.frequency.setTargetAtTime(padHz(t),ctx.currentTime,.12); level('air',k*(hole?1:.3),hole?.12:.5); level('hats',b<1||brk||out?0:combo>=4?1:.6); level('clap',b<2||out?0:combo>=8?1:.65);
+  const rise=brk?Math.max(0,(b-18)/2)*3:0; lp.frequency.setTargetAtTime(Math.min(16000,1500*Math.pow(2,energy*3+rise)),ctx.currentTime,.08); }
+const stopMusic=()=>{ for(const k in STEMS)level(k,0,.25); };
+function finish(){ stopMusic(); const n=NOTES.length, acc=(cnt.perfect+cnt.good*.75)/n, g=grade(acc);
+  $('grade').textContent={S:'S: PURE DUB',A:'A: DEEP',B:'B: IN THE GROOVE',C:'C: WARMING UP',D:'D: LOST IN THE ECHO'}[g];
+  $('stats').innerHTML=[['score',score.toLocaleString('en-US')],['perfect',cnt.perfect+' / '+n],['good',cnt.good],['missed',cnt.miss],['best combo',best]].map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('');
+ const o=bests[ID]; if(!bot&&!Q.has('from')&&(!o||score>o.s)){ bests[ID]={s:score,g}; try{ localStorage.setItem('stabBest2',JSON.stringify(bests)); }catch(e){} levels(); }
+  const nx=LV<LEVELS.length, up=nx&&acc>=.6; $('next').hidden=!nx; $('next').className=up?'go':''; $('again').className=up?'':'go'; if(nx)$('next').textContent='NEXT: '+LEVELS[LV].name; show('end'); }
+// each level is its own page load: a clean track, song and synth
+function pick(n,go){ if(n<1||n>LEVELS.length||(n===LV&&!go))return; const q=new URLSearchParams(location.search); q.set('level',n); q.delete('from'); go?q.set('go',1):q.delete('go'); location.search=q; }
+let bests={}; try{ bests=JSON.parse(localStorage.getItem('stabBest2'))||{}; }catch(e){}
+const levels=()=>{ $('levels').innerHTML=LEVELS.map((l,i)=>`<button class="${i+1===LV?'on':''}" aria-pressed="${i+1===LV}"><b>${i+1} ${l.name}</b><small>${l.tag}${bests[slug(l)]?' · BEST '+bests[slug(l)].g:''}</small></button>`).join(''); [...$('levels').children].forEach((b,i)=>b.onclick=()=>pick(i+1)); }; levels();
+function pause(){ if(mode==='play'){ ctx.suspend(); show('pause'); } }
+async function resume(){ await ctx.resume(); clockOff=null; tick(); show('play'); }
+const main=()=>{ if(mode==='title')begin('play'); else if(mode==='end')$('next').classList.contains('go')?pick(LV+1,true):begin('play'); else if(mode==='pause')resume(); };
+
+// ---- controls: keys, mouse / touch, phone tilt, controllers ----
+// the ship stays in the lane you put it in: one push = one lane, hold = keep going (owner 26 Dec: never slide back to the middle by itself)
+const tilt={raw:0,zero:0,on:false,asked:false}, stick={x:0}; let from=0, moved=-1e9, dir=0, again=0;
+const go=n=>{ n=cl(n,-1,1); if(n===lane)return; from=lane; lane=n; moved=performance.now(); };
+const step=d=>{ if(mode==='title'){ pick(LV+d); return; } if(mode==='play')go(lane+d); };
+function lean(now){ const v=stick.x||(tilt.on?tilt.raw-tilt.zero:0), on=stick.x?.45:.32, d=Math.abs(v)>(dir?on*.6:on)?Math.sign(v):0;
+  if(d&&(d!==dir||now>again)){ step(d); again=now+(d!==dir?230:140); } dir=d; if(!d&&tilt.on)tilt.zero+=(tilt.raw-tilt.zero)*.006; }      // the resting angle follows your hands slowly
+addEventListener('keydown',e=>{ if(e.repeat||e.metaKey||e.ctrlKey)return; const k=e.key; const btn=document.activeElement?.tagName==='BUTTON'||document.activeElement?.tagName==='A';
+  if(k==='Escape'||k==='p'){ mode==='pause'?resume():pause(); return; } if(k==='f'){ if(NATIVE)post({full:1}); else document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.(); return; }
+  if(mode==='play'){ if(k==='ArrowLeft'||k==='a')step(-1); else if(k==='ArrowRight'||k==='d')step(1); else if(k!==' ')return; e.preventDefault(); }
+  else if(mode==='title'&&(k==='ArrowLeft'||k==='ArrowRight'))step(k==='ArrowLeft'?-1:1); else if((k===' '||k==='Enter')&&!btn){ e.preventDefault(); main(); } });
+canvas.addEventListener('pointerdown',e=>{ if(mode!=='play')return; e.preventDefault(); go(Math.floor(cl(e.clientX/innerWidth,0,.999)*3)-1); });
+$('hud').addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('deviceorientation',e=>{ if(e.gamma==null)return; const a=screen.orientation?.angle??window.orientation??0; setTilt((a===90?e.beta:a===270||a===-90?-e.beta:e.gamma)/24); });
+function setTilt(v){ if(!tilt.on){ tilt.on=true; tilt.zero=v; how(); } tilt.raw=v; }
+const setStick=v=>{ stick.x=Math.abs(v)<.2?0:v; };
+const post=m=>{ try{ window.webkit.messageHandlers.stab.postMessage(m); }catch(e){} };
+let web=null; function rumble(v){ if(NATIVE)post({rumble:v}); else web?.vibrationActuator?.playEffect?.('dual-rumble',{duration:v>.7?90:45,strongMagnitude:v*.8,weakMagnitude:v}).catch?.(()=>{}); }
+const padName=n=>{ $('pad').textContent=n?'Controller ready: '+n:''; };
+// the Mac app reads the controller itself (faster, and it has the gyro) and calls this
+window.nativePad=(k,v)=>{ if(k==='a'){ if(mode!=='play')main(); } else if(k==='start')mode==='play'?pause():main(); else if(k==='left')step(-1); else if(k==='right')step(1); else if(k==='stick')setStick(v); else if(k==='tilt')setTilt(v); else if(k==='pad'){ padName(v); if(!v){ tilt.on=false; stick.x=0; pause(); } } };
+const was={}; function pollPads(){ if(NATIVE)return; const g=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.connected); if(!g){ if(web){ web=null; stick.x=0; padName(''); pause(); } return; } if(!web)padName(g.id.replace(/\(.*/,'').trim()); web=g; setStick(g.axes[0]||0);
+  g.buttons.forEach((b,i)=>{ if(b.pressed&&!was[i]){ if(i<4||i===6||i===7)window.nativePad('a'); else if(i===9||i===8)window.nativePad('start'); else if(i===14||i===4)step(-1); else if(i===15||i===5)step(1); } was[i]=b.pressed; }); }
+setInterval(pollPads,4);
+$('go').onclick=()=>begin('play'); $('res').onclick=resume; $('next').onclick=()=>pick(LV+1,true); $('menu').onclick=$('menu2').onclick=()=>{ stopMusic(); ctx.resume(); show('title'); }; $('again').onclick=$('again2').onclick=()=>begin('play');
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!bot)pause(); });
+const how=()=>{ $('how').textContent=touch?(tilt.on?'Tap left, middle or right to change lane, or tilt.':'Tap left, middle or right to change lane, or tilt.'):'Push left or right'+(tilt.on?', or tilt the controller,':'')+' to change lane. You stay there until you push again.'; }; how();
+
+// ---- every frame ----
+const bins=new Uint8Array(256);
+function frame(now){ requestAnimationFrame(frame); const dt=Math.min(.1,(now-last)/1000)||.016; last=now; pollPads();
+  if(an){ an.getByteFrequencyData(bins); for(let i=0;i<64;i++)W.spec[i]=bins[Math.min(255,Math.floor(Math.pow(i/64,1.7)*150)+1)]; } else for(let i=0;i<64;i++)W.spec[i]=70+60*Math.sin(now/300+i*.7);
+  let t; if(mode==='title'||mode==='end'){ t=8+(now/1000*.8)%50; W.look(section(Math.floor(t/BAR))); W.draw(t,2.5*Math.sin(now/1700),.35,dt,true); return; }
+  if(mode==='pause')return; tick(); t=songT(performance.now());
+  if(bot){ const n=NOTES[next]; if(rail&&t<rail.end-.12)go(railLane(rail,t+.1)); else if(n&&n.t-t<.4)go(n.lane); }
+  const lead=audioNow(performance.now())-t0+.03; call(lead); for(let i=next;i<NOTES.length&&NOTES[i].t<=lead;i++)if(!NOTES[i].state)book(NOTES[i],t>NOTES[i].t+GRACE);
+  while(next<NOTES.length&&NOTES[next].t<=t&&NOTES[next].state){ if(NOTES[next].state!=='skip')pass(next,t); next++; }
+  const b=Math.floor(t/BAR), s=section(cl(b,0,31)); if(s!==sec&&t>=0){ if(sec>=0)W.flash(s===2?.9:.4); sec=s; E.use(s); E.set({vol:VOL[s]}); setTier(true); W.look(s); $('patch').textContent=LEVEL.name+': '+PATCH[s][0]; }
+  energy+=(Math.min(1,combo/28)-energy)*(1-Math.exp(-dt*(combo?1.5:5)));
+  lean(performance.now()); const tx=lane*LANE;
+  x+=(tx-x)*(1-Math.exp(-dt*19)); ride(t); mix(t);
+  if(LEVEL.rows[Math.floor(t/BAR)]?.[0]==='?'){ const k=Math.floor(t%BAR/BEAT), w=k<2?'LISTEN':k===2?'YOUR':'TURN'; if($('say').textContent!==w)say(w,k<2?'#fff':'#ffb27a'); sayT=performance.now()+200; } if(performance.now()>sayT){ $('say').style.transition='opacity .25s'; $('say').style.opacity=0; }
+  $('bar').firstChild.style.transform='scaleX('+cl(t/END,0,1)+')'; $('speed').firstChild.textContent=Math.round(W.speed(t)*6);
+  W.draw(t,x,energy,dt,false); if(t>END+.8)finish(); }
+requestAnimationFrame(frame);
+window.G={get s(){ return {mode,t:ctx?songT(performance.now()):null,combo,score,cnt,x,sec,tier,energy,hole,rail:!!rail,pad:padF?padF.frequency.value:0,lat:ctx?lat():0,...W.info()}; },begin,tilt};

@@ -14,5 +14,12 @@
       "source": "/3d",
       "destination": "/3d.html"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/stab",
+      "destination": "/stab/",
+      "permanent": false
+    }
   ]
 }
