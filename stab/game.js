@@ -1,21 +1,30 @@
 import {makeWorld} from './world.js';
-import {LEVELS,LEVEL,LV,NOTES,slug,chordsOf,railLane,onRail,callsOf,DOT,BEAT,BAR,END,LANE,judge,GRACE,afterMiss,mult,POINTS,grade,section} from './song.js';
+import {load,LEVELS,LEVEL,LV,NOTES,slug,chordsOf,railLane,onRail,callsOf,DOT,BEAT,BAR,END,LANE,judge,GRACE,afterMiss,mult,POINTS,grade,section} from './song.js';
 import {MIX} from './mix.js';
 const $=id=>document.getElementById(id), body=document.body, Q=new URLSearchParams(location.search), cl=(v,a,b)=>Math.max(a,Math.min(b,v)), touch=matchMedia('(pointer:coarse)').matches, NATIVE=!!window.webkit?.messageHandlers?.stab;
-const canvas=document.createElement('canvas'); body.prepend(canvas); const W=makeWorld(canvas);
-const PATCH=LEVEL.stabs, ID=slug(LEVEL), STEMS=MIX[ID].stems, VOL=MIX[ID].vol, ECHO=.5;
+const canvas=document.createElement('canvas'); body.prepend(canvas); let W=makeWorld(canvas);
+let PATCH, ID, STEMS, VOL, CALLS; const ECHO=.5, setup=()=>{ PATCH=LEVEL.stabs; ID=slug(LEVEL); STEMS=MIX[ID].stems; VOL=MIX[ID].vol; CALLS=callsOf(LEVEL); }; setup();
 
 // ---- sound: the synth page (engine.html) plays the stabs live; recorded drums / bass / pad loop under it, on the same audio clock ----
 let E=null, ctx=null, an=null, lp=null, padF=null, stems={}, raw={}, t0=0, clockOff=null;
-const loading=Promise.all([...Object.keys(STEMS).map(async k=>{ const r=await fetch('audio/'+ID+'/'+k+'.flac'); if(!r.ok)throw new Error(k+' '+r.status); raw[k]=await r.arrayBuffer(); }),
+const fetchRaw=async l=>{ const id=slug(l), o={}; await Promise.all(Object.keys(MIX[id].stems).map(async k=>{ const r=await fetch('audio/'+id+'/'+k+'.flac'); if(!r.ok)throw new Error(k+' '+r.status); o[k]=await r.arrayBuffer(); })); return o; };
+const loading=Promise.all([fetchRaw(LEVEL).then(o=>raw=o),
   new Promise((ok,no)=>{ const t=performance.now(), f=$('eng'), go=()=>{ if(f.contentWindow?.STAB){ E=f.contentWindow.STAB; ok(); } else if(performance.now()-t>20000)no(new Error('synth')); else setTimeout(go,60); }; go(); })])
   .then(()=>{ $('go').disabled=false; $('go').textContent='FLY'; if(Q.has('go')){ const q=new URLSearchParams(location.search); q.delete('go'); history.replaceState(null,'','?'+q); begin('play'); } },e=>{ $('go').textContent="COULDN'T LOAD: RELOAD"; $('go').disabled=false; $('go').onclick=()=>location.reload(); console.error(e); });
 async function sound(){
   if(!ctx){ ctx=E.start(); const n=E.nodes; an=ctx.createAnalyser(); an.fftSize=512; an.smoothingTimeConstant=.72; n.outPost.gain.value=1.65; n.outPost.connect(an); lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=1.2; lp.frequency.value=700; lp.connect(n.sum); padF=ctx.createBiquadFilter(); padF.type='lowpass'; padF.Q.value=4; padF.frequency.value=260; padF.connect(n.sum);
     const wake=ctx.resume(); await Promise.race([wake,new Promise(r=>setTimeout(r,1500))]); if(ctx.state!=='running'){ ctx=null; throw new Error('locked'); }
     await Promise.all(Object.keys(STEMS).map(async k=>{ stems[k]={buf:await ctx.decodeAudioData(raw[k])}; }));
-    await new Promise(r=>setTimeout(r,250)); for(const p of PATCH)E.learn(p[0],{div:'Dotted 1/8',...p[1]}); E.tempo(LEVEL.bpm); E.use(0); }
+    dust(); await new Promise(r=>setTimeout(r,250)); learn(); }
   if(ctx.state!=='running')await ctx.resume(); clockOff=null; }
+const learn=()=>{ E.sounds.length=0; for(const p of PATCH)E.learn(p[0],{div:'Dotted 1/8',...p[1]}); E.tempo(LEVEL.bpm); E.use(0); };
+// tape hiss + vinyl crackle, the same in every level (owner 26 Dec); made here, no file. It never stops between levels.
+let dustG=null; const DUST=.0085, dusty=(v,tc)=>dustG?.gain.setTargetAtTime(v*DUST,ctx.currentTime,tc);
+function dust(){ const sr=ctx.sampleRate, n=Math.round(sr*12), b=ctx.createBuffer(2,n,sr), z=()=>{ let u; while(!(u=Math.random())); return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*Math.random()); };
+  for(const c of [0,1]){ const d=b.getChannelData(c), A=1-Math.exp(-6.2832*700/sr), B=1-Math.exp(-6.2832*7500/sr); let l=0, y=0;
+    for(let i=0;i<n;i++){ const w=z(); l+=(w-l)*A; y+=(w-l-y)*B; d[i]=y*1.45*(1+.25*Math.sin(6.2832*i/n)); }
+    for(let j=0;j<54;j++){ const at=Math.floor(Math.random()*n), g=-Math.log(Math.random()+1e-9)*9; for(let k=0,q=0;k<90;k++){ q+=(z()-q)*.6; d[(at+k)%n]+=q*g*Math.exp(-k/14); } } }      // the loop end is noise next to noise: no click
+  const o=ctx.createBufferSource(); o.buffer=b; o.loop=true; dustG=ctx.createGain(); dustG.gain.value=0; o.connect(dustG).connect(E.nodes.sum); o.start(); }
 const audioNow=pf=>pf/1000+clockOff;      // the audio clock at any moment, also between its coarse steps
 const tick=()=>{ const d=ctx.currentTime-performance.now()/1000; clockOff=clockOff===null||Math.abs(d-clockOff)>.08?d:Math.max(clockOff-.00004,d); };
 const lat=()=>ctx.outputLatency||ctx.baseLatency||.01;
@@ -32,16 +41,26 @@ let busy=false; async function begin(m){ if(busy||!E)return; busy=true;
     if(!ctx)E.start().resume();      // first, inside the tap itself: after the tilt question Safari no longer counts the tap as permission for sound
     if(touch&&!tilt.asked){ tilt.asked=true; const D=window.DeviceOrientationEvent; if(D?.requestPermission)try{ await D.requestPermission(); }catch(e){} }
     await sound(); }catch(e){ busy=false; $('pad').textContent='The sound is locked. Click FLY once with the mouse or a finger.'; return; }
-  NOTES.forEach(n=>n.state=null); W.ride(-1); combo=best=score=0; sec=-1; tier=0; energy=0; cnt={perfect:0,good:0,miss:0}; next=0; x=0; lane=0; tilt.zero=tilt.raw; dir=0; moved=-1e9; W.reset(); W.flash(.7); hud();
-  tick(); const skip=(+Q.get('from')||0)*BAR; NOTES.forEach(n=>{ if(n.t<skip)n.state='skip'; }); const T=ctx.currentTime+.35; hole=soft=false; rail=null; called=CALLS.filter(n=>n.t<skip).length; boomed=skip>=DROP*BAR; wet(1,T,.001); startStems(T,skip); t0=T-skip; E.set(OFF); /* ?from=20: start at bar 21, to try one part */ $('patch').textContent=''; show(m); busy=false; }
+  combo=best=score=0; energy=0; tier=0; x=0; lane=0; W.flash(.7); takeOff((+Q.get('from')||0)*BAR); busy=false; }      // ?from=20: start at bar 21, to try one part
+// a level starts now, from its first bar
+let base=0; function takeOff(skip){ base=score; NOTES.forEach(n=>n.state=n.t<skip?'skip':null); W.ride(-1); sec=-1; cnt={perfect:0,good:0,miss:0}; next=0; tilt.zero=tilt.raw; dir=0; moved=-1e9; W.reset(); hud();
+  tick(); const T=ctx.currentTime+.35; hole=soft=false; rail=null; called=CALLS.filter(n=>n.t<skip).length; boomed=skip>=DROP*BAR; wet(1,T,.001); startStems(T,skip); t0=T-skip; E.set(OFF); $('patch').textContent=''; show('play'); }
+// like REZ (owner 26 Dec): a level melts into the next one. The air and the echoes keep sounding while the new world is built behind the white, your streak and your score fly along.
+let ahead=null; const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function prepare(){ if(!ahead&&LV<LEVELS.length){ ahead=fetchRaw(LEVELS[LV]).then(async o=>{ for(const k in o)o[k]={buf:await ctx.decodeAudioData(o[k])}; return o; }); ahead.catch(()=>{}); } }
+async function melt(){ const grade=tally(); endRail(); show('melt'); $('melted').textContent=LEVEL.name+' · '+grade; $('meltnext').textContent=LEVELS[LV].name; prepare(); level('air',1.2,.2); dusty(2.4,.3); wet(0,ctx.currentTime+.5,.25);
+  let now; try{ [now]=await Promise.all([ahead,wait(750)]); }catch(e){ ahead=null; return finish(); }      // no internet: the normal end screen
+  ahead=null; const old=stems, oldW=W; load(LV+1); setup(); const q=new URLSearchParams(location.search); q.set('level',LV); q.delete('from'); history.replaceState(null,'','?'+q);
+  oldW.dispose(); W=makeWorld(canvas,oldW); W.look(0); W.draw(-.4,x,energy,.016,false); E.set({flMix:0}); learn(); stems=now; await wait(40);
+  takeOff(0); for(const k in old){ old[k].g.gain.setTargetAtTime(0,ctx.currentTime+.4,.7); old[k].src.stop(ctx.currentTime+5); } levels(); }
 function hud(){ $('score').textContent=score.toLocaleString('en-US'); $('combo').innerHTML=combo>1?'<small>x'+mult(combo)+'</small>'+combo:''; }
 // the boost rack: the synth's own effects, one more for every 8 hits in a row, all gone when you miss
 const OFF={flMix:0,flMode:'Flanger',flSync:'2 bars',flDepth:.85,flFb:.6};
 function setTier(force){ const n=Math.min(3,Math.floor(combo/8)); if(n===tier&&!force)return; if(n>tier)W.flash(.25); tier=n; const d=E.sounds[Math.max(0,sec)];
-  E.set({dMix:n?.5:Math.min(.28,d.dMix),dFb:n?.5:Math.min(.35,d.dFb),flMix:n>1?.6:0,rMix:n>2?Math.min(.75,d.rMix+.4):d.rMix}); [...$('fx').children].forEach((e,i)=>e.className=i<n?'on':''); }
+  E.set({dMix:n||LEVEL.dub?.5:Math.min(.28,d.dMix),dFb:n||LEVEL.dub?.5:Math.min(.35,d.dFb),flMix:n>1?(LEVEL.dub?.2:.6):0,rMix:n>2?Math.min(.75,d.rMix+.4):d.rMix}); [...$('fx').children].forEach((e,i)=>e.className=i<n?'on':''); }
 // a gate plays its own stab: the sound is booked a moment early so it lands exactly on the beat, the flash and the points come when you see it
 // a miss is a hole: the echoes and the pad (same chords) go silent too, until the next gate you hit
-let hole=false, rail=null, rode=0, held=-9, beatN=0, soft=false, called=0; const CALLS=callsOf(LEVEL); const wet=(v,at,tc)=>{ const p=E.nodes.duck.gain; p.cancelScheduledValues(at); p.setTargetAtTime(v,at,tc); };
+let hole=false, rail=null, rode=0, held=-9, beatN=0, soft=false, called=0; const wet=(v,at,tc)=>{ const p=E.nodes.duck.gain; p.cancelScheduledValues(at); p.setTargetAtTime(v,at,tc); };
 const best2=(a,b)=>a==='perfect'||b==='perfect'?'perfect':a==='good'||b==='good'?'good':'miss';
 // the call: the synth plays the pattern softly and darker, then you answer
 function call(lead){ while(called<CALLS.length&&CALLS[called].t<=lead){ const n=CALLS[called++], at=t0+n.t; if(at<ctx.currentTime-.05)continue; endRail(); if(!soft){ wet(.55,at,.004); soft=true; hole=false; } E.bright(-.35,at); for(const [o,c,len] of chordsOf(LEVEL,n))E.chord(c,Math.max(ctx.currentTime+.002,at+o),80,len); } }
@@ -50,10 +69,10 @@ function book(n,late){ if(rail!==n)endRail(); const fresh=performance.now()-move
   const sing=v=>{ for(const [o,c,len] of chordsOf(LEVEL,n))E.chord(c,at+o,v,len); };
   if(n.kind==='rail'&&rail!==n){ rail=n; rode=beatN=0; held=-9; if(q==='miss'&&(!hole||soft)){ wet(0,at,.001); hole=true; soft=false; } sing(100); }      // a rail always runs; you hear it while you are on it, so you can also jump on late
   if(q==='miss'){ if(late){ n.state=q; if(!hole||soft)wet(0,at,.03); hole=true; soft=false; } return; }
-  n.state=q; if(hole||soft)wet(1,at,.001); hole=soft=false; E.bright((q==='perfect'?.5:0)-.2+energy*1.7+(n.kind==='high'?.4:n.kind==='fork'?n.lane*.75:0),at); if(n.kind!=='rail')sing(q==='perfect'?115:95); }
+  n.state=q; if(hole||soft)wet(1,at,.001); hole=soft=false; E.bright(LEVEL.dub?.1+energy+.45*Math.sin(n.t/BAR*Math.PI/4)+(n.kind==='fork'?n.lane*.45:0):(q==='perfect'?.5:0)-.2+energy*1.7+(n.kind==='high'?.4:n.kind==='fork'?n.lane*.75:0),at); if(n.kind!=='rail')sing(q==='perfect'?115:95); }
 // riding: the longer you stay on, the wider the filter opens, pulsing on every dotted 1/8
 function ride(t){ if(!rail||!rail.state||t<rail.t)return; if(t>rail.end){ endRail(); return; }
-  const n=rail; if(onRail(n,t,lane,x))held=t; const on=t-held<.25, now=ctx.currentTime, k=cl((t-n.t)/(n.end-n.t)/.85,0,1), P=E.P, top=Math.log2(9000/P.fc)-P.famt*Math.max(P.fS,.45),      // held: crossing to the next lane never cuts the chord; top: every sound opens to the same height
+  const n=rail; if(onRail(n,t,lane,x))held=t; const on=t-held<.25, now=ctx.currentTime, k=cl((t-n.t)/(n.end-n.t)/.85,0,1), P=E.P, top=Math.log2((LEVEL.dub?2600:9000)/P.fc)-P.famt*Math.max(P.fS,.45),      // held: crossing to the next lane never cuts the chord; top: every sound opens to the same height
      p=(t-n.t)/DOT, b=Math.floor(p); if(on===hole&&(on||t<n.end-.2)){ wet(on?1:0,now,.015); hole=!on; }
   if(!on){ W.ride(-1); return; } const w=Math.pow(1-(p-b),1.4); E.bright(-.6+(top+.6)*k+w*(.5+k*.5),now); W.ride(NOTES.indexOf(n),t,x);
   if(b>=beatN){ beatN=b+1; rode++; score+=45*mult(combo); rumble(.3); hud(); } }
@@ -70,21 +89,21 @@ function boom(at){ const o=ctx.createOscillator(), a=ctx.createGain(), nz=ctx.cr
   nz.buffer=b; nf.type='lowpass'; nf.frequency.setValueAtTime(9000,at); nf.frequency.exponentialRampToValueAtTime(300,at+1.4); na.gain.setValueAtTime(.1,at); na.gain.exponentialRampToValueAtTime(.001,at+1.5); nz.connect(nf).connect(na).connect(E.nodes.sum); nz.start(at); }
 function mix(t){ const b=(ctx.currentTime-t0+.02)/BAR, brk=b>=DROP-2&&b<DROP, dark=b>=DROP-1&&b<DROP, out=b>=30, k=b>=30.98?0:1;      // b: what the sound card plays next, so the first kick of the drop is never cut
   level('kick',brk||out?0:1,.004); level('bass',b<2||brk||out?0:1,.006); level('pad',hole||dark?0:k,hole||dark?.05:out?.8:.1); padF.frequency.setTargetAtTime(brk?padHz(t)*Math.pow(.12,b-DROP+2):padHz(t),ctx.currentTime,.1); level('air',b>DROP-.25&&b<DROP?0:k*(dark?.6:hole?1:.3),dark?.03:hole?.12:.5); level('hats',b<1||brk||out?0:combo>=4?1:.6,.008); level('clap',b<2||brk||out?0:combo>=8?1:.65,.008);
+  dusty(b>DROP-.25&&b<DROP?0:brk?2.4:hole?1.6:1,brk?.5:.08);      // louder where it is empty, gone just before the drop
   if(!boomed&&b>=DROP-.06&&b<DROP+.1){ boomed=true; boom(Math.max(ctx.currentTime,t0+DROP*BAR)); }
   lp.frequency.setTargetAtTime(Math.min(16000,1500*Math.pow(2,energy*3)),ctx.currentTime,.08); }
-const stopMusic=()=>{ for(const k in STEMS)level(k,0,.25); };
-function finish(){ stopMusic(); const n=NOTES.length, acc=(cnt.perfect+cnt.good*.75)/n, g=grade(acc);
-  $('grade').textContent={S:'S: PURE DUB',A:'A: DEEP',B:'B: IN THE GROOVE',C:'C: WARMING UP',D:'D: LOST IN THE ECHO'}[g];
-  $('stats').innerHTML=[['score',score.toLocaleString('en-US')],['position',W.pos()+' / 4'],['perfect',cnt.perfect+' / '+n],['good',cnt.good],['missed',cnt.miss],['best combo',best]].map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('');
- const o=bests[ID]; if(!bot&&!Q.has('from')&&(!o||score>o.s)){ bests[ID]={s:score,g}; try{ localStorage.setItem('stabBest2',JSON.stringify(bests)); }catch(e){} levels(); }
-  const nx=LV<LEVELS.length, up=nx&&acc>=.6; $('next').hidden=!nx; $('next').className=up?'go':''; $('again').className=up?'':'go'; if(nx)$('next').textContent='NEXT: '+LEVELS[LV].name; show('end'); }
-// each level is its own page load: a clean track, song and synth
+const stopMusic=()=>{ for(const k in STEMS)level(k,0,.25); dusty(0,.4); };
+const NAME={S:'S: PURE DUB',A:'A: DEEP',B:'B: IN THE GROOVE',C:'C: WARMING UP',D:'D: LOST IN THE ECHO'};
+function tally(){ const g=grade((cnt.perfect+cnt.good*.75)/NOTES.length), o=bests[ID], s=score-base; if(!bot&&!Q.has('from')&&(!o||s>o.s)){ bests[ID]={s,g}; try{ localStorage.setItem('stabBest2',JSON.stringify(bests)); }catch(e){} levels(); } return NAME[g]; }
+function finish(){ stopMusic(); $('grade').textContent=mode==='melt'?$('melted').textContent:tally();
+  $('stats').innerHTML=[['score',score.toLocaleString('en-US')],['position',W.pos()+' / 4'],['perfect',cnt.perfect+' / '+NOTES.length],['good',cnt.good],['missed',cnt.miss],['best combo',best]].map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join(''); show('end'); }
+// picking a level in the menu is a new page load: a clean track, song and synth
 function pick(n,go){ if(n<1||n>LEVELS.length||(n===LV&&!go))return; const q=new URLSearchParams(location.search); q.set('level',n); q.delete('from'); go?q.set('go',1):q.delete('go'); location.search=q; }
 let bests={}; try{ bests=JSON.parse(localStorage.getItem('stabBest2'))||{}; }catch(e){}
-const levels=()=>{ $('levels').innerHTML=LEVELS.map((l,i)=>`<button class="${i+1===LV?'on':''}" aria-pressed="${i+1===LV}"><b>${i+1} ${l.name}</b><small>${l.tag}${bests[slug(l)]?' · BEST '+bests[slug(l)].g:''}</small></button>`).join(''); [...$('levels').children].forEach((b,i)=>b.onclick=()=>pick(i+1)); }; levels();
+const levels=()=>{ $('levels').innerHTML=LEVELS.map((l,i)=>`<button class="${i+1===LV?'on':''}" aria-pressed="${i+1===LV}"><b>${i+1} ${l.name}</b><small>${l.tag}${bests[slug(l)]?' · <b class="g">'+bests[slug(l)].g+'</b>':''}</small></button>`).join(''); [...$('levels').children].forEach((b,i)=>b.onclick=()=>pick(i+1)); }; levels();
 function pause(){ if(mode==='play'){ ctx.suspend(); show('pause'); } }
 async function resume(){ await ctx.resume(); clockOff=null; tick(); show('play'); }
-const main=()=>{ if(mode==='title')begin('play'); else if(mode==='end')$('next').classList.contains('go')?pick(LV+1,true):begin('play'); else if(mode==='pause')resume(); };
+const main=()=>{ if(mode==='title')begin('play'); else if(mode==='end')begin('play'); else if(mode==='pause')resume(); };
 
 // ---- controls: keys, mouse / touch, phone tilt, controllers ----
 // the ship stays in the lane you put it in: one push = one lane, hold = keep going (owner 26 Dec: never slide back to the middle by itself)
@@ -113,7 +132,7 @@ window.nativePad=(k,v)=>{ if(k==='a'){ if(mode!=='play')main(); } else if(k==='s
 const was={}; function pollPads(){ if(NATIVE)return; const g=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.connected); if(!g){ if(web){ web=null; stick.x=0; padName(''); pause(); } return; } if(!web)padName(g.id.replace(/\(.*/,'').trim()); web=g; setStick(g.axes[0]||0);
   g.buttons.forEach((b,i)=>{ if(b.pressed&&!was[i]){ if(i<4||i===6||i===7)window.nativePad('a'); else if(i===9||i===8)window.nativePad('start'); else if(i===14||i===4)step(-1); else if(i===15||i===5)step(1); } was[i]=b.pressed; }); }
 setInterval(pollPads,4);
-$('go').onclick=()=>begin('play'); $('res').onclick=resume; $('next').onclick=()=>pick(LV+1,true); $('menu').onclick=$('menu2').onclick=()=>{ stopMusic(); ctx.resume(); show('title'); }; $('again').onclick=$('again2').onclick=()=>begin('play');
+$('go').onclick=()=>begin('play'); $('res').onclick=resume; $('menu').onclick=$('menu2').onclick=()=>{ stopMusic(); ctx.resume(); show('title'); }; $('again').onclick=$('again2').onclick=()=>begin('play');
 document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!bot)pause(); });
 const how=()=>{ $('how').textContent=touch?'Swipe left or right to change lane. Tap or tilt works too.':'Push left or right'+(tilt.on?', or tilt the controller,':'')+' to change lane. You stay there until you push again.'; }; how();
 
@@ -122,7 +141,7 @@ const bins=new Uint8Array(256);
 function frame(now){ requestAnimationFrame(frame); const dt=Math.min(.1,(now-last)/1000)||.016; last=now; pollPads();
   if(an){ an.getByteFrequencyData(bins); for(let i=0;i<64;i++)W.spec[i]=bins[Math.min(255,Math.floor(Math.pow(i/64,1.7)*150)+1)]; } else for(let i=0;i<64;i++)W.spec[i]=70+60*Math.sin(now/300+i*.7);
   let t; if(mode==='title'||mode==='end'){ t=8+(now/1000*.8)%50; W.look(section(Math.floor(t/BAR))); W.draw(t,2.5*Math.sin(now/1700),.35,dt,true); return; }
-  if(mode==='pause')return; tick(); t=songT(performance.now());
+  if(mode==='pause')return; tick(); t=songT(performance.now()); if(mode==='melt'){ energy=Math.max(energy,.5); W.draw(t,x,energy,dt,false); return; }
   if(bot){ const n=NOTES[next]; if(rail&&t<rail.end-.12)go(railLane(rail,t+.1)); else if(n&&n.t-t<.4)go(n.lane); }
   const lead=audioNow(performance.now())-t0+.03; call(lead); for(let i=next;i<NOTES.length&&NOTES[i].t<=lead;i++)if(!NOTES[i].state)book(NOTES[i],t>NOTES[i].t+GRACE);
   while(next<NOTES.length&&NOTES[next].t<=t&&NOTES[next].state){ if(NOTES[next].state!=='skip')pass(next,t); next++; }
@@ -133,6 +152,6 @@ function frame(now){ requestAnimationFrame(frame); const dt=Math.min(.1,(now-las
   if(LEVEL.rows[Math.floor(t/BAR)]?.[0]==='?'){ const k=Math.floor(t%BAR/BEAT), w=k<2?'LISTEN':k===2?'YOUR':'TURN'; if($('say').textContent!==w)say(w,k<2?'#fff':'#ffb27a'); sayT=performance.now()+200; } if(next<NOTES.length&&NOTES[next].kind==='fork'&&NOTES[next].cell===0&&NOTES[next].t-t<BEAT*1.6&&LEVEL.rows[NOTES[next].bar-1]!==LEVEL.rows[NOTES[next].bar]&&performance.now()>sayT-300)say('YOU CHOOSE','#fff');
  if(performance.now()>sayT){ $('say').style.transition='opacity .25s'; $('say').style.opacity=0; }
   $('bar').firstChild.style.transform='scaleX('+cl(t/END,0,1)+')'; $('speed').firstChild.textContent=Math.round(W.speed(t)*6*(1+energy*.35)); $('pos').textContent=W.pos()+'/4';
-  W.draw(t,x,energy,dt,false); if(t>END+.8)finish(); }
+  W.draw(t,x,energy,dt,false); if(t>DROP*BAR)prepare(); if(LV<LEVELS.length?t>END-BAR:t>END+.8)LV<LEVELS.length?melt():finish(); }
 requestAnimationFrame(frame);
 window.G={get s(){ return {mode,t:ctx?songT(performance.now()):null,combo,score,cnt,x,sec,tier,energy,hole,rail:!!rail,pad:padF?padF.frequency.value:0,lat:ctx?lat():0,...W.info()}; },begin,tilt};

@@ -10,12 +10,13 @@ let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 // PACE: metres on the road per metre on the speedometer. Small = the gates sit close together, so you can read two bars ahead like sheet music.
 const PACE=.56, T0=-8, DT=.02, KEY=[[-9,60],[0,74],[2,86],[9.5,96],[10,112],[17.9,116],[18.2,78],[19.9,84],[20.1,158],[29,172],[30.5,120],[34,80],[60,80]];
 export const speedAt=t=>{ const b=t/BAR; let i=1; while(i<KEY.length-1&&KEY[i][0]<b)i++; return LEVEL.speed*lerp(KEY[i-1][1],KEY[i][1],ss(KEY[i-1][0],KEY[i][0],b)); };
-const ST=[0]; for(let i=1;i<(END+30-T0)/DT;i++)ST.push(ST[i-1]+speedAt(T0+i*DT)*PACE*DT);
+let ST=[0], N=0, fr=[], LOOK=[];
 export const S=t=>{ const f=cl((t-T0)/DT,0,ST.length-2), i=Math.floor(f); return lerp(ST[i],ST[i+1],f-i); };
 let ti=0; const timeAt=s=>{ while(ti<ST.length-2&&ST[ti+1]<s)ti++; while(ti>0&&ST[ti]>s)ti--; return T0+(ti+(s-ST[ti])/(ST[ti+1]-ST[ti]))*DT; };
 
 // ---- the track's centre line: position + right / up / forward every 2 m ----
-const DS=2, N=Math.floor(ST[ST.length-1]/DS)-1, fr=[]; { const p=V(), up=V(0,1,0);
+const DS=2; function layout(){ seed=7; ti=0; ST=[0]; for(let i=1;i<(END+30-T0)/DT;i++)ST.push(ST[i-1]+speedAt(T0+i*DT)*PACE*DT); N=Math.floor(ST[ST.length-1]/DS)-1; fr=[]; LOOK=LEVEL.look.map(l=>Object.fromEntries(Object.entries(l).map(([k,v])=>[k,C(v)])));
+  const p=V(), up=V(0,1,0);
   // LEVEL.circuit: yaw = left / right, hill = up / down, each [size, length, start]. The break climbs and the drop dives. Limits: size / length under .004 for yaw, .0012 for hill, or you cannot read the road.
   const Z=LEVEL.circuit, wav=(l,s)=>l.reduce((a,[A,P,o])=>a+A*Math.sin(s/P+o),0), yaw=s=>wav(Z.yaw,s), hump=(a,b,s)=>{ const k=cl((s-S(a*BAR))/(S(b*BAR)-S(a*BAR))); return Math.sin(Math.PI*k)**2; };
   for(let i=0;i<=N;i++){ const s=i*DS, y=yaw(s), q=wav(Z.hill,s)+.2*hump(17.4,20,s)-.3*hump(19.9,22.6,s), f=V(Math.sin(y)*Math.cos(q),Math.sin(q),-Math.cos(y)*Math.cos(q)), r=f.clone().cross(up).normalize(), u=r.clone().cross(f);
@@ -27,10 +28,10 @@ const at=(s,x,y,v)=>{ frame(s); return v.copy(F.p).addScaledVector(F.r,x).addSca
 const M4=new T.Matrix4(), back=V(), basis=(s,x,y,m=M4)=>{ frame(s); back.copy(F.f).negate(); m.makeBasis(F.r,F.u,back); return m.setPosition(F.p.x+F.r.x*x+F.u.x*y,F.p.y+F.r.y*x+F.u.y*y,F.p.z+F.r.z*x+F.u.z*y); };
 
 // ---- three looks a level, one per synth sound (levels.js) ----
-const tmp0=new T.Vector3(); const LOOK=LEVEL.look.map(l=>Object.fromEntries(Object.entries(l).map(([k,v])=>[k,C(v)])));
+const tmp0=new T.Vector3();
 const HOT=C('#ff6a1a'), LC=['#ff3d22','#ffc21f','#2f9bff'].map(C), v3=c=>`vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`, laneGL=`vec3 lc(float l){ return l<0.?mix(${v3(LC[1])},${v3(LC[0])},-l):mix(${v3(LC[1])},${v3(LC[2])},l); }`;      // left red, middle yellow, right blue
-export function makeWorld(canvas){
-  const gl=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'}); gl.toneMapping=T.ACESFilmicToneMapping; gl.toneMappingExposure=1.0;
+export function makeWorld(canvas,old){ layout();
+  const gl=old?old.gl:new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'}); gl.toneMapping=T.ACESFilmicToneMapping; gl.toneMappingExposure=1.0;
   const sc=new T.Scene(); sc.fog=new T.FogExp2(0,.0042); const cam=new T.PerspectiveCamera(68,1,.1,4000);
   const spec=new Uint8Array(64), specT=new T.DataTexture(spec,64,1,T.RedFormat); specT.magFilter=T.LinearFilter;
   const U={uT:{value:0},uS:{value:0},uBeat:{value:0},uE:{value:0},uSpec:{value:specT},uFog:{value:C(0)},uLine:{value:C(0)},uSky:{value:C(0)},uSun:{value:C(0)},uHot:{value:HOT},uK:{value:.0042},uClock:{value:0},uHit:{value:0},uRide:{value:-1},uWave:{value:0}};
@@ -142,13 +143,14 @@ const sky=new T.Mesh(new T.SphereGeometry(3000,48,32),mat('varying vec3 d; void 
 
   const comp=new EffectComposer(gl,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4})), bloom=new UnrealBloomPass(new T.Vector2(1,1),.4,.5,.72), fx=new ShaderPass({uniforms:{tDiffuse:{value:null},hit:{value:0},flash:{value:0},time:{value:0},gone:{value:0},blur:{value:0},sun:{value:new T.Vector3()},sunc:{value:C(0)}},vertexShader:'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }',fragmentShader:`uniform sampler2D tDiffuse; uniform float hit,flash,time,gone,blur; uniform vec3 sun,sunc; varying vec2 v; void main(){ vec2 d=v-.5; float r=dot(d,d), a=(.004+.012*hit)*r*2.; vec3 c=vec3(0.); float j=fract(sin(dot(v,vec2(41.7,289.)))*4375.); for(int i=0;i<7;i++){ float k=(float(i)+j)/7.*blur*smoothstep(.05,.5,r); vec2 q=v-d*k; c+=vec3(texture2D(tDiffuse,q-d*a).r,texture2D(tDiffuse,q).g,texture2D(tDiffuse,q+d*a).b); } c/=7.; c*=1.-r*.9; float g=dot(c,vec3(.3,.6,.1)); c=mix(c,vec3(g)*.8,gone*.6); vec2 q=v-sun.xy; vec3 fl=sunc*sun.z; c+=fl*(.20*exp(-abs(q.y)*90.)*exp(-abs(q.x)*2.6)+.10*exp(-length(q)*7.)); vec2 gh=(v-.5)+(sun.xy-.5)*.55; c+=fl.bgr*.05*smoothstep(.09,.07,length(gh)); gh=(v-.5)+(sun.xy-.5)*1.1; c+=fl*.035*smoothstep(.16,.14,length(gh)); float lu=dot(c,vec3(.3,.6,.1)); c=mix(vec3(lu),c,1.14); c=mix(c,c*c*(3.-2.*c),.32); c+=(fract(sin(dot(v+fract(time),vec2(12.9,78.2)))*43758.5)-.5)*.03; gl_FragColor=vec4(c+flash,1.); }`});
   comp.addPass(new RenderPass(sc,cam)); comp.addPass(bloom); comp.addPass(new OutputPass()); comp.addPass(fx);
-  let pr=Math.min(devicePixelRatio,1.75), slow=0; const size=()=>{ gl.setPixelRatio(pr); gl.setSize(innerWidth,innerHeight,false); comp.setPixelRatio(pr); comp.setSize(innerWidth,innerHeight); cam.aspect=innerWidth/innerHeight; }; addEventListener('resize',size); size();
+  let pr=old?old.info().pr:Math.min(devicePixelRatio,1.75), slow=0; const size=()=>{ gl.setPixelRatio(pr); gl.setSize(innerWidth,innerHeight,false); comp.setPixelRatio(pr); comp.setSize(innerWidth,innerHeight); cam.aspect=innerWidth/innerHeight; }; addEventListener('resize',size); size();
 
   let sea=null; sc.traverse(o=>{ if(o.userData.sea)sea=o; });
   let hit=0, flash=0, gone=0, boost=0, vx=0, lastX=0, clock=0, look=0; const cur=Object.fromEntries(Object.keys(LOOK[0]).map(k=>[k,LOOK[0][k].clone()])), eye=V(), aim=V(), uu=V(), tmp=V();
   const burst=(cnt,t,x,z=1)=>{ const s=S(t), v=speedAt(t); for(let j=0;j<cnt;j++){ at(s+1,x+(rnd()-.5)*5*z,.4+rnd()*2.5*z,tmp); sp.p.set([tmp.x,tmp.y,tmp.z],si*3); const a=rnd()*6.283, r=(8+rnd()*26)*z, fw=v*(.75+rnd()*.7); tmp.set(0,0,0).addScaledVector(F.f,fw).addScaledVector(F.r,Math.cos(a)*r).addScaledVector(F.u,Math.abs(Math.sin(a))*r); sp.v.set([tmp.x,tmp.y,tmp.z],si*3); sp.b[si]=clock; si=(si+1)%PN; } for(const a of ['position','vel','born'])sg.attributes[a].needsUpdate=true; };
   return {
-    spec, info:()=>({pr,calls:gl.info.render.calls,tris:gl.info.render.triangles}),
+    gl, dispose(){ removeEventListener('resize',size); sc.traverse(o=>{ o.geometry?.dispose(); for(const m of [].concat(o.material||[])){ m.map?.dispose(); m.dispose(); } o.dispose?.(); }); specT.dispose(); for(const q of comp.passes)q.dispose?.(); comp.dispose(); },
+    spec, info:()=>({pr,geo:gl.info.memory.geometries,tex:gl.info.memory.textures,calls:gl.info.render.calls,tris:gl.info.render.triangles}),
     pos:()=>1+rivals.filter(q=>q.d>0).length, drop(){ flash=.85; boost=1.7; hit=1; for(let e=0;e<5;e++)queue.push({t:20*BAR+e*.09,g:3,x:0}); },
     reset(){ rivals.forEach(q=>q.d=q.from); resetPads(); queue.length=0; hit=boost=gone=0; }, flash(v){ flash=v; }, look(i){ look=i; },
     miss(i){ st[i]=2; if(NOTES[i].kind==='fork')st[fk0+FK.indexOf(NOTES[i])]=2; stA.needsUpdate=true; gone=1; },
