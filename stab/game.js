@@ -89,7 +89,10 @@ addEventListener('keydown',e=>{ if(e.repeat||e.metaKey||e.ctrlKey)return; const 
   if(k==='Escape'||k==='p'){ mode==='pause'?resume():pause(); return; } if(k==='f'){ if(NATIVE)post({full:1}); else document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.(); return; }
   if(mode==='play'){ if(k==='ArrowLeft'||k==='a')step(-1); else if(k==='ArrowRight'||k==='d')step(1); else if(k!==' ')return; e.preventDefault(); }
   else if(mode==='title'&&(k==='ArrowLeft'||k==='ArrowRight'))step(k==='ArrowLeft'?-1:1); else if((k===' '||k==='Enter')&&!btn){ e.preventDefault(); main(); } });
-canvas.addEventListener('pointerdown',e=>{ if(mode!=='play')return; e.preventDefault(); go(Math.floor(cl(e.clientX/innerWidth,0,.999)*3)-1); });
+// swipe = one lane, keep going = the next one too; a short tap = straight to the lane under your finger
+let sw=null; addEventListener('pointerdown',e=>{ if(mode!=='play'||!e.isPrimary)return; e.preventDefault(); sw={x:e.clientX,far:Math.min(34,innerWidth*.08),used:false}; });
+addEventListener('pointermove',e=>{ if(!sw||!e.isPrimary||mode!=='play')return; const d=e.clientX-sw.x; if(Math.abs(d)>sw.far){ step(Math.sign(d)); sw.x=e.clientX; sw.far=Math.min(90,innerWidth*.2); sw.used=true; } });
+addEventListener('pointerup',e=>{ if(sw&&!sw.used&&mode==='play'&&e.isPrimary)go(Math.floor(cl(e.clientX/innerWidth,0,.999)*3)-1); sw=null; }); addEventListener('pointercancel',()=>sw=null);
 $('hud').addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('deviceorientation',e=>{ if(e.gamma==null)return; const a=screen.orientation?.angle??window.orientation??0; setTilt((a===90?e.beta:a===270||a===-90?-e.beta:e.gamma)/24); });
 function setTilt(v){ if(!tilt.on){ tilt.on=true; tilt.zero=v; how(); } tilt.raw=v; }
@@ -104,7 +107,7 @@ const was={}; function pollPads(){ if(NATIVE)return; const g=[...(navigator.getG
 setInterval(pollPads,4);
 $('go').onclick=()=>begin('play'); $('res').onclick=resume; $('next').onclick=()=>pick(LV+1,true); $('menu').onclick=$('menu2').onclick=()=>{ stopMusic(); ctx.resume(); show('title'); }; $('again').onclick=$('again2').onclick=()=>begin('play');
 document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!bot)pause(); });
-const how=()=>{ $('how').textContent=touch?(tilt.on?'Tap left, middle or right to change lane, or tilt.':'Tap left, middle or right to change lane, or tilt.'):'Push left or right'+(tilt.on?', or tilt the controller,':'')+' to change lane. You stay there until you push again.'; }; how();
+const how=()=>{ $('how').textContent=touch?'Swipe left or right to change lane. Tap or tilt works too.':'Push left or right'+(tilt.on?', or tilt the controller,':'')+' to change lane. You stay there until you push again.'; }; how();
 
 // ---- every frame ----
 const bins=new Uint8Array(256);
