@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="robots" content="noindex"><script>/* the page is never seen: no drawing, all the power goes to the game */ window.requestAnimationFrame=()=>0;</script>
+<head><meta name="robots" content="noindex"><script>/* the page is never seen: no drawing, all the power goes to the game */ window.requestAnimationFrame=()=>0; /* and it keeps its own empty memory: it used to open on the visitor's last synth sound, a drum kit too, so the gates played drums (owner 27 Dec), and it saved over that sound */ for(const k of ['localStorage','sessionStorage']){ const m=new Map(); Object.defineProperty(window,k,{value:{getItem:a=>m.has(a)?m.get(a):null,setItem:(a,b)=>{m.set(a,String(b));},removeItem:a=>{m.delete(a);},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size;}}}); }</script>
 <script>if(location.protocol==='http:'&&location.hostname==='100.101.232.55')location.replace('https://100.101.232.55:8818'+location.pathname+location.search);</script><!-- owner's phone test over Tailscale: LOOP needs a secure page (AudioWorklet), so the plain-http test address hops to the https copy -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
