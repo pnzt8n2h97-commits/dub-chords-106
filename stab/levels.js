@@ -59,7 +59,7 @@ export const LEVELS=[
  one:{roots:['F1','F1','Bb1','Bb1'],steps:[0,3,10],song:'obsidian-two-chords'},      // deep dub (owner 26 Dec): one chord was too repetitive, so two: Fm9 and Bbm9, two bars each
  chords:[[53,56,60,63],[53,56,60,63],[53,58,61,68],[53,58,61,68]],stabChords:[[56,60,63,67],[56,60,63,67],[56,61,65,72],[56,61,65,72]],side:.6,near:.36,
  stabs:[['Basic stab',{fc:160,famt:4.2,o1w:'square',o1l:.7,o2o:0,dFb:.5,dMix:.35,rMix:.35}],['Obsidian',{fc:150,famt:4.2,div:'Dotted 1/8',dFb:.5,dMix:.45,rMix:.4}],['Basic stab',{fc:160,famt:4.2,div:'Dotted 1/8',dFb:.5,dMix:.5,dTone:1200,rMix:.4}]],
- look:[{fog:'#0a3438',sky:'#02080c',line:'#3ff0e0',sun:'#b8fff4'},{fog:'#3a120a',sky:'#0b0405',line:'#ff5a3a',sun:'#ffc08a'},{fog:'#14245a',sky:'#03040f',line:'#6f9dff',sun:'#d3e0ff'}],
+ look:[{fog:'#123f44',sky:'#050d14',line:'#3ff0e0',sun:'#ffc49a'},{fog:'#4a1c12',sky:'#12070a',line:'#ff5a3a',sun:'#ffc08a'},{fog:'#1f2f66',sky:'#060818',line:'#6f9dff',sun:'#ffcfae'}],fall:'embers',
  rows:r(
   ...part('L..C.....R......','R=====c=====....'),
   ...ask(part('L..C.....R......','L=====c=====r===',JAM)),

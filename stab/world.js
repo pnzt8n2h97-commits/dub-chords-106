@@ -1,5 +1,5 @@
 // Everything you see: track, city, ship, pads, echoes. The track is a function of song time, so a pad always reaches the ship exactly on its beat.
-import {REAL as real} from './coast.js';
+import {REAL as real} from './coast.js'; import {tubeGL} from './obsidian.js';
 import * as T from 'three';
 import {EffectComposer} from './lib/postprocessing/EffectComposer.js'; import {RenderPass} from './lib/postprocessing/RenderPass.js'; import {UnrealBloomPass} from './lib/postprocessing/UnrealBloomPass.js'; import {ShaderPass} from './lib/postprocessing/ShaderPass.js'; import {OutputPass} from './lib/postprocessing/OutputPass.js';
 import {scenery,skyGL,SUN} from './scenery.js'; import {SUN2} from './worlds2.js'; import {go,closed,waterAt,LOOP} from './moments.js';
@@ -50,7 +50,7 @@ export function makeWorld(canvas,old){ layout(); jumps(); const HOLE=[...JP.map(
 
   const SKY=skyGL(LEVEL), DECK=v3(C(LEVEL.deck));
   // real surfaces (PALM COAST first): worn panels with grain, puddles that mirror the clouds and the walls, metal walls that catch the sun
-  const REAL=real(LEVEL.env), ROAD=`vec2 pn=vec2(d.x/2.8,d.z/5.6), pf=fract(pn+.5)-.5; float fade=exp(-z*.03), grain=mix(.5,vn(d.xz*vec2(16.,11.))*.6+vn(d.xz*41.)*.4,fade), stain=fbm(vec2(d.x*.45,d.z*.05)); float sx=1.-smoothstep(.008,.008+fwidth(pn.x),abs(pf.x)), sz=1.-smoothstep(.006,.006+fwidth(pn.y),abs(pf.y)); float lane=min(abs(d.x),abs(abs(d.x)-5.)), worn=exp(-pow((lane-.95)*2.6,2.))*vn(vec2(d.x*7.,d.z*.03));
+  const REAL=real(LEVEL.env), TUBE=LEVEL.env==='tunnel', ROAD=`vec2 pn=vec2(d.x/2.8,d.z/5.6), pf=fract(pn+.5)-.5; float fade=exp(-z*.03), grain=mix(.5,vn(d.xz*vec2(16.,11.))*.6+vn(d.xz*41.)*.4,fade), stain=fbm(vec2(d.x*.45,d.z*.05)); float sx=1.-smoothstep(.008,.008+fwidth(pn.x),abs(pf.x)), sz=1.-smoothstep(.006,.006+fwidth(pn.y),abs(pf.y)); float lane=min(abs(d.x),abs(abs(d.x)-5.)), worn=exp(-pow((lane-.95)*2.6,2.))*vn(vec2(d.x*7.,d.z*.03));
           c=(deck*(.13+.05*h(floor(pn+.5)))+uFog*.05)*(.45+.95*stain)*(.62+.76*grain)*(1.-.55*worn)*(1.-.75*max(sx,sz));`,
     WALL=`float sd=sign(d.x), pz=d.z/6., fz=fract(pz+.5)-.5, aw=fwidth(pz), seam=1.-smoothstep(.006,.006+aw,abs(fz)), rib=1.-smoothstep(.012,.012+fwidth(d.y),abs(d.y-.42)); float bev=(smoothstep(.03,.0,abs(fz))*sign(fz)+0.)*exp(-z*.02);
           vec3 fw=cross(un,rg), wn=normalize(-sd*rg*.82+un*.57+fw*bev*.5+un*(vn(vec2(d.z*.7,d.y*3.))-.5)*.05), vd=normalize(wp-cameraPosition), rr=reflect(vd,wn); float hh=h(vec2(floor(pz+.5),sd)), scr=fbm(vec2(d.z*.35,d.y*9.)), fr=.06+.94*pow(1.-max(0.,dot(-vd,wn)),5.);
@@ -60,17 +60,19 @@ export function makeWorld(canvas,old){ layout(); jumps(); const HOLE=[...JP.map(
           float lamp=smoothstep(.16,.12,abs(fz))*smoothstep(.05,.02,abs(d.y-.22))*step(.5,fract(floor(pz+.5)*.5)); c=c-deck*.09-uFog*.05+wc+uSun*lamp*1.7+uSun*.16*exp(-pow(fz*3.4,2.))*exp(-abs(d.y-.22)*7.)*step(.5,fract(floor(pz+.5)*.5));`,
     WET=`if(d.y<.02){ vec3 vd=normalize(wp-cameraPosition), n0=normalize(un); float pud=smoothstep(.47,.60,fbm(vec2(d.x*.15,d.z*.03)+3.)), near=exp(-z*.025); vec3 nn=normalize(n0+(rg*(vn(d.xz*13.)-.5)+cross(n0,rg)*(vn(d.zx*13.+5.)-.5))*mix(.09,.006,pud)*near), r=reflect(vd,nn); float ry=max(.004,dot(r,n0)), rx=dot(r,rg), sr=rx<0.?-1.:1., up=ry*(9.2-sr*d.x)/max(.0005,abs(rx)), soft=mix(1.1,.10,pud);
           vec3 up3=r+n0*max(0.,.02-ry), en=mix(skyr(up3),skyc(up3),pud), wr=deck*.035+uFog*.05+uLine*exp(-abs(up-2.45)/mix(.6,.09,pud))*mix(.35,1.3,pud); en=mix(wr,en,smoothstep(2.5-soft,2.6+soft,up)); float fre=.04+.96*pow(1.-clamp(dot(-vd,n0),0.,1.),5.); c*=mix(1.,.55,pud); vec2 jp=abs(fract(vec2(d.x/2.8,d.z/5.6)+.5)-.5), ja=fwidth(vec2(d.x/2.8,d.z/5.6)); float joint=max(1.-smoothstep(.008,.008+ja.x,jp.x),1.-smoothstep(.006,.006+ja.y,jp.y)), read_=mix(1.,.38,smoothstep(25.,120.,z)); c=mix(c,en,clamp(fre*mix(.6,1.9,pud)+.10*pud,0.,.92)*read_*(1.-.8*joint)); c+=uSun*min(6.,ggx(nn,vd,mix(.30,.07,pud)))*mix(.04,.10,pud)*read_; }`;
+  // OBSIDIAN: inside a tunnel the road and its walls mirror the tunnel, not the sky
+  const inTube=g=>!TUBE?g:g.replace('skyr(rr)','mix(skyr(rr),tube(vec3(d.x,d.y*2.6,d.z),vec3(dot(rr,rg),dot(rr,un),dot(rr,fw)),.35),inT(d.z))').replace('en=mix(skyr(up3),skyc(up3),pud)','en=inT(d.z)>.5?tube(vec3(d.x,.02,d.z),vec3(rx,ry,dot(r,cross(un,rg))),mix(1.3,.10,pud)+z*.02):mix(skyr(up3),skyc(up3),pud)').replace(/uSun\*(min\(6\.,)?ggx/g,(m,a)=>'(1.-inT(d.z))*uSun*'+(a||'')+'ggx');
   // track ribbon: floor + two walls that are the spectrum analyser
   { const pos=[],dat=[],idx=[],nor=[],rgt=[], X=[[-10.2,2.6],[-8.4,0],[8.4,0],[10.2,2.6]], v=V();
     for(let i=0;i<N;i+=2){ const s=i*DS, t=timeAt(s); for(const [x,y] of X){ at(s,x,y+(JP.some(j=>s>j.s0-j.R&&s<j.s0+4)?hgt(Math.min(s,JP.find(j=>s<j.s0+4).s0)):0),v); pos.push(v.x,v.y,v.z); nor.push(F.u.x,F.u.y,F.u.z); rgt.push(F.r.x,F.r.y,F.r.z); dat.push(x,y/2.6,s,t/BEAT); } if(i){ const b=pos.length/3-8; for(let k=0;k<3;k++)idx.push(b+k,b+k+1,b+k+4,b+k+1,b+k+5,b+k+4); } }
     const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('dat',new T.Float32BufferAttribute(dat,4)); g.setAttribute('normal',new T.Float32BufferAttribute(nor,3)); g.setAttribute('rt',new T.Float32BufferAttribute(rgt,3)); g.setIndex(idx);
-    const m=new T.Mesh(g,mat('attribute vec4 dat; attribute vec3 rt; varying vec4 d; varying float z; varying vec3 wp,un,rg; void main(){ d=dat; wp=position; un=normal; rg=rt; vec4 p=modelViewMatrix*vec4(position,1.); z=-p.z; gl_Position=projectionMatrix*p; }',SKY+`
+    const m=new T.Mesh(g,mat('attribute vec4 dat; attribute vec3 rt; varying vec4 d; varying float z; varying vec3 wp,un,rg; void main(){ d=dat; wp=position; un=normal; rg=rt; vec4 p=modelViewMatrix*vec4(position,1.); z=-p.z; gl_Position=projectionMatrix*p; }',SKY+(TUBE?tubeGL(LEVEL,S,BAR):'')+`
       varying vec4 d; varying float z; varying vec3 wp,un,rg;
       float ggx(vec3 n,vec3 vd,float a){ float q=max(0.,dot(n,normalize(SUND-vd))), k=q*q*(a*a-1.)+1.; return a*a/(3.1416*k*k); }
       float ln(float v,float w){ float a=fwidth(v); return smoothstep(w+a,w,abs(v))*min(1.,w*3./a+.15); }
       float h(vec2 p){ return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5); }
       void main(){ ${GAP}float ahead=d.z-uS; vec3 deck=${DECK}, c=deck*.09+uFog*.05;
-        if(d.y>.02){ float cell=floor(d.z/3.); float lev=texture2D(uSpec,vec2(fract(cell*.0371),.5)).r; float on=step(d.y,lev*1.15+.06)*step(.18,fract(d.z/3.))*step(.25,fract(d.y*7.)); c+=uLine*on*(.16+.5*d.y*d.y); c+=uLine*smoothstep(.95,1.,d.y)*1.1; ${REAL?WALL:''} }
+        if(d.y>.02){ float cell=floor(d.z/3.); float lev=texture2D(uSpec,vec2(fract(cell*.0371),.5)).r; float on=step(d.y,lev*1.15+.06)*step(.18,fract(d.z/3.))*step(.25,fract(d.y*7.)); c+=uLine*on*(.16+.5*d.y*d.y); c+=uLine*smoothstep(.95,1.,d.y)*1.1; ${REAL?inTube(WALL):''} }
         else { vec2 tile=vec2(floor(d.x/1.4),floor(d.z/2.8)); float seam=step(.03,fract(d.x/1.4))*step(.02,fract(d.z/2.8)); ${REAL?ROAD:`c=(deck*(.10+.16*h(tile))+uFog*.07)*mix(.45,1.,seam);`}
           float b=d.w-floor(d.w+.5), br=d.w/4.-floor(d.w/4.+.5); c+=uLine*(ln(b*4.,.018)*.35+ln(br*16.,.09)*1.1);
           c+=uLine*.28*(ln(d.x-2.5,.03)+ln(d.x+2.5,.03)); c+=uLine*1.3*smoothstep(8.1,8.3,abs(d.x));
@@ -78,25 +80,18 @@ export function makeWorld(canvas,old){ layout(); jumps(); const HOLE=[...JP.map(
           float e=8.4-abs(d.x), rough=.75+.25*h(floor(vec2(d.x*3.,d.z*.8))); float cell=floor(d.z/3.), lev=texture2D(uSpec,vec2(fract(cell*.0371),.5)).r; c+=uLine*step(e/4.2,lev*1.1)*step(.18,fract(d.z/3.))*step(.25,fract(e*1.7))*.13*exp(-e*.45)*rough;
           c+=uSun*rough*.2*exp(-pow(d.x+1.5*sin(d.z*.01),2.)/10.)*smoothstep(15.,220.,z); c*=.55+.45*step(.02,fract(d.z/22.4)); c+=vec3(.05)*step(fract((d.z+abs(d.x)*1.2)/44.8),.12)*step(6.4,abs(d.x))*step(abs(d.x),7.7); }
         ${JP.map(j=>`{ float k=(d.z-${(j.s0-j.R).toFixed(1)})/${j.R.toFixed(1)}; if(k>0.&&k<1.02&&d.y<.02){ c+=uHot*step(.5,fract((d.z-abs(d.x)*1.1)/11.-uClock*1.5))*k*.75; c+=uHot*2.5*smoothstep(.965,.985,k); } }`).join(' ')}
-        ${REAL?WET:`if(d.y<.02){ vec3 vd=normalize(wp-cameraPosition), nn=normalize(un+vec3(vn(wp.xz*1.3)-.5,0.,vn(wp.zx*1.3+7.)-.5)*.05); float wet=smoothstep(.34,.62,vn(vec2(d.x*.16,d.z*.05))), fre=pow(1.-clamp(dot(-vd,nn),0.,1.),3.); c=mix(c,skyr(reflect(vd,nn)),(.05+.55*fre)*(.35+.65*wet)); }`}
+        ${REAL?inTube(WET):`if(d.y<.02){ vec3 vd=normalize(wp-cameraPosition), nn=normalize(un+vec3(vn(wp.xz*1.3)-.5,0.,vn(wp.zx*1.3+7.)-.5)*.05); float wet=smoothstep(.34,.62,vn(vec2(d.x*.16,d.z*.05))), fre=pow(1.-clamp(dot(-vd,nn),0.,1.),3.); c=mix(c,skyr(reflect(vd,nn)),(.05+.55*fre)*(.35+.65*wet)); }`}
         if(uWet>.01)c+=(uLine*.5+uSun*.5)*pow(${REAL?'sv':'vn'}(d.xz*.42+uClock*.7)*1.3*${REAL?'sv':'vn'}(d.zx*.36-uClock*.6),1.7)*uWet*.9; gl_FragColor=vec4(mix(c,uFog,fogOf(z)),1.); }`,{side:T.DoubleSide})); m.frustumCulled=false; if(REAL)m.renderOrder=-3; sc.add(m); }
   const {bolt}=scenery({T,sc,mat,LEVEL,S,BAR,END,fr,N,DS,at,basis,rnd,V,C,SKY,JP,GAP,hgt,timeAt,open});
   // nothing may stand where the loop comes through
   if(LP<1e9){ const pts=[], I=new T.Matrix4(), q=V(), m4=new T.Matrix4(), no=new T.Matrix4().makeScale(0,0,0); for(let s=LP-160;s<LP+LOOP+160;s+=7)pts.push(at(s,0,5,V()).clone()); const mid=at(LP+LOOP/2,0,0,V()).clone().add(pts[23]).multiplyScalar(.5), P3=new Float64Array(pts.flatMap(p=>[p.x,p.y,p.z])); sc.traverse(o=>{ if(!o.isInstancedMesh||o.userData.keep)return; o.geometry.computeBoundingBox(); const B=o.geometry.boundingBox, X=Math.max(-B.min.x,B.max.x), Y=Math.max(-B.min.y,B.max.y), Z=Math.max(-B.min.z,B.max.z), A=o.instanceMatrix.array; for(let i=0;i<o.count;i++){ const j=i*16, cx=A[j+12], cy=A[j+13], cz=A[j+14]; if(Math.abs(cx-mid.x)>520||Math.abs(cz-mid.z)>520)continue; const lx=Math.hypot(A[j],A[j+1],A[j+2]), ly=Math.hypot(A[j+4],A[j+5],A[j+6]), lz=Math.hypot(A[j+8],A[j+9],A[j+10]), far=(Math.hypot(X*lx,Y*ly,Z*lz)+20)**2; let hit=false; for(let k=0;k<P3.length&&!hit;k+=3){ const a=P3[k]-cx, b=P3[k+1]-cy, c=P3[k+2]-cz; hit=a*a+b*b+c*c<far; } if(!hit)continue;      // the cheap question first: is it near the loop at all?
       o.getMatrixAt(i,m4); const mx=11/lx, my=11/ly, mz=11/lz; I.copy(m4).invert(); if(pts.some(p=>{ q.copy(p).applyMatrix4(I); return q.x>B.min.x-mx&&q.x<B.max.x+mx&&q.y>B.min.y-my&&q.y<B.max.y+my&&q.z>B.min.z-mz&&q.z<B.max.z+mz; })){ o.setMatrixAt(i,no); o.userData.mirror?.setMatrixAt(i,no); } } }); }
 
-  // hex arch on every bar, a floating city left and right
+  // an arch on every bar
   const L=S(END+14);
   { const g=new T.TorusGeometry(17,.22,4,LEVEL.arch||6), n=Math.floor(END/BAR)+6, m=new T.InstancedMesh(g,mat('attribute float bt; varying float z,b; void main(){ b=bt; vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.); z=-p.z; gl_Position=projectionMatrix*p; }',
       'varying float z,b; void main(){ float near=exp(-abs(b-uT)*1.6); gl_FragColor=vec4(mix(uLine*(.22+.8*uBeat*near+.4*near),uFog,fogOf(z)),1.); }'),n), bt=[];
     for(let i=0;i<n;i++){ m.setMatrixAt(i,basis(S(i*BAR),0,4)); bt.push(i*BAR); } g.setAttribute('bt',new T.InstancedBufferAttribute(new Float32Array(bt),1)); m.frustumCulled=false; sc.add(m); }
-  if(LEVEL.env==='tunnel'){ const n=700, g=new T.BoxGeometry(1,1,1), id=new Float32Array(n), m=new T.InstancedMesh(g,mat(`attribute float id; varying vec3 w,nn,sz; varying float z,q; void main(){ q=id; sz=vec3(length(instanceMatrix[0]),length(instanceMatrix[1]),length(instanceMatrix[2])); w=(position+.5)*sz; nn=normal; vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.); z=-p.z; gl_Position=projectionMatrix*p; }`,`
-      varying vec3 w,nn,sz; varying float z,q; float h(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*45758.5); }
-      void main(){ float side=abs(nn.x)>.5?w.z:w.x; float lev=texture2D(uSpec,vec2(fract(q*7.13),.5)).r; vec3 c=vec3(.004)+uFog*(.10+.25*w.y/sz.y);
-        if(abs(nn.y)<.5){ float row=floor(w.y/3.); float lit=step(.80,h(vec2(row,q*91.))); float win=step(.62,fract(w.y/3.))*step(.12,fract(side/1.6)); c+=uLine*win*lit*(.12+.9*step(w.y/sz.y,lev)); c+=uLine*smoothstep(.25,.0,min(side,(abs(nn.x)>.5?sz.z:sz.x)-side))*.35*(.3+lev); c+=mix(uLine,uHot,step(.9,q))*smoothstep(1.2,0.,sz.y-w.y)*2.*uBeat; }
-        gl_FragColor=vec4(mix(c,uFog,fogOf(z)),1.); }`),n), Q=new T.Quaternion(), Y=V(0,1,0);
-    for(let i=0;i<n;i++){ const s=rnd()*L, sd=rnd()<.5?-1:1, off=26+Math.pow(rnd(),1.7)*170, k=fr[Math.min(N,Math.floor(s/DS))], h=(70+rnd()*rnd()*190)*(LEVEL.city||1), wd=6+rnd()*16, p=k.p.clone().addScaledVector(k.flat,sd*(off+wd)); p.y+=h/2-85; Q.setFromAxisAngle(Y,Math.atan2(-k.f.x,-k.f.z)); id[i]=rnd(); m.setMatrixAt(i,M4.compose(p,Q,V(wd,h,6+rnd()*22))); }
-    g.setAttribute('id',new T.InstancedBufferAttribute(id,1)); m.frustumCulled=false; sc.add(m); }
 
   // billboards beside the track, and arrows before the turns
   const text=(w,h,f)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; f(c.getContext('2d'),w,h); const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; t.anisotropy=8; return t; }, FONT='"Avenir Next Condensed","DIN Condensed","Roboto Condensed",sans-serif';
