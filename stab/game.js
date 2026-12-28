@@ -38,7 +38,7 @@ let busy=false; async function begin(m){ if(busy||!E)return; busy=true;
     if(!ctx)E.start().resume();      // first, inside the tap itself: after the tilt question Safari no longer counts the tap as permission for sound
     if(touch&&!tilt.asked){ tilt.asked=true; const D=window.DeviceOrientationEvent; if(D?.requestPermission)try{ await D.requestPermission(); }catch(e){} }
     await sound(); }catch(e){ busy=false; $('pad').textContent='The sound is locked. Click FLY once with the mouse or a finger.'; return; }
-  combo=best=score=0; energy=0; fxSet(''); x=0; lane=0; W.flash(.7); takeOff((+Q.get('from')||0)*BAR); busy=false; }      // ?from=20: start at bar 21, to try one part
+  combo=best=score=0; energy=0; fxN=0; fxSet(''); x=0; lane=0; W.flash(.7); takeOff((+Q.get('from')||0)*BAR); busy=false; }      // ?from=20: start at bar 21, to try one part
 // a level starts now, from its first bar
 // the website's own visit counter (Vercel, no cookies): which levels get started and finished, nothing about the person
 const LIVE=location.hostname==='dubchords106.com'&&!bot&&!Q.has('from'); if(LIVE){ window.va=window.va||function(){ (window.vaq=window.vaq||[]).push(arguments); }; const s=document.createElement('script'); s.defer=true; s.src='/_vercel/insights/script.js'; document.head.appendChild(s); }
@@ -54,10 +54,11 @@ async function melt(){ const grade=tally(); endRail(); show('melt'); $('melted')
   oldW.dispose(); W=makeWorld(canvas,oldW); W.look(0); W.draw(-.4,x,energy,.016,false); E.set({flMix:0}); learn(); stems=now; await wait(40);
   takeOff(0); for(const k in old){ old[k].g.gain.setTargetAtTime(0,ctx.currentTime+.4,.7); old[k].src.stop(ctx.currentTime+5); } levels(); }
 function hud(){ $('score').textContent=score.toLocaleString('en-US'); $('combo').innerHTML=combo>1?'<small>x'+mult(combo)+'</small>'+combo:''; }
-// the boost: 8 hits in a row = the ship speeds up and one of the synth's effects comes on for one bar, DELAY or REVERB in turn, then it is gone (owner 26 Dec). No flanger
-const OFF={flMix:0,boost:0}; let fxOn='', fxEnd=0, fxN=0;
-function fxSet(k){ fxOn=k; const d=E?.sounds[Math.max(0,sec)]; if(!d)return; E.set(k==='DELAY'?{dMix:.5,dFb:.5}:{dMix:d.dMix,dFb:d.dFb}); E.hall(k==='REVERB'); for(const e of $('fx').children)e.className=e.textContent===k?'on':''; }
-function boost(t){ fxEnd=t+BAR; W.flash(.25); fxSet(fxN++%2||E.sounds[Math.max(0,sec)].dMix>.35?'REVERB':'DELAY'); }      // a preset that is already full of echo gets the reverb
+// the boost: 8 hits in a row = the ship speeds up and one of the synth's effects comes on, then it is gone (owner 26 Dec). No flanger. 28 Dec, owner: "in general add more delay boost": 3 of 4 boosts are DELAY, for two bars; REVERB one bar; the push of speed is always one bar
+const OFF={flMix:0,boost:0}; let fxOn='', fxEnd=0, pushEnd=0, fxN=0; const songNow=()=>songT(performance.now());
+function fxSet(k){ fxOn=k; const d=E?.sounds[Math.max(0,sec)]; if(!d)return; E.set(k==='DELAY'?{dMix:.5,dFb:.5}:{dMix:d.dMix,dFb:d.dFb}); E.hall(k==='REVERB'||k==='DELAY'&&d.dMix>.35&&songNow()<pushEnd);      // a preset that is full of echo already hardly changes at 50 %: it gets the big hall with it, for one bar
+  for(const e of $('fx').children)e.className=e.textContent===k?'on':''; }
+function boost(t){ const k=fxN++%4===3?'REVERB':'DELAY'; pushEnd=t+BAR; fxEnd=t+(k==='DELAY'?2:1)*BAR; W.flash(.25); fxSet(k); }
 // a gate plays its own stab: the sound is booked a moment early so it lands exactly on the beat, the flash and the points come when you see it
 // a miss is a hole: no stab, and the pad (same chords) goes silent too, until the next gate you hit. The echoes ring out by themselves: cutting them sounded like a gated reverb (owner 26 Dec)
 let hole=false, rail=null, rode=0, held=-9, beatN=0, soft=false, called=0; const wet=(v,at,tc)=>{ const p=E.nodes.duckPre.gain; p.cancelScheduledValues(at); p.setTargetAtTime(v,at,tc); };
@@ -154,7 +155,7 @@ function frame(now){ requestAnimationFrame(frame); const dt=Math.min(.1,(now-las
   const lead=audioNow(performance.now())-t0+.03; call(lead); for(let i=next;i<NOTES.length&&NOTES[i].t<=lead;i++)if(!NOTES[i].state)book(NOTES[i],t>NOTES[i].t+GRACE);
   while(next<NOTES.length&&NOTES[next].t<=t&&NOTES[next].state){ if(NOTES[next].state!=='skip')pass(next,t); next++; }
   const b=Math.floor(t/BAR), s=section(cl(b,0,31)); if(s!==sec&&t>=0){ if(sec>=0)s===2?W.drop():W.flash(.4); sec=s; E.use(s); E.set({vol:VOL[s]}); fxSet(fxOn); W.look(s); $('patch').textContent=PATCH[s][0]+' · DUB CHORDS 106'; sounds(s); }
-  if(fxOn){ if(t>fxEnd)fxSet(''); else W.push(1); }
+  if(fxOn){ if(t>fxEnd)fxSet(''); else if(t<pushEnd)W.push(1); else if(fxOn==='DELAY')E.hall(false); }
   energy+=(Math.min(1,combo/28)-energy)*(1-Math.exp(-dt*(combo?1.5:5)));
   lean(performance.now()); const tx=lane*LANE;
   x+=(tx-x)*(1-Math.exp(-dt*19)); ride(t); mix(t);

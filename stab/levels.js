@@ -76,10 +76,10 @@ export const LEVELS=[
   'L=======c=======',
   ...call(part('L..C..R.....7...','L==c==r==c===...',JAM)), '1.......3.......','1.......3.......',
   'L===============')},
-{name:'BLACK SUN',env:'space',deck:'#8c8c94',circuit:{yaw:[[.5,190,1]],hill:[[.11,140,0]],spins:[9.3,17.4]},arch:3,bend:1.2,city:1.5,tag:'INSANE',bpm:138,speed:1.15,key:['E♭ MINOR','SEVEN'],chords:[[51,54,58,61],[47,54,58,63],[44,51,54,59],[46,53,56,61]],side:.42,near:.28,
+{name:'BLACK SUN',env:'space',deck:'#8c8c94',circuit:{yaw:[[.5,190,1]],hill:[[.11,140,0]],spins:[9.3,17.4]},arch:40,bend:1.2,city:1.5,tag:'INSANE',bpm:138,speed:1.15,key:['E♭ MINOR','SEVEN'],chords:[[51,54,58,61],[47,54,58,63],[44,51,54,59],[46,53,56,61]],side:.42,near:.28,
  stabs:[['Onyx',{dFb:.4,dMix:.25}],['Raven',{dFb:.5,dMix:.35}],['Obsidian',{dFb:.5,dMix:.4}]],
  music:{kit:'909 Hard Kit',kick:'x...x...x...x...',hats:'..x...x...x..xx.',clap:'....x.......x...',bass:['Dub Sine',['Eb2','B1','Ab1','Bb1'],[2,3,6,8,11,14]],pad:'Iron Hum'},
- look:[{fog:'#2a2a3a',sky:'#020205',line:'#f4f1ff',sun:'#ffffff'},{fog:'#4a0a2a',sky:'#050108',line:'#ff2a65',sun:'#ffc0d0'},{fog:'#083a5a',sky:'#01040c',line:'#28d8ff',sun:'#d8f8ff'}],
+ look:[{fog:'#24283c',sky:'#04050b',line:'#f4f1ff',sun:'#ffc78a'},{fog:'#4a0a2a',sky:'#07020a',line:'#ff2a65',sun:'#ffb09a'},{fog:'#083a5a',sky:'#02060f',line:'#28d8ff',sun:'#d8f4ff'}],
  rows:r(
   ...part('L..C..R..C......','L==c==r==c===...'),
   ...ask(part('L...R...L.......','R==c==l==c===...',JAM)),
