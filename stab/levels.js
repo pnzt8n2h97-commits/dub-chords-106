@@ -66,10 +66,10 @@ export const LEVELS=[
   'L=======c=======',
   ...call(part('L..C..R..9......','L=====c=====r===',JAM)), '1.......3.......','1.......C.......',
   'L===============')},
-{name:'RED SHIFT',env:'canyon',deck:'#6b5448',rock:'#a34a2c',circuit:{yaw:[[.5,165,0],[.1,70,2]],hill:[[.12,130,1]]},tunnels:[[12.2,13.6]],arch:5,bend:1.35,city:1,tag:'HARDER',bpm:130,speed:1.07,key:['D MINOR','SEVEN'],chords:[[50,53,57,60],[50,53,57,60],[46,53,57,62],[45,52,55,60]],side:.45,near:.3,
+{name:'RED SHIFT',env:'canyon',deck:'#6b5448',rock:'#a34a2c',circuit:{yaw:[[.5,165,0],[.1,70,2]],hill:[[.12,130,1]]},tunnels:[[12.2,13.6]],arch:40,bend:1.35,city:1,tag:'HARDER',bpm:130,speed:1.07,key:['D MINOR','SEVEN'],chords:[[50,53,57,60],[50,53,57,60],[46,53,57,62],[45,52,55,60]],side:.45,near:.3,
  stabs:[['Warehouse',{dFb:.4,dMix:.25}],['Tar Stab',{fc:200,dFb:.5,dMix:.35}],['Berlin Minor',{dFb:.5,dMix:.4}]],
  music:{kit:'Warehouse Techno Kit',kick:'x...x...x...x...',hats:'x.xxx.xxx.xxx.xx',clap:'....x.......x..x',bass:['Dub Sine',['D2','D2','Bb1','A1'],[2,3,6,7,10,11,14,15]],pad:'Cold Room'},
- look:[{fog:'#9a5a3c',sky:'#2a1420',line:'#ffc890',sun:'#ffe2c0'},{fog:'#8a2c1c',sky:'#1c0410',line:'#ff5a40',sun:'#ffb48a'},{fog:'#7a6a34',sky:'#14200c',line:'#d8ff5a',sun:'#fff4c0'}],
+ look:[{fog:'#b87a58',sky:'#33406a',line:'#ffc890',sun:'#ffe2c0'},{fog:'#8f3420',sky:'#2a0c22',line:'#ff5a40',sun:'#ffb080'},{fog:'#6a4a78',sky:'#101436',line:'#d8ff5a',sun:'#ffd2a0'}],fall:'dust',
  rows:r(
   ...part('L..C..R.....R...','R=====c=====....'),
   ...ask(part('L..C..R..C......','L==c==r==c===...',JAM)),

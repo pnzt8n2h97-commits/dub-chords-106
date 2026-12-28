@@ -1,6 +1,6 @@
 // PALM COAST: islands with beaches, palms that move in the wind, and the reef you fly over in the dive. Under water (uWet = 1) the palms fold away, the ferns become coral and the kelp grows.
 const VSH='uniform float uClock,uBeat,uWet; attribute float id; varying vec3 w,n0,o; varying float z,q; ', END=' vec4 W=instanceMatrix*vec4(P,1.); W.xyz+=mv; w=W.xyz; n0=mat3(instanceMatrix)*nn; vec4 p=modelViewMatrix*W; z=-p.z; gl_Position=projectionMatrix*p; }';
-export const REAL=e=>e==='coast'||e==='sea'||e==='hills'||e==='city'||e==='tunnel';      // the levels with real surfaces
+export const REAL=e=>e==='coast'||e==='sea'||e==='hills'||e==='city'||e==='tunnel'||e==='canyon';      // the levels with real surfaces
 export const kit=({T,mat,add,SKY})=>(geo,l,vs,fs,{pre='',both='',far=true,...o}={})=>{ const m=new T.InstancedMesh(geo,mat(VSH+both+pre+' void main(){ q=id; o=position; vec3 P=position, nn=normal, mv=vec3(0.); '+vs+END,'varying vec3 w,n0,o; varying float z,q; '+both+SKY+`
   vec3 lit(vec3 a,vec3 n,vec3 v,float thin){ float s=dot(n,SUND), k=.5+.5*n.y; return a*(uSky*.8*k+uFog*.30+vec3(.09)+uSun*(max(0.,s)*.95+.16)+uSun*thin*max(0.,-s)*.9)+uSun*pow(1.-max(0.,dot(n,v)),4.)*.06; }
   void main(){ vec3 v=normalize(cameraPosition-w), n=normalize(n0), c=vec3(0.); if(dot(n,v)<0.)n=-n; `+fs+' }',{side:T.DoubleSide,...o},far),l.length), id=new Float32Array(l.length); l.forEach(([M,q],i)=>{ m.setMatrixAt(i,M); id[i]=q; }); geo.setAttribute('id',new T.InstancedBufferAttribute(id,1)); return add(m); };
