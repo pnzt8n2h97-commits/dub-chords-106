@@ -45,10 +45,10 @@ export const LEVELS=[
   'L=======c=======',
   ...call(part('L..L..C.....9...','R=====c=====....',JAM)), '2.......2.......','L.....R.........',
   'L===============')},
-{name:'GLASS HARBOUR',env:'city',deck:'#3c4a5e',circuit:{yaw:[[.42,125,0]],hill:[[.05,110,0]]},tunnels:[[6.1,7.7],[25.1,26.7]],arch:4,bend:1.1,city:1,tag:'MEDIUM',bpm:118,speed:.9,key:['A MINOR','NINE'],chords:[[57,60,64,67],[53,57,60,64],[50,57,60,65],[52,55,59,62]],stabChords:[[60,64,67,71],[57,60,64,67],[60,64,65,69],[59,62,64,67]],side:.7,near:.38,
+{name:'GLASS HARBOUR',env:'city',deck:'#3c4a5e',circuit:{yaw:[[.42,125,0]],hill:[[.05,110,0]]},tunnels:[[6.1,7.7],[25.1,26.7]],arch:40,bend:1.1,city:1,tag:'MEDIUM',bpm:118,speed:.9,key:['A MINOR','NINE'],chords:[[57,60,64,67],[53,57,60,64],[50,57,60,65],[52,55,59,62]],stabChords:[[60,64,67,71],[57,60,64,67],[60,64,65,69],[59,62,64,67]],side:.7,near:.38,
  stabs:[['Pocket Stab',{dFb:.4,dMix:.25}],['Piano Skank',{dFb:.45,dMix:.3}],['Neon Stab',{dFb:.5,dMix:.35}]],
  music:{kit:'Deep House Kit',kick:'x...x...x...x...',hats:'..x...x...x..xx.',clap:'....x.......x...',bass:['Dub Sine',['A1','F1','D2','E2'],[0,3,7,10,14]],pad:'Night Ride'},
- look:[{fog:'#43182c',sky:'#0d0616',line:'#ff6f9f',sun:'#ffd0b8'},{fog:'#10344e',sky:'#040c1c',line:'#7fd0ff',sun:'#e6f6ff'},{fog:'#4a1024',sky:'#100314',line:'#ff3d7e',sun:'#ffc2a0'}],
+ look:[{fog:'#8c4560',sky:'#1c1638',line:'#ff6f9f',sun:'#ffb38c'},{fog:'#24587c',sky:'#071230',line:'#7fd0ff',sun:'#d6ecff'},{fog:'#7c2440',sky:'#1a0826',line:'#ff3d7e',sun:'#ff9c70'}],
  rows:r(
   ...part('L..L..C.........','C===========....'),
   ...ask(part('L..C..R.........','R=====c=====....',JAM)),
