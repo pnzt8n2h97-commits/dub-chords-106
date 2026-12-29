@@ -1,5 +1,5 @@
 // WHITE NIGHT: a snowboard mountain. The road is a groomed piste that lies on the snow, with pines, slalom flags, a chairlift, kickers with riders in the air, huts, floodlights and a halfpipe (moments.js).
-import {kit,shapes} from './coast.js'; import {land,vn,ridge,ss} from './hills.js';
+import {kit,shapes} from './coast.js'; import {land,riding,vn,ridge,ss} from './hills.js';
 const NT='smoothstep(.10,.03,dot(uFog,vec3(.3,.5,.2)))';      // 1 = night, the floodlights are on
 export const MAST=90;      // a floodlight every 90 m
 // the mountains around you: white faces in the light, blue faces in the shade, bare rock where it is too steep
@@ -20,9 +20,7 @@ export const SNOW=`vec3 snow(vec3 n,vec3 p,float z,float sh){ float nr=exp(-z*.0
 export function snow(k){ const {T,rnd,V,fr,N,DS,add,sun,S,BAR,L,basis,open,loop,pipe}=k, put=kit({...k,SKY:k.SKY+SNOW}), {merge,bx,stick,ball}=shapes(T), M4=T.Matrix4, Q=new T.Quaternion(), Y=V(0,1,0), KD={pre:'attribute float kd; ',both:'varying float kk; '};
   const {g,H,near,cell,spot,slope,shade}=land(k,(p,d)=>p.y-6+Math.max(0,d-15)*.46+Math.max(0,d-90)*.45, (x,z,d,b)=>b-7-16*ss(.5,.85,vn(x/240+5,z/240))*ss(20,60,d)+ss(15,50,d)*(12+16*vn(x/70,z/70)+4*vn(x/24,z/24))+ss(40,330,d)*(1-ss(380,590,d))*(210*Math.pow(ridge(x/430+2,z/430),2)+40*ridge(x/130+3,z/130)), ()=>0, i=>loop&&i*DS>loop[0]+30&&i*DS<loop[1]-30);
   // the road ahead bends up on the screen (world.js, wave): the snow close to the road bends with it, so the piste stays on the mountain
-  const bend=n=>Math.exp(-((n/110)**2)), PRE='uniform float uWave; attribute float bd; ', LIFT=p=>`{ float d_=max(0.,-(modelViewMatrix*vec4(${p},1.)).z-16.), a_=min(d_,130.); mv+=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1])*uWave*(a_*a_+2.*a_*(d_-a_))*bd; }`, OWN=LIFT('instanceMatrix[3].xyz'), HAZE=' gl_FragColor=vec4(mix(c,skyr(normalize(-v)*vec3(1.,.9,1.)),1.-exp(-z*z*.0000075)),1.);';
-  // l = [matrix, q, bend]; big = metres of road it may never touch
-  const land1=(geo,l,vs,fs,o={},lift=OWN)=>{ if(!l.length)return; const m=put(geo,l,vs+lift,fs+HAZE,{...o,pre:(o.pre||'')+PRE}); geo.setAttribute('bd',new T.InstancedBufferAttribute(new Float32Array(l.map(e=>e[2])),1)); return m; };
+  const {bend,LIFT,land1,HAZE}=riding(T,put,' gl_FragColor=vec4(mix(c,skyr(normalize(-v)*vec3(1.,.9,1.)),1.-exp(-z*z*.0000075)),1.);');
   const inPipe=s=>pipe.some(([a,b])=>s>a-30&&s<b+30), inLoop=s=>loop&&s>loop[0]-70&&s<loop[1]+90, one=(p,a,s,sy=s)=>new M4().compose(p,Q.setFromAxisAngle(Y,a),V(s,sy,s)), side=(s,x)=>{ const f=fr[Math.max(0,Math.min(N,Math.floor(s/DS)))], p=f.p.clone().addScaledVector(f.flat,x); p.y=H(p.x,p.z); return {p,a:Math.atan2(-f.f.x,-f.f.z),n:near[cell(p.x,p.z)],f}; };
   const no=[];      // no tree within m metres of these: [x, z, m]
   // floodlights

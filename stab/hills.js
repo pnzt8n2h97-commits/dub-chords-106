@@ -21,6 +21,10 @@ export function land(k,roofAt,groundAt,extra,skip=()=>false){ const {T,rnd,V,fr,
   // where things stand: a random spot beside the road that is not on another piece of road
   const spot=(lo,hi,pw)=>{ const f=fr[Math.floor(rnd()*N)], d=lo+Math.pow(rnd(),pw)*(hi-lo), p=f.p.clone().addScaledVector(f.flat,(rnd()<.5?-1:1)*d), n=cell(p.x,p.z); return near[n]<lo-4||near[n]>R-30?null:[p.x,H(p.x,p.z),p.z,n]; }, slope=(x,z)=>Math.hypot(H(x+5,z)-H(x-5,z),H(x,z+5)-H(x,z-5))/10;
   return {g,H,near,cell,shade,spot,slope}; }
+// the road ahead bends up on the screen (world.js, wave); things close to the road bend with it, so the road stays on the land. l = [matrix, q, bend]
+export function riding(T,put,HAZE){ const bend=n=>Math.exp(-((n/110)**2)), PRE='uniform float uWave; attribute float bd; ', LIFT=p=>`{ float d_=max(0.,-(modelViewMatrix*vec4(${p},1.)).z-16.), a_=min(d_,130.); mv+=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1])*uWave*(a_*a_+2.*a_*(d_-a_))*bd; }`, OWN=LIFT('instanceMatrix[3].xyz');
+  const land1=(geo,l,vs,fs,o={},lift=OWN)=>{ if(!l.length)return; const m=put(geo,l,vs+lift,fs+HAZE,{...o,pre:(o.pre||'')+PRE}); geo.setAttribute('bd',new T.InstancedBufferAttribute(new Float32Array(l.map(e=>e[2])),1)); return m; };
+  return {bend,LIFT,land1,PRE,HAZE}; }
 export function hills(k){ const {T,rnd,V,add}=k, put=kit(k), Q=new T.Quaternion(), Y=V(0,1,0), wood=(x,z)=>ss(.36,.52,.65*vn(x/130+11,z/130)+.35*vn(x/38,z/38));
   const {g,H,near,cell,shade,spot,slope}=land(k,(p,d,cy)=>p.y-13+Math.max(0,d-26)*.50+Math.max(0,d-110)*.45+cy*Math.max(0,Math.min(60,d-19))*1.5,(x,z,d,b,cut)=>b-20-34*ss(.45,.8,vn(x/310+5,z/310))+cut*ss(18,46,d)*(96+34*vn(x/40,z/40))+ss(16,300,d)*(190*Math.pow(ridge(x/520,z/520),2.2)+34*ridge(x/150+3,z/150))+ss(14,60,d)*(30*vn(x/95,z/95)+7*vn(x/31,z/31)),(x,z,up,n)=>wood(x,z)*ss(.62,.78,up)*ss(24,40,n));
   const MIST='float mist=(1.-exp(-z*.006))*smoothstep(-6.,-46.,rel+9.*sn(w.xz*.006+uClock*.012).x+4.*sn(w.xz*.017-uClock*.02).x); c=mix(c,uFog*.75+uSun*.30+.05,mist*.80);';
