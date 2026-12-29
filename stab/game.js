@@ -35,8 +35,7 @@ const show=m=>{ mode=m; body.className=m; };
 const say=(s,c)=>{ const e=$('say'); e.textContent=s; e.style.color=c||''; e.style.transition='none'; e.style.opacity=1; sayT=performance.now()+420; };
 let busy=false; async function begin(m){ if(busy||!E)return; busy=true;
   try{ try{ if(navigator.audioSession)navigator.audioSession.type='playback'; }catch(e){}      // iPhone: sound even on silent
-    if(!ctx)E.start().resume();      // first, inside the tap itself: after the tilt question Safari no longer counts the tap as permission for sound
-    if(touch&&!tilt.asked){ tilt.asked=true; const D=window.DeviceOrientationEvent; if(D?.requestPermission)try{ await D.requestPermission(); }catch(e){} }
+    if(!ctx)E.start().resume();      // first, inside the tap itself: Safari only allows sound from a tap
     await sound(); }catch(e){ busy=false; $('pad').textContent='The sound is locked. Click FLY once with the mouse or a finger.'; return; }
   combo=best=score=0; energy=0; fxN=0; fxSet(''); x=0; lane=0; W.flash(.7); takeOff((+Q.get('from')||0)*BAR); busy=false; }      // ?from=20: start at bar 21, to try one part
 // a level starts now, from its first bar
@@ -113,9 +112,9 @@ function pause(){ if(mode==='play'){ ctx.suspend(); show('pause'); } }
 async function resume(){ await ctx.resume(); clockOff=null; tick(); show('play'); }
 const main=()=>{ if(mode==='title')begin('play'); else if(mode==='end')begin('play'); else if(mode==='pause')resume(); };
 
-// ---- controls: keys, mouse / touch, phone tilt, controllers ----
+// ---- controls: keys, mouse / touch, controllers ----
 // the ship stays in the lane you put it in: one push = one lane, hold = keep going (owner 26 Dec: never slide back to the middle by itself)
-const tilt={raw:0,zero:0,on:false,asked:false}, stick={x:0}; let from=0, moved=-1e9, dir=0, again=0;
+const tilt={raw:0,zero:0,on:false}, stick={x:0}; let from=0, moved=-1e9, dir=0, again=0;
 const go=n=>{ n=cl(n,-1,1); if(n===lane)return; from=lane; lane=n; moved=performance.now(); };
 const step=d=>{ if(mode==='title'){ pick(LV+d); return; } if(mode==='play')go(lane+d); };
 function lean(now){ const v=stick.x||(tilt.on?tilt.raw-tilt.zero:0), on=stick.x?.45:.32, d=Math.abs(v)>(dir?on*.6:on)?Math.sign(v):0;
@@ -129,7 +128,7 @@ let sw=null; addEventListener('pointerdown',e=>{ if(mode!=='play'||!e.isPrimary)
 addEventListener('pointermove',e=>{ if(!sw||!e.isPrimary||mode!=='play')return; const d=e.clientX-sw.x; if(Math.abs(d)>sw.far){ step(Math.sign(d)); sw.x=e.clientX; sw.far=Math.min(90,innerWidth*.2); sw.used=true; } });
 addEventListener('pointerup',e=>{ if(sw&&!sw.used&&mode==='play'&&e.isPrimary)go(Math.floor(cl(e.clientX/innerWidth,0,.999)*3)-1); sw=null; }); addEventListener('pointercancel',()=>sw=null);
 $('hud').addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('deviceorientation',e=>{ if(e.gamma==null)return; const a=screen.orientation?.angle??window.orientation??0; setTilt((a===90?e.beta:a===270||a===-90?-e.beta:e.gamma)/24); });
+// a phone never steers by tilting: held upright, a tiny move of the hand looks like a big tilt and the ship went to the side by itself (owner 28 Dec). Only a controller may tilt (nativePad).
 function setTilt(v){ if(!tilt.on){ tilt.on=true; tilt.zero=v; how(); } tilt.raw=v; }
 const setStick=v=>{ stick.x=Math.abs(v)<.2?0:v; };
 const post=m=>{ try{ window.webkit.messageHandlers.stab.postMessage(m); }catch(e){} };
@@ -142,7 +141,7 @@ const was={}; function pollPads(){ if(NATIVE)return; const g=[...(navigator.getG
 setInterval(pollPads,4);
 $('go').onclick=()=>begin('play'); $('res').onclick=resume; $('menu').onclick=$('menu2').onclick=()=>{ stopMusic(); ctx.resume(); show('title'); }; $('again').onclick=$('again2').onclick=()=>begin('play');
 document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!bot)pause(); });
-const how=()=>{ $('how').textContent=touch?'Swipe left or right to change lane. Tap or tilt works too.':'Push left or right'+(tilt.on?', or tilt the controller,':'')+' to change lane. You stay there until you push again.'; }; how();
+const how=()=>{ $('how').textContent=touch?'Swipe left or right to change lane. Tapping a lane works too.':'Push left or right'+(tilt.on?', or tilt the controller,':'')+' to change lane. You stay there until you push again.'; }; how();
 
 // ---- every frame ----
 const bins=new Uint8Array(256);
