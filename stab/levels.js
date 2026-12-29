@@ -93,7 +93,7 @@ export const LEVELS=[
  rows:deepRows('...L..C....R....')},
 air('SALT FLATS','salt','DEEP TECH HOUSE',122,'C♯ MINOR',[[61,64,68,71],[57,61,64,68],[54,61,64,69],[56,59,63,66]],[[59,63,64,68],[59,61,64,68],[57,61,64,68],[59,63,66,68]],['Dusk Pluck','Lovers Rhodes','Berlin Minor'],
  {kit:'Deep House Kit',hits:TECH('x...x...x...x...','..x...x...x...x.','x.xxx.xxx.xxx.xx','...x..x....x..x.'),bass:['Tech House',[37,33,30,32],[[2,1],[3,1],[6,2],[10,1],[11,1,12],[14,2]]],pad:'Sunrise Pad',lead:['Balearic EP',[[0,71,6],[6,68,5],[12,64,4],[16,73,8],[26,71,5],[32,69,6],[38,68,5],[44,64,4],[48,66,10],[60,63,4]]]},
- '...L..C.....R...',[['#c98a6a','#3a4a86','#fff0d0','#ffd9a0'],['#6a4a78','#141a44','#ffa8d0','#ffb890'],['#8fc4d8','#2a5a9a','#ffffff','#fff2d0']]),
+ '...L..C.....R...',[['#f0909c','#5a4cb0','#fff0e0','#ffc684'],['#141f58','#03040e','#7ad8ff','#8398dc'],['#86c6e2','#0d56bd','#ffffff','#ffe2b4']],{circuit:{yaw:[[.36,240,0],[.12,95,1]],hill:[[.04,170,0]]}}),
 {name:'WHITE NIGHT',env:'ice',dub:1,deck:'#8fa3b0',circuit:{yaw:[[.6,360,0],[.1,90,1]],hill:[[.13,160,0]]},tunnels:[],arch:40,bend:1,city:1,tag:'DEEP · COLD',bpm:120,speed:.93,key:['E MINOR','NINE'],
  one:{roots:['E1','E1','E1','E1'],steps:[2,8,11],song:'white-night'},chords:Array(4).fill([52,55,59,62]),stabChords:[[52,55,59,66],[52,55,59,66],[52,57,60,64],[52,55,59,66]],side:.5,near:.38,
  stabs:[0,1,2].map(()=>['Env Breath',{div:'Dotted 1/8',dFb:.5,dMix:.5,dTone:1500,rMix:.5}]),
