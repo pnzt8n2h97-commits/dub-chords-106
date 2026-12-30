@@ -28,6 +28,12 @@ const root = path.join(__dirname, '..');
       await p.evaluate(() => lpWavSave(null)); await p.evaluate(() => loopStems.onclick()); await p.evaluate(() => document.getElementById('userExp').onclick());
       assert.deepEqual(await p.got(), ['/count/freeze', '/count/loop', '/count/wav', '/count/dub-save']);
       const sent = []; await p.exposeFunction('sentOut', x => sent.push(x)); await p.evaluate(() => { const v = window.va; window.va = (a, b) => { sentOut(b.path); v(a, b); }; projectOpen(projectBundle()); }); await p.waitForTimeout(2500); assert.deepEqual(sent, ['/count/dub-open']); },
+    async drums() { const p = await open(); await p.locator('#seqDrums').click(); await p.waitForTimeout(100); await p.locator('#seqDrums').click(); await p.locator('#seqDrums').click(); await p.waitForTimeout(100); assert.deepEqual(await p.got(), ['/count/drums']); },
+    async drumsPhone() { const p = await open({ opt: devices['iPhone 13'] }); await p.locator('[data-nav=mix]').click(); await p.waitForTimeout(100); assert.deepEqual(await p.got(), []); await p.locator('[data-nav=drums]').click(); await p.waitForTimeout(100); assert.deepEqual(await p.got(), ['/count/drums']); },
+    async share() { const p = await open(); await p.locator('#shareBtn').click(); assert.deepEqual(await p.got(), ['/count/share']); },
+    async pluginLink() { const p = await open(); await p.locator('a.siteLink[href$="/beta"]').click(); assert.deepEqual(await p.got(), ['/count/plugin']); },
+    async pluginLinkWelcome() { const p = await open({ page: 'welcome.html' }); await p.evaluate(() => document.addEventListener('click', e => e.preventDefault())); await p.locator('.go a[href="/beta"]').click(); assert.deepEqual(await p.got(), ['/count/plugin']); },
+    async pack() { const p = await open(); await p.evaluate(() => { packEl.btn.click(); packEl.range.add(new Option('one', '60-60')); packEl.range.value = '60-60'; packEl.fx.value = 'dry'; packEl.go.click(); }); await p.waitForFunction(() => (window.vaq || []).some(a => a[1] && a[1].path === '/count/pack'), null, { timeout: 25000 }); assert.equal((await p.got()).filter(x => x === '/count/pack').length, 1); },
     async otherAddress() { const p = await open({ host: 'example.com' }); await play(p); assert.deepEqual(await p.got(), []); },
     async plugin() { const p = await open({ plugin: true }); await play(p); assert.deepEqual(await p.got(), []); },
     async robot() { const p = await open({ robot: true }); await play(p); assert.deepEqual(await p.got(), []); },
