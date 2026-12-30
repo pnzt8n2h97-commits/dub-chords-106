@@ -29,9 +29,13 @@
 <script>
 // Vercel Web Analytics (page views only, no cookies). Web only: skipped in the Mac/Linux app, the plugin and file:// copies.
 if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};const s=document.createElement('script');s.defer=true;s.src='/_vercel/insights/script.js';document.head.appendChild(s);}
-// Counts, once per visit to the page and without names or cookies: /count/play = first key or PLAY, /count/support = a Ko-fi link was tapped. Only on the real site, not in automated tests.
+// Counts, once per visit to the page and without names or cookies: /count/play = first key or PLAY (with /count/first-chord/<how long after opening> and /count/sound/<the sound it was on>), loop, freeze, wav, dub-save, dub-open, support = a Ko-fi link was tapped. Only on the real site, not in automated tests.
 const counted={};
 function countOnce(what){ if(counted[what]||!window.va||window.__PLUGIN||navigator.webdriver||location.hostname!=='dubchords106.com')return; counted[what]=1; window.va('pageview',{path:'/count/'+what}); }
+function countPlay(){ if(counted.play)return; countOnce('play'); if(!counted.play)return;
+  const s=performance.now()/1000; countOnce('first-chord/'+(s<10?'under-10s':s<30?'10-30s':s<60?'30-60s':s<300?'1-5min':'over-5min'));
+  const tab=curTab(), sel=SELS()[tab], d=document.getElementById('demoSel'), own=tab==='user'||tab==='drum', o=own?null:sel&&sel.selectedOptions[0]||d&&d.selectedOptions[0];      // names people typed themselves (USER patches, own kits) are never sent, only the tab
+  countOnce('sound/'+(own?tab:o?o.text.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):'edited')); }
 document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('a[href*="ko-fi.com"]'))countOnce('support'); },true);
 </script>
 <style>
@@ -5280,7 +5284,7 @@ function trigger(id,midi,el){
 }
 function press(id,midi,el){
   if(active[id])return;
-  ensureAudio(); if(id!=='demo')countOnce('play');
+  ensureAudio(); if(id!=='demo')countPlay();
   if(ctx&&lfoBars()&&!seq.on&&id!=='demo'){ const now=ctx.currentTime; if(!Object.keys(active).length&&now-lfoKeyT>60/P.bpm*4)lfoRestart(now); lfoKeyT=now; }      // LFO Sync, playing the keys: the first chord after a bar of silence starts the arc from its dark end
   if(seq.rec&&!arp.on)seqRecNote(midi,id);      // REC: also write it into the sequencer (with the arp on, arpFire writes what is heard)
   if(arp.on){ arpPress(id,midi,el); return; }
@@ -5909,7 +5913,7 @@ function projectBundle(){
 async function projectOpen(o){      // returns true when it took over (the page reloads)
   const nL=o.loops&&o.loops.layers?o.loops.layers.length:0, J=window.__J;      // the app / plugin: its engine takes the loop layers ('loopLoad')
   if(!J&&!confirm('Open this project? It replaces your pattern, drums, settings and sound'+(nL?' and puts back its '+nL+' loop layer'+(nL>1?'s':''):'')+'. (The page reloads.)'))return true;      // the app: the person just picked the file (its web view shows no confirm boxes)
-  syncMergePatches(o.patches); persistUser(); syncWriteExtra(o.extra); sessionForget();
+  countOnce('dub-open'); syncMergePatches(o.patches); persistUser(); syncWriteExtra(o.extra); sessionForget();
   try{ if(typeof o.session==='string')localStorage.setItem('dubChords106.session.v1',o.session); }catch(e){}
   try{ const a=o.arrange; if(a&&a.len>0&&a.len<=128&&Array.isArray(a.clips))localStorage.setItem('dubChords106.arrange.v1',JSON.stringify(a)); else if(nL)localStorage.removeItem('dubChords106.arrange.v1'); }catch(e){}      // the ARRANGE song
   if(nL&&J){ try{ localStorage.setItem('dc106tags',JSON.stringify(o.loops.layers.map(d=>d.tag||''))); localStorage.setItem('dc106frz',JSON.stringify(o.loops.layers.map(d=>prjFrz(d.frz)))); }catch(e){} J.emitEvent('loopLoad',o.loops); try{ localStorage.setItem('dubChords106.songOpened','1'); }catch(e){} updNote('Opening the project…'); setTimeout(()=>location.reload(),1500); return true; }
@@ -5922,7 +5926,7 @@ document.getElementById('userExp').onclick=function(){
   try{
     const blob=new Blob([JSON.stringify(projectBundle())],{type:'application/octet-stream'});      // .dub (Berk, 17 + 24 Dec): JSON inside; as 'application/json' some phones rename it to .dub.json
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='dub-chords-project-'+dstamp()+'.dub';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); countOnce('dub-save');
     updNote('Saved everything'+(lp.layers.length&&lp.layers.every(l=>l.obuf)?' with '+lp.layers.length+' loop layer'+(lp.layers.length>1?'s':''):'')+'.');
   }catch(err){ updNote('Download blocked here.'); }
   this.blur();
@@ -6197,6 +6201,7 @@ function midiBlob(ev,end){      // a one-track MIDI file from note / tempo event
   return new Blob([new Uint8Array([...hdr,0x4D,0x54,0x72,0x6B,(len>>>24)&255,(len>>16)&255,(len>>8)&255,len&255,...trk])],{type:'audio/midi'});
 }
 function recDownload(blob,ext,tag){
+  if(ext==='wav')countOnce('wav');
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download='dub-chords-'+Math.round(rec.bpm0)+'bpm-'+rec.bars+'bars-'+dstamp()+(tag||'')+'.'+ext; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000);
@@ -6613,7 +6618,7 @@ function lpFinish(){
   if(pk<1e-3){ lpUI(); loopProg.style.width='0'; lpSay('Nothing was recorded. Play something while it records, and make sure the sound is on.'); return; }
   const buf=ctx.createBuffer(2,N,sr); buf.copyToChannel(L.subarray(0,N),0); buf.copyToChannel(R.subarray(0,N),1);
   let dobuf=null; if(hasDry){ dobuf=ctx.createBuffer(2,N,sr); dobuf.copyToChannel(dL.subarray(0,N),0); dobuf.copyToChannel(dR.subarray(0,N),1); }      // never played: only for the DRY export
-  lp.del=[]; const layer={buf,obuf:buf,obpm:lp.bpm0,pbpm:lp.bpm0,src:null,gain:null,vol:1,mute:false,eq:[0,0,0],dobuf,tag:lpGuessTag(),notes:lpNotes()}; lp.layers.push(layer); lp.playing=true;
+  lp.del=[]; const layer={buf,obuf:buf,obpm:lp.bpm0,pbpm:lp.bpm0,src:null,gain:null,vol:1,mute:false,eq:[0,0,0],dobuf,tag:lpGuessTag(),notes:lpNotes()}; lp.layers.push(layer); lp.playing=true; countOnce('loop');
   { const at=seq.on&&seq.startN!=null&&seq.lastN>=seq.startN?beatAnchor+(seq.lastN+1)*60/P.bpm*ARP_RATES[seq.rate]:0; if(at>ctx.currentTime+LOOP_XF){ lpPlayLayer(layer,at-LOOP_XF,true); lpLiveCut(at); } else lpPlayLayer(layer); if(seq.on)seqEl.play.click(); }      // owner 25 Dec: a finished take stops the pattern (both at once = flanger) and the loop plays on, from the first step the pattern has not played yet
   if(lp.layers.length===1)setTimeout(()=>{ try{ mixFocusUpd(true); }catch(e){} },0);      // obuf / obpm: the recording and its tempo; buf / pbpm: what plays now and the tempo it was made for
   lpPersist(); lpUI(); loopProg.style.width='0';
@@ -6719,7 +6724,7 @@ async function freezePattern(pre){      // pre: this pattern's sound, already be
     const layer={buf,obuf:buf,obpm:P.bpm,pbpm:P.bpm,src:null,gain:null,vol:1,mute:false,eq:[0,0,0],dobuf:null,tag:frzTag(st.notes),notes,frz};
     if(seq.on)document.getElementById('seqPlay').click();      // the frozen layer takes over: the pattern would play twice otherwise
     const at=lp.refreezeAt!=null&&lp.refreezeAt<=lp.layers.length?lp.refreezeAt:lp.layers.length; const back=lp.refreezeAt!=null?(lp.del||[]).filter(d=>d.i===at).pop():null; lp.refreezeAt=null; lp.del=[]; if(at<lp.layers.length||back)arrIns(at,back&&back.song);      // after UNFREEZE: back in its old place, with its parts of the ARRANGE song
-    lp.layers.splice(at,0,layer); if(lp.playing)loopPlay.onclick(); lp.restored=true;      // owner 24 Dec: after a FREEZE nothing plays; PLAY in the mixer starts all layers from the top
+    lp.layers.splice(at,0,layer); if(lp.playing)loopPlay.onclick(); lp.restored=true; if(!pre)countOnce('freeze');      // owner 24 Dec: after a FREEZE nothing plays; PLAY in the mixer starts all layers from the top
     lpPersist(); lpUI();
     { recModeSet('loop',true); const r=fold.D&&fold.D.find(d=>d.id==='record'); if(r&&!r.open)foldSet(r,true); setTimeout(()=>{ try{ const mb=PHONE&&document.querySelector('#pnav [data-nav="mix"]'); if(mb&&mb.offsetParent)mb.click(); else { if(!PHONE&&focusSt&&document.documentElement.dataset.focus!=='record')focusOff(); mixFocusUpd(true); } }catch(e){} },0); }      // owner 16 Dec: every freeze (phone: the MIX tab) shows the mixer at once, so people see where their pattern went
     lpSay((grew?'❄ The loop grew to '+(+lp.bars.toFixed(2))+' bars, the other layers repeat  ·  ':'')+'❄ Layer '+(at+1)+' frozen in '+((performance.now()-T0)/1000).toFixed(1)+' s  ·  '+(+lp.bars.toFixed(2))+' bar'+(lp.bars===1?'':'s')+' at '+bpmFmt(P.bpm)+' BPM');
@@ -6948,7 +6953,7 @@ loopPlay.onclick=()=>{
   else if(lp.layers.length){ ensureAudio(); const when=ctx.currentTime+.05, bar=240/P.bpm;
     if(!(seq.on||arp.running||clk.on)||beatAnchor==null){ if(lp.restored)lp.t0=when; beatAnchor=lp.t0; }      // nothing else runs: the loop IS the beat grid (owner 24 Dec: drums started on a playing loop came in up to half a step off)
     else { const off=(lp.t0-beatAnchor)/bar; if(lp.restored||Math.abs(off-Math.round(off))*bar>.002)lp.t0=seq.on&&seq.startN!=null?beatAnchor+seq.startN*60/P.bpm*ARP_RATES[seq.rate]:beatAnchor+Math.floor((when-beatAnchor)/bar)*bar; }      // something runs: the loop joins it
-    lp.restored=false; lp.layers.forEach(l=>lpPlayLayer(l,when)); lp.playing=true; lpSay('Looping  ·  '+lp.layers.length+' layer'+(lp.layers.length>1?'s':'')+'.'); }
+    lp.restored=false; lp.layers.forEach(l=>lpPlayLayer(l,when)); lp.playing=true; countOnce('loop'); lpSay('Looping  ·  '+lp.layers.length+' layer'+(lp.layers.length>1?'s':'')+'.'); }
   lpUI(); loopPlay.blur();
 };
 loopUndo.onclick=()=>{ if(lp.del&&lp.del.length&&lp.period>0){ const d=lp.del.pop(), at=Math.min(d.i,lp.layers.length); lp.layers.splice(at,0,d.l); arrIns(at,d.song); if(lp.refreezeAt===d.i)lp.refreezeAt=null; lp.playing=true; lpPlayLayer(d.l); lpPersist(); lpUI(); lpSay('Layer '+(at+1)+' is back.'); return; }      // the last action was a DELETE / UNFREEZE
@@ -6974,13 +6979,13 @@ function wavAsk(save){ const song=lpSongWav(), bars=n=>n+(n===1?' bar':' bars');
 async function lpWavSave(song){
   if(!lp.layers.some((l,i)=>lpAudible(l)&&(!song||ARR.A.clips.some(c=>c.l===i)))){ lpSay('Every layer is muted, so the mix would be silent.'); return; }
   const tag=lpDryTag(); if(song)lpSay('Making the WAV of your song…');
-  try{ lpSave(await lpMix(!!tag,song),song?'dub-chords-song-'+Math.round(lp.bpm0)+'bpm-'+song.end+'bars-'+dstamp()+tag+'.wav':lpName(tag+'.wav')); if(song)lpSay('Saved your song as a WAV.'); }catch(e){ lpSay('Could not make the WAV. Try a shorter song.'); }
+  try{ lpSave(await lpMix(!!tag,song),song?'dub-chords-song-'+Math.round(lp.bpm0)+'bpm-'+song.end+'bars-'+dstamp()+tag+'.wav':lpName(tag+'.wav')); countOnce('wav'); if(song)lpSay('Saved your song as a WAV.'); }catch(e){ lpSay('Could not make the WAV. Try a shorter song.'); }
 }
 loopWav.onclick=()=>{ loopWav.blur(); if(lp.layers.length)wavAsk(lpWavSave); };
 loopStems.onclick=async()=>{      // every layer as its own WAV in one zip, at the level it was recorded (the mixer does not change a stem)
   if(lp.layers.length){
     const tag=lpDryTag(), files=[]; for(let i=0;i<lp.layers.length;i++){ const l=lp.layers[i], b=l.buf, dry=!!tag&&!!l.dobuf, [sl,sr2]=await lpLayerOut(l,Math.round(lp.period*b.sampleRate),dry), w=encodeWav24(sl,sr2,b.sampleRate); files.push({name:lpName('-layer'+(i+1)+(dry?'-dry':'')+'.wav'),data:new Uint8Array(await w.arrayBuffer())}); }
-    lpSave(zipStore(files),lpName(tag+'-stems.zip')); lpSay('Saved '+files.length+' stem'+(files.length>1?'s':'')+' as a zip.');
+    lpSave(zipStore(files),lpName(tag+'-stems.zip')); countOnce('wav'); lpSay('Saved '+files.length+' stem'+(files.length>1?'s':'')+' as a zip.');
   }
   loopStems.blur();
 };
@@ -7655,7 +7660,7 @@ seqRecBtn.onclick=function(){
 };
 seqEl.play.onclick=function(){
   if(seq.on){ seqStop(); }
-  else{ ensureAudio(); countOnce('play'); seq.on=true; seq.fresh=true; seq.startN=null; seq.lastT=-1; seq.lastN=-Infinity; seq.follow=true; seqEl.play.classList.add('on'); }   // a fresh start follows the playhead again, even after a BAR was picked by hand
+  else{ ensureAudio(); countPlay(); seq.on=true; seq.fresh=true; seq.startN=null; seq.lastT=-1; seq.lastN=-Infinity; seq.follow=true; seqEl.play.classList.add('on'); }   // a fresh start follows the playhead again, even after a BAR was picked by hand
   this.blur();
 };
 // Voicing. 'smooth': of every inversion (and octave) of the chord, the one whose notes move least from the previous chord, kept near the written chord so it cannot wander;

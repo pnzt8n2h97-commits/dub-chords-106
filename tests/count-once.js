@@ -9,7 +9,7 @@ const root = path.join(__dirname, '..');
       return !/script\.js$/.test(f) && u.hostname === (o.host || 'dubchords106.com') && fs.existsSync(f) ? r.fulfill({ path: f }) : r.abort(); });
     await c.addInitScript(o => { if (!o.robot) Object.defineProperty(navigator, 'webdriver', { get: () => false }); if (o.plugin) window.__PLUGIN = true; }, { robot: o.robot, plugin: o.plugin });
     const p = await c.newPage(); await p.goto(`https://${o.host || 'dubchords106.com'}/${o.page || ''}`); await p.waitForTimeout(2500);
-    p.got = () => p.evaluate(() => (window.vaq || []).map(a => a[1] && a[1].path).filter(Boolean)); return p; };
+    p.got = () => p.evaluate(() => (window.vaq || []).map(a => a[1] && a[1].path).filter(Boolean)).then(g => o.all ? g : g.filter(x => !/first-chord|sound/.test(x))); return p; };
   const play = p => p.locator('#seqPlay').click(), key = p => p.keyboard.press('a');
   const cases = {
     async nothing() { const p = await open(); assert.deepEqual(await p.got(), []); },
@@ -20,6 +20,14 @@ const root = path.join(__dirname, '..');
     async phoneKey() { const p = await open({ opt: devices['iPhone 13'] }); await play(p); assert.deepEqual(await p.got(), ['/count/play']); },
     async welcome() { const p = await open({ page: 'welcome.html' }); await p.locator('footer a[href*=ko-fi]').click(); assert.deepEqual(await p.got(), ['/count/support']); },
     async beta() { const p = await open({ page: 'beta.html' }); await p.locator('footer a[href*=ko-fi]').click(); assert.deepEqual(await p.got(), ['/count/support']); },
+    async firstSound() { const p = await open({ all: true }); await key(p); await key(p); const g = await p.got(); console.log(g.join(' ')); assert.equal(g.length, 3); assert.match(g[1], /^\/count\/first-chord\/(under-10s|10-30s|30-60s)$/); assert.match(g[2], /^\/count\/sound\/[a-z0-9-]+$/); assert.notEqual(g[2], '/count/sound/edited'); },
+    async ownPatchName() { const p = await open({ all: true }); await p.evaluate(() => { userPatches['Secret Name'] = snapshot(); fillUser('Secret Name'); tabPick('user'); }); await key(p); const g = await p.got(); assert.equal(g[2], '/count/sound/user'); },
+    async freezeLoopWavDub() { const p = await open(); p.on('dialog', d => d.accept());
+      await p.evaluate(() => freezePattern()); await p.evaluate(() => freezePattern()); assert.deepEqual(await p.got(), ['/count/freeze']);
+      await p.evaluate(() => { loopPlay.onclick(); loopPlay.onclick(); loopPlay.onclick(); }); assert.deepEqual(await p.got(), ['/count/freeze', '/count/loop']);
+      await p.evaluate(() => lpWavSave(null)); await p.evaluate(() => loopStems.onclick()); await p.evaluate(() => document.getElementById('userExp').onclick());
+      assert.deepEqual(await p.got(), ['/count/freeze', '/count/loop', '/count/wav', '/count/dub-save']);
+      const sent = []; await p.exposeFunction('sentOut', x => sent.push(x)); await p.evaluate(() => { const v = window.va; window.va = (a, b) => { sentOut(b.path); v(a, b); }; projectOpen(projectBundle()); }); await p.waitForTimeout(2500); assert.deepEqual(sent, ['/count/dub-open']); },
     async otherAddress() { const p = await open({ host: 'example.com' }); await play(p); assert.deepEqual(await p.got(), []); },
     async plugin() { const p = await open({ plugin: true }); await play(p); assert.deepEqual(await p.got(), []); },
     async robot() { const p = await open({ robot: true }); await play(p); assert.deepEqual(await p.got(), []); },
