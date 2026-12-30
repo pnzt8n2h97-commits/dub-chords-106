@@ -29,6 +29,10 @@
 <script>
 // Vercel Web Analytics (page views only, no cookies). Web only: skipped in the Mac/Linux app, the plugin and file:// copies.
 if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};const s=document.createElement('script');s.defer=true;s.src='/_vercel/insights/script.js';document.head.appendChild(s);}
+// Counts, once per visit to the page and without names or cookies: /count/play = first key or PLAY, /count/support = a Ko-fi link was tapped. Only on the real site, not in automated tests.
+const counted={};
+function countOnce(what){ if(counted[what]||!window.va||window.__PLUGIN||navigator.webdriver||location.hostname!=='dubchords106.com')return; counted[what]=1; window.va('pageview',{path:'/count/'+what}); }
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('a[href*="ko-fi.com"]'))countOnce('support'); },true);
 </script>
 <style>
   :root{--panel:#2c2f35;--panel2:#23262b;--line:#4a4f58;--fg:#e9e9e4;--dim:#9aa0a8;--orange:#e8672a;--red:#d6372f;--blue:#2f7fc1;--cap:#e6e6e0}
@@ -5276,7 +5280,7 @@ function trigger(id,midi,el){
 }
 function press(id,midi,el){
   if(active[id])return;
-  ensureAudio();
+  ensureAudio(); if(id!=='demo')countOnce('play');
   if(ctx&&lfoBars()&&!seq.on&&id!=='demo'){ const now=ctx.currentTime; if(!Object.keys(active).length&&now-lfoKeyT>60/P.bpm*4)lfoRestart(now); lfoKeyT=now; }      // LFO Sync, playing the keys: the first chord after a bar of silence starts the arc from its dark end
   if(seq.rec&&!arp.on)seqRecNote(midi,id);      // REC: also write it into the sequencer (with the arp on, arpFire writes what is heard)
   if(arp.on){ arpPress(id,midi,el); return; }
@@ -7651,7 +7655,7 @@ seqRecBtn.onclick=function(){
 };
 seqEl.play.onclick=function(){
   if(seq.on){ seqStop(); }
-  else{ ensureAudio(); seq.on=true; seq.fresh=true; seq.startN=null; seq.lastT=-1; seq.lastN=-Infinity; seq.follow=true; seqEl.play.classList.add('on'); }   // a fresh start follows the playhead again, even after a BAR was picked by hand
+  else{ ensureAudio(); countOnce('play'); seq.on=true; seq.fresh=true; seq.startN=null; seq.lastT=-1; seq.lastN=-Infinity; seq.follow=true; seqEl.play.classList.add('on'); }   // a fresh start follows the playhead again, even after a BAR was picked by hand
   this.blur();
 };
 // Voicing. 'smooth': of every inversion (and octave) of the chord, the one whose notes move least from the previous chord, kept near the written chord so it cannot wander;
