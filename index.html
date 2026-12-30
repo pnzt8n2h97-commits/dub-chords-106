@@ -1658,6 +1658,7 @@ html body .sstep.hold:has(+ .sstep.held[data-s="0"]) .spad{border-top-right-radi
     <button id="fsBtn" class="fsTop" title="Hide the browser bars (Esc to leave)" style="display:none">Full screen</button>
     <a class="fsTop siteLink" href="https://dubchords106.com/welcome#manual" target="_blank" rel="noopener" title="How everything works, step by step">Manual</a>
     <a class="fsTop siteLink" href="https://dubchords106.com/beta" target="_blank" rel="noopener" title="The free plugin and apps for Mac, Windows, Linux and Android">Get the plugin</a>
+    <a id="tipBtn" class="fsTop siteLink" href="https://ko-fi.com/dubchords106" target="_blank" rel="noopener" title="Dub Chords 106 is free. If you like it, you can donate on Ko-fi">&#9829; Support</a>
     <div class="bpm" title="Tempo: drag the number, click to type, or use − / +  (Shift = 5)">
       <div><div class="lab0">Tempo (BPM)</div>
         <div class="bpmrow"><button class="step" id="bpmDn">&minus;</button><input id="bpmNum" type="text" inputmode="decimal" value="124" maxlength="5" aria-label="Tempo in BPM"><button class="step" id="bpmUp">+</button></div></div>
@@ -9907,6 +9908,7 @@ if(PHONE){ const $=id=>document.getElementById(id), tabs=document.querySelector(
       inp.onkeydown=e=>{ if(e.key==='Enter')done(true); if(e.key==='Escape')done(false); }; inp.onblur=()=>done(true); };      // tap the number = type a tempo right here
 
     if(window.__PLUGIN)document.querySelectorAll('a.siteLink').forEach(a=>a.remove());      // the plugin is already here
+    if(window.DubAndroid)$('tipBtn').remove();      // donations only on the website, not in the apps
     setInterval(sync,250);   // shortcut: polls the tempo box 4x a second; hook the tempo setter if this ever shows up in a profile
     const rec=$('seqRec'); if(rec){ const n=document.createElement('span'); n.className='tbN'; n.textContent=' NOTES'; rec.appendChild(n); }
     const mw=document.createElement('span'); mw.className='tbMore';
