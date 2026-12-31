@@ -7248,7 +7248,7 @@ function midiFileParse(buf){
       let st=b[p];
       if(st&0x80){ p++; if(st<0xF0)run=st; }else{ if(!run)break; st=run; }
       if(st===0xFF){ const type=b[p++], l=vlq(); if(type===3)names[tr]=new TextDecoder().decode(b.subarray(p,p+l)).replace(/\0/g,'').trim(); if(type===0x51&&l===3)tempos.push({t,us:(b[p]<<16)|(b[p+1]<<8)|b[p+2]}); if(type===0x58&&l>=2&&!ts)ts={n:b[p],d:1<<b[p+1]}; if(type===0x2F){ p=end; break; } p+=l; continue; }
-      if(st===0xF0||st===0xF7){ p+=vlq(); continue; }
+      if(st===0xF0||st===0xF7){ const l=vlq(); p+=l; continue; }      // not p+=vlq(): that forgets the length bytes themselves and reads the rest of the file as garbage (Thriller, 31 Dec)
       if(st>=0xF0)continue;
       const hi=st&0xF0, ch=st&15;
       if(hi===0xC0||hi===0xD0){ if(hi===0xC0)prog[ch]=b[p]&127; p++; continue; }
@@ -7260,7 +7260,8 @@ function midiFileParse(buf){
     p=end;
   }
   tempos.sort((a,c)=>a.t-c.t);
-  return {div,notes,tempo:tempos.length?tempos[0].us:null,ts,names};
+  let us=null, most=-1; const end=notes.reduce((m,n)=>Math.max(m,n.t+n.dur),0), held={}; tempos.forEach((x,i)=>{ const k=Math.round(60e6/x.us), d=Math.max(0,(i+1<tempos.length?tempos[i+1].t:end)-x.t); held[k]=(held[k]||0)+d; if(held[k]>most){ most=held[k]; us=x.us; } });      // the tempo most of the song plays at, not a slow count-in
+  return {div,notes,tempo:us,ts,names};
 }
 function midiSteps(notes,stepT,len){      // notes on a grid of stepT ticks -> sequencer steps
   const steps=Array.from({length:SEQ_STEPS},()=>({s:0,d:0})), at=new Map();
