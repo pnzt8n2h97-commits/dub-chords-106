@@ -2419,7 +2419,8 @@ SECTIONS.forEach(([title,cls,defs])=>{
     +'<div class="midipick"><select id="midiOutSel" title="MIDI OUT: send everything this synth plays (chords, the sequencer, the arp, your keys) to a hardware synth or a DAW. Drums are not sent."><option value="">MIDI out: off</option></select>'
     +'<select id="midiOutCh" title="Channel the notes are sent on">'+[...Array(16)].map((_,i)=>'<option value="'+i+'">Out ch '+(i+1)+'</option>').join('')+'</select>'
     +'<select id="midiOutVo" title="Send the whole chord, or only its root note (one note for a mono synth or a bass line)"><option value="0">Out: chords</option><option value="1">Out: one note</option></select></div>'
-    +'<div class="midipick"><button id="midiClkOut" class="led" title="Also send MIDI clock (24 per beat) and Start / Stop while the sequencer plays, so a hardware synth or drum machine follows this tempo">Send clock</button></div>'
+    +'<div class="midipick"><button id="midiClkOut" class="led" title="Also send MIDI clock (24 per beat) and Start / Stop while the sequencer plays, so a hardware synth or drum machine follows this tempo">Send clock</button>'
+    +'<button id="mpeBtn" class="led" title="For MPE keyboards (Seaboard, LinnStrument, Osmose...): each finger bends, opens the filter (slide) and gets louder (press) on its own note. Turns on by itself when the keyboard says it is MPE.">MPE</button></div>'
     +'<select id="ccTemplate" title="CC layout for your controller"></select>'
     +'<button id="learnBtn" class="led" title="Click, then click a slider, then move a knob on your controller">MIDI Learn</button>'
     +'<select id="knobMode" title="How your knobs send values"><option value="abs">Knobs: absolute</option><option value="pickup">Absolute, pickup</option><option value="rel2">Endless: 2\'s complement</option><option value="rel64">Endless: offset 64</option></select>'
@@ -5100,7 +5101,9 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
   const f=makeVCF();
   const hp=voiceHPF(f.input);                 // the 106's HPF, before this voice's filter
   const amp=ctx.createGain(); amp.gain.value=0;     // closed until the note starts
-  f.output.connect(amp); amp.connect(nodes.synth);
+  f.output.connect(amp); 
+  const mk=mpeVoice, mv=mk?mpeNodes(mk,t0,f,amp):null, pBus=mv?mv.bus:nodes.pitchBus;      // MPE: this finger's own pitch, filter and level
+  if(!mv)amp.connect(nodes.synth);
   nodes.fcBus.connect(f.detune);           // Freq slider moves held notes too
   const gate=P.vcaMode==='Gate';
 
@@ -5130,14 +5133,14 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     amp.gain.setTargetAtTime(scale*P.aS,t0+aA,Math.max(P.aD,.01)/3);
   } else amp.gain.linearRampToValueAtTime(scale*(tR-t0)/aA,tR);     // note ends before the attack finishes
 
-  const oscs=[], pitched=[];
+  const oscs=mv?[mv.pitch,mv.filt]:[], pitched=[];
   let pwSrc=null, pwW=null, pitchSum=null;
   const widthSignal=()=>{       // per voice: (pulse width) x (1 / pitch offset), shared by its square oscillators
     if(pwW)return pwW;
     pwSrc=ctx.createConstantSource(); pwSrc.offset.value=2*P.pw-1;
     vfP=fade(); nodes.pwG.connect(vfP); vfP.connect(pwSrc.offset); pwSrc.start(t0); livePW.add(pwSrc);
     const cl=ctx.createWaveShaper(); cl.curve=PW_CLAMP; pwSrc.connect(cl);
-    pitchSum=ctx.createGain(); pitchSum.gain.value=1/2400; nodes.pitchBus.connect(pitchSum); vfV.connect(pitchSum);
+    pitchSum=ctx.createGain(); pitchSum.gain.value=1/2400; pBus.connect(pitchSum); vfV.connect(pitchSum);
     const ex=ctx.createWaveShaper(); ex.curve=PITCH_MUL; pitchSum.connect(ex);
     pwW=ctx.createGain(); pwW.gain.value=0; ex.connect(pwW.gain); cl.connect(pwW);
     return pwW;
@@ -5155,7 +5158,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     const o=ctx.createOscillator(), g=ctx.createGain(), wave=P['o'+i+'w']; oscNode[i]=o;
     glide(o.frequency, fromMidi!=null?mtof(fromMidi+oct):null, mtof(midi+oct));
     o.detune.value=P['o'+i+'d']+(i===1?-uni:i===2?uni:0);
-    nodes.pitchBus.connect(o.detune); vfV.connect(o.detune); pitched.push(o);
+    pBus.connect(o.detune); vfV.connect(o.detune); pitched.push(o);
     if(wave==='square'||wave==='pulse'){
       o.type='sawtooth';
       const dm=Math.pow(2,o.detune.value/1200), fTo=mtof(midi+oct)*dm, fFrom=fromMidi!=null?mtof(fromMidi+oct)*dm:null;
@@ -5173,7 +5176,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
 
     const so=ctx.createOscillator(), sg=ctx.createGain();
     so.type=P.subW; glide(so.frequency, fromMidi!=null?mtof(fromMidi-12):null, mtof(midi-12));
-    nodes.pitchBus.connect(so.detune); vfV.connect(so.detune); pitched.push(so);
+    pBus.connect(so.detune); vfV.connect(so.detune); pitched.push(so);
     sg.gain.value=P.subL*0.4; so.connect(sg); sg.connect(hp.inp); so.start(t0); oscs.push(so);
   }
   // noise generator (white), mixed in before the filter
@@ -5198,7 +5201,7 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     if(P.pmOsc>0){
       let o2=oscNode[2];
       if(!o2){ o2=ctx.createOscillator(); o2.type=(P.o2w==='square'||P.o2w==='pulse')?'square':P.o2w; const oc2=12*Math.round(P.o2o)+(P.o2s||0);
-        glide(o2.frequency, fromMidi!=null?mtof(fromMidi+oc2):null, mtof(midi+oc2)); o2.detune.value=P.o2d; nodes.pitchBus.connect(o2.detune); pitched.push(o2); o2.start(t0); oscs.push(o2); }
+        glide(o2.frequency, fromMidi!=null?mtof(fromMidi+oc2):null, mtof(midi+oc2)); o2.detune.value=P.o2d; pBus.connect(o2.detune); pitched.push(o2); o2.start(t0); oscs.push(o2); }
       if(o1&&toP){ const g=ctx.createGain(), oc1=12*Math.round(P.o1o)+(P.o1s||0); g.gain.value=P.pmOsc*P.pmOsc*4*mtof(midi+oc1); o2.connect(g); g.connect(o1.frequency); }
       if(toF){ const g=ctx.createGain(); g.gain.value=P.pmOsc*3600; o2.connect(g); g.connect(f.detune); }
     }
@@ -5211,12 +5214,13 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     try{nodes.lfoG.disconnect(vfF)}catch(e){}
     try{nodes.vibG.disconnect(vfV)}catch(e){}
     if(vfP){try{nodes.pwG.disconnect(vfP)}catch(e){}}
-    if(pitchSum){try{nodes.pitchBus.disconnect(pitchSum)}catch(e){}}
+    if(pitchSum){try{pBus.disconnect(pitchSum)}catch(e){}}
     try{nodes.bendFG.disconnect(f.detune)}catch(e){}
-    pitched.forEach(o=>{try{nodes.pitchBus.disconnect(o.detune)}catch(e){}});
+    pitched.forEach(o=>{try{pBus.disconnect(o.detune)}catch(e){}});
     if(pwSrc)livePW.delete(pwSrc);
     try{nodes.fcBus.disconnect(f.detune)}catch(e){}
     liveHP.delete(hp); try{hp.inp.disconnect()}catch(e){} if(hp.node){try{hp.node.disconnect()}catch(e){}}
+    if(mv)mv.end();
     try{amp.disconnect()}catch(e){} f.end(); liveVCF.delete(f);
   };
   const schedStop=tEnd=>{
@@ -5271,15 +5275,61 @@ function makeVoice(midi,t0,scale,isRoot,fromMidi,accOct,gateAt,lfoStart){
     prev=next; };
   raf=requestAnimationFrame(tick);
 })();
+// ---------- MPE keyboards: every finger has its own MIDI channel, so each key bends, opens and swells alone ----------
+// Glide = pitch, slide (CC74) = filter, press (channel pressure) = louder. In chord mode the key's whole chord moves together.
+// The master channel (1, or 16 for an upper zone) keeps the normal wheel, knobs and pedal. Off = every channel is treated as before.
+// shortcut: one zone at a time, add the second when a split keyboard needs it. The arp and the sequencer play without finger moves.
+const mpe={on:false,master:0,keys:{},ch:[],rpn:[]};      // keys: 'm60' -> {ch,bend,slide,press,vs}; bend in semitones, slide -1..1 from where the finger landed, press 0..1
+let mpeVoice=null;      // the key makeVoice is starting a voice for (null = a normal voice)
+const mpeCh=c=>mpe.ch[c]||(mpe.ch[c]={bend:0,range:48,slide:null,press:0});
+const MPE_TAU=.008;      // smooths the 7-bit steps, still follows a fast vibrato
+function mpeSet(k){ const c=ctx.currentTime; k.vs.forEach(n=>{ n.pitch.offset.setTargetAtTime(k.bend*100,c,MPE_TAU); n.filt.offset.setTargetAtTime(k.slide*4800,c,MPE_TAU); n.level.gain.setTargetAtTime(1+k.press,c,MPE_TAU); }); }
+function mpeNodes(k,t0,f,amp){
+  const pitch=ctx.createConstantSource(), filt=ctx.createConstantSource(), level=ctx.createGain(), bus=ctx.createGain();
+  pitch.offset.value=k.bend*100; filt.offset.value=k.slide*4800; level.gain.value=1+k.press;
+  nodes.pitchBus.connect(bus); pitch.connect(bus); filt.connect(f.detune); amp.connect(level); level.connect(nodes.synth);
+  pitch.start(t0); filt.start(t0);
+  const n={pitch,filt,level,bus,end(){ k.vs.delete(n); try{nodes.pitchBus.disconnect(bus)}catch(e){} [pitch,filt,level].forEach(x=>{try{x.disconnect()}catch(e){}}); }};
+  k.vs.add(n); return n;
+}
+function mpeMode(on,master){
+  if(on===mpe.on&&(!on||master===mpe.master))return;
+  releaseAll(); mpe.on=on; mpe.master=master||0; mpe.keys={}; mpe.ch=[];
+  document.getElementById('mpeBtn').classList.toggle('on',on);
+}
+// true = the message was a finger's (or an MPE setup message) and is done
+function mpeMsg(d){
+  const cmd=d[0]&0xF0, c=d[0]&15, d1=d[1], d2=d.length>2?d[2]:0;
+  if(cmd===0xB0){      // RPN 6 on channel 1 or 16 = "I am an MPE keyboard" (0 channels = off); RPN 0 on a finger's channel = its bend range
+    const r=mpe.rpn[c]||(mpe.rpn[c]=[127,127]);
+    if(d1===101)r[0]=d2; else if(d1===100)r[1]=d2; else if(d1===99||d1===98)r[0]=r[1]=127;
+    else if(d1===6&&r[0]===0&&r[1]===6&&(c===0||c===15)){ if(mpe.saved!=='0'&&(d2>0||c===mpe.master))mpeMode(d2>0,c); return true; }
+  }
+  if(!mpe.on||c===mpe.master)return false;
+  const s=mpeCh(c), move=set=>{ for(const id in mpe.keys){ const k=mpe.keys[id]; if(k.ch===c){ set(k); if(ctx)mpeSet(k); } } };
+  if(cmd===0x90&&d2>0){
+    const id='m'+d1, k=active[id]&&mpe.keys[id]||(mpe.keys[id]={vs:new Set()});      // a key held by the pedal and struck again keeps its voices, the new finger moves them
+    k.ch=c; k.bend=s.bend*s.range; k.ref=s.slide; k.slide=0; k.press=s.press; if(ctx)mpeSet(k); return false; }
+  if(cmd===0x80||cmd===0x90){ const k=mpe.keys['m'+d1]; if(k&&k.ch!==c)return true;      // two fingers on one note: the last one holds it
+    if(k)k.ch=-1; return false; }
+  if(cmd===0xE0){ s.bend=(((d2<<7)|d1)-8192)/8192; move(k=>{ k.bend=s.bend*s.range; }); return true; }
+  if(cmd===0xD0){ s.press=d1/127; move(k=>{ k.press=s.press; }); return true; }
+  if(cmd===0xB0){
+    if(d1===74){ s.slide=d2/127; move(k=>{ if(k.ref==null)k.ref=s.slide; k.slide=s.slide-k.ref; }); return true; }
+    if(d1===6&&mpe.rpn[c][0]===0&&mpe.rpn[c][1]===0){ for(let i=0;i<16;i++)if(i!==mpe.master)mpeCh(i).range=Math.min(d2,96); return true; }      // the standard: one finger channel's range counts for all
+    return !(d1===64||d1===120||d1===123);      // the pedal and All Notes Off still work, other finger controllers must not move a knob
+  }
+  return false;
+}
 // ---------- playing ----------
 const active={}, tails={}, heldStack=[], pendingRel=new Set();
 let lastChord=null;
 const np=document.getElementById('nowPlaying');
 function trigger(id,midi,el){
-  noteVel=100;
+  noteVel=100; mpeVoice=mpe.on&&mpe.keys[id]||null;
   const notes=getNotes(midi), scale=.55/Math.sqrt(notes.length), now=ctx.currentTime+.005, from=lastChord;
   active[id]={el,midi,vs:notes.map((m,idx)=>makeVoice(m,now+idx*(drumVoice?0:P.strum)/1000,scale,idx===0,from?from[Math.min(idx,from.length-1)]:null))};
-  lastChord=notes;
+  mpeVoice=null; lastChord=notes;
   el&&el.classList.add('act');
   np.textContent=chordName(notes);
 }
@@ -5436,6 +5486,7 @@ function onMidi(e){
   if(d.length<2)return;
   if(!midiPass(e,d)){ if((d[0]&0xF0)===0xB0&&typeof dmRecvCC==='function')dmRecvCC(d); return; }   // another input / channel: ignored (a DeepMind's NRPN faders still get through)
   if(vciNote(d))return;
+  if(mpeMsg(d))return;
   const cmd=d[0]&0xF0, d1=d[1], d2=d.length>2?d[2]:0;
   if(cmd===0x90&&d2>0){ ensureAudio(); midiNoteOn(d1,d2); }
   else if(cmd===0x80||(cmd===0x90&&d2===0)) release('m'+d1);
@@ -5650,7 +5701,7 @@ try{ midiInName=localStorage.getItem('dubChords106.midiIn')||''; midiCh=+localSt
 function midiPass(e,d){
   const inp=e.currentTarget||e.target;
   if(midiInName&&inp&&inp.name!==midiInName)return false;
-  if(midiCh&&ccTpl!=='vci400'&&(d[0]&15)+1!==midiCh)return false;
+  if(midiCh&&!mpe.on&&ccTpl!=='vci400'&&(d[0]&15)+1!==midiCh)return false;
   return true;
 }
 const midiInSel=document.getElementById('midiInSel'), midiChSel=document.getElementById('midiChSel');
@@ -5665,6 +5716,10 @@ function midiPickNote(){ return (midiInName?' · playing from '+midiInName:'')+(
 midiChSel.value=String(midiCh); fillMidiIns(null);
 midiInSel.onchange=()=>{ midiInName=midiInSel.value; try{ localStorage.setItem('dubChords106.midiIn',midiInName); }catch(e){} releaseAll(); if(midiAccessMain)midiStatus.textContent=midiStatus.textContent.split(' · ')[0]+midiPickNote(); midiInSel.blur(); };
 midiChSel.onchange=()=>{ midiCh=+midiChSel.value||0; try{ localStorage.setItem('dubChords106.midiCh',String(midiCh)); }catch(e){} releaseAll(); if(midiAccessMain)midiStatus.textContent=midiStatus.textContent.split(' · ')[0]+midiPickNote(); midiChSel.blur(); };
+const mpeBtn=document.getElementById('mpeBtn');
+try{ mpe.saved=localStorage.getItem('dubChords106.mpe'); }catch(e){}      // '1' / '0' = the player's own choice; nothing saved = the keyboard decides
+if(mpe.saved==='1')mpeMode(true,0);
+mpeBtn.onclick=()=>{ mpeMode(!mpe.on,0); mpe.saved=mpe.on?'1':'0'; try{ localStorage.setItem('dubChords106.mpe',mpe.saved); }catch(e){} mpeBtn.blur(); };
 async function enableMidi(){
   try{
     if(!navigator.requestMIDIAccess){ midiStatus.textContent='MIDI not supported in this browser'; return; }
