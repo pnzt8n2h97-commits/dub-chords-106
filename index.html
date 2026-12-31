@@ -5326,7 +5326,7 @@ const active={}, tails={}, heldStack=[], pendingRel=new Set();
 let lastChord=null;
 const np=document.getElementById('nowPlaying');
 function trigger(id,midi,el){
-  noteVel=100; mpeVoice=mpe.on&&mpe.keys[id]||null;
+  noteVel=100; { const k=mpe.on&&mpe.keys[id]; mpeVoice=k&&k.ch>=0?k:null; }
   const notes=getNotes(midi), scale=.55/Math.sqrt(notes.length), now=ctx.currentTime+.005, from=lastChord;
   active[id]={el,midi,vs:notes.map((m,idx)=>makeVoice(m,now+idx*(drumVoice?0:P.strum)/1000,scale,idx===0,from?from[Math.min(idx,from.length-1)]:null))};
   mpeVoice=null; lastChord=notes;
