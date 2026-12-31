@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dub Chords 106 in 3D</title><meta name="description" content="The Dub Chords 106 synth, drum machine, effects, recorder and mixer as a 3D studio you can play. Free.">
+<link rel="icon" href="icons/icon-192.png"><meta name="theme-color" content="#b3b8ba">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#b3b8ba}#c{position:fixed;inset:0;display:block;touch-action:none;outline:none}#note{position:fixed;inset:0;display:grid;place-content:center;font:18px "Helvetica Neue",sans-serif;color:#222}</style>
+<!-- the real synth page runs in this frame, hidden beside the 3D picture -->
+<iframe id="app" title="Dub Chords 106 controls" allow="midi; microphone; autoplay; clipboard-read; clipboard-write; fullscreen; speaker-selection; display-capture; web-share"></iframe>
+<canvas id="c" aria-label="3D studio: synth, drum machine, effects, recorder and mixer"></canvas><div id="note">Building the studio…</div>
+<script type="module">
+// phones are too small for the desk (same test as DEVICE_PHONE in index.html): they get a link to the normal synth
+if (/iPhone|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600) document.getElementById('note').innerHTML = '<p style="margin:24px;text-align:center;line-height:1.5">The 3D studio needs a computer or an iPad.<br><a href="./">Play the normal synth here</a></p>';
+else import('./studio3d/studio.js');
+</script></html>
